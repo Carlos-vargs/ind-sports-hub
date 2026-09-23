@@ -1,0 +1,143 @@
+# Decision Log
+
+This file records architectural decisions that affect future agents. Do not use it for trivial implementation notes.
+
+## ADR-0001 - Use a Laravel monolith with Inertia React
+
+Decision: Build the application as a Laravel monolith with React and TypeScript rendered through Inertia.
+
+Reason: The system needs secure server-side authorization, Laravel validation, session authentication, and a cohesive institutional workflow without the complexity of a separate SPA/backend split.
+
+Alternatives considered: Separate React SPA with REST API; API-only Laravel backend. These were rejected because `SKILL.md` explicitly requires React to live inside Laravel and communicate through Inertia.
+
+Consequences: Laravel routes remain the navigation contract. React Router must not become the primary router. Frontend work must respect Laravel/Inertia structure.
+
+## ADR-0002 - Use Wayfinder for route references
+
+Decision: Use Wayfinder-generated route/action helpers in React wherever available.
+
+Reason: Typed route helpers reduce stringly typed URLs, improve refactor safety, and match the project specification.
+
+Alternatives considered: Manually written URL strings in React; custom route helper wrappers. These increase drift from Laravel routes and are not needed at the foundation stage.
+
+Consequences: Feature agents must generate or update Wayfinder artifacts when adding routes and avoid hard-coded URLs when helpers exist.
+
+## ADR-0003 - Use server-side authorization as the source of truth
+
+Decision: Enforce authorization in Laravel using policies, permissions, and request validation, with React checks used only for UX.
+
+Reason: The system manages personal and institutional data, so hidden buttons cannot be treated as security.
+
+Alternatives considered: Frontend-only permission checks; direct role checks scattered through controllers and components. These were rejected because they are fragile and violate the project security requirements.
+
+Consequences: CRUD modules must include policies and authorization tests. UI can hide actions, but backend must still reject unauthorized requests.
+
+## ADR-0004 - Avoid physical multi-tenancy for the first stage
+
+Decision: Use one application and one database with multiple federations, protected by authorization and filtering.
+
+Reason: `SKILL.md` explicitly says not to implement physical multi-tenancy yet. The Wednesday milestone needs a stable demo, not tenancy infrastructure.
+
+Alternatives considered: Separate databases per federation; tenancy packages. These add operational complexity before institutional rules are validated.
+
+Consequences: Federation-aware access must be modeled in policies/scopes. Future tenancy changes remain possible but are intentionally deferred.
+
+## ADR-0005 - Use Boneyard for complex skeleton loading states
+
+Decision: Integrate Boneyard through Vite and generate complex skeletons from real UI.
+
+Reason: The specification requires Boneyard to prevent hand-maintained skeleton layouts from drifting away from the real interface.
+
+Alternatives considered: Hand-built Tailwind pulse skeletons everywhere; shadcn/ui Skeleton for all states. These remain acceptable only for minimal static placeholders where Boneyard does not add value.
+
+Consequences: Generated bones live in `resources/js/bones` and must not be manually edited. Authenticated capture must not weaken production security.
+
+## ADR-0006 - Delay domain CRUD until the application shell is stable
+
+Decision: Do not start federation or athlete CRUD until Laravel, Inertia, TypeScript, Wayfinder, dashboard shell, authorization foundation, and Boneyard integration are in place.
+
+Reason: Multiple agents will work on this repository. A stable foundation prevents conflicting patterns across modules.
+
+Alternatives considered: Building federation CRUD immediately. This may feel faster but risks establishing patterns before routing, layout, authorization, and loading state conventions are settled.
+
+Consequences: Phase 0 and Phase 1 are prerequisites for feature work. Federation becomes the first reference module only after the base architecture is working.
+
+## ADR-0007 - Treat current environment limitations as blockers, not project design choices
+
+Decision: Record missing Docker, missing pnpm, and unavailable local database ports as environment blockers.
+
+Reason: Project rules require PHP and Composer commands to run inside the Laradock workspace container. The current shell cannot access Docker, so installing Laravel from the host would violate repository instructions.
+
+Alternatives considered: Run PHP/Composer directly on the host or hand-create Laravel files. Both were rejected because they would produce an unreliable foundation and conflict with the documented workflow.
+
+Consequences: Bootstrap must resume after Docker/Laradock access is restored and pnpm is enabled. Documentation can proceed now.
+
+## ADR-0008 - Use Breeze as the initial Inertia auth starter
+
+Decision: Use Laravel Breeze's React, TypeScript, dark mode, ESLint, and Pest scaffold as the initial authentication and Inertia foundation.
+
+Reason: The fresh Laravel 13 skeleton did not include a built-in starter-kit installer command. Breeze provides an official Laravel auth starter that creates the required Inertia request lifecycle, React pages, auth controllers, and Pest tests.
+
+Alternatives considered: Hand-building auth and Inertia from scratch; using a separate React application; waiting for a different starter installer. Hand-building would slow the Wednesday milestone, a separate app violates the specification, and the available Laravel skeleton did not expose another starter command.
+
+Consequences: Breeze's generated frontend needed alignment with the project stack: React 19, Tailwind CSS 4, Vite 8, pnpm, and Wayfinder. Future dashboard work should adapt or replace the starter UI with the shadcn dashboard shell.
+
+## ADR-0009 - Prefer PostgreSQL for local application configuration
+
+Decision: Configure `.env.example` for Laradock PostgreSQL using the local `postgres` service defaults.
+
+Reason: `SKILL.md` prefers PostgreSQL, and Laradock PostgreSQL is available and accepting connections.
+
+Alternatives considered: Keep Laravel's SQLite default. SQLite remains useful for tests through `phpunit.xml`, but it is not the target local application database.
+
+Consequences: Developers should run the application against PostgreSQL in Laradock. Pest remains configured for in-memory SQLite until tests require database-specific behavior.
+
+## ADR-0010 - Adapt Shadcn Dashboard through local shadcn/ui primitives
+
+Decision: Build the application shell from locally generated shadcn/ui primitives and use the Shadcn Dashboard project as a visual reference only.
+
+Reason: The reference project provides the desired sidebar, header, authentication, dashboard, theme, and responsive patterns, but its React Router and standalone API architecture conflict with the Laravel/Inertia requirements.
+
+Alternatives considered: Copy the reference repository into the project; run it as a separate frontend; keep the Breeze starter interface. The first two violate the monolith routing architecture, while the Breeze interface does not satisfy the selected visual direction.
+
+Consequences: Navigation uses Inertia and Wayfinder helpers. Shared primitives live in `resources/js/components/ui`, application components live in `resources/js/components/app`, and layouts live in `resources/js/layouts`. New modules must extend this shell instead of introducing another dashboard framework.
+
+## ADR-0011 - Manage application roles with Spatie permissions
+
+Decision: Use Spatie Laravel Permission for application roles and capabilities, beginning with temporary development roles and the `roles.manage` permission.
+
+Reason: Role changes are security-sensitive and must be authorized by Laravel. A named permission provides a stable capability check while role names continue to evolve with the domain.
+
+Alternatives considered: Trusting a disabled frontend selector; checking hard-coded administrator role names in controllers; storing one role string directly on the user. These approaches either fail to enforce authorization or couple behavior to temporary labels.
+
+Consequences: The account form may expose role selection only when the current user has `roles.manage`, and the profile controller must independently enforce the same permission. Future role management screens should grant capabilities through Spatie permissions instead of scattering role-name comparisons through the application.
+
+## ADR-0012 - Model user federation membership as many-to-many
+
+Decision: Associate users and federations through a many-to-many relationship, with catalog visibility and assignment controlled by separate `federations.view` and `federations.assign` permissions.
+
+Reason: A boolean membership flag cannot identify an organization and cannot represent users who work across multiple federations. Separate permissions also prevent the frontend from receiving federation data that the current user may not inspect.
+
+Alternatives considered: Keep `belongs_to_federation`; store one `federation_id` on the user; send all federations and only disable the control. These options lose assignment detail, unnecessarily restrict valid administrative users, or expose protected catalog data.
+
+Consequences: Administrator account settings use a multi-select backed by the `federation_user` pivot table. The federation directory is protected server-side, and non-administrators receive neither the directory nor its assignment options.
+
+## ADR-0013 - Store federation media through a configurable Laravel disk
+
+Decision: Store federation logos and cover images with Laravel Storage using the disk selected by `FEDERATION_MEDIA_DISK`, defaulting to the public local disk.
+
+Reason: The current environment needs immediately usable local uploads, while the deployment can later move the same paths and controller behavior to Laravel's S3 disk without changing federation records or frontend contracts.
+
+Alternatives considered: Save files directly under `public`; hard-code the public disk; store image binaries in PostgreSQL. These options couple media to one host, complicate S3 migration, or burden the application database.
+
+Consequences: Local development requires `php artisan storage:link`. Uploads are validated and previous files are deleted when replaced. A future S3 migration changes environment and disk credentials rather than application URLs or domain models.
+
+## ADR-0014 - Load active federation athletes incrementally
+
+Decision: Render the first active-athlete page with Inertia and request subsequent pages from an authenticated, permission-protected JSON endpoint when an `IntersectionObserver` approaches the list boundary.
+
+Reason: Federation profiles may contain many athletes, so rendering the entire roster would increase payload and browser work. The first page remains server-rendered with the profile while later pages load only when needed.
+
+Alternatives considered: Return every athlete in the profile payload; add a manual page control; use a separate frontend router. The first does not scale, the second does not meet the requested infinite-scroll behavior, and the third conflicts with the Laravel/Inertia architecture.
+
+Consequences: Only athletes with active status are returned, each request still passes Laravel authorization, and the interface exposes loading, completion, and retry states.
