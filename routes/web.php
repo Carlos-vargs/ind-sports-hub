@@ -1,0 +1,101 @@
+<?php
+
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AthleteController;
+use App\Http\Controllers\FederationController;
+use App\Http\Controllers\ProfileController;
+use App\Models\User;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+Route::get('/', function () {
+    return Inertia::render('Welcome', [
+        'canLogin' => Route::has('login'),
+        'canRegister' => Route::has('register'),
+        'laravelVersion' => Application::VERSION,
+        'phpVersion' => PHP_VERSION,
+    ]);
+});
+
+Route::get('/dashboard', function () {
+    return Inertia::render('Dashboard', [
+        'userCount' => User::query()->count(),
+    ]);
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/federations', [FederationController::class, 'index'])
+        ->middleware('can:federations.view')
+        ->name('federations.index');
+    Route::get('/federations/create', [FederationController::class, 'create'])
+        ->middleware('can:federations.create')
+        ->name('federations.create');
+    Route::post('/federations', [FederationController::class, 'store'])
+        ->middleware('can:federations.create')
+        ->name('federations.store');
+    Route::get('/federations/{federation}/edit', [FederationController::class, 'edit'])
+        ->middleware('can:federations.update')
+        ->name('federations.edit');
+    Route::patch('/federations/{federation}', [FederationController::class, 'update'])
+        ->middleware('can:federations.update')
+        ->name('federations.update');
+    Route::get('/federations/{federation}', [FederationController::class, 'show'])
+        ->middleware('can:federations.view')
+        ->name('federations.show');
+    Route::get('/federations/{federation}/athletes', [FederationController::class, 'activeAthletes'])
+        ->middleware('can:federations.view')
+        ->name('federations.athletes.index');
+    Route::get('/federations/{federation}/athletes/create', [AthleteController::class, 'create'])
+        ->middleware('can:athletes.create')
+        ->name('federations.athletes.create');
+    Route::post('/federations/{federation}/athletes', [AthleteController::class, 'store'])
+        ->middleware('can:athletes.create')
+        ->name('federations.athletes.store');
+    Route::get('/federations/{federation}/athletes/{athlete}/edit', [AthleteController::class, 'edit'])
+        ->scopeBindings()
+        ->middleware('can:athletes.update')
+        ->name('federations.athletes.edit');
+    Route::patch('/federations/{federation}/athletes/{athlete}', [AthleteController::class, 'update'])
+        ->scopeBindings()
+        ->middleware('can:athletes.update')
+        ->name('federations.athletes.update');
+    Route::patch('/federations/{federation}/profile', [FederationController::class, 'updateProfile'])
+        ->middleware('can:federations.update')
+        ->name('federations.profile.update');
+    Route::patch('/federations/{federation}/media', [FederationController::class, 'updateMedia'])
+        ->middleware('can:federations.update')
+        ->name('federations.media.update');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/notifications', [ProfileController::class, 'updateNotifications'])
+        ->name('profile.notifications.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/users', [UserController::class, 'index'])
+            ->middleware('can:users.view')->name('users.index');
+        Route::get('/users/create', [UserController::class, 'create'])
+            ->middleware('can:users.create')->name('users.create');
+        Route::post('/users', [UserController::class, 'store'])
+            ->middleware('can:users.create')->name('users.store');
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])
+            ->middleware('can:users.update')->name('users.edit');
+        Route::put('/users/{user}', [UserController::class, 'update'])
+            ->middleware('can:users.update')->name('users.update');
+
+        Route::get('/roles', [RoleController::class, 'index'])
+            ->middleware('can:roles.manage')->name('roles.index');
+        Route::get('/roles/create', [RoleController::class, 'create'])
+            ->middleware('can:roles.manage')->name('roles.create');
+        Route::post('/roles', [RoleController::class, 'store'])
+            ->middleware('can:roles.manage')->name('roles.store');
+        Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])
+            ->middleware('can:roles.manage')->name('roles.edit');
+        Route::put('/roles/{role}', [RoleController::class, 'update'])
+            ->middleware('can:roles.manage')->name('roles.update');
+    });
+});
+
+require __DIR__.'/auth.php';

@@ -1,0 +1,149 @@
+@import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+@plugin '@tailwindcss/forms';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.tsx';
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+    --color-brand-orange: var(--brand-orange);
+    --color-brand-charcoal: var(--brand-charcoal);
+    --color-brand-cream: var(--brand-cream);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --brand-orange: oklch(0.76 0.17 65);
+    --brand-charcoal: oklch(0.22 0.01 75);
+    --brand-cream: oklch(0.985 0 0);
+    --background: var(--brand-cream);
+    --foreground: var(--brand-charcoal);
+    --card: oklch(1 0 0);
+    --card-foreground: var(--brand-charcoal);
+    --popover: oklch(1 0 0);
+    --popover-foreground: var(--brand-charcoal);
+    --primary: var(--brand-charcoal);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.955 0 0);
+    --secondary-foreground: var(--brand-charcoal);
+    --muted: oklch(0.958 0 0);
+    --muted-foreground: oklch(0.49 0 0);
+    --accent: oklch(0.94 0 0);
+    --accent-foreground: var(--brand-charcoal);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.89 0 0);
+    --input: oklch(0.89 0 0);
+    --ring: var(--brand-orange);
+    --chart-1: var(--brand-orange);
+    --chart-2: var(--brand-charcoal);
+    --chart-3: oklch(0.67 0.13 58);
+    --chart-4: oklch(0.58 0.03 235);
+    --chart-5: oklch(0.72 0.04 145);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.995 0 0);
+    --sidebar-foreground: var(--brand-charcoal);
+    --sidebar-primary: var(--brand-charcoal);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.94 0 0);
+    --sidebar-accent-foreground: var(--brand-charcoal);
+    --sidebar-border: oklch(0.89 0 0);
+    --sidebar-ring: var(--brand-orange);
+}
+
+.dark {
+    --brand-orange: oklch(0.78 0.17 65);
+    --brand-charcoal: oklch(0.2 0.008 75);
+    --brand-cream: oklch(0.985 0 0);
+    --background: oklch(0.17 0 0);
+    --foreground: oklch(0.97 0 0);
+    --card: oklch(0.215 0 0);
+    --card-foreground: oklch(0.97 0 0);
+    --popover: oklch(0.215 0 0);
+    --popover-foreground: oklch(0.97 0 0);
+    --primary: oklch(0.92 0 0);
+    --primary-foreground: var(--brand-charcoal);
+    --secondary: oklch(0.275 0 0);
+    --secondary-foreground: oklch(0.97 0 0);
+    --muted: oklch(0.265 0 0);
+    --muted-foreground: oklch(0.72 0 0);
+    --accent: oklch(0.3 0 0);
+    --accent-foreground: oklch(0.98 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: var(--brand-orange);
+    --chart-1: var(--brand-orange);
+    --chart-2: oklch(0.88 0.01 75);
+    --chart-3: oklch(0.68 0.13 58);
+    --chart-4: oklch(0.68 0.05 235);
+    --chart-5: oklch(0.76 0.05 145);
+    --sidebar: oklch(0.195 0 0);
+    --sidebar-foreground: oklch(0.96 0 0);
+    --sidebar-primary: oklch(0.92 0 0);
+    --sidebar-primary-foreground: var(--brand-charcoal);
+    --sidebar-accent: oklch(0.3 0 0);
+    --sidebar-accent-foreground: oklch(0.98 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: var(--brand-orange);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+  ::selection {
+    background: var(--brand-charcoal);
+    color: white;
+    }
+}
