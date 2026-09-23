@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\FederationFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable([
+    'name',
+    'acronym',
+    'headquarters',
+    'description',
+    'social_links',
+    'logo_path',
+    'cover_image_path',
+])]
+class Federation extends Model
+{
+    /** @use HasFactory<FederationFactory> */
+    use HasFactory;
+
+    protected function casts(): array
+    {
+        return [
+            'social_links' => 'array',
+        ];
+    }
+
+    /**
+     * @return HasMany<Athlete, $this>
+     */
+    public function athletes(): HasMany
+    {
+        return $this->hasMany(Athlete::class);
+    }
+
+    /**
+     * @return HasMany<FederationActivity, $this>
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(FederationActivity::class);
+    }
+
+    /**
+     * @return BelongsToMany<User, $this>
+     */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+}
