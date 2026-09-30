@@ -37,6 +37,7 @@ class HandleInertiaRequests extends Middleware
                 'permissions' => [
                     'viewFederations' => $request->user()?->can('federations.view') ?? false,
                     'viewAthletes' => $request->user()?->can('athletes.view') ?? false,
+                    'viewCompetitions' => $request->user()?->can('competitions.view') ?? false,
                     'viewUsers' => $request->user()?->can('users.view') ?? false,
                     'createUsers' => $request->user()?->can('users.create') ?? false,
                     'updateUsers' => $request->user()?->can('users.update') ?? false,

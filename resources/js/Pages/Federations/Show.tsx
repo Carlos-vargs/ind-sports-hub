@@ -31,6 +31,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import AppLayout from '@/layouts/app-layout';
+import competitions from '@/routes/competitions';
 import federations from '@/routes/federations';
 import { Icon } from '@iconify/react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
@@ -120,6 +121,7 @@ export default function Show({
     canCreateAthlete,
     canUpdateAthlete,
     canViewAthlete,
+    canViewCompetitions,
 }: {
     federation: Federation;
     athletesPage: AthletesPage;
@@ -128,6 +130,7 @@ export default function Show({
     canCreateAthlete: boolean;
     canUpdateAthlete: boolean;
     canViewAthlete: boolean;
+    canViewCompetitions: boolean;
 }) {
     const [athletes, setAthletes] = useState(athletesPage.data);
     const [nextPageUrl, setNextPageUrl] = useState(athletesPage.next_page_url);
@@ -331,6 +334,17 @@ export default function Show({
                             Federaciones
                         </Link>
                     </Button>
+                    {canViewCompetitions && (
+                        <Button variant="outline" asChild>
+                            <Link
+                                href={competitions.index.url({
+                                    query: { federation_id: federation.id },
+                                })}
+                            >
+                                Calendario de la federación
+                            </Link>
+                        </Button>
+                    )}
                     {canUpdateFederation && (
                         <Button variant="outline" asChild>
                             <Link href={federations.edit.url(federation.id)}>

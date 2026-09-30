@@ -22,6 +22,11 @@ class SportsDocument extends Model
         'federation_endorsement' => 'Aval de la federación',
     ];
 
+    public const COMPETITION_TYPES = [
+        'photograph' => 'Fotografía de la competencia',
+        'payment_record' => 'Documentación de pagos',
+    ];
+
     public function documentable(): MorphTo
     {
         return $this->morphTo();

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AthleteController;
 use App\Http\Controllers\AthletePerformanceController;
+use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\FederationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SportsDocumentController;
@@ -31,6 +32,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/federations/{federation}/athletes/{athlete}/performances', [AthletePerformanceController::class, 'store'])->scopeBindings()->middleware('can:athletes.update')->name('federations.athletes.performances.store');
     Route::patch('/federations/{federation}/athletes/{athlete}/performances/{performance}', [AthletePerformanceController::class, 'update'])->scopeBindings()->middleware('can:athletes.update')->name('federations.athletes.performances.update');
     Route::get('/athletes', [AthleteController::class, 'index'])->middleware('can:athletes.view')->name('athletes.index');
+    Route::get('/competitions', [CompetitionController::class, 'index'])->middleware('can:competitions.view')->name('competitions.index');
+    Route::get('/competitions/create', [CompetitionController::class, 'create'])->middleware('can:competitions.create')->name('competitions.create');
+    Route::post('/competitions', [CompetitionController::class, 'store'])->middleware('can:competitions.create')->name('competitions.store');
+    Route::get('/competitions/{competition}', [CompetitionController::class, 'show'])->middleware('can:competitions.view')->name('competitions.show');
+    Route::get('/competitions/{competition}/edit', [CompetitionController::class, 'edit'])->middleware('can:competitions.update')->name('competitions.edit');
+    Route::patch('/competitions/{competition}', [CompetitionController::class, 'update'])->middleware('can:competitions.update')->name('competitions.update');
+    Route::get('/competitions/{competition}/documents/{document}', [SportsDocumentController::class, 'competition'])->middleware('can:competitions.update')->name('competitions.documents.show');
     Route::get('/federations/{federation}/documents/{document}', [SportsDocumentController::class, 'federation'])
         ->middleware('can:federations.update')
         ->name('federations.documents.show');

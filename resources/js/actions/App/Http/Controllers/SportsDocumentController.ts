@@ -6,6 +6,189 @@ import {
     type RouteQueryOptions,
 } from './../../../../wayfinder';
 /**
+ * @see \App\Http\Controllers\SportsDocumentController::competition
+ * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @route '/competitions/{competition}/documents/{document}'
+ */
+export const competition = (
+    args:
+        | {
+              competition: number | { id: number };
+              document: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              document: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: competition.url(args, options),
+    method: 'get',
+});
+
+competition.definition = {
+    methods: ['get', 'head'],
+    url: '/competitions/{competition}/documents/{document}',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\SportsDocumentController::competition
+ * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @route '/competitions/{competition}/documents/{document}'
+ */
+competition.url = (
+    args:
+        | {
+              competition: number | { id: number };
+              document: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              document: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+) => {
+    if (Array.isArray(args)) {
+        args = {
+            competition: args[0],
+            document: args[1],
+        };
+    }
+
+    args = applyUrlDefaults(args);
+
+    const parsedArgs = {
+        competition:
+            typeof args.competition === 'object'
+                ? args.competition.id
+                : args.competition,
+        document:
+            typeof args.document === 'object'
+                ? args.document.id
+                : args.document,
+    };
+
+    return (
+        competition.definition.url
+            .replace('{competition}', parsedArgs.competition.toString())
+            .replace('{document}', parsedArgs.document.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+    );
+};
+
+/**
+ * @see \App\Http\Controllers\SportsDocumentController::competition
+ * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @route '/competitions/{competition}/documents/{document}'
+ */
+competition.get = (
+    args:
+        | {
+              competition: number | { id: number };
+              document: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              document: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: competition.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\SportsDocumentController::competition
+ * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @route '/competitions/{competition}/documents/{document}'
+ */
+competition.head = (
+    args:
+        | {
+              competition: number | { id: number };
+              document: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              document: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'head'> => ({
+    url: competition.url(args, options),
+    method: 'head',
+});
+
+/**
+ * @see \App\Http\Controllers\SportsDocumentController::competition
+ * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @route '/competitions/{competition}/documents/{document}'
+ */
+const competitionForm = (
+    args:
+        | {
+              competition: number | { id: number };
+              document: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              document: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: competition.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\SportsDocumentController::competition
+ * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @route '/competitions/{competition}/documents/{document}'
+ */
+competitionForm.get = (
+    args:
+        | {
+              competition: number | { id: number };
+              document: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              document: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: competition.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\SportsDocumentController::competition
+ * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @route '/competitions/{competition}/documents/{document}'
+ */
+competitionForm.head = (
+    args:
+        | {
+              competition: number | { id: number };
+              document: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              document: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: competition.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+competition.form = competitionForm;
+
+/**
  * @see \App\Http\Controllers\SportsDocumentController::federation
  * @see app/Http/Controllers/SportsDocumentController.php:14
  * @route '/federations/{federation}/documents/{document}'
@@ -389,6 +572,6 @@ athleteForm.head = (
 
 athlete.form = athleteForm;
 
-const SportsDocumentController = { federation, athlete };
+const SportsDocumentController = { competition, federation, athlete };
 
 export default SportsDocumentController;

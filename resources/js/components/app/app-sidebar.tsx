@@ -24,6 +24,7 @@ import {
 import { dashboard } from '@/routes';
 import adminUsers from '@/routes/admin/users';
 import athletes from '@/routes/athletes';
+import competitions from '@/routes/competitions';
 import federations from '@/routes/federations';
 import profile from '@/routes/profile';
 import { PageProps } from '@/types';
@@ -39,10 +40,7 @@ import {
     Users,
 } from 'lucide-react';
 
-const pendingItems = [
-    { label: 'Competencias', icon: CalendarDays },
-    { label: 'Reportes', icon: BarChart3 },
-];
+const pendingItems = [{ label: 'Reportes', icon: BarChart3 }];
 
 export function AppSidebar() {
     const page = usePage<PageProps>();
@@ -150,6 +148,24 @@ export function AppSidebar() {
                                     </SidebarMenuItem>
                                 </Collapsible>
                             ) : null}
+                            {page.props.auth.permissions.viewCompetitions && (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        tooltip="Calendario y competencias"
+                                        isActive={page.url.startsWith(
+                                            competitions.index.url(),
+                                        )}
+                                    >
+                                        <Link href={competitions.index.url()}>
+                                            <CalendarDays />
+                                            <span>
+                                                Calendario y competencias
+                                            </span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )}
                             {page.props.auth.permissions.viewAthletes && (
                                 <SidebarMenuItem>
                                     <SidebarMenuButton

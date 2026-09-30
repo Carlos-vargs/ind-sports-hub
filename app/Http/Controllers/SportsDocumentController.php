@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Athlete;
+use App\Models\Competition;
 use App\Models\Federation;
 use App\Models\SportsDocument;
 use Illuminate\Support\Facades\Storage;
@@ -35,4 +36,10 @@ class SportsDocumentController extends Controller
         ]);
     }
 
+    public function competition(Competition $competition, SportsDocument $document): StreamedResponse
+    {
+        abort_unless($document->documentable_type === Competition::class && $document->documentable_id === $competition->id, 404);
+
+        return $this->download($document);
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Athlete;
+use App\Models\Competition;
 use App\Models\SportsDocument;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
@@ -65,6 +66,7 @@ class SportsDocuments
             'mime_type' => $doc->mime_type,
             'url' => match (true) {
                 $owner instanceof Athlete => route('federations.athletes.documents.show', [$owner->federation_id, $owner->id, $doc->id]),
+                $owner instanceof Competition => route('competitions.documents.show', [$owner->id, $doc->id]),
                 default => route('federations.documents.show', [$owner->id, $doc->id]),
             },
         ])->all();

@@ -41,8 +41,11 @@ trait ValidatesSportsRecords
             'status' => 'estado', 'age' => 'edad registrada', 'department' => 'departamento', 'identity_number' => 'cédula',
             'academy' => 'academia', 'has_passport' => 'disponibilidad de pasaporte', 'from_school_sport' => 'procedencia del deporte escolar',
             'is_olympic' => 'condición olímpica', 'report.year' => 'año del registro',
+            'title' => 'nombre de la competencia', 'scheduled_on' => 'fecha programada', 'federation_id' => 'federación',
+            'types' => 'tipos de competencia', 'planning_notes' => 'notas de planificación', 'change_reason' => 'motivo del cambio',
+            'results' => 'resultados', 'attendance' => 'público asistente', 'executed_amount' => 'monto ejecutado informado', 'referee_payment' => 'pago de árbitros informado',
         ];
-        foreach ([...SportsDocument::FEDERATION_TYPES, ...SportsDocument::ATHLETE_TYPES] as $type => $label) {
+        foreach ([...SportsDocument::FEDERATION_TYPES, ...SportsDocument::ATHLETE_TYPES, ...SportsDocument::COMPETITION_TYPES] as $type => $label) {
             $labels['documents.'.$type] = $label;
         }
         foreach ([
@@ -68,6 +71,9 @@ trait ValidatesSportsRecords
             'documents.*.mimes' => 'El archivo de :attribute debe ser PDF, JPG, PNG o WEBP.',
             'documents.*.extensions' => 'La extensión del archivo de :attribute debe ser PDF, JPG, PNG o WEBP.',
             'documents.*.max' => 'El archivo de :attribute debe pesar como máximo 10 MB.',
+            'documents.photograph.image' => 'Selecciona una fotografía JPG, PNG o WEBP.',
+            'documents.photograph.mimes' => 'Selecciona una fotografía JPG, PNG o WEBP.',
+            'documents.photograph.extensions' => 'Selecciona una fotografía JPG, PNG o WEBP.',
             'date_format' => 'Introduce una fecha válida en :attribute.',
             'exists' => 'La selección de :attribute no existe.',
             'required' => 'El campo :attribute es obligatorio.',

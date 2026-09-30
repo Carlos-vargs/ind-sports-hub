@@ -62,6 +62,11 @@ class Federation extends Model
         return $this->hasMany(FederationReport::class);
     }
 
+    public function competitions(): HasMany
+    {
+        return $this->hasMany(Competition::class);
+    }
+
     public function documents(): MorphMany
     {
         return $this->morphMany(SportsDocument::class, 'documentable');
