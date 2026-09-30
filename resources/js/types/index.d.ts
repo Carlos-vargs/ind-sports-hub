@@ -22,6 +22,7 @@ export type PageProps<
         user: User;
         permissions: {
             viewFederations: boolean;
+            viewAthletes: boolean;
             viewUsers: boolean;
             createUsers: boolean;
             updateUsers: boolean;

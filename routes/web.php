@@ -30,6 +30,7 @@ Route::get('/dashboard', function () {
 Route::middleware('auth')->group(function () {
     Route::post('/federations/{federation}/athletes/{athlete}/performances', [AthletePerformanceController::class, 'store'])->scopeBindings()->middleware('can:athletes.update')->name('federations.athletes.performances.store');
     Route::patch('/federations/{federation}/athletes/{athlete}/performances/{performance}', [AthletePerformanceController::class, 'update'])->scopeBindings()->middleware('can:athletes.update')->name('federations.athletes.performances.update');
+    Route::get('/athletes', [AthleteController::class, 'index'])->middleware('can:athletes.view')->name('athletes.index');
     Route::get('/federations/{federation}/documents/{document}', [SportsDocumentController::class, 'federation'])
         ->middleware('can:federations.update')
         ->name('federations.documents.show');
@@ -68,6 +69,10 @@ Route::middleware('auth')->group(function () {
         ->scopeBindings()
         ->middleware('can:athletes.update')
         ->name('federations.athletes.edit');
+    Route::get('/federations/{federation}/athletes/{athlete}', [AthleteController::class, 'show'])
+        ->scopeBindings()
+        ->middleware('can:athletes.view')
+        ->name('federations.athletes.show');
     Route::patch('/federations/{federation}/athletes/{athlete}', [AthleteController::class, 'update'])
         ->scopeBindings()
         ->middleware('can:athletes.update')

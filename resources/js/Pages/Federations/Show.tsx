@@ -119,6 +119,7 @@ export default function Show({
     canUpdateFederation,
     canCreateAthlete,
     canUpdateAthlete,
+    canViewAthlete,
 }: {
     federation: Federation;
     athletesPage: AthletesPage;
@@ -126,6 +127,7 @@ export default function Show({
     canUpdateFederation: boolean;
     canCreateAthlete: boolean;
     canUpdateAthlete: boolean;
+    canViewAthlete: boolean;
 }) {
     const [athletes, setAthletes] = useState(athletesPage.data);
     const [nextPageUrl, setNextPageUrl] = useState(athletesPage.next_page_url);
@@ -758,7 +760,22 @@ export default function Show({
                                         </AvatarFallback>
                                     </Avatar>
                                     <CardTitle className="mt-3 line-clamp-2 text-sm">
-                                        {athlete.name}
+                                        {canViewAthlete ? (
+                                            <Link
+                                                href={federations.athletes.show.url(
+                                                    {
+                                                        federation:
+                                                            federation.id,
+                                                        athlete: athlete.id,
+                                                    },
+                                                )}
+                                                className="hover:text-primary underline-offset-4 hover:underline"
+                                            >
+                                                {athlete.name}
+                                            </Link>
+                                        ) : (
+                                            athlete.name
+                                        )}
                                     </CardTitle>
                                     <CardDescription className="mt-0.5 truncate text-xs">
                                         {athlete.discipline}

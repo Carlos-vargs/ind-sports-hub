@@ -1,0 +1,209 @@
+import { SavedDocument } from '@/components/sports/document-upload';
+import { AnnualReport, RecordSection } from '@/components/sports/record-fields';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/app-layout';
+import athletesRoutes from '@/routes/athletes';
+import routes from '@/routes/federations';
+import { Head, Link } from '@inertiajs/react';
+
+type Athlete = {
+    id: number;
+    first_name: string;
+    last_name: string;
+    discipline: string;
+    category: string | null;
+    status: 'active' | 'inactive';
+    age: number | null;
+    department: string | null;
+    from_school_sport: boolean | null;
+    academy: string | null;
+    has_passport: boolean | null;
+};
+const knownBoolean = (value: boolean | null) =>
+    value === null ? 'Sin registrar' : value ? 'Sí' : 'No';
+
+export default function Show({
+    athlete,
+    federation,
+    history,
+    canUpdate,
+    canViewFederation,
+    identification,
+}: {
+    athlete: Athlete;
+    federation: { id: number; name: string; acronym: string };
+    history: (AnnualReport & { id: number })[];
+    canUpdate: boolean;
+    canViewFederation: boolean;
+    identification: {
+        identity_number: string | null;
+        documents: SavedDocument[];
+    } | null;
+}) {
+    const name = `${athlete.first_name} ${athlete.last_name}`;
+    return (
+        <AppLayout title={name}>
+            <Head title={name} />
+            <div className="mx-auto w-full max-w-7xl space-y-6">
+                <div className="flex flex-wrap justify-between gap-3">
+                    <Button variant="ghost" asChild>
+                        <Link href={athletesRoutes.index.url()}>
+                            Directorio de atletas
+                        </Link>
+                    </Button>
+                    {canViewFederation && (
+                        <Button variant="ghost" asChild>
+                            <Link href={routes.show.url(federation.id)}>
+                                Volver a {federation.acronym}
+                            </Link>
+                        </Button>
+                    )}
+                    {canUpdate && (
+                        <Button variant="outline" asChild>
+                            <Link
+                                href={routes.athletes.edit.url({
+                                    federation: federation.id,
+                                    athlete: athlete.id,
+                                })}
+                            >
+                                Editar atleta
+                            </Link>
+                        </Button>
+                    )}
+                </div>
+                <div>
+                    <h2 className="text-2xl font-semibold break-words">
+                        {name}
+                    </h2>
+                    <p className="text-muted-foreground mt-1">
+                        {federation.name}
+                    </p>
+                    <Badge variant="secondary" className="mt-3">
+                        {athlete.status === 'active' ? 'Activo' : 'Inactivo'}
+                    </Badge>
+                </div>
+                <div className="grid gap-6 lg:grid-cols-12">
+                    <div className="space-y-6 lg:col-span-8">
+                        <RecordSection title="Información deportiva">
+                            <dl className="grid gap-5 sm:grid-cols-2">
+                                {[
+                                    ['Disciplina', athlete.discipline],
+                                    ['Categoría', athlete.category],
+                                    ['Academia', athlete.academy],
+                                    [
+                                        'Departamento o región',
+                                        athlete.department,
+                                    ],
+                                    [
+                                        'Edad registrada',
+                                        athlete.age == null
+                                            ? null
+                                            : String(athlete.age),
+                                    ],
+                                    [
+                                        'Proviene del deporte escolar',
+                                        knownBoolean(athlete.from_school_sport),
+                                    ],
+                                    [
+                                        'Dispone de pasaporte',
+                                        knownBoolean(athlete.has_passport),
+                                    ],
+                                ].map(([label, value]) => (
+                                    <div key={label}>
+                                        <dt className="text-muted-foreground text-sm">
+                                            {label}
+                                        </dt>
+                                        <dd className="mt-1 break-words">
+                                            {value ?? 'Sin registrar'}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </RecordSection>
+                        <RecordSection
+                            title="Historial anual de rendimiento"
+                            description="Rankings y logros informados por año."
+                        >
+                            {history.length ? (
+                                history.map((record) => (
+                                    <article
+                                        key={record.id}
+                                        className="space-y-3 rounded-md border p-4"
+                                    >
+                                        <h3 className="font-semibold">
+                                            {record.year}
+                                        </h3>
+                                        <dl className="space-y-3">
+                                            {[
+                                                [
+                                                    'Ranking nacional',
+                                                    record.national_ranking,
+                                                ],
+                                                [
+                                                    'Ranking internacional',
+                                                    record.international_ranking,
+                                                ],
+                                                [
+                                                    'Logros deportivos',
+                                                    record.achievements,
+                                                ],
+                                            ].map(([label, value]) => (
+                                                <div key={label}>
+                                                    <dt className="text-muted-foreground text-sm">
+                                                        {label}
+                                                    </dt>
+                                                    <dd className="mt-1 break-words whitespace-pre-wrap">
+                                                        {value ??
+                                                            'Sin registrar'}
+                                                    </dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    </article>
+                                ))
+                            ) : (
+                                <p className="text-muted-foreground text-sm">
+                                    Todavía no hay registros anuales.
+                                </p>
+                            )}
+                        </RecordSection>
+                    </div>
+                    {identification && (
+                        <div className="lg:col-span-4">
+                            <RecordSection title="Identificación y documentos">
+                                <dl>
+                                    <dt className="text-muted-foreground text-sm">
+                                        Cédula
+                                    </dt>
+                                    <dd className="mt-1 break-words">
+                                        {identification.identity_number ??
+                                            'Sin registrar'}
+                                    </dd>
+                                </dl>
+                                {identification.documents.length ? (
+                                    identification.documents.map((doc) => (
+                                        <a
+                                            key={doc.id}
+                                            href={doc.url}
+                                            className="text-primary block break-words underline underline-offset-4"
+                                        >
+                                            {doc.type === 'identity'
+                                                ? 'Cédula'
+                                                : 'Aval federativo'}
+                                            : descargar {doc.name}
+                                        </a>
+                                    ))
+                                ) : (
+                                    <p className="text-muted-foreground text-sm">
+                                        No hay archivos registrados.
+                                    </p>
+                                )}
+                            </RecordSection>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </AppLayout>
+    );
+}

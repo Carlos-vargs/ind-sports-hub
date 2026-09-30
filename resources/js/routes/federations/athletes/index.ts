@@ -621,6 +621,187 @@ editForm.head = (
 edit.form = editForm;
 
 /**
+ * @see \App\Http\Controllers\AthleteController::show
+ * @see app/Http/Controllers/AthleteController.php:45
+ * @route '/federations/{federation}/athletes/{athlete}'
+ */
+export const show = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+});
+
+show.definition = {
+    methods: ['get', 'head'],
+    url: '/federations/{federation}/athletes/{athlete}',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\AthleteController::show
+ * @see app/Http/Controllers/AthleteController.php:45
+ * @route '/federations/{federation}/athletes/{athlete}'
+ */
+show.url = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+) => {
+    if (Array.isArray(args)) {
+        args = {
+            federation: args[0],
+            athlete: args[1],
+        };
+    }
+
+    args = applyUrlDefaults(args);
+
+    const parsedArgs = {
+        federation:
+            typeof args.federation === 'object'
+                ? args.federation.id
+                : args.federation,
+        athlete:
+            typeof args.athlete === 'object' ? args.athlete.id : args.athlete,
+    };
+
+    return (
+        show.definition.url
+            .replace('{federation}', parsedArgs.federation.toString())
+            .replace('{athlete}', parsedArgs.athlete.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+    );
+};
+
+/**
+ * @see \App\Http\Controllers\AthleteController::show
+ * @see app/Http/Controllers/AthleteController.php:45
+ * @route '/federations/{federation}/athletes/{athlete}'
+ */
+show.get = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\AthleteController::show
+ * @see app/Http/Controllers/AthleteController.php:45
+ * @route '/federations/{federation}/athletes/{athlete}'
+ */
+show.head = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'head'> => ({
+    url: show.url(args, options),
+    method: 'head',
+});
+
+/**
+ * @see \App\Http\Controllers\AthleteController::show
+ * @see app/Http/Controllers/AthleteController.php:45
+ * @route '/federations/{federation}/athletes/{athlete}'
+ */
+const showForm = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: show.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\AthleteController::show
+ * @see app/Http/Controllers/AthleteController.php:45
+ * @route '/federations/{federation}/athletes/{athlete}'
+ */
+showForm.get = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: show.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\AthleteController::show
+ * @see app/Http/Controllers/AthleteController.php:45
+ * @route '/federations/{federation}/athletes/{athlete}'
+ */
+showForm.head = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: show.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+show.form = showForm;
+
+/**
  * @see \App\Http\Controllers\AthleteController::update
  * @see app/Http/Controllers/AthleteController.php:91
  * @route '/federations/{federation}/athletes/{athlete}'
@@ -771,6 +952,7 @@ const athletes = {
     create: Object.assign(create, create),
     store: Object.assign(store, store),
     edit: Object.assign(edit, edit),
+    show: Object.assign(show, show),
     update: Object.assign(update, update),
 };
 

@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import adminUsers from '@/routes/admin/users';
+import athletes from '@/routes/athletes';
 import federations from '@/routes/federations';
 import profile from '@/routes/profile';
 import { PageProps } from '@/types';
@@ -39,7 +40,6 @@ import {
 } from 'lucide-react';
 
 const pendingItems = [
-    { label: 'Atletas', icon: Users },
     { label: 'Competencias', icon: CalendarDays },
     { label: 'Reportes', icon: BarChart3 },
 ];
@@ -150,6 +150,22 @@ export function AppSidebar() {
                                     </SidebarMenuItem>
                                 </Collapsible>
                             ) : null}
+                            {page.props.auth.permissions.viewAthletes && (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        tooltip="Atletas"
+                                        isActive={page.url.startsWith(
+                                            athletes.index.url(),
+                                        )}
+                                    >
+                                        <Link href={athletes.index.url()}>
+                                            <Users />
+                                            <span>Atletas</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )}
                             {pendingItems.map((item) => (
                                 <SidebarMenuItem key={item.label}>
                                     <SidebarMenuButton

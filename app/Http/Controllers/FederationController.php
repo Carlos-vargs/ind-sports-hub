@@ -138,6 +138,7 @@ class FederationController extends Controller
             'canUpdateFederation' => request()->user()->can('federations.update'),
             'canCreateAthlete' => request()->user()->can('athletes.create'),
             'canUpdateAthlete' => request()->user()->can('athletes.update'),
+            'canViewAthlete' => request()->user()->can('athletes.view'),
         ]);
     }
 
