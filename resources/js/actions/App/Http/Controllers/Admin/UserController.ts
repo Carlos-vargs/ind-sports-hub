@@ -7,7 +7,7 @@ import {
 } from './../../../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Admin\UserController::index
- * @see app/Http/Controllers/Admin/UserController.php:21
+ * @see app/Http/Controllers/Admin/UserController.php:22
  * @route '/admin/users'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -22,7 +22,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::index
- * @see app/Http/Controllers/Admin/UserController.php:21
+ * @see app/Http/Controllers/Admin/UserController.php:22
  * @route '/admin/users'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -31,7 +31,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::index
- * @see app/Http/Controllers/Admin/UserController.php:21
+ * @see app/Http/Controllers/Admin/UserController.php:22
  * @route '/admin/users'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -41,7 +41,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::index
- * @see app/Http/Controllers/Admin/UserController.php:21
+ * @see app/Http/Controllers/Admin/UserController.php:22
  * @route '/admin/users'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -51,7 +51,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::index
- * @see app/Http/Controllers/Admin/UserController.php:21
+ * @see app/Http/Controllers/Admin/UserController.php:22
  * @route '/admin/users'
  */
 const indexForm = (
@@ -63,7 +63,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::index
- * @see app/Http/Controllers/Admin/UserController.php:21
+ * @see app/Http/Controllers/Admin/UserController.php:22
  * @route '/admin/users'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::index
- * @see app/Http/Controllers/Admin/UserController.php:21
+ * @see app/Http/Controllers/Admin/UserController.php:22
  * @route '/admin/users'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -90,7 +90,7 @@ index.form = indexForm;
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::create
- * @see app/Http/Controllers/Admin/UserController.php:37
+ * @see app/Http/Controllers/Admin/UserController.php:38
  * @route '/admin/users/create'
  */
 export const create = (
@@ -107,7 +107,7 @@ create.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::create
- * @see app/Http/Controllers/Admin/UserController.php:37
+ * @see app/Http/Controllers/Admin/UserController.php:38
  * @route '/admin/users/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -116,7 +116,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::create
- * @see app/Http/Controllers/Admin/UserController.php:37
+ * @see app/Http/Controllers/Admin/UserController.php:38
  * @route '/admin/users/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -126,7 +126,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::create
- * @see app/Http/Controllers/Admin/UserController.php:37
+ * @see app/Http/Controllers/Admin/UserController.php:38
  * @route '/admin/users/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -136,7 +136,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::create
- * @see app/Http/Controllers/Admin/UserController.php:37
+ * @see app/Http/Controllers/Admin/UserController.php:38
  * @route '/admin/users/create'
  */
 const createForm = (
@@ -148,7 +148,7 @@ const createForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::create
- * @see app/Http/Controllers/Admin/UserController.php:37
+ * @see app/Http/Controllers/Admin/UserController.php:38
  * @route '/admin/users/create'
  */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -158,7 +158,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::create
- * @see app/Http/Controllers/Admin/UserController.php:37
+ * @see app/Http/Controllers/Admin/UserController.php:38
  * @route '/admin/users/create'
  */
 createForm.head = (
@@ -177,7 +177,7 @@ create.form = createForm;
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::store
- * @see app/Http/Controllers/Admin/UserController.php:42
+ * @see app/Http/Controllers/Admin/UserController.php:43
  * @route '/admin/users'
  */
 export const store = (
@@ -194,7 +194,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::store
- * @see app/Http/Controllers/Admin/UserController.php:42
+ * @see app/Http/Controllers/Admin/UserController.php:43
  * @route '/admin/users'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -203,7 +203,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::store
- * @see app/Http/Controllers/Admin/UserController.php:42
+ * @see app/Http/Controllers/Admin/UserController.php:43
  * @route '/admin/users'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -213,7 +213,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::store
- * @see app/Http/Controllers/Admin/UserController.php:42
+ * @see app/Http/Controllers/Admin/UserController.php:43
  * @route '/admin/users'
  */
 const storeForm = (
@@ -225,7 +225,7 @@ const storeForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::store
- * @see app/Http/Controllers/Admin/UserController.php:42
+ * @see app/Http/Controllers/Admin/UserController.php:43
  * @route '/admin/users'
  */
 storeForm.post = (
@@ -239,7 +239,7 @@ store.form = storeForm;
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::edit
- * @see app/Http/Controllers/Admin/UserController.php:61
+ * @see app/Http/Controllers/Admin/UserController.php:62
  * @route '/admin/users/{user}/edit'
  */
 export const edit = (
@@ -261,7 +261,7 @@ edit.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::edit
- * @see app/Http/Controllers/Admin/UserController.php:61
+ * @see app/Http/Controllers/Admin/UserController.php:62
  * @route '/admin/users/{user}/edit'
  */
 edit.url = (
@@ -301,7 +301,7 @@ edit.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::edit
- * @see app/Http/Controllers/Admin/UserController.php:61
+ * @see app/Http/Controllers/Admin/UserController.php:62
  * @route '/admin/users/{user}/edit'
  */
 edit.get = (
@@ -318,7 +318,7 @@ edit.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::edit
- * @see app/Http/Controllers/Admin/UserController.php:61
+ * @see app/Http/Controllers/Admin/UserController.php:62
  * @route '/admin/users/{user}/edit'
  */
 edit.head = (
@@ -335,7 +335,7 @@ edit.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::edit
- * @see app/Http/Controllers/Admin/UserController.php:61
+ * @see app/Http/Controllers/Admin/UserController.php:62
  * @route '/admin/users/{user}/edit'
  */
 const editForm = (
@@ -352,7 +352,7 @@ const editForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::edit
- * @see app/Http/Controllers/Admin/UserController.php:61
+ * @see app/Http/Controllers/Admin/UserController.php:62
  * @route '/admin/users/{user}/edit'
  */
 editForm.get = (
@@ -369,7 +369,7 @@ editForm.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::edit
- * @see app/Http/Controllers/Admin/UserController.php:61
+ * @see app/Http/Controllers/Admin/UserController.php:62
  * @route '/admin/users/{user}/edit'
  */
 editForm.head = (
@@ -393,7 +393,7 @@ edit.form = editForm;
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::update
- * @see app/Http/Controllers/Admin/UserController.php:77
+ * @see app/Http/Controllers/Admin/UserController.php:78
  * @route '/admin/users/{user}'
  */
 export const update = (
@@ -415,7 +415,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::update
- * @see app/Http/Controllers/Admin/UserController.php:77
+ * @see app/Http/Controllers/Admin/UserController.php:78
  * @route '/admin/users/{user}'
  */
 update.url = (
@@ -455,7 +455,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::update
- * @see app/Http/Controllers/Admin/UserController.php:77
+ * @see app/Http/Controllers/Admin/UserController.php:78
  * @route '/admin/users/{user}'
  */
 update.put = (
@@ -472,7 +472,7 @@ update.put = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::update
- * @see app/Http/Controllers/Admin/UserController.php:77
+ * @see app/Http/Controllers/Admin/UserController.php:78
  * @route '/admin/users/{user}'
  */
 const updateForm = (
@@ -494,7 +494,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\UserController::update
- * @see app/Http/Controllers/Admin/UserController.php:77
+ * @see app/Http/Controllers/Admin/UserController.php:78
  * @route '/admin/users/{user}'
  */
 updateForm.put = (

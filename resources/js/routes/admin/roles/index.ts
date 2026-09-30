@@ -7,7 +7,7 @@ import {
 } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Admin\RoleController::index
- * @see app/Http/Controllers/Admin/RoleController.php:15
+ * @see app/Http/Controllers/Admin/RoleController.php:16
  * @route '/admin/roles'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -22,7 +22,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::index
- * @see app/Http/Controllers/Admin/RoleController.php:15
+ * @see app/Http/Controllers/Admin/RoleController.php:16
  * @route '/admin/roles'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -31,7 +31,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::index
- * @see app/Http/Controllers/Admin/RoleController.php:15
+ * @see app/Http/Controllers/Admin/RoleController.php:16
  * @route '/admin/roles'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -41,7 +41,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::index
- * @see app/Http/Controllers/Admin/RoleController.php:15
+ * @see app/Http/Controllers/Admin/RoleController.php:16
  * @route '/admin/roles'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -51,7 +51,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::index
- * @see app/Http/Controllers/Admin/RoleController.php:15
+ * @see app/Http/Controllers/Admin/RoleController.php:16
  * @route '/admin/roles'
  */
 const indexForm = (
@@ -63,7 +63,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::index
- * @see app/Http/Controllers/Admin/RoleController.php:15
+ * @see app/Http/Controllers/Admin/RoleController.php:16
  * @route '/admin/roles'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::index
- * @see app/Http/Controllers/Admin/RoleController.php:15
+ * @see app/Http/Controllers/Admin/RoleController.php:16
  * @route '/admin/roles'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -90,7 +90,7 @@ index.form = indexForm;
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::create
- * @see app/Http/Controllers/Admin/RoleController.php:25
+ * @see app/Http/Controllers/Admin/RoleController.php:26
  * @route '/admin/roles/create'
  */
 export const create = (
@@ -107,7 +107,7 @@ create.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::create
- * @see app/Http/Controllers/Admin/RoleController.php:25
+ * @see app/Http/Controllers/Admin/RoleController.php:26
  * @route '/admin/roles/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -116,7 +116,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::create
- * @see app/Http/Controllers/Admin/RoleController.php:25
+ * @see app/Http/Controllers/Admin/RoleController.php:26
  * @route '/admin/roles/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -126,7 +126,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::create
- * @see app/Http/Controllers/Admin/RoleController.php:25
+ * @see app/Http/Controllers/Admin/RoleController.php:26
  * @route '/admin/roles/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -136,7 +136,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::create
- * @see app/Http/Controllers/Admin/RoleController.php:25
+ * @see app/Http/Controllers/Admin/RoleController.php:26
  * @route '/admin/roles/create'
  */
 const createForm = (
@@ -148,7 +148,7 @@ const createForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::create
- * @see app/Http/Controllers/Admin/RoleController.php:25
+ * @see app/Http/Controllers/Admin/RoleController.php:26
  * @route '/admin/roles/create'
  */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -158,7 +158,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::create
- * @see app/Http/Controllers/Admin/RoleController.php:25
+ * @see app/Http/Controllers/Admin/RoleController.php:26
  * @route '/admin/roles/create'
  */
 createForm.head = (
@@ -177,7 +177,7 @@ create.form = createForm;
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::store
- * @see app/Http/Controllers/Admin/RoleController.php:32
+ * @see app/Http/Controllers/Admin/RoleController.php:35
  * @route '/admin/roles'
  */
 export const store = (
@@ -194,7 +194,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::store
- * @see app/Http/Controllers/Admin/RoleController.php:32
+ * @see app/Http/Controllers/Admin/RoleController.php:35
  * @route '/admin/roles'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -203,7 +203,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::store
- * @see app/Http/Controllers/Admin/RoleController.php:32
+ * @see app/Http/Controllers/Admin/RoleController.php:35
  * @route '/admin/roles'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -213,7 +213,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::store
- * @see app/Http/Controllers/Admin/RoleController.php:32
+ * @see app/Http/Controllers/Admin/RoleController.php:35
  * @route '/admin/roles'
  */
 const storeForm = (
@@ -225,7 +225,7 @@ const storeForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::store
- * @see app/Http/Controllers/Admin/RoleController.php:32
+ * @see app/Http/Controllers/Admin/RoleController.php:35
  * @route '/admin/roles'
  */
 storeForm.post = (
@@ -239,7 +239,7 @@ store.form = storeForm;
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::edit
- * @see app/Http/Controllers/Admin/RoleController.php:42
+ * @see app/Http/Controllers/Admin/RoleController.php:45
  * @route '/admin/roles/{role}/edit'
  */
 export const edit = (
@@ -261,7 +261,7 @@ edit.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::edit
- * @see app/Http/Controllers/Admin/RoleController.php:42
+ * @see app/Http/Controllers/Admin/RoleController.php:45
  * @route '/admin/roles/{role}/edit'
  */
 edit.url = (
@@ -301,7 +301,7 @@ edit.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::edit
- * @see app/Http/Controllers/Admin/RoleController.php:42
+ * @see app/Http/Controllers/Admin/RoleController.php:45
  * @route '/admin/roles/{role}/edit'
  */
 edit.get = (
@@ -318,7 +318,7 @@ edit.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::edit
- * @see app/Http/Controllers/Admin/RoleController.php:42
+ * @see app/Http/Controllers/Admin/RoleController.php:45
  * @route '/admin/roles/{role}/edit'
  */
 edit.head = (
@@ -335,7 +335,7 @@ edit.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::edit
- * @see app/Http/Controllers/Admin/RoleController.php:42
+ * @see app/Http/Controllers/Admin/RoleController.php:45
  * @route '/admin/roles/{role}/edit'
  */
 const editForm = (
@@ -352,7 +352,7 @@ const editForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::edit
- * @see app/Http/Controllers/Admin/RoleController.php:42
+ * @see app/Http/Controllers/Admin/RoleController.php:45
  * @route '/admin/roles/{role}/edit'
  */
 editForm.get = (
@@ -369,7 +369,7 @@ editForm.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::edit
- * @see app/Http/Controllers/Admin/RoleController.php:42
+ * @see app/Http/Controllers/Admin/RoleController.php:45
  * @route '/admin/roles/{role}/edit'
  */
 editForm.head = (
@@ -393,7 +393,7 @@ edit.form = editForm;
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::update
- * @see app/Http/Controllers/Admin/RoleController.php:54
+ * @see app/Http/Controllers/Admin/RoleController.php:59
  * @route '/admin/roles/{role}'
  */
 export const update = (
@@ -415,7 +415,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::update
- * @see app/Http/Controllers/Admin/RoleController.php:54
+ * @see app/Http/Controllers/Admin/RoleController.php:59
  * @route '/admin/roles/{role}'
  */
 update.url = (
@@ -455,7 +455,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::update
- * @see app/Http/Controllers/Admin/RoleController.php:54
+ * @see app/Http/Controllers/Admin/RoleController.php:59
  * @route '/admin/roles/{role}'
  */
 update.put = (
@@ -472,7 +472,7 @@ update.put = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::update
- * @see app/Http/Controllers/Admin/RoleController.php:54
+ * @see app/Http/Controllers/Admin/RoleController.php:59
  * @route '/admin/roles/{role}'
  */
 const updateForm = (
@@ -494,7 +494,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\RoleController::update
- * @see app/Http/Controllers/Admin/RoleController.php:54
+ * @see app/Http/Controllers/Admin/RoleController.php:59
  * @route '/admin/roles/{role}'
  */
 updateForm.put = (

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoleRequest;
+use App\Support\PermissionCatalog;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,7 +26,9 @@ class RoleController extends Controller
     public function create(): Response
     {
         return Inertia::render('Admin/Roles/Create', [
-            'permissions' => Permission::query()->orderBy('name')->get(['id', 'name']),
+            'permissions' => PermissionCatalog::options(
+                Permission::query()->get(['id', 'name']),
+            ),
         ]);
     }
 
@@ -47,7 +50,9 @@ class RoleController extends Controller
                 'permission_ids' => $role->permissions()->pluck('permissions.id')->values(),
                 'is_system' => $role->name === 'Administrador',
             ],
-            'permissions' => Permission::query()->orderBy('name')->get(['id', 'name']),
+            'permissions' => PermissionCatalog::options(
+                Permission::query()->get(['id', 'name']),
+            ),
         ]);
     }
 

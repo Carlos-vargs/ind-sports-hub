@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\PermissionCatalog;
 use Database\Seeders\RolePermissionSeeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -9,8 +10,26 @@ test('the seeder establishes administrador as the only initial role', function (
     $this->seed(RolePermissionSeeder::class);
 
     expect(Role::query()->pluck('name')->all())->toBe(['Administrador'])
+        ->and(Permission::query()->pluck('name')->all())
+        ->toEqualCanonicalizing(PermissionCatalog::names())
         ->and(Role::findByName('Administrador')->hasPermissionTo('roles.manage'))->toBeTrue()
         ->and(Role::findByName('Administrador')->hasPermissionTo('users.update'))->toBeTrue();
+});
+
+test('role forms receive the permission catalog metadata', function () {
+    $administrator = User::factory()->create();
+    $administrator->givePermissionTo(Permission::findOrCreate('roles.manage'));
+    $this->seed(RolePermissionSeeder::class);
+
+    $this->actingAs($administrator)
+        ->get('/admin/roles/create')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Admin/Roles/Create')
+            ->has('permissions', count(PermissionCatalog::names()))
+            ->where('permissions.0.name', 'roles.manage')
+            ->where('permissions.0.label', 'Administrar roles')
+            ->where('permissions.0.group_label', 'Roles y permisos'));
 });
 
 test('an administrator can create a role with permissions', function () {

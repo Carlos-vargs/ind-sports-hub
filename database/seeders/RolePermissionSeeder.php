@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Support\PermissionCatalog;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -10,19 +11,8 @@ class RolePermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminPermissions = collect([
-            'roles.manage',
-            'users.view',
-            'users.create',
-            'users.update',
-            'federations.view',
-            'federations.create',
-            'federations.assign',
-            'federations.update',
-            'athletes.view',
-            'athletes.create',
-            'athletes.update',
-        ])->map(fn (string $permission) => Permission::findOrCreate($permission));
+        $adminPermissions = collect(PermissionCatalog::names())
+            ->map(fn (string $permission) => Permission::findOrCreate($permission));
 
         $administrator = Role::findOrCreate('Administrador');
         $administrator->syncPermissions($adminPermissions);

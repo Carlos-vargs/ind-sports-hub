@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UserStoreRequest;
 use App\Http\Requests\Admin\UserUpdateRequest;
 use App\Models\Federation;
 use App\Models\User;
+use App\Support\PermissionCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -100,7 +101,9 @@ class UserController extends Controller
         return [
             'departments' => NicaraguaDepartment::options(),
             'roles' => Role::query()->orderBy('name')->get(['id', 'name']),
-            'permissions' => Permission::query()->orderBy('name')->get(['id', 'name']),
+            'permissions' => PermissionCatalog::options(
+                Permission::query()->get(['id', 'name']),
+            ),
             'federations' => Federation::query()->orderBy('name')->get(['id', 'name', 'acronym']),
         ];
     }
