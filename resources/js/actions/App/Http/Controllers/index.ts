@@ -3,11 +3,16 @@ import AthleteController from './AthleteController';
 import AthletePerformanceController from './AthletePerformanceController';
 import Auth from './Auth';
 import CompetitionController from './CompetitionController';
+import DashboardController from './DashboardController';
 import FederationController from './FederationController';
 import ProfileController from './ProfileController';
 import SportsDocumentController from './SportsDocumentController';
 
 const Controllers = {
+    DashboardController: Object.assign(
+        DashboardController,
+        DashboardController,
+    ),
     AthletePerformanceController: Object.assign(
         AthletePerformanceController,
         AthletePerformanceController,

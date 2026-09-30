@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Athlete;
+use App\Models\Federation;
+use App\Models\FederationActivity;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -47,11 +50,30 @@ test('users can logout', function () {
 
 test('authenticated users receive the persisted dashboard summary', function () {
     $users = User::factory()->count(2)->create();
+    $federation = Federation::factory()->create();
+    Athlete::factory()->count(3)->for($federation)->create([
+        'discipline' => 'Atletismo',
+    ]);
+    Athlete::factory()->inactive()->for($federation)->create();
+    FederationActivity::query()->create([
+        'federation_id' => $federation->id,
+        'title' => 'Concentración nacional',
+        'occurred_at' => now(),
+    ]);
 
     $this->actingAs($users->first())
         ->get('/dashboard')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Dashboard')
-            ->where('userCount', 2));
+            ->where('summary.users', 2)
+            ->where('summary.federations', 1)
+            ->where('summary.activeAthletes', 3)
+            ->where('summary.monthlyActivities', 1)
+            ->has('disciplineDistribution', 1)
+            ->where('disciplineDistribution.0.name', 'Atletismo')
+            ->where('disciplineDistribution.0.value', 3)
+            ->has('recentAthletes', 4)
+            ->has('recentActivities', 1)
+            ->where('demo.upcomingEvents', 24));
 });

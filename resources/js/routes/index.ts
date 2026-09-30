@@ -5,7 +5,8 @@ import {
     type RouteQueryOptions,
 } from './../wayfinder';
 /**
- * @see routes/web.php:22
+ * @see \App\Http\Controllers\DashboardController::__invoke
+ * @see app/Http/Controllers/DashboardController.php:15
  * @route '/dashboard'
  */
 export const dashboard = (
@@ -21,7 +22,8 @@ dashboard.definition = {
 } satisfies RouteDefinition<['get', 'head']>;
 
 /**
- * @see routes/web.php:22
+ * @see \App\Http\Controllers\DashboardController::__invoke
+ * @see app/Http/Controllers/DashboardController.php:15
  * @route '/dashboard'
  */
 dashboard.url = (options?: RouteQueryOptions) => {
@@ -29,7 +31,8 @@ dashboard.url = (options?: RouteQueryOptions) => {
 };
 
 /**
- * @see routes/web.php:22
+ * @see \App\Http\Controllers\DashboardController::__invoke
+ * @see app/Http/Controllers/DashboardController.php:15
  * @route '/dashboard'
  */
 dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -38,7 +41,8 @@ dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 
 /**
- * @see routes/web.php:22
+ * @see \App\Http\Controllers\DashboardController::__invoke
+ * @see app/Http/Controllers/DashboardController.php:15
  * @route '/dashboard'
  */
 dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -47,7 +51,8 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 });
 
 /**
- * @see routes/web.php:22
+ * @see \App\Http\Controllers\DashboardController::__invoke
+ * @see app/Http/Controllers/DashboardController.php:15
  * @route '/dashboard'
  */
 const dashboardForm = (
@@ -58,7 +63,8 @@ const dashboardForm = (
 });
 
 /**
- * @see routes/web.php:22
+ * @see \App\Http\Controllers\DashboardController::__invoke
+ * @see app/Http/Controllers/DashboardController.php:15
  * @route '/dashboard'
  */
 dashboardForm.get = (
@@ -69,7 +75,8 @@ dashboardForm.get = (
 });
 
 /**
- * @see routes/web.php:22
+ * @see \App\Http\Controllers\DashboardController::__invoke
+ * @see app/Http/Controllers/DashboardController.php:15
  * @route '/dashboard'
  */
 dashboardForm.head = (
