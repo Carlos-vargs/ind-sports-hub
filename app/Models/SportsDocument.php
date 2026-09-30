@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+
+#[Fillable(['type', 'original_name', 'path', 'mime_type', 'size', 'uploaded_by'])]
+class SportsDocument extends Model
+{
+    public const FEDERATION_TYPES = [
+        'legal_personality' => 'Personería jurídica',
+        'legal_revalidation' => 'Convalidación de personería jurídica',
+        'sports_registration' => 'Registro como entidad deportiva',
+        'accounting_records' => 'Registros contables',
+        'administrative_records' => 'Documentación administrativa',
+    ];
+
+    public const ATHLETE_TYPES = [
+        'identity' => 'Cédula de identidad',
+        'federation_endorsement' => 'Aval de la federación',
+    ];
+
+    public function documentable(): MorphTo
+    {
+        return $this->morphTo();
+    }
+}

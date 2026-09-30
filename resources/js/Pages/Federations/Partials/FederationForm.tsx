@@ -1,156 +1,280 @@
-import InputError from '@/Components/InputError';
-import { Button } from '@/components/ui/button';
+import DocumentUpload, {
+    type SavedDocument,
+} from '@/components/sports/document-upload';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+    RecordField,
+    RecordHistory,
+    RecordSection,
+    UnknownBoolean,
+    type AnnualReport,
+} from '@/components/sports/record-fields';
+import { Button } from '@/components/ui/button';
 import federationRoutes from '@/routes/federations';
 import { Link, useForm } from '@inertiajs/react';
 import { LoaderCircle, Save } from 'lucide-react';
 import { type FormEventHandler } from 'react';
-
-export type FederationFormValues = {
+const countFields = [
+    ['national_teams_count', 'Selecciones nacionales'],
+    ['reported_athletes_count', 'Atletas reportados'],
+    ['national_events_count', 'Eventos nacionales'],
+    ['international_events_count', 'Eventos internacionales'],
+    ['registered_associations_count', 'Asociaciones deportivas registradas'],
+    ['annual_trainings_count', 'Capacitaciones realizadas'],
+    [
+        'high_performance_athletes_count',
+        'Atletas de alto rendimiento con logros',
+    ],
+] as const;
+const textFields = [
+    ['categories', 'Categorías'],
+    ['medals', 'Medallas'],
+    ['achievements', 'Logros deportivos'],
+    ['budget', 'Presupuesto informado'],
+    ['national_ranking', 'Ranking nacional'],
+    ['international_ranking', 'Ranking internacional'],
+] as const;
+const reportKeys = [
+    'year',
+    ...countFields.map(([key]) => key),
+    ...textFields.map(([key]) => key),
+];
+type Report = AnnualReport & Record<string, string | number | null>;
+export type EditableFederation = {
+    id: number;
     name: string;
     acronym: string;
     headquarters: string;
     description: string;
+    is_olympic: boolean | null;
+    documents: SavedDocument[];
+    report: Report | null;
+    history: Report[];
 };
-
-export type EditableFederation = FederationFormValues & {
-    id: number;
-};
+function reportValues(report?: Report | null): Record<string, string> {
+    return Object.fromEntries(
+        reportKeys.map((key) => [key, String(report?.[key] ?? '')]),
+    );
+}
 
 export default function FederationForm({
     federation,
+    documentTypes,
 }: {
     federation?: EditableFederation;
+    documentTypes: Record<string, string>;
 }) {
-    const isEditing = Boolean(federation);
-    const { data, setData, post, patch, errors, processing } =
-        useForm<FederationFormValues>({
-            name: federation?.name ?? '',
-            acronym: federation?.acronym ?? '',
-            headquarters: federation?.headquarters ?? '',
-            description: federation?.description ?? '',
-        });
-
+    const form = useForm({
+        name: federation?.name ?? '',
+        acronym: federation?.acronym ?? '',
+        headquarters: federation?.headquarters ?? '',
+        description: federation?.description ?? '',
+        is_olympic: federation?.is_olympic ?? (null as boolean | null),
+        report: reportValues(federation?.report),
+        documents: Object.fromEntries(
+            Object.keys(documentTypes).map((key) => [key, null]),
+        ) as Record<string, File | null>,
+    });
+    const { data, setData, errors, processing, progress } = form;
+    const fieldError = (key: string) => (errors as Record<string, string>)[key];
+    const setReport = (key: string, value: string) =>
+        setData('report', { ...data.report, [key]: value });
     const submit: FormEventHandler<HTMLFormElement> = (event) => {
         event.preventDefault();
-
-        if (federation) {
-            patch(federationRoutes.update.url(federation.id));
-
-            return;
-        }
-
-        post(federationRoutes.store.url());
+        form.transform((values) => ({
+            ...values,
+            ...(federation ? { _method: 'patch' } : {}),
+        }));
+        form.post(
+            federation
+                ? federationRoutes.update.url(federation.id)
+                : federationRoutes.store.url(),
+            { forceFormData: true },
+        );
     };
-
     const cancelUrl = federation
         ? federationRoutes.show.url(federation.id)
         : federationRoutes.index.url();
-
     return (
-        <Card className="rounded-lg shadow-none">
-            <CardHeader className="border-b">
-                <CardTitle>Información básica</CardTitle>
-                <CardDescription>
-                    Estos datos identificarán a la federación dentro del
-                    sistema.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <form onSubmit={submit} className="space-y-6">
-                    <div className="grid gap-5 md:grid-cols-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="name">Nombre oficial</Label>
-                            <Input
-                                id="name"
+        <form onSubmit={submit} className="space-y-6">
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                <div className="space-y-6 lg:col-span-8">
+                    <RecordSection
+                        title="Información general"
+                        description="Identificación y sede de la federación."
+                    >
+                        <div className="grid gap-5 md:grid-cols-2">
+                            <RecordField
+                                label="Nombre oficial"
                                 value={data.name}
-                                onChange={(event) =>
-                                    setData('name', event.target.value)
-                                }
-                                placeholder="Federación Nicaragüense de..."
-                                autoFocus
+                                onChange={(value) => setData('name', value)}
+                                error={errors.name}
                                 required
-                                aria-invalid={Boolean(errors.name)}
+                                disabled={processing}
                             />
-                            <InputError message={errors.name} />
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="acronym">Siglas</Label>
-                            <Input
-                                id="acronym"
+                            <RecordField
+                                label="Siglas"
                                 value={data.acronym}
-                                onChange={(event) =>
-                                    setData(
-                                        'acronym',
-                                        event.target.value.toUpperCase(),
-                                    )
+                                onChange={(value) =>
+                                    setData('acronym', value.toUpperCase())
                                 }
-                                placeholder="FNDE"
+                                error={errors.acronym}
+                                required
                                 maxLength={20}
-                                required
-                                aria-invalid={Boolean(errors.acronym)}
+                                disabled={processing}
                             />
-                            <InputError message={errors.acronym} />
                         </div>
-
-                        <div className="space-y-2 md:col-span-2">
-                            <Label htmlFor="headquarters">Sede</Label>
-                            <Input
-                                id="headquarters"
-                                value={data.headquarters}
-                                onChange={(event) =>
-                                    setData('headquarters', event.target.value)
-                                }
-                                placeholder="Managua"
-                                required
-                                aria-invalid={Boolean(errors.headquarters)}
-                            />
-                            <InputError message={errors.headquarters} />
+                        <RecordField
+                            label="Sede"
+                            value={data.headquarters}
+                            onChange={(value) => setData('headquarters', value)}
+                            error={errors.headquarters}
+                            required
+                            disabled={processing}
+                        />
+                        <RecordField
+                            label="Descripción"
+                            value={data.description}
+                            onChange={(value) => setData('description', value)}
+                            error={errors.description}
+                            type="textarea"
+                            required
+                            maxLength={2000}
+                            disabled={processing}
+                        />
+                    </RecordSection>
+                    <RecordSection
+                        title="Informe deportivo anual"
+                        description="Registra únicamente información conocida. Un campo vacío significa que no hay dato registrado."
+                    >
+                        <RecordField
+                            label="Año del informe"
+                            value={data.report.year}
+                            type="number"
+                            onChange={(value) => setReport('year', value)}
+                            error={fieldError('report.year')}
+                            disabled={processing}
+                        />
+                        <div className="grid gap-5 md:grid-cols-2">
+                            {countFields.map(([key, label]) => (
+                                <RecordField
+                                    key={key}
+                                    label={label}
+                                    type="number"
+                                    value={data.report[key]}
+                                    onChange={(value) => setReport(key, value)}
+                                    error={fieldError(`report.${key}`)}
+                                    disabled={processing}
+                                />
+                            ))}
                         </div>
-
-                        <div className="space-y-2 md:col-span-2">
-                            <Label htmlFor="description">Descripción</Label>
-                            <Textarea
-                                id="description"
-                                value={data.description}
-                                onChange={(event) =>
-                                    setData('description', event.target.value)
-                                }
-                                placeholder="Describe el propósito y alcance de la federación."
-                                rows={5}
-                                maxLength={2000}
-                                required
-                                aria-invalid={Boolean(errors.description)}
-                            />
-                            <InputError message={errors.description} />
+                        <div className="grid gap-5 md:grid-cols-2">
+                            {textFields.map(([key, label]) => (
+                                <RecordField
+                                    key={key}
+                                    label={label}
+                                    value={data.report[key]}
+                                    type={
+                                        [
+                                            'medals',
+                                            'achievements',
+                                            'categories',
+                                        ].includes(key)
+                                            ? 'textarea'
+                                            : 'text'
+                                    }
+                                    maxLength={
+                                        [
+                                            'national_ranking',
+                                            'international_ranking',
+                                        ].includes(key)
+                                            ? 255
+                                            : 5000
+                                    }
+                                    onChange={(value) => setReport(key, value)}
+                                    error={fieldError(`report.${key}`)}
+                                    disabled={processing}
+                                />
+                            ))}
                         </div>
-                    </div>
-
-                    <div className="flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end">
-                        <Button variant="outline" asChild>
-                            <Link href={cancelUrl}>Cancelar</Link>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={processing}
+                            onClick={() => setData('report', reportValues())}
+                        >
+                            Nuevo informe anual
                         </Button>
-                        <Button type="submit" disabled={processing}>
-                            {processing ? (
-                                <LoaderCircle className="animate-spin" />
-                            ) : (
-                                <Save />
-                            )}
-                            {isEditing ? 'Guardar cambios' : 'Crear federación'}
-                        </Button>
+                    </RecordSection>
+                    <div className="space-y-6">
+                        {Object.entries(documentTypes).map(([type, title]) => (
+                            <DocumentUpload
+                                key={type}
+                                title={title}
+                                file={data.documents[type]}
+                                saved={federation?.documents.find(
+                                    (doc) => doc.type === type,
+                                )}
+                                error={fieldError(`documents.${type}`)}
+                                disabled={processing}
+                                onChange={(file) =>
+                                    setData('documents', {
+                                        ...data.documents,
+                                        [type]: file,
+                                    })
+                                }
+                            />
+                        ))}
                     </div>
-                </form>
-            </CardContent>
-        </Card>
+                    {fieldError('documents') && (
+                        <p className="text-destructive text-sm">
+                            {fieldError('documents')}
+                        </p>
+                    )}
+                </div>
+                <aside className="space-y-6 lg:col-span-4">
+                    <RecordSection title="Clasificación deportiva">
+                        <UnknownBoolean
+                            label="¿Es olímpica?"
+                            value={data.is_olympic}
+                            onChange={(value) => setData('is_olympic', value)}
+                            error={errors.is_olympic}
+                            disabled={processing}
+                        />
+                    </RecordSection>
+                    <RecordHistory
+                        history={federation?.history ?? []}
+                        disabled={processing}
+                        onSelect={(year) =>
+                            setData(
+                                'report',
+                                reportValues(
+                                    federation?.history.find(
+                                        (entry) => entry.year === year,
+                                    ),
+                                ),
+                            )
+                        }
+                    />
+                </aside>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+                <Button type="submit" disabled={processing}>
+                    {processing ? (
+                        <LoaderCircle className="animate-spin" />
+                    ) : (
+                        <Save />
+                    )}
+                    {federation ? 'Guardar cambios' : 'Crear federación'}
+                </Button>
+                <Button variant="outline" asChild>
+                    <Link href={cancelUrl}>Cancelar</Link>
+                </Button>
+                {progress && (
+                    <p role="status" className="text-muted-foreground text-sm">
+                        Subiendo archivos: {progress.percentage}%
+                    </p>
+                )}
+            </div>
+        </form>
     );
 }

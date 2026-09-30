@@ -322,12 +322,22 @@ export default function Show({
             <Head title={federation.name} />
 
             <div className="mx-auto w-full max-w-7xl space-y-6">
-                <Button variant="ghost" size="sm" asChild>
-                    <Link href={federations.index.url()}>
-                        <ArrowLeft />
-                        Federaciones
-                    </Link>
-                </Button>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Button variant="ghost" size="sm" asChild>
+                        <Link href={federations.index.url()}>
+                            <ArrowLeft />
+                            Federaciones
+                        </Link>
+                    </Button>
+                    {canUpdateFederation && (
+                        <Button variant="outline" asChild>
+                            <Link href={federations.edit.url(federation.id)}>
+                                <Pencil />
+                                Editar federación
+                            </Link>
+                        </Button>
+                    )}
+                </div>
 
                 <Card className="gap-0 overflow-hidden rounded-lg py-0">
                     <div className="bg-brand-charcoal relative h-44 overflow-hidden sm:h-60">

@@ -1,0 +1,191 @@
+import InputError from '@/Components/InputError';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { type ChangeEvent, type ReactNode, useId } from 'react';
+
+export function RecordSection({
+    title,
+    description,
+    children,
+}: {
+    title: string;
+    description?: string;
+    children: ReactNode;
+}) {
+    return (
+        <Card className="rounded-lg shadow-none">
+            <CardHeader className="border-b">
+                <CardTitle>{title}</CardTitle>
+                {description && (
+                    <CardDescription>{description}</CardDescription>
+                )}
+            </CardHeader>
+            <CardContent className="space-y-5">{children}</CardContent>
+        </Card>
+    );
+}
+
+export function RecordField({
+    label,
+    value,
+    onChange,
+    error,
+    type = 'text',
+    required = false,
+    disabled = false,
+    maxLength = 255,
+}: {
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    error?: string;
+    type?: 'text' | 'number' | 'textarea' | 'date';
+    required?: boolean;
+    disabled?: boolean;
+    maxLength?: number;
+}) {
+    const id = useId();
+    const props = {
+        id,
+        value,
+        required,
+        disabled,
+        'aria-invalid': Boolean(error),
+        'aria-describedby': error ? `${id}-error` : undefined,
+        onChange: (
+            event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+        ) => onChange(event.target.value),
+    };
+    return (
+        <div className="space-y-2">
+            <Label htmlFor={id}>{label}</Label>
+            {type === 'textarea' ? (
+                <Textarea {...props} rows={4} maxLength={maxLength} />
+            ) : (
+                <Input
+                    {...props}
+                    type={type}
+                    min={type === 'number' ? 0 : undefined}
+                    step={type === 'number' ? 1 : undefined}
+                    maxLength={type === 'text' ? maxLength : undefined}
+                />
+            )}
+            <div id={`${id}-error`}>
+                <InputError message={error} />
+            </div>
+        </div>
+    );
+}
+
+export function UnknownBoolean({
+    label,
+    value,
+    onChange,
+    error,
+    disabled,
+}: {
+    label: string;
+    value: boolean | null;
+    onChange: (value: boolean | null) => void;
+    error?: string;
+    disabled: boolean;
+}) {
+    const id = useId();
+    return (
+        <div className="space-y-2">
+            <Label htmlFor={id}>{label}</Label>
+            <Select
+                value={value === null ? 'unknown' : value ? 'yes' : 'no'}
+                onValueChange={(value) =>
+                    onChange(value === 'unknown' ? null : value === 'yes')
+                }
+                disabled={disabled}
+            >
+                <SelectTrigger
+                    id={id}
+                    className="w-full"
+                    aria-invalid={Boolean(error)}
+                >
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="unknown">Sin registrar</SelectItem>
+                    <SelectItem value="yes">Sí</SelectItem>
+                    <SelectItem value="no">No</SelectItem>
+                </SelectContent>
+            </Select>
+            <InputError message={error} />
+        </div>
+    );
+}
+
+export type AnnualReport = {
+    year: number;
+    national_ranking: string | null;
+    international_ranking: string | null;
+    achievements: string | null;
+};
+export function RecordHistory({
+    history,
+    onSelect,
+    disabled,
+}: {
+    history: AnnualReport[];
+    onSelect: (year: number) => void;
+    disabled: boolean;
+}) {
+    return (
+        <RecordSection
+            title="Historial anual"
+            description="Selecciona un año para consultar o editar su registro."
+        >
+            {history.length ? (
+                <ul className="space-y-3">
+                    {history.map((record) => (
+                        <li key={record.year} className="rounded-md border p-3">
+                            <button
+                                type="button"
+                                className="text-primary font-medium underline underline-offset-4 disabled:opacity-50"
+                                onClick={() => onSelect(record.year)}
+                                disabled={disabled}
+                            >
+                                {record.year}
+                            </button>
+                            <p className="text-muted-foreground mt-1 text-sm">
+                                Nacional:{' '}
+                                {record.national_ranking ?? 'Sin registrar'} ·
+                                Internacional:{' '}
+                                {record.international_ranking ??
+                                    'Sin registrar'}
+                            </p>
+                            {record.achievements && (
+                                <p className="mt-2 text-sm whitespace-pre-wrap">
+                                    {record.achievements}
+                                </p>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="text-muted-foreground text-sm">
+                    Todavía no hay registros anuales.
+                </p>
+            )}
+        </RecordSection>
+    );
+}

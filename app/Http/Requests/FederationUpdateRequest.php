@@ -16,22 +16,10 @@ class FederationUpdateRequest extends FederationStoreRequest
         /** @var Federation $federation */
         $federation = $this->route('federation');
 
-        return [
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique(Federation::class, 'name')->ignore($federation),
-            ],
-            'acronym' => [
-                'required',
-                'string',
-                'max:20',
-                'regex:/^[A-Z0-9.-]+$/',
-                Rule::unique(Federation::class, 'acronym')->ignore($federation),
-            ],
-            'headquarters' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string', 'max:2000'],
-        ];
+        $rules = parent::rules();
+        $rules['name'] = ['required', 'string', 'max:255', Rule::unique(Federation::class, 'name')->ignore($federation)];
+        $rules['acronym'] = ['required', 'string', 'max:20', 'regex:/^[A-Z0-9.-]+$/', Rule::unique(Federation::class, 'acronym')->ignore($federation)];
+
+        return $rules;
     }
 }

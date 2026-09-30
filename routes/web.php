@@ -3,8 +3,10 @@
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AthleteController;
+use App\Http\Controllers\AthletePerformanceController;
 use App\Http\Controllers\FederationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SportsDocumentController;
 use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +28,15 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::post('/federations/{federation}/athletes/{athlete}/performances', [AthletePerformanceController::class, 'store'])->scopeBindings()->middleware('can:athletes.update')->name('federations.athletes.performances.store');
+    Route::patch('/federations/{federation}/athletes/{athlete}/performances/{performance}', [AthletePerformanceController::class, 'update'])->scopeBindings()->middleware('can:athletes.update')->name('federations.athletes.performances.update');
+    Route::get('/federations/{federation}/documents/{document}', [SportsDocumentController::class, 'federation'])
+        ->middleware('can:federations.update')
+        ->name('federations.documents.show');
+    Route::get('/federations/{federation}/athletes/{athlete}/documents/{document}', [SportsDocumentController::class, 'athlete'])
+        ->scopeBindings()
+        ->middleware('can:athletes.update')
+        ->name('federations.athletes.documents.show');
     Route::get('/federations', [FederationController::class, 'index'])
         ->middleware('can:federations.view')
         ->name('federations.index');

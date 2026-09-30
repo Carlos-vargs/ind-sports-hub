@@ -5,9 +5,11 @@ import {
     type RouteFormDefinition,
     type RouteQueryOptions,
 } from './../../../wayfinder';
+import documents from './documents';
+import performances from './performances';
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:121
+ * @see app/Http/Controllers/FederationController.php:146
  * @route '/federations/{federation}/athletes'
  */
 export const index = (
@@ -29,7 +31,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:121
+ * @see app/Http/Controllers/FederationController.php:146
  * @route '/federations/{federation}/athletes'
  */
 index.url = (
@@ -72,7 +74,7 @@ index.url = (
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:121
+ * @see app/Http/Controllers/FederationController.php:146
  * @route '/federations/{federation}/athletes'
  */
 index.get = (
@@ -89,7 +91,7 @@ index.get = (
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:121
+ * @see app/Http/Controllers/FederationController.php:146
  * @route '/federations/{federation}/athletes'
  */
 index.head = (
@@ -106,7 +108,7 @@ index.head = (
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:121
+ * @see app/Http/Controllers/FederationController.php:146
  * @route '/federations/{federation}/athletes'
  */
 const indexForm = (
@@ -123,7 +125,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:121
+ * @see app/Http/Controllers/FederationController.php:146
  * @route '/federations/{federation}/athletes'
  */
 indexForm.get = (
@@ -140,7 +142,7 @@ indexForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:121
+ * @see app/Http/Controllers/FederationController.php:146
  * @route '/federations/{federation}/athletes'
  */
 indexForm.head = (
@@ -164,7 +166,7 @@ index.form = indexForm;
 
 /**
  * @see \App\Http\Controllers\AthleteController::create
- * @see app/Http/Controllers/AthleteController.php:14
+ * @see app/Http/Controllers/AthleteController.php:65
  * @route '/federations/{federation}/athletes/create'
  */
 export const create = (
@@ -186,7 +188,7 @@ create.definition = {
 
 /**
  * @see \App\Http\Controllers\AthleteController::create
- * @see app/Http/Controllers/AthleteController.php:14
+ * @see app/Http/Controllers/AthleteController.php:65
  * @route '/federations/{federation}/athletes/create'
  */
 create.url = (
@@ -229,7 +231,7 @@ create.url = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::create
- * @see app/Http/Controllers/AthleteController.php:14
+ * @see app/Http/Controllers/AthleteController.php:65
  * @route '/federations/{federation}/athletes/create'
  */
 create.get = (
@@ -246,7 +248,7 @@ create.get = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::create
- * @see app/Http/Controllers/AthleteController.php:14
+ * @see app/Http/Controllers/AthleteController.php:65
  * @route '/federations/{federation}/athletes/create'
  */
 create.head = (
@@ -263,7 +265,7 @@ create.head = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::create
- * @see app/Http/Controllers/AthleteController.php:14
+ * @see app/Http/Controllers/AthleteController.php:65
  * @route '/federations/{federation}/athletes/create'
  */
 const createForm = (
@@ -280,7 +282,7 @@ const createForm = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::create
- * @see app/Http/Controllers/AthleteController.php:14
+ * @see app/Http/Controllers/AthleteController.php:65
  * @route '/federations/{federation}/athletes/create'
  */
 createForm.get = (
@@ -297,7 +299,7 @@ createForm.get = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::create
- * @see app/Http/Controllers/AthleteController.php:14
+ * @see app/Http/Controllers/AthleteController.php:65
  * @route '/federations/{federation}/athletes/create'
  */
 createForm.head = (
@@ -321,7 +323,7 @@ create.form = createForm;
 
 /**
  * @see \App\Http\Controllers\AthleteController::store
- * @see app/Http/Controllers/AthleteController.php:21
+ * @see app/Http/Controllers/AthleteController.php:74
  * @route '/federations/{federation}/athletes'
  */
 export const store = (
@@ -343,7 +345,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\AthleteController::store
- * @see app/Http/Controllers/AthleteController.php:21
+ * @see app/Http/Controllers/AthleteController.php:74
  * @route '/federations/{federation}/athletes'
  */
 store.url = (
@@ -386,7 +388,7 @@ store.url = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::store
- * @see app/Http/Controllers/AthleteController.php:21
+ * @see app/Http/Controllers/AthleteController.php:74
  * @route '/federations/{federation}/athletes'
  */
 store.post = (
@@ -403,7 +405,7 @@ store.post = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::store
- * @see app/Http/Controllers/AthleteController.php:21
+ * @see app/Http/Controllers/AthleteController.php:74
  * @route '/federations/{federation}/athletes'
  */
 const storeForm = (
@@ -420,7 +422,7 @@ const storeForm = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::store
- * @see app/Http/Controllers/AthleteController.php:21
+ * @see app/Http/Controllers/AthleteController.php:74
  * @route '/federations/{federation}/athletes'
  */
 storeForm.post = (
@@ -439,7 +441,7 @@ store.form = storeForm;
 
 /**
  * @see \App\Http\Controllers\AthleteController::edit
- * @see app/Http/Controllers/AthleteController.php:44
+ * @see app/Http/Controllers/AthleteController.php:109
  * @route '/federations/{federation}/athletes/{athlete}/edit'
  */
 export const edit = (
@@ -465,7 +467,7 @@ edit.definition = {
 
 /**
  * @see \App\Http\Controllers\AthleteController::edit
- * @see app/Http/Controllers/AthleteController.php:44
+ * @see app/Http/Controllers/AthleteController.php:109
  * @route '/federations/{federation}/athletes/{athlete}/edit'
  */
 edit.url = (
@@ -508,7 +510,7 @@ edit.url = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::edit
- * @see app/Http/Controllers/AthleteController.php:44
+ * @see app/Http/Controllers/AthleteController.php:109
  * @route '/federations/{federation}/athletes/{athlete}/edit'
  */
 edit.get = (
@@ -529,7 +531,7 @@ edit.get = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::edit
- * @see app/Http/Controllers/AthleteController.php:44
+ * @see app/Http/Controllers/AthleteController.php:109
  * @route '/federations/{federation}/athletes/{athlete}/edit'
  */
 edit.head = (
@@ -550,7 +552,7 @@ edit.head = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::edit
- * @see app/Http/Controllers/AthleteController.php:44
+ * @see app/Http/Controllers/AthleteController.php:109
  * @route '/federations/{federation}/athletes/{athlete}/edit'
  */
 const editForm = (
@@ -571,7 +573,7 @@ const editForm = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::edit
- * @see app/Http/Controllers/AthleteController.php:44
+ * @see app/Http/Controllers/AthleteController.php:109
  * @route '/federations/{federation}/athletes/{athlete}/edit'
  */
 editForm.get = (
@@ -592,7 +594,7 @@ editForm.get = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::edit
- * @see app/Http/Controllers/AthleteController.php:44
+ * @see app/Http/Controllers/AthleteController.php:109
  * @route '/federations/{federation}/athletes/{athlete}/edit'
  */
 editForm.head = (
@@ -620,7 +622,7 @@ edit.form = editForm;
 
 /**
  * @see \App\Http\Controllers\AthleteController::update
- * @see app/Http/Controllers/AthleteController.php:32
+ * @see app/Http/Controllers/AthleteController.php:91
  * @route '/federations/{federation}/athletes/{athlete}'
  */
 export const update = (
@@ -646,7 +648,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\AthleteController::update
- * @see app/Http/Controllers/AthleteController.php:32
+ * @see app/Http/Controllers/AthleteController.php:91
  * @route '/federations/{federation}/athletes/{athlete}'
  */
 update.url = (
@@ -689,7 +691,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::update
- * @see app/Http/Controllers/AthleteController.php:32
+ * @see app/Http/Controllers/AthleteController.php:91
  * @route '/federations/{federation}/athletes/{athlete}'
  */
 update.patch = (
@@ -710,7 +712,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::update
- * @see app/Http/Controllers/AthleteController.php:32
+ * @see app/Http/Controllers/AthleteController.php:91
  * @route '/federations/{federation}/athletes/{athlete}'
  */
 const updateForm = (
@@ -736,7 +738,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::update
- * @see app/Http/Controllers/AthleteController.php:32
+ * @see app/Http/Controllers/AthleteController.php:91
  * @route '/federations/{federation}/athletes/{athlete}'
  */
 updateForm.patch = (
@@ -763,6 +765,8 @@ updateForm.patch = (
 update.form = updateForm;
 
 const athletes = {
+    performances: Object.assign(performances, performances),
+    documents: Object.assign(documents, documents),
     index: Object.assign(index, index),
     create: Object.assign(create, create),
     store: Object.assign(store, store),

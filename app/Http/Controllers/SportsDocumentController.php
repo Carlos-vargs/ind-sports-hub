@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Athlete;
+use App\Models\Federation;
+use App\Models\SportsDocument;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class SportsDocumentController extends Controller
+{
+    public function federation(Federation $federation, SportsDocument $document): StreamedResponse
+    {
+        abort_unless($document->documentable_type === Federation::class && $document->documentable_id === $federation->id, 404);
+
+        return $this->download($document);
+    }
+
+    public function athlete(Federation $federation, Athlete $athlete, SportsDocument $document): StreamedResponse
+    {
+        abort_unless($athlete->federation_id === $federation->id && $document->documentable_type === Athlete::class && $document->documentable_id === $athlete->id, 404);
+
+        return $this->download($document);
+    }
+
+    private function download(SportsDocument $document): StreamedResponse
+    {
+        abort_unless(Storage::disk('local')->exists($document->path), 404);
+
+        return Storage::disk('local')->download($document->path, $document->original_name, [
+            'Content-Type' => $document->mime_type,
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+}

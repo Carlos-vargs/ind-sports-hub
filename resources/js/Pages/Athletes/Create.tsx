@@ -7,11 +7,19 @@ import AthleteForm from './Partials/AthleteForm';
 
 type Federation = { id: number; name: string; acronym: string };
 
-export default function Create({ federation }: { federation: Federation }) {
+export default function Create({
+    federation,
+    departments,
+    documentTypes,
+}: {
+    federation: Federation;
+    departments: { value: string; label: string }[];
+    documentTypes: Record<string, string>;
+}) {
     return (
         <AppLayout title="Nuevo atleta">
             <Head title={`Nuevo atleta · ${federation.acronym}`} />
-            <div className="mx-auto w-full max-w-5xl space-y-6">
+            <div className="mx-auto w-full max-w-7xl space-y-6">
                 <Button variant="ghost" size="sm" asChild>
                     <Link href={federationRoutes.show.url(federation.id)}>
                         <ArrowLeft />
@@ -24,7 +32,11 @@ export default function Create({ federation }: { federation: Federation }) {
                     </p>
                     <h2 className="text-2xl font-semibold">Nuevo atleta</h2>
                 </div>
-                <AthleteForm federationId={federation.id} />
+                <AthleteForm
+                    departments={departments}
+                    documentTypes={documentTypes}
+                    federationId={federation.id}
+                />
             </div>
         </AppLayout>
     );

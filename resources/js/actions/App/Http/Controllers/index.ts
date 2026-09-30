@@ -1,15 +1,25 @@
 import Admin from './Admin';
 import AthleteController from './AthleteController';
+import AthletePerformanceController from './AthletePerformanceController';
 import Auth from './Auth';
 import FederationController from './FederationController';
 import ProfileController from './ProfileController';
+import SportsDocumentController from './SportsDocumentController';
 
 const Controllers = {
+    AthletePerformanceController: Object.assign(
+        AthletePerformanceController,
+        AthletePerformanceController,
+    ),
+    AthleteController: Object.assign(AthleteController, AthleteController),
+    SportsDocumentController: Object.assign(
+        SportsDocumentController,
+        SportsDocumentController,
+    ),
     FederationController: Object.assign(
         FederationController,
         FederationController,
     ),
-    AthleteController: Object.assign(AthleteController, AthleteController),
     ProfileController: Object.assign(ProfileController, ProfileController),
     Admin: Object.assign(Admin, Admin),
     Auth: Object.assign(Auth, Auth),

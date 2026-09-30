@@ -2,12 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\NicaraguaDepartment;
+use App\Http\Requests\Concerns\ValidatesSportsRecords;
+use App\Models\SportsDocument;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class AthleteRequest extends FormRequest
 {
+    use ValidatesSportsRecords;
+
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -26,6 +31,14 @@ class AthleteRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'age' => ['nullable', 'integer', 'between:0,130'],
+            'department' => ['nullable', Rule::enum(NicaraguaDepartment::class)],
+            'identity_number' => ['nullable', 'string', 'max:100'],
+            'from_school_sport' => ['nullable', 'boolean'],
+            'academy' => ['nullable', 'string', 'max:255'],
+            'has_passport' => ['nullable', 'boolean'],
+            ...$this->documentRules(SportsDocument::ATHLETE_TYPES),
+            ...$this->reportRules([], ['national_ranking', 'international_ranking', 'achievements']),
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'discipline' => ['required', 'string', 'max:100'],

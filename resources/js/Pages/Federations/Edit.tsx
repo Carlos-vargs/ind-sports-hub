@@ -9,14 +9,16 @@ import FederationForm, {
 
 export default function Edit({
     federation,
+    documentTypes,
 }: {
     federation: EditableFederation;
+    documentTypes: Record<string, string>;
 }) {
     return (
         <AppLayout title={`Editar ${federation.acronym}`}>
             <Head title={`Editar ${federation.name}`} />
 
-            <div className="mx-auto w-full max-w-5xl space-y-6">
+            <div className="mx-auto w-full max-w-7xl space-y-6">
                 <Button variant="ghost" size="sm" asChild>
                     <Link href={federationRoutes.show.url(federation.id)}>
                         <ArrowLeft />
@@ -36,7 +38,10 @@ export default function Edit({
                     </p>
                 </div>
 
-                <FederationForm federation={federation} />
+                <FederationForm
+                    federation={federation}
+                    documentTypes={documentTypes}
+                />
             </div>
         </AppLayout>
     );

@@ -5,12 +5,16 @@ import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import FederationForm from './Partials/FederationForm';
 
-export default function Create() {
+export default function Create({
+    documentTypes,
+}: {
+    documentTypes: Record<string, string>;
+}) {
     return (
         <AppLayout title="Nueva federación">
             <Head title="Nueva federación" />
 
-            <div className="mx-auto w-full max-w-5xl space-y-6">
+            <div className="mx-auto w-full max-w-7xl space-y-6">
                 <Button variant="ghost" size="sm" asChild>
                     <Link href={federationRoutes.index.url()}>
                         <ArrowLeft />
@@ -28,7 +32,7 @@ export default function Create() {
                     </p>
                 </div>
 
-                <FederationForm />
+                <FederationForm documentTypes={documentTypes} />
             </div>
         </AppLayout>
     );

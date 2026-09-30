@@ -7,9 +7,12 @@ use App\Http\Requests\FederationProfileUpdateRequest;
 use App\Http\Requests\FederationStoreRequest;
 use App\Http\Requests\FederationUpdateRequest;
 use App\Models\Federation;
+use App\Models\SportsDocument;
+use App\Services\SportsDocuments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -37,12 +40,18 @@ class FederationController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Federations/Create');
+        return Inertia::render('Federations/Create', ['documentTypes' => SportsDocument::FEDERATION_TYPES]);
     }
 
     public function store(FederationStoreRequest $request): RedirectResponse
     {
-        $federation = Federation::query()->create($request->validated());
+        $data = $request->validated();
+        $federation = app(SportsDocuments::class)->save(function () use ($data, $request) {
+            $federation = Federation::query()->create(Arr::except($data, ['documents', 'report']));
+            $this->saveReport($federation, $data['report'] ?? [], $request->user()->id);
+
+            return $federation;
+        }, $request->file('documents', []), $request->user()->id);
 
         return redirect()
             ->route('federations.show', $federation)
@@ -51,6 +60,8 @@ class FederationController extends Controller
 
     public function edit(Federation $federation): Response
     {
+        $federation->load(['documents', 'reports' => fn ($query) => $query->orderByDesc('year')]);
+
         return Inertia::render('Federations/Edit', [
             'federation' => $federation->only([
                 'id',
@@ -58,7 +69,13 @@ class FederationController extends Controller
                 'acronym',
                 'headquarters',
                 'description',
-            ]),
+                'is_olympic',
+            ]) + [
+                'documents' => app(SportsDocuments::class)->payload($federation),
+                'report' => $federation->reports->first(),
+                'history' => $federation->reports,
+            ],
+            'documentTypes' => SportsDocument::FEDERATION_TYPES,
         ]);
     }
 
@@ -66,7 +83,13 @@ class FederationController extends Controller
         FederationUpdateRequest $request,
         Federation $federation,
     ): RedirectResponse {
-        $federation->update($request->validated());
+        $data = $request->validated();
+        app(SportsDocuments::class)->save(function () use ($data, $request, $federation) {
+            $federation->update(Arr::except($data, ['documents', 'report']));
+            $this->saveReport($federation, $data['report'] ?? [], $request->user()->id);
+
+            return $federation;
+        }, $request->file('documents', []), $request->user()->id);
 
         return redirect()
             ->route('federations.show', $federation)
@@ -255,6 +278,13 @@ class FederationController extends Controller
                 : null,
             'total' => $athletes->total(),
         ];
+    }
+
+    private function saveReport(Federation $federation, array $report, int $userId): void
+    {
+        if (filled($report['year'] ?? null)) {
+            $federation->reports()->updateOrCreate(['year' => $report['year']], [...$report, 'recorded_by' => $userId]);
+        }
     }
 
     private function mediaUrl(?string $path): ?string

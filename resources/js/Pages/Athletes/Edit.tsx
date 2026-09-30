@@ -9,17 +9,21 @@ type Federation = { id: number; name: string; acronym: string };
 
 export default function Edit({
     federation,
+    departments,
+    documentTypes,
     athlete,
 }: {
     federation: Federation;
     athlete: EditableAthlete;
+    departments: { value: string; label: string }[];
+    documentTypes: Record<string, string>;
 }) {
     const athleteName = `${athlete.first_name} ${athlete.last_name}`;
 
     return (
         <AppLayout title={`Editar ${athleteName}`}>
             <Head title={`Editar ${athleteName}`} />
-            <div className="mx-auto w-full max-w-5xl space-y-6">
+            <div className="mx-auto w-full max-w-7xl space-y-6">
                 <Button variant="ghost" size="sm" asChild>
                     <Link href={federationRoutes.show.url(federation.id)}>
                         <ArrowLeft />
@@ -35,7 +39,12 @@ export default function Edit({
                         {athleteName}
                     </p>
                 </div>
-                <AthleteForm federationId={federation.id} athlete={athlete} />
+                <AthleteForm
+                    departments={departments}
+                    documentTypes={documentTypes}
+                    federationId={federation.id}
+                    athlete={athlete}
+                />
             </div>
         </AppLayout>
     );

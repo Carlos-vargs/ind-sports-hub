@@ -1,13 +1,13 @@
 import InputError from '@/Components/InputError';
-import { Button } from '@/components/ui/button';
+import DocumentUpload, {
+    type SavedDocument,
+} from '@/components/sports/document-upload';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+    RecordField,
+    RecordSection,
+    UnknownBoolean,
+} from '@/components/sports/record-fields';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -20,7 +20,11 @@ import federationRoutes from '@/routes/federations';
 import { Link, useForm } from '@inertiajs/react';
 import { LoaderCircle, Save } from 'lucide-react';
 import { type FormEventHandler } from 'react';
+import AthleteAchievements, {
+    type AthleteAchievement,
+} from './AthleteAchievements';
 
+export type DepartmentOption = { value: string; label: string };
 export type EditableAthlete = {
     id: number;
     first_name: string;
@@ -28,162 +32,279 @@ export type EditableAthlete = {
     discipline: string;
     category: string | null;
     status: 'active' | 'inactive';
+    age: number | null;
+    department: string | null;
+    identity_number: string | null;
+    from_school_sport: boolean | null;
+    academy: string | null;
+    has_passport: boolean | null;
+    documents: SavedDocument[];
+    history: AthleteAchievement[];
 };
-
-type AthleteFormValues = {
-    first_name: string;
-    last_name: string;
-    discipline: string;
-    category: string;
-    status: 'active' | 'inactive';
-};
-
 export default function AthleteForm({
     federationId,
     athlete,
+    departments,
+    documentTypes,
 }: {
     federationId: number;
     athlete?: EditableAthlete;
+    departments: DepartmentOption[];
+    documentTypes: Record<string, string>;
 }) {
-    const { data, setData, post, patch, errors, processing } =
-        useForm<AthleteFormValues>({
-            first_name: athlete?.first_name ?? '',
-            last_name: athlete?.last_name ?? '',
-            discipline: athlete?.discipline ?? '',
-            category: athlete?.category ?? '',
-            status: athlete?.status ?? 'active',
-        });
-
+    const form = useForm({
+        first_name: athlete?.first_name ?? '',
+        last_name: athlete?.last_name ?? '',
+        discipline: athlete?.discipline ?? '',
+        category: athlete?.category ?? '',
+        status: athlete?.status ?? ('active' as 'active' | 'inactive'),
+        age: String(athlete?.age ?? ''),
+        department: athlete?.department ?? '',
+        identity_number: athlete?.identity_number ?? '',
+        academy: athlete?.academy ?? '',
+        has_passport: athlete?.has_passport ?? (null as boolean | null),
+        from_school_sport:
+            athlete?.from_school_sport ?? (null as boolean | null),
+        documents: Object.fromEntries(
+            Object.keys(documentTypes).map((key) => [key, null]),
+        ) as Record<string, File | null>,
+    });
+    const { data, setData, errors, processing, progress } = form;
+    const fieldError = (key: string) => (errors as Record<string, string>)[key];
     const submit: FormEventHandler<HTMLFormElement> = (event) => {
         event.preventDefault();
-
-        if (athlete) {
-            patch(
-                federationRoutes.athletes.update.url({
-                    federation: federationId,
-                    athlete: athlete.id,
-                }),
-            );
-
-            return;
-        }
-
-        post(federationRoutes.athletes.store.url(federationId));
+        form.transform((values) => ({
+            ...values,
+            ...(athlete ? { _method: 'patch' } : {}),
+        }));
+        form.post(
+            athlete
+                ? federationRoutes.athletes.update.url({
+                      federation: federationId,
+                      athlete: athlete.id,
+                  })
+                : federationRoutes.athletes.store.url(federationId),
+            { forceFormData: true },
+        );
     };
-
     return (
-        <Card className="rounded-lg shadow-none">
-            <CardHeader className="border-b">
-                <CardTitle>Información deportiva</CardTitle>
-                <CardDescription>
-                    Registra la identificación, disciplina y estado del atleta.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <form className="space-y-6" onSubmit={submit}>
-                    <div className="grid gap-5 md:grid-cols-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="first-name">Nombres</Label>
-                            <Input
-                                id="first-name"
-                                value={data.first_name}
-                                onChange={(event) =>
-                                    setData('first_name', event.target.value)
-                                }
-                                autoFocus
-                                required
-                                aria-invalid={Boolean(errors.first_name)}
+        <div className="space-y-6">
+            {athlete && (
+                <AthleteAchievements
+                    federationId={federationId}
+                    athleteId={athlete.id}
+                    history={athlete.history}
+                />
+            )}
+            <form className="space-y-6" onSubmit={submit}>
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                    <div className="space-y-6 lg:col-span-8">
+                        <RecordSection title="Identificación del atleta">
+                            <div className="grid gap-5 md:grid-cols-2">
+                                <RecordField
+                                    label="Nombres"
+                                    value={data.first_name}
+                                    onChange={(v) => setData('first_name', v)}
+                                    error={errors.first_name}
+                                    maxLength={100}
+                                    required
+                                    disabled={processing}
+                                />
+                                <RecordField
+                                    label="Apellidos"
+                                    value={data.last_name}
+                                    onChange={(v) => setData('last_name', v)}
+                                    error={errors.last_name}
+                                    maxLength={100}
+                                    required
+                                    disabled={processing}
+                                />
+                                <RecordField
+                                    label="Edad registrada"
+                                    value={data.age}
+                                    type="number"
+                                    onChange={(v) => setData('age', v)}
+                                    error={errors.age}
+                                    disabled={processing}
+                                />
+                                <RecordField
+                                    label="Cédula"
+                                    value={data.identity_number}
+                                    onChange={(v) =>
+                                        setData('identity_number', v)
+                                    }
+                                    error={errors.identity_number}
+                                    maxLength={100}
+                                    disabled={processing}
+                                />
+                                <div className="space-y-2">
+                                    <Label htmlFor="athlete-department">
+                                        Departamento o región
+                                    </Label>
+                                    <Select
+                                        value={data.department || 'unknown'}
+                                        disabled={processing}
+                                        onValueChange={(v) =>
+                                            setData(
+                                                'department',
+                                                v === 'unknown' ? '' : v,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            id="athlete-department"
+                                            className="w-full"
+                                            aria-invalid={Boolean(
+                                                errors.department,
+                                            )}
+                                        >
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="unknown">
+                                                Sin registrar
+                                            </SelectItem>
+                                            {departments.map((d) => (
+                                                <SelectItem
+                                                    key={d.value}
+                                                    value={d.value}
+                                                >
+                                                    {d.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <InputError message={errors.department} />
+                                </div>
+                                <UnknownBoolean
+                                    label="¿Dispone de pasaporte?"
+                                    value={data.has_passport}
+                                    onChange={(v) => setData('has_passport', v)}
+                                    error={errors.has_passport}
+                                    disabled={processing}
+                                />
+                            </div>
+                        </RecordSection>
+                        <RecordSection title="Información deportiva">
+                            <div className="grid gap-5 md:grid-cols-2">
+                                <RecordField
+                                    label="Disciplina"
+                                    value={data.discipline}
+                                    onChange={(v) => setData('discipline', v)}
+                                    error={errors.discipline}
+                                    maxLength={100}
+                                    required
+                                    disabled={processing}
+                                />
+                                <RecordField
+                                    label="Categoría"
+                                    value={data.category}
+                                    onChange={(v) => setData('category', v)}
+                                    error={errors.category}
+                                    maxLength={100}
+                                    disabled={processing}
+                                />
+                            </div>
+                            <RecordField
+                                label="Academia"
+                                value={data.academy}
+                                onChange={(v) => setData('academy', v)}
+                                error={errors.academy}
+                                disabled={processing}
                             />
-                            <InputError message={errors.first_name} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="last-name">Apellidos</Label>
-                            <Input
-                                id="last-name"
-                                value={data.last_name}
-                                onChange={(event) =>
-                                    setData('last_name', event.target.value)
+                            <UnknownBoolean
+                                label="¿Proviene del deporte escolar?"
+                                value={data.from_school_sport}
+                                onChange={(v) =>
+                                    setData('from_school_sport', v)
                                 }
-                                required
-                                aria-invalid={Boolean(errors.last_name)}
+                                error={errors.from_school_sport}
+                                disabled={processing}
                             />
-                            <InputError message={errors.last_name} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="discipline">Disciplina</Label>
-                            <Input
-                                id="discipline"
-                                value={data.discipline}
-                                onChange={(event) =>
-                                    setData('discipline', event.target.value)
+                        </RecordSection>
+                        {Object.entries(documentTypes).map(([type, title]) => (
+                            <DocumentUpload
+                                key={type}
+                                title={title}
+                                file={data.documents[type]}
+                                saved={athlete?.documents.find(
+                                    (doc) => doc.type === type,
+                                )}
+                                error={fieldError(`documents.${type}`)}
+                                disabled={processing}
+                                onChange={(file) =>
+                                    setData('documents', {
+                                        ...data.documents,
+                                        [type]: file,
+                                    })
                                 }
-                                required
-                                aria-invalid={Boolean(errors.discipline)}
                             />
-                            <InputError message={errors.discipline} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="category">Categoría</Label>
-                            <Input
-                                id="category"
-                                value={data.category}
-                                onChange={(event) =>
-                                    setData('category', event.target.value)
-                                }
-                                aria-invalid={Boolean(errors.category)}
-                            />
-                            <InputError message={errors.category} />
-                        </div>
-                        <div className="space-y-2 md:col-span-2">
-                            <Label htmlFor="status">Estado</Label>
-                            <Select
-                                value={data.status}
-                                onValueChange={(value) =>
-                                    setData(
-                                        'status',
-                                        value as AthleteFormValues['status'],
-                                    )
-                                }
-                            >
-                                <SelectTrigger
-                                    id="status"
-                                    className="w-full"
-                                    aria-invalid={Boolean(errors.status)}
+                        ))}
+                        {fieldError('documents') && (
+                            <p className="text-destructive text-sm">
+                                {fieldError('documents')}
+                            </p>
+                        )}
+                    </div>
+                    <aside className="space-y-6 lg:col-span-4">
+                        <RecordSection title="Estado deportivo">
+                            <div className="space-y-2">
+                                <Label htmlFor="athlete-status">Estado</Label>
+                                <Select
+                                    value={data.status}
+                                    disabled={processing}
+                                    onValueChange={(v) =>
+                                        setData(
+                                            'status',
+                                            v as 'active' | 'inactive',
+                                        )
+                                    }
                                 >
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="active">
-                                        Activo
-                                    </SelectItem>
-                                    <SelectItem value="inactive">
-                                        Inactivo
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                            <InputError message={errors.status} />
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end">
-                        <Button variant="outline" asChild>
-                            <Link
-                                href={federationRoutes.show.url(federationId)}
-                            >
-                                Cancelar
-                            </Link>
-                        </Button>
-                        <Button type="submit" disabled={processing}>
-                            {processing ? (
-                                <LoaderCircle className="animate-spin" />
-                            ) : (
-                                <Save />
-                            )}
-                            {athlete ? 'Guardar cambios' : 'Crear atleta'}
-                        </Button>
-                    </div>
-                </form>
-            </CardContent>
-        </Card>
+                                    <SelectTrigger
+                                        id="athlete-status"
+                                        className="w-full"
+                                        aria-invalid={Boolean(errors.status)}
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="active">
+                                            Activo
+                                        </SelectItem>
+                                        <SelectItem value="inactive">
+                                            Inactivo
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <InputError message={errors.status} />
+                            </div>
+                        </RecordSection>
+                    </aside>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                    <Button type="submit" disabled={processing}>
+                        {processing ? (
+                            <LoaderCircle className="animate-spin" />
+                        ) : (
+                            <Save />
+                        )}
+                        {athlete ? 'Guardar cambios' : 'Crear atleta'}
+                    </Button>
+                    <Button variant="outline" asChild>
+                        <Link href={federationRoutes.show.url(federationId)}>
+                            Cancelar
+                        </Link>
+                    </Button>
+                    {progress && (
+                        <p
+                            role="status"
+                            className="text-muted-foreground text-sm"
+                        >
+                            Subiendo archivos: {progress.percentage}%
+                        </p>
+                    )}
+                </div>
+            </form>
+        </div>
     );
 }

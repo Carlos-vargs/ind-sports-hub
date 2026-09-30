@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
     'name',
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'social_links',
     'logo_path',
     'cover_image_path',
+    'is_olympic',
 ])]
 class Federation extends Model
 {
@@ -27,6 +29,7 @@ class Federation extends Model
     {
         return [
             'social_links' => 'array',
+            'is_olympic' => 'boolean',
         ];
     }
 
@@ -52,5 +55,15 @@ class Federation extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(FederationReport::class);
+    }
+
+    public function documents(): MorphMany
+    {
+        return $this->morphMany(SportsDocument::class, 'documentable');
     }
 }
