@@ -170,3 +170,81 @@ After significant implementation blocks:
 - Run production frontend build with pnpm.
 
 The repository should not knowingly move to the next phase while broken.
+
+## Interview-backed sports records
+
+The September 29 integration extends the existing federation and nested athlete
+forms. `FederationReport` preserves one annual snapshot per federation/year.
+`AthletePerformance` preserves individually identified achievement/ranking records
+with a reported year, nullable fields, timestamps, and a recording user. Multiple
+athlete records can share a year; adding a record preserves existing history.
+Federation reports distinguish reported athlete totals from the actual roster.
+Age is declared rather than derived from an unknown birth date; unknown
+booleans remain null. Ranking and budget descriptions retain the source's
+units instead of inventing numeric scales or currency.
+
+`SportsDocument` has an owner/type unique key and a polymorphic relationship to
+a federation or athlete. Document files use the private `local` disk, separate
+from public logos/covers. Authenticated download routes enforce the owner's
+module update capability and exact nested ownership. The frontend receives
+only attachment metadata and protected download URLs, never storage paths.
+`SportsDocuments` stages files and coordinates domain/document persistence in
+one database transaction; new files are removed on failure, and replaced files
+are deleted only after successful persistence. PDF and selected raster image
+types are validated by MIME, extension and a provisional 10 MB limit.
+
+Create/edit submits multipart POST with Laravel's PATCH method override on
+updates. Upload controls mirror the requested Shadcn Dashboard Cover Image
+composition using existing shadcn components and CSS transitions, support
+keyboard/drag selection, cancellation of staged files, validation and progress.
+No new frontend dependency or alternate routing architecture is introduced.
+No synthetic loading state is added; the existing Boneyard work remains pending.
+
+The evidence-to-field mapping, technical RNF and unresolved institutional rules
+are documented in `docs/REQUIREMENTS_INTERVIEWS.md`. Calendar requirements are
+recorded separately; medical/antidoping fields and official document approval
+workflows remain unimplemented until their scope is clarified.
+
+## Calendar and competition interview integration
+
+Competition belongs to Federation and stores scheduled date, overlapping
+reported types and optional planning/execution information. Consultation uses
+database year/month/federation filters and 20-record pagination through Inertia.
+Existing FederationActivity remains separate; no historical data is converted.
+Results and monetary values remain reported text until structured formats and
+units are confirmed. Attendance distinguishes unknown null from reported zero.
+
+Competition shares the private SportsDocument persistence service. Its photos
+accept JPG/PNG/WEBP; payment evidence also accepts PDF. Download requires
+competitions.update and exact morph owner matching; raw paths are excluded
+from Inertia props. Routes and React pages use generated Wayfinder helpers.
+
+The three technical permissions competitions.view/create/update are registered
+in the existing PermissionCatalog and administrator seeder. They do not imply
+codirection approval. Institutional approval/publication rules remain pending;
+the current flow records data under technical create/update permissions.
+
+## Athlete read access
+
+GET /athletes uses athletes.view, database filtering and 20-record pagination.
+The directory exposes sports identity fields and state, excluding identity
+numbers and private document metadata. GET /federations/{federation}/athletes/
+{athlete} uses scoped binding plus athletes.view for sports data and annual
+history. Only users with athletes.update receive identification/document props.
+Existing private download authorization is retained. No synthetic profile data,
+medical content or placeholder performance tabs are introduced.
+
+## Athlete achievement modal (September 30, 2026)
+
+Athlete creation has no annual performance controls. Editing places the annual
+history before the general form and opens a separate modal for adding or editing
+one record. POST/PATCH nested performance endpoints require athletes.update and
+scoped federation/athlete/performance ownership. They redirect back to editing;
+Inertia refreshes history while retaining unsaved general-form values. Achievement
+submission does not submit identity fields or uploads. The profile keys history
+by record ID and includes all entries in descending year/ID order.
+
+Migration 2026_09_30_020000 replaces athlete/year uniqueness with an index without
+changing existing rows. Rollback refuses to restore uniqueness when repeated
+years exist, rather than deleting achievements. Legacy main-form report API
+handling remains for compatibility; the current UI sends no report through it.

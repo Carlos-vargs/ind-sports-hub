@@ -2,7 +2,7 @@
 
 ## Current Status
 
-The Laravel/Inertia foundation, shadcn/ui application shell, and initial authentication and authorization foundation are working. Login, account settings, and the dashboard establish the visual pattern for subsequent modules. Boneyard and domain CRUD remain pending.
+The Laravel/Inertia foundation, shadcn/ui shell and authorization foundation are working. Federation and athlete creation/editing include interview fields, yearly records and private attachments. Calendar/competition registration, editing and period consultation are integrated. The athlete directory and individual sports/history profile are also implemented. Boneyard, federation directory server pagination, additional profile tabs and institutional approval rules remain pending.
 
 Environment inspection started on 2026-09-22. Native WSL `docker` and `docker-compose` commands are unavailable, but Docker Desktop is reachable through `docker.exe` and `docker-compose.exe`. PHP and Composer commands are being run inside the Laradock workspace container as required.
 
@@ -162,8 +162,12 @@ Dependencies:
 
 Status: in progress. Athletes can now be created and edited from their
 federation profile through permission-protected nested routes and dedicated
-Inertia pages backed by a shared form. The standalone athlete directory,
-profile pages, and planned record tabs remain pending.
+Inertia pages backed by a shared form. The standalone directory now includes
+server pagination, search and state/federation filters so inactive athletes
+remain discoverable. Individual profiles expose reported sports information
+and annual history under athletes.view; identification requires athletes.update.
+Additional participation/results/marks/activity tabs remain pending until their
+record structures are defined; no medical fields or synthetic metrics are added.
 
 ### Phase 7 - Initial Dashboard with Persisted Demo Data
 
@@ -215,3 +219,79 @@ Required path:
 ## Blockers
 
 - Boneyard is not installed yet.
+
+## September 29 - Interview integration
+
+The user explicitly requested integration into the existing federation/athlete
+forms. This extends those established flows while Phase 4 remains pending;
+forms use genuine Inertia processing/progress and introduce no artificial
+skeleton/loading state. `docs/REQUIREMENTS_INTERVIEWS.md` contains the execution
+checklist and evidence mapping for all three interviews.
+
+Implemented: additive migration, nullable identification/provenance fields,
+annual federation reports and athlete performance history, private document
+model/service/download routes, request validation, Cover Image inspired form
+cards, and backend coverage for persistence, ownership, replacement and rollback.
+The migration has been applied to local PostgreSQL. Institutional ambiguities,
+medical/antidoping scope and official approval flows remain unresolved. Calendar
+requirements are documented for the next block unless the user requests it now.
+
+Validation: 29 federation/athlete/interview tests pass with 247 assertions; lint
+and production build pass. Full suite: 71 passed, one pre-existing logout
+redirect assertion failure. Browser validation passed and is recorded in PROGRESS.
+
+## September 30 - Calendar interview integration
+
+The requested continuation incorporates the actionable calendar requirements
+from `docs/REQUIREMENTS_INTERVIEWS.md` into the corresponding competition module.
+This is not completion of every future phase in this plan.
+
+- [x] Add Competition migration/model and Federation relationship.
+- [x] Add authenticated create/edit/show and year/month/federation consultation,
+  with server pagination, validation and generated Wayfinder routes.
+- [x] Store reported results, attendance, executed amounts and referee payment;
+  unknown values stay null and monetary units stay in the reported text.
+- [x] Reuse private Cover Image style uploads for photos/payment evidence.
+- [x] Add technical competition permissions, sidebar and federation navigation.
+- [x] Verify persistence, permissions, exact file owner, file replacement,
+  pagination and null/zero semantics in tests and browser.
+- [ ] Define and implement codirection authorization (RF-C03) after receiving
+  institutional rules: requester, approver and publication behavior.
+
+PostgreSQL migration applied. Local competition permissions added to the
+existing administrator role without resetting existing permissions. The
+permission catalog and normal RolePermissionSeeder include these permissions
+for subsequent environments. Validation: 40 relevant tests passed, 402
+assertions; lint/build/Pint passed. Full suite retains one pre-existing logout
+redirect failure (77 passed). No commits created.
+
+## September 30 - Athlete consultation audit
+
+The integration audit found that annual athlete history was only reachable
+through editing and inactive athletes were absent from federation cards.
+Added a protected individual profile and server-paginated directory for active
+and inactive athletes, linked from the main menu and federation athlete names.
+Profiles show only confirmed information and reported annual rankings/achievements;
+identity numbers and private document metadata require athletes.update.
+
+Validation: 45 relevant tests, 515 assertions; full suite 82 passed and the
+existing logout redirect failure. Lint/build/Pint and desktop/mobile/dark browser
+checks passed. Temporary fictional athlete and two yearly records removed.
+Institutional calendar approval RF-C03 remains awaiting the requested rules.
+
+## Athlete achievement correction — September 30, 2026
+
+Completed the user-requested correction: creation omits annual controls, editing
+shows history first, and a dedicated modal adds/edits individual achievements.
+Saving refreshes history independently without submitting or losing athlete
+form drafts. Multiple achievements in one year are preserved; existing rows
+survive the migration. Rollback refuses to discard repeated-year records.
+Institutional RF-C03/RF-F05 dependencies remain pending.
+
+Validation: 23 focused tests / 277 assertions pass; full suite 87 passed, one
+previous logout redirect failure (757 assertions). Pint, pnpm lint and build
+pass. PostgreSQL migration applied. Browser confirmed immediate history,
+two same-year records, individual editing, reload persistence, blank-record
+errors, retained unsaved athlete fields, mobile/dark modal, and no annual
+controls on creation. No browser errors or mobile horizontal overflow observed.
+Temporary fictional browser athlete and its two achievements removed afterward.

@@ -141,3 +141,77 @@ Reason: Federation profiles may contain many athletes, so rendering the entire r
 Alternatives considered: Return every athlete in the profile payload; add a manual page control; use a separate frontend router. The first does not scale, the second does not meet the requested infinite-scroll behavior, and the third conflicts with the Laravel/Inertia architecture.
 
 Consequences: Only athletes with active status are returned, each request still passes Laravel authorization, and the interface exposes loading, completion, and retry states.
+
+## ADR-0015 - Preserve interview uncertainty and annual sports history
+
+Decision: Implement legible interview-backed federation/athlete data as nullable
+fields and annual reports/performance records, while documenting unresolved
+terms and rules separately. Keep rankings and reported budget as descriptive
+text until units/scales/currency are confirmed. A year groups federation
+statistics as a technical period marker, without asserting an institutional
+annual reporting obligation for every metric.
+
+Reason: The interviews explicitly mention unknown or incompletely defined
+information. Required fields, medical data, automatic verification and inferred
+financial rules would manufacture requirements. Annual athlete updates must
+preserve previous years rather than overwrite all performance information.
+
+Consequences: New fields and attachments are optional; unknown booleans/counts
+remain null. A populated sports report requires a year. Existing general fields
+retain their existing requirements. Federation-reported athlete totals remain
+distinct from database roster totals. Historical records can be consulted and
+edited; timestamps/recording users provide basic provenance, not immutable full
+audit history. See `docs/REQUIREMENTS_INTERVIEWS.md` for source traceability.
+
+## ADR-0016 - Keep institutional attachments private
+
+Decision: Use a shared document model/service for federation legal/admin files
+and athlete identity/endorsement files on the private Laravel local disk.
+Downloads require module update permission, authentication and exact ownership.
+Keep public branding media on its existing configurable disk.
+
+Reason: Reusing public media URLs for identity and institutional documents would
+expose files outside the edit authorization boundary. A common service handles
+the repeated upload/replacement transaction and cleans staged files on failure.
+
+Consequences: One current attachment per owner/type, optional PDF/JPG/PNG/WEBP
+with provisional MIME/extension/10 MB validation, no public attachment URLs,
+no official validity status implied by uploading, and no irreversible record
+removal feature. Prior files are removed after successful replacement. Create
+and edit use multipart POST plus method override, preserving Inertia/Wayfinder.
+The requested Cover Image visual pattern is adapted with local components and
+CSS, without importing the template's routing or upload libraries.
+
+## ADR 17 - Register calendar evidence without inventing approval rules
+
+Status: accepted for data registration; institutional approval workflow pending.
+
+The third interview supports dated competition planning, annual updates and
+monthly management, reported results, audience and payment evidence. It does
+not define approval accounts, intermediate states, publication behavior,
+monetary units or effectiveness formulas.
+
+Store Competition independently of existing generic FederationActivity. Use
+overlapping reported types and nullable execution fields; store financial
+values as reported text, retaining units instead of assuming a currency.
+Reuse private attachments and the shared upload cards. Global technical
+permissions follow the current administrable catalog. Do not represent a
+technical save as institutional authorization. Confirmation of RF-C03 is
+required before implementing that workflow. Year/month/federation consultation
+and minimum identifying fields are technical UI/model decisions.
+
+## ADR-0018 - Save athlete achievements independently in editing
+
+Date: September 30, 2026. Source: explicit user request for a modal, reliable
+saving and visible annual history only when editing an existing athlete.
+
+Decision: Add dedicated scoped POST/PATCH routes, an independent modal form and
+an immediately refreshed history before the general athlete form. Each entry
+has its own ID; adding preserves previous achievements even in the same year.
+Creation omits these controls. Federation annual report uniqueness is unchanged.
+
+Consequences: Existing records remain intact. The migration replaces athlete/year
+uniqueness with an index; rollback aborts if repeated years would cause loss.
+Rankings remain optional text; an entry requires a year and at least one reported
+achievement/ranking. Main athlete drafts survive modal submission and are not
+persisted by it. This refines ADR-0015 and does not invent interview requirements.
