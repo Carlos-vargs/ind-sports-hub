@@ -295,3 +295,128 @@ two same-year records, individual editing, reload persistence, blank-record
 errors, retained unsaved athlete fields, mobile/dark modal, and no annual
 controls on creation. No browser errors or mobile horizontal overflow observed.
 Temporary fictional browser athlete and its two achievements removed afterward.
+
+
+## Consolidated annual reporting and budget allocations — October 3, 2026
+
+Completed the explicit replacement of manual annual reporting. The federation
+form keeps institutional data; a separate annual view derives athletes, status,
+high performance, categories, achievements, results and medals from sports
+history, and budget from accepted allocations. Existing manual reports remain
+read-only and are never converted into verified counts or money.
+
+Federation-specific XLSX templates contain Historial, Indicadores, Instrucciones
+and an athlete ID directory. Upload validates headers, federation, historical
+years, row values, identity, annual state and duplicates. Preview does not insert
+sports data; explicit confirmation revalidates and inserts transactionally.
+Repeat imports skip identical references and reject conflicting replacements.
+Limits: 10 MB upload, 40 MB expanded workbook and 5,000 rows per data sheet;
+formulas are rejected. Unknown past state/high performance remains unknown.
+
+Structured categories and annual athlete states feed both Excel and operational
+entry. IND budget creation records a pending movement and internal notification;
+a permitted user assigned to the destination federation can accept it. IND may
+cancel with an observation. Amounts are summed in exact cents, excluding pending
+and cancelled movements. Actor/date/state history is retained. The administrative
+view follows the supplied photograph with rendition period, amounts, cheque,
+transfer, bank/account and responsible fields; recorded reception is distinct
+from institutional signatures and financial solvency authorization.
+
+Both migrations and the incremental permission seeder were applied to local
+PostgreSQL. Existing data and custom permissions were preserved. Federation
+reception roles need budget.view + budget.accept and a federation assignment;
+IND creation/cancellation needs the corresponding permission plus budget.view-all.
+Historical import requires sports-history.import plus membership, or import-all.
+No new institutional approval workflow or rejection status was inferred.
+
+Validation: 102 tests passed, one pre-existing logout redirect failure (941
+assertions). The new history/budget suites cover 15 cases and 188 assertions.
+Pint, pnpm lint, TypeScript and Vite build passed in Laradock. Browser confirmed
+XLSX upload/preview/confirmation and the 2025 report; IND creation, notification
+badge, federation acceptance/audit and C$ 5000.25 consolidation in 2026. Desktop
+and mobile document views were reviewed using temporary fictional records.
+No commits or push were requested.
+
+Browser review also detected and corrected oversized preload headers on direct
+athlete editing (Laravel preload header limit: 10 assets), and isolated category
+modal submit events so they cannot submit the parent athlete draft.
+
+Final browser proof: category creation selects the new category while retaining
+an unsaved athlete draft; annual state save also leaves the draft intact. IND
+cancellation excludes the accepted amount from the report again (C$ 0.00),
+preserving reception in the audit. Temporary federation/user/history/budget
+records were removed after review. Screenshots remain local ignored artifacts.
+
+
+## Spanish forms, federation banks and date selection — October 4, 2026
+
+Configured Laravel locale/fallback to es in application defaults, the environment
+example and local environment. Added Spanish validation/auth/password/pagination
+translations, human field labels (including nested bank accounts and Excel) and
+upstream translation license. Audited all forms; native browser validation is
+suppressed so backend errors are consistently Spanish independent of the browser
+language. Existing sports-specific messages remain in use. Registration labels
+were also translated. The shared RecordField date input now uses a Spanish
+Calendar/Popover matching the Publish Date reference, with month/year navigation,
+keyboard support and date-only yyyy-MM-dd values; applies to allocations and
+competitions without UTC conversions.
+
+Added a federation bank/account configuration view accessible from its detail.
+The catalog was checked against SIBOIF's supervised banking institutions. Banks
+are a searchable multiselect; each federation may configure multiple accounts per
+bank with number (preserving leading zeros), holder, optional label, currency and
+active state. Omitted accounts are deactivated rather than deleted; removing a
+bank deactivates its accounts. Readding it exposes the preserved accounts again.
+Account management requires federations.update plus federation membership or IND
+budget.view-all. Local PostgreSQL migration applied without deriving accounts
+from old unverified free text.
+
+New allocations require a selected active NIO account belonging to the destination
+federation. Arbitrary bank/account text is rejected. Server locks recheck the
+account and selected bank, then snapshot bank name/number/holder into the movement.
+Past movements keep those values after account edits or deactivation. USD accounts
+can be configured but are excluded from the current NIO allocation flow.
+
+Validation: Pint, pnpm lint, TypeScript and Vite build pass. Full suite: 106 passed,
+only the pre-existing logout redirect failure remains. Browser verified Spanish
+required errors in login and bank settings, multiselect, account persistence,
+date selection and allocation document with the chosen account/date. Temporary
+fictional bank federation/movement removed after review. No commits or push.
+
+Final October 4 checks: 106 tests passed / 994 assertions; known logout redirect
+failure unchanged. Spanish bank errors, 2026-10-05 date-only persistence, leading
+zero account snapshot, mobile and dark calendar reviewed. Auth confirmation,
+verification and account deletion forms also have Spanish labels. React review
+covered controlled inputs, explicit button types, keyboard-accessible popovers,
+server authorization and generated Wayfinder routes.
+
+
+## Usuarios por caso de uso — 2026-10-04
+
+Implementados seis perfiles, seeders incrementales y quince cuentas demo adicionales (dos por federación ficticia y tres institucionales). Menú y dashboard dependen de permisos y alcance. Protegidos datos, rutas directas, descargas y reasignaciones frente a acceso entre federaciones. Pendientes únicamente de validación institucional: denominaciones finales federativas y procedimiento formal de autorización del calendario. Matriz: [ROLES_Y_USUARIOS.md](ROLES_Y_USUARIOS.md).
+
+
+## Correcciones de formularios — 2026-10-04
+
+Implementados filtro institucional en atletas, entradas monetarias decimales, carga de cuentas NIO/USD por federación, conservación del contexto al crear una asignación y totales separados por moneda. Verificar envío manipulado, valores inválidos, cambio de federación y cuenta USD en navegador y pruebas funcionales.
+
+Completado el ajuste de actualización automática de cuentas: consulta al cambiar de federación y antes de abrir el selector; eliminado el botón manual. Lint, compilación y comprobación en navegador correctos.
+
+Completada la simplificación de navegación federativa: acceso directo para una sola federación, identidad lateral con logo IND y menú contextual de acciones en la ficha. Cubiertas redirección y conservación del listado para múltiples federaciones; verificados escritorio, móvil y diálogo de redes.
+## Exportación de asignaciones — 2026-10-04
+
+Completados botones con iconos para descargar PDF e imprimir desde el detalle. Implementadas rutas autorizadas, plantilla A4 común e impresión sin navegación ni acciones administrativas. Cubiertos PDF real, moneda NIO/USD, escape de texto y rechazo de invitados, federaciones ajenas y usuarios sin permisos. Verificados descarga y vista imprimible de `/budget/3` en navegador.
+## Selección del año de reportes — 2026-10-04
+
+Completado selector visual de años en ambas vistas de reportes. Reutiliza los componentes de botón y popover; conserva filtros, validación y rutas existentes. Verificados cambio de período, navegación al informe y presentación móvil.
+## Exportación por federación y registro del atleta — 2026-10-04
+
+Completados Excel/PDF del informe anual usando el año consultado, filtro federativo para perfiles con consulta global y botones con iconos alineados a la derecha en el detalle del atleta. PDF del atleta disponible con los mismos permisos de consulta e identificación. Validados archivos descargados, contenido completo, alcance de federaciones, compatibilidad móvil y compilación.
+
+## Selectores compartidos — 2026-10-04
+
+Completada la unificación visual de Select y MultiSelect según Language de Form 07. Convertidos filtros y campo federativo nativos de Atletas/Competencias, y unificadas alturas en la ficha federativa. Validados compilación, consultas, búsqueda, selección múltiple, teclado y presentación móvil.
+
+Completada la corrección de alineación de filtros: separación mediante gap sin márgenes sobre controles ocultos, altura común de 32 px para fechas/años/búsquedas y componente compartido de alineación de acciones. Verificados escritorio y móvil con mediciones de posición y altura.
+
+Completado selector de año en Calendario usando YearPicker compartido y máximo dinámico proporcionado por Laravel. Cubiertos límites y actualización anual con reloj simulado, compilación y selección real en navegador.

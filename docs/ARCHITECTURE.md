@@ -248,3 +248,64 @@ Migration 2026_09_30_020000 replaces athlete/year uniqueness with an index witho
 changing existing rows. Rollback refuses to restore uniqueness when repeated
 years exist, rather than deleting achievements. Legacy main-form report API
 handling remains for compatibility; the current UI sends no report through it.
+
+
+## Consolidated history and budget reporting
+
+SportsHistoryExcel validates a federation-specific workbook and persists a
+private expiring preview in SportsHistoryImport. Confirmation locks the
+federation and import, revalidates, then writes Athlete, AthleteSeason,
+SportsCategory, AthletePerformance and non-derived historical indicators in one
+transaction. FederationAnnualReport queries period state and individual results;
+legacy FederationReport manual totals remain read-only. AthleteHistory creates
+operational annual snapshots and stamps performance federation/category.
+
+BudgetAllocationController and BudgetAllocationPolicy enforce separate IND and
+assigned-federation actions. Notifications are internal database records;
+BudgetAllocationEvent retains actor and transitions. Annual accepted totals use
+integer cents and period_year. See ANNUAL_REPORT_REWORK.md for the relationship
+Mermaid and validation evidence.
+
+
+## Federation bank accounts and Spanish form validation
+
+Federation.bank_codes stores catalog keys selected through a multiselect.
+FederationBankAccount relates many accounts to each federation; immutable budget
+snapshots reference the account and preserve bank/name/holder text. Backend scope,
+active state and NIO currency govern destination selection. Account settings and
+movement creation lock the federation before writing; account removal archives.
+
+The es validation catalog is shared by Form Requests, controller validation and
+Excel Validator calls. Shared RecordField composes DatePicker from Spanish
+react-day-picker and Radix Popover; dates are formatted locally as yyyy-MM-dd.
+
+
+## Perfiles y alcance federativo — 2026-10-04
+
+`RoleCatalog` define seis perfiles de acceso técnico. `FederationAccess` concentra el alcance deportivo; `EnsureFederationAccess` protege entidades y escrituras federativas antes de los controladores. Los permisos de acción siguen siendo obligatorios. Listados, sidebar y dashboard aplican el mismo alcance; finanzas no recibe expedientes individuales. `competitions.documents.view` permite consultar evidencias sin editar el calendario. Los alcances institucionales de presupuesto, informes e importaciones conservan sus controles específicos. Esta decisión sustituye el catálogo inicial de un único rol y el acceso global anterior a competencias. Detalles y evidencia: [ROLES_Y_USUARIOS.md](ROLES_Y_USUARIOS.md).
+
+El menú «Informes anuales» abre una vista por año con las federaciones autorizadas y enlaces a sus informes; reemplaza el antiguo botón deshabilitado de reportes.
+
+
+## Montos y destino bancario — 2026-10-04
+
+Los campos monetarios editables usan RecordField money y validación central MoneyRules: hasta doce dígitos enteros y dos decimales, sin unidades, letras, signos negativos ni exponentes. Se conservan como cadenas decimales para evitar errores de coma flotante. Los registros antiguos de ejecución textual permanecen almacenados; las nuevas escrituras de competencias son numéricas. El formulario presupuestario admite cuentas activas NIO y USD de bancos configurados, recarga las cuentas al cambiar de federación y conserva el contexto federation_id al abrir Nueva asignación. La moneda se deriva de la cuenta en el servidor y queda en el snapshot; no se admite una moneda enviada por el cliente. Los informes suman cada moneda por separado, sin conversión. El filtro de federación en atletas se presenta solo con federations.access-all; el aislamiento del servidor se conserva.
+## Navegación federativa contextual
+
+El permiso compartido `auth.permissions.accessAllFederations` y la lista autorizada `navigation.federations` determinan la presentación del sidebar. Usuarios sin acceso global asignados a una sola federación ven su nombre junto al logo IND y el acceso «Mi federación». Laravel redirige el índice a la ficha en este caso. El índice continúa para perfiles globales o con otra cantidad de asignaciones. El menú de acciones en la ficha utiliza las capacidades que ya devuelve Laravel; no cambia permisos ni rutas protegidas.
+## Documentos de asignaciones presupuestarias
+
+Las rutas `budget.pdf` y `budget.print` reutilizan la Policy `view` de la asignación. Una plantilla Blade (`budget/document.blade.php`) sirve para PDF e impresión, con valores escapados y el mismo detalle administrativo e historial. El PDF se genera en memoria con Dompdf, sin HTML aportado por el usuario, ejecución PHP, JavaScript ni recursos remotos; devuelve una descarga privada sin caché. La vista de impresión se abre fuera del shell de Inertia y llama a `window.print()`. La exportación no cambia estado ni registra recepciones.
+## Exportaciones deportivas
+
+`FederationReportController` comparte autorización, validación del año y construcción del consolidado entre vista, Excel y PDF. `FederationAnnualReportExport` organiza indicadores, notas y hojas a partir del mismo resultado, sin recalcular cifras. PhpSpreadsheet escribe XLSX por streaming con textos explícitos para impedir interpretación como fórmulas; Dompdf genera el PDF desde Blade con texto escapado y recursos externos desactivados. Las rutas de exportación heredan el alcance `reports.view-all` del informe. El índice permite seleccionar una federación únicamente con ese permiso, con catálogo y resultado autorizados en Laravel.
+
+`AthleteController::profile` comparte la selección de datos entre Inertia y PDF del registro. Las rutas conservan `athletes.view`, vínculos federación/atleta comprobados por `scopeBindings` y alcance federativo. Identificación y metadatos de documentos se incluyen solo con `athletes.update`; no se incorporan los archivos adjuntos al PDF.
+
+## Presentación compartida de selectores
+
+`select-styles.ts` concentra las clases del campo, menú y opciones utilizadas por Select (Radix) y MultiSelect (Popover). Los formularios y filtros usan estos componentes; la selección simple conserva una cadena y la múltiple un arreglo, sin cambiar los contratos enviados a Laravel. MultiSelect añade búsqueda y navegación por teclado sobre sus opciones, manteniendo el mismo diseño.
+
+Las barras de filtros agrupan etiqueta, control y errores mediante flex-col/gap, evitando que los controles nativos ocultos de Radix afecten al espaciado. FilterActions reserva una línea equivalente a la etiqueta para alinear el botón con el campo, conservando la posición de los controles cuando aparecen errores debajo. Los campos y las acciones usan la altura predeterminada de 32 px.
+
+YearPicker admite maxYear sin cambiar su máximo predeterminado para otras vistas. El calendario recibe currentYear desde Laravel y usa ese mismo límite tanto en la cuadrícula como en la validación de filtros del controlador.

@@ -215,3 +215,70 @@ uniqueness with an index; rollback aborts if repeated years would cause loss.
 Rankings remain optional text; an entry requires a year and at least one reported
 achievement/ranking. Main athlete drafts survive modal submission and are not
 persisted by it. This refines ADR-0015 and does not invent interview requirements.
+
+
+## ADR-0019 — Consolidate annual reports from sports history
+
+Date: October 3, 2026. Source: explicit goal objective and supplied financial
+solvency photograph. This supersedes the previous manual annual-form approach
+and the earlier exclusion of Excel and budget implementation from this phase.
+
+Reuse AthletePerformance for multiple individual achievements/results, adding
+federation, category and structured medal counts. AthleteSeason captures one
+athlete/federation/year state; SportsCategory supplies relational selections.
+Historical XLSX imports populate these same entities only after row validation,
+preview and explicit transactional confirmation. Stable references and scoped
+athlete IDs/external keys prevent duplicate or ambiguous inserts. Do not infer
+past state from today's profile or convert legacy textual totals into facts.
+
+BudgetAllocation is an independent audited movement: pending -> accepted by
+an authorized destination federation user, or cancelled by authorized IND.
+Database notifications and separate reception/global permissions isolate the
+flow. Sum only accepted NIO movements for the allocation year in exact cents.
+Keep responsible names from the document as recorded metadata; do not fabricate
+signatures or claim institutional solvency approval. Rejection remains deferred.
+
+Consequence: annual reporting becomes a read view. Legacy manual reports are
+preserved, categories are selectable, and unknown historical values remain
+explicit. Current national event totals use the existing calendar; international
+classification and current national-team counts remain unknown when no source
+exists. Historic indicators can be imported without duplicating athlete totals.
+
+
+## ADR-0020 — Federation accounts and preserved movement destinations
+
+Date: October 4, 2026. Source: user's explicit bank multiselect, multiple federation
+accounts and Publish Date reference request.
+
+Keep the verified SIBOIF bank catalog in config/banks.php; persist federation bank
+keys and relational accounts, retaining zero prefixes. A federation selects many
+banks; a single allocation selects one active destination account in NIO. Settings
+require federation update permission and membership or IND budget visibility.
+Archive removed accounts; preserve the destination snapshot on every allocation.
+Reject arbitrary bank/account text in new movements and recheck ownership under
+transaction locks. Existing movement text stays readable without fabricating
+verified accounts. This is account configuration, not bank API ownership checking.
+
+Locale and fallback es cover validation globally; native browser constraints do
+not replace Laravel's Spanish messages. Date-only strings use a localized
+Calendar/Popover adapted from the requested dashboard reference. No new router,
+external bank connection or signature workflow is introduced.
+
+
+## ADR — Perfiles operativos y aislamiento por federación — 2026-10-04
+
+La solicitud de usuarios por caso de uso sustituye la decisión previa de sembrar únicamente Administrador. Las entrevistas respaldan áreas de Planificación, Codirección y administrativa/financiera; no identifican dos cargos federativos. Se configuran Encargado y Moderador como nombres provisionales indicados por el usuario, distinguiendo mantenimiento deportivo de gestión bancaria y recepción de fondos. La autorización combina permisos de acción con membresía o alcance institucional; no compara nombres de roles. Codirección conserva consulta mientras se valida el flujo de aprobación. Las cuentas demo se limitan a local/testing y los seeders incrementales preservan cuentas y permisos editados. Véase [ROLES_Y_USUARIOS.md](ROLES_Y_USUARIOS.md).
+
+
+## ADR — Cuentas USD y montos numéricos — 2026-10-04
+
+La revisión del usuario detectó que una cuenta USD configurada estaba excluida del formulario porque solo se cargaban cuentas NIO. Se amplía la selección a NIO/USD y se deriva la moneda de la cuenta, evitando registrar una asignación USD como C$. Se separan los acumulados del informe anual por moneda, sin tipo de cambio implícito. Esta decisión sustituye la restricción NIO de la decisión bancaria anterior. Por solicitud del usuario, monto ejecutado y pago de árbitros dejan de admitir texto en nuevas escrituras; se mantiene el almacenamiento anterior para conservar datos existentes.
+## Acceso directo a la federación propia — 2026-10-04
+
+Se evita el listado intermedio para perfiles federativos con una única asignación: Laravel redirige el índice a su ficha y el sidebar ofrece «Mi federación». La identidad lateral conserva el logo del IND. Usuarios institucionales y quienes tienen varias asignaciones mantienen el listado. Se agrupan las acciones existentes en un menú de tres puntos junto a las redes sociales, manteniendo autorización y enlaces Wayfinder. No se elimina ningún módulo ni se amplía el acceso a información.
+## PDF e impresión presupuestaria — 2026-10-04
+
+Se incorpora [Dompdf](https://github.com/dompdf/dompdf) para una descarga PDF directa desde Laravel, pues no existía un generador PDF instalado. Una plantilla Blade compartida mantiene el contenido consistente con la vista imprimible, usando CSS compatible con papel A4. Las exportaciones conservan el mismo alcance y autorización que la consulta, sin nuevo permiso ni cambios de estado. Los enlaces del detalle usan Wayfinder; las marcas de tiempo del documento indican su zona horaria.
+## Exportar el mismo consolidado que se consulta — 2026-10-04
+
+Excel y PDF del informe anual reutilizan el servicio de consolidación y exportan todas las filas del año, independientemente de la paginación visual. Se mantienen los datos desconocidos y los presupuestos NIO/USD separados, con datos legados diferenciados del cálculo. Se reutilizan PhpSpreadsheet y Dompdf ya instalados. El registro PDF del atleta reutiliza el contenido autorizado de su ficha. No se crean permisos adicionales para descargar: se conserva el permiso de consulta y las restricciones de identificación existentes.

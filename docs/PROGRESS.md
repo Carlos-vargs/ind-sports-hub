@@ -301,3 +301,172 @@ unlock the configured key through GPG; commits then used git commit -S and their
 signatures were verified. No credentials, raw interviews, local environment
 files, generated build output or temporary verification copies were committed.
 No push was requested or performed.
+
+
+## Consolidated annual reporting and budget allocations — October 3, 2026
+
+Completed the explicit replacement of manual annual reporting. The federation
+form keeps institutional data; a separate annual view derives athletes, status,
+high performance, categories, achievements, results and medals from sports
+history, and budget from accepted allocations. Existing manual reports remain
+read-only and are never converted into verified counts or money.
+
+Federation-specific XLSX templates contain Historial, Indicadores, Instrucciones
+and an athlete ID directory. Upload validates headers, federation, historical
+years, row values, identity, annual state and duplicates. Preview does not insert
+sports data; explicit confirmation revalidates and inserts transactionally.
+Repeat imports skip identical references and reject conflicting replacements.
+Limits: 10 MB upload, 40 MB expanded workbook and 5,000 rows per data sheet;
+formulas are rejected. Unknown past state/high performance remains unknown.
+
+Structured categories and annual athlete states feed both Excel and operational
+entry. IND budget creation records a pending movement and internal notification;
+a permitted user assigned to the destination federation can accept it. IND may
+cancel with an observation. Amounts are summed in exact cents, excluding pending
+and cancelled movements. Actor/date/state history is retained. The administrative
+view follows the supplied photograph with rendition period, amounts, cheque,
+transfer, bank/account and responsible fields; recorded reception is distinct
+from institutional signatures and financial solvency authorization.
+
+Both migrations and the incremental permission seeder were applied to local
+PostgreSQL. Existing data and custom permissions were preserved. Federation
+reception roles need budget.view + budget.accept and a federation assignment;
+IND creation/cancellation needs the corresponding permission plus budget.view-all.
+Historical import requires sports-history.import plus membership, or import-all.
+No new institutional approval workflow or rejection status was inferred.
+
+Validation: 102 tests passed, one pre-existing logout redirect failure (941
+assertions). The new history/budget suites cover 15 cases and 188 assertions.
+Pint, pnpm lint, TypeScript and Vite build passed in Laradock. Browser confirmed
+XLSX upload/preview/confirmation and the 2025 report; IND creation, notification
+badge, federation acceptance/audit and C$ 5000.25 consolidation in 2026. Desktop
+and mobile document views were reviewed using temporary fictional records.
+No commits or push were requested.
+
+Browser review also detected and corrected oversized preload headers on direct
+athlete editing (Laravel preload header limit: 10 assets), and isolated category
+modal submit events so they cannot submit the parent athlete draft.
+
+Final browser proof: category creation selects the new category while retaining
+an unsaved athlete draft; annual state save also leaves the draft intact. IND
+cancellation excludes the accepted amount from the report again (C$ 0.00),
+preserving reception in the audit. Temporary federation/user/history/budget
+records were removed after review. Screenshots remain local ignored artifacts.
+
+
+## Spanish forms, federation banks and date selection — October 4, 2026
+
+Configured Laravel locale/fallback to es in application defaults, the environment
+example and local environment. Added Spanish validation/auth/password/pagination
+translations, human field labels (including nested bank accounts and Excel) and
+upstream translation license. Audited all forms; native browser validation is
+suppressed so backend errors are consistently Spanish independent of the browser
+language. Existing sports-specific messages remain in use. Registration labels
+were also translated. The shared RecordField date input now uses a Spanish
+Calendar/Popover matching the Publish Date reference, with month/year navigation,
+keyboard support and date-only yyyy-MM-dd values; applies to allocations and
+competitions without UTC conversions.
+
+Added a federation bank/account configuration view accessible from its detail.
+The catalog was checked against SIBOIF's supervised banking institutions. Banks
+are a searchable multiselect; each federation may configure multiple accounts per
+bank with number (preserving leading zeros), holder, optional label, currency and
+active state. Omitted accounts are deactivated rather than deleted; removing a
+bank deactivates its accounts. Readding it exposes the preserved accounts again.
+Account management requires federations.update plus federation membership or IND
+budget.view-all. Local PostgreSQL migration applied without deriving accounts
+from old unverified free text.
+
+New allocations require a selected active NIO account belonging to the destination
+federation. Arbitrary bank/account text is rejected. Server locks recheck the
+account and selected bank, then snapshot bank name/number/holder into the movement.
+Past movements keep those values after account edits or deactivation. USD accounts
+can be configured but are excluded from the current NIO allocation flow.
+
+Validation: Pint, pnpm lint, TypeScript and Vite build pass. Full suite: 106 passed,
+only the pre-existing logout redirect failure remains. Browser verified Spanish
+required errors in login and bank settings, multiselect, account persistence,
+date selection and allocation document with the chosen account/date. Temporary
+fictional bank federation/movement removed after review. No commits or push.
+
+Final October 4 checks: 106 tests passed / 994 assertions; known logout redirect
+failure unchanged. Spanish bank errors, 2026-10-05 date-only persistence, leading
+zero account snapshot, mobile and dark calendar reviewed. Auth confirmation,
+verification and account deletion forms also have Spanish labels. React review
+covered controlled inputs, explicit button types, keyboard-accessible popovers,
+server authorization and generated Wayfinder routes.
+
+
+## Perfiles, permisos y cuentas — 2026-10-04
+
+Revisados los tres DOCX y TRAZABILIDAD.md. Se añadieron perfiles Encargado, Moderador, Responsable financiero IND, Planificación IND y Codirección IND además de Administrador. Se crearon las cuentas locales mediante UseCaseUserSeeder sin reseedear los datos deportivos. El dashboard y la navegación están acotados por federación; finanzas consulta documentos de pago sin editar competencias. Validación y credenciales de demostración: [ROLES_Y_USUARIOS.md](ROLES_Y_USUARIOS.md).
+
+El menú «Informes anuales» abre una vista por año con las federaciones autorizadas y enlaces a sus informes; reemplaza el antiguo botón deshabilitado de reportes.
+
+## Validación realizada
+
+- Pint, `pnpm lint` y `pnpm build` (TypeScript y Vite): correctos.
+- Pruebas nuevas de perfiles y aislamiento: 13 correctas, 358 aserciones.
+- Suite completa final: 119 correctas, 1 fallo preexistente, 1352 aserciones. El fallo está en `tests/Feature/Auth/AuthenticationTest.php`, prueba `users can logout`: espera `/` y el controlador redirige a `/login`.
+- Navegador: inicio de sesión como Finanzas, Moderador FDA y Encargado FDA; menú financiero sin módulo Atletas; botón de nueva asignación; informe e importación propios del moderador; federación ajena rechazada con 403; configuración bancaria disponible para el encargado; vista de informes a 390 px sin desbordamiento horizontal. Sin errores de JavaScript observados.
+- Se conservan los cambios anteriores del repositorio. No se crearon commits.
+
+
+## Correcciones de atletas y asignaciones — 2026-10-04
+
+Las imágenes adjuntas se pudieron leer desde la ruta WSL. Se comprobó que FDA tiene una cuenta activa USD; el selector anterior la excluía al filtrar NIO. No se alteraron cuentas existentes ni se inventaron destinos. Se oculta el filtro de federación para perfiles federativos, se bloquean letras en los cuatro campos monetarios editables y se aplica la misma validación en Laravel. Se cargan cuentas por contexto federativo con moneda de destino y resumen anual separado.
+
+Validación final: Pint, lint, TypeScript y Vite correctos. Suite completa: 129 pruebas correctas y 1 fallo previo en `users can logout` (espera `/`, recibe `/login`), 1460 aserciones. Pruebas focalizadas de formularios y bancos: 13 correctas, 145 aserciones. En navegador, la cuenta USD existente de FDA aparece; cambiar a FDB limpia el destino y muestra que no hay cuentas. El monto rechaza letras y acepta `1500.50`; la unidad cambia a US$ al seleccionar una cuenta USD. No se enviaron movimientos en la base local durante la comprobación.
+
+Comprobación visual adicional: el Encargado FDA ve en Atletas solo búsqueda por nombre/disciplina y estado, sin selector de federación. Sin errores de JavaScript observados.
+
+## Actualización automática de cuentas — 2026-10-04
+
+Eliminado el botón «Actualizar cuentas» en nuevas asignaciones. Las cuentas se consultan al cambiar de federación y antes de abrir el selector, incluso cuando la lista previa está vacía. La apertura espera la respuesta y conserva una cuenta seleccionada si sigue disponible. Se evita duplicar consultas simultáneas. Validación: lint, TypeScript y Vite correctos; navegador confirma carga, selección de cuenta USD, conservación de la cuenta y de la referencia al reabrir el listado. Sin errores de JavaScript ni movimientos enviados.
+
+## Navegación y acciones federativas — 2026-10-04
+
+Para usuarios de una sola federación sin acceso institucional global, «Mi federación» abre directamente su ficha y `/federations` redirige al mismo destino. El encabezado lateral conserva el logo IND e incorpora el nombre de la federación. El listado permanece para perfiles globales, múltiples federaciones y cuentas sin asignación. Las acciones de informe anual, calendario, bancos, edición y redes sociales se agrupan en un menú de tres puntos junto a los enlaces sociales, respetando sus permisos.
+
+Validación: Pint, lint, TypeScript y Vite correctos. Suite: 130 pruebas correctas, 1472 aserciones y el fallo previo de cierre de sesión (espera `/`, recibe `/login`). Navegador con Encargado FDA: redirección a ficha, identidad lateral, opciones y diálogo de redes correctos; ancho móvil 390 px sin desbordamiento ni errores de JavaScript. No se modificaron datos locales ni se crearon commits.
+## PDF e impresión de asignaciones — 2026-10-04
+
+El detalle presupuestario incorpora «Descargar PDF» e «Imprimir». Laravel genera un PDF A4 con logo IND, datos administrativos, responsables, estado e historial; la impresión utiliza el mismo documento sin sidebar y abre el diálogo del navegador. Ambas rutas aplican la Policy de consulta, sin modificar estado, datos ni notificaciones. Se añadió Dompdf 3.1.6 y se regeneró Wayfinder.
+
+Validación: Pint, lint, TypeScript y Vite correctos. Suite completa: 134 pruebas correctas, 1558 aserciones y el fallo previo de cierre de sesión (espera `/`, recibe `/login`). Comprobada descarga real desde `/budget/3`, contenido visual de sus dos páginas A4 y apertura de la vista imprimible; sin errores de JavaScript. No se crearon commits.
+## Selector de años en reportes — 2026-10-04
+
+Reemplazadas las entradas numéricas de año del listado de reportes y del informe anual por un selector compartido con icono de calendario, cuadrícula de doce años y navegación entre períodos. Mantiene el rango 1900–2100 y el envío con «Consultar», sin introducir día o mes en un informe anual. Lint, TypeScript y Vite correctos; navegador confirma consulta de 2025 desde el listado, cambio a 2026 en la ficha y selector móvil a 390 px sin desbordamiento ni errores de JavaScript.
+## Exportaciones anuales, filtro institucional y registro PDF del atleta — 2026-10-04
+
+El informe anual ofrece Excel y PDF por federación y año consultado. Ambos se generan desde `FederationAnnualReport::build`, con resumen, categorías, todos los logros y resultados, criterios de lectura y datos legados cuando existen. Excel separa las secciones en hojas y conserva texto literal, datos desconocidos y totales por moneda. Los perfiles institucionales pueden filtrar el directorio de informes por federación; los usuarios federativos mantienen su alcance. El detalle del atleta agrupa a la derecha regreso a la federación, edición y descarga PDF, con iconos. La descarga usa el mismo contenido autorizado que la consulta; identificación y documentos siguen dependiendo del permiso de edición.
+
+Validación: Pint, lint, TypeScript y Vite correctos. Suite completa: 141 correctas y el fallo previo en cierre de sesión (espera `/`, recibe `/login`), 1659 aserciones. Pruebas finales focalizadas: 7 correctas, 101 aserciones; cubren archivos reales, resultados más allá de la página visible, texto que inicia con fórmula, año, permisos e identificación. Navegador: filtro FDA del administrador, Excel y PDF FDA 2026, acciones alineadas y PDF de Andrea Aguilar, vista móvil a 390 px sin desbordamiento ni errores de JavaScript. No se alteraron registros ni se crearon commits.
+
+## Diseño uniforme de selectores — 2026-10-04
+
+Se tomó como referencia Language de Form 07 de Shadcn Dashboard. Los cinco selectores nativos de Atletas y Competencias ahora usan Select; selección simple y múltiple comparten estilos de campo compacto de 32 px, borde, flecha y opciones con marca a la derecha. MultiSelect de bancos conserva búsqueda y selección múltiple, con navegación por flechas, Inicio/Fin y activación con teclado. Eliminadas las alturas diferentes en los selectores de la ficha federativa.
+
+Validación: lint, TypeScript y Vite correctos; sin selectores HTML nativos en el código de la aplicación. Navegador confirma filtros FDA/activo en Atletas, FDA/enero en Competencias, selección federativa del formulario, bancos múltiples, búsqueda sin resultados y activación con teclado. Comprobados escritorio y móvil de 390 px con tema oscuro, sin desbordamiento ni errores de JavaScript; el selector de cuenta presupuestaria sigue cargando automáticamente la cuenta USD de FDA. No se guardaron cambios en registros ni se crearon commits.
+
+## Alineación de filtros — 2026-10-04
+
+Los grupos de filtros usan flex-col con gap en lugar de space-y: los controles ocultos de Radix dejan de añadir separación a sus contenedores. FilterActions reserva la línea de etiqueta para alinear los botones de consulta sin depender de la altura de los mensajes de error. Los selectores de fecha/año y el buscador de atletas de la ficha federativa ahora comparten los 32 px de inputs, Select y botones. Ajustadas las barras de Atletas, Competencias, Informes, informe anual y Asignaciones.
+
+Validación visual y mediciones DOM: todos los controles de cada fila de Atletas y Competencias comienzan en y=206 y tienen 32 px; Informes en y=188 e informe anual en y=326, también 32 px. En móvil a 390 px no hay desbordamiento y el informe anual conserva alineación en la misma fila. Sin errores de JavaScript ni cambios en los registros.
+
+Comprobación final: lint, TypeScript y Vite correctos. Los filtros de atletas de la ficha federativa también comparten y=649 y 32 px de alto.
+
+## Año del calendario limitado al presente — 2026-10-04
+
+El calendario reutiliza YearPicker de Reportes en lugar del input numérico. YearPicker admite un máximo configurable y la última cuadrícula termina en ese año, con navegación futura desactivada. Laravel proporciona el año actual y valida el rango 1900–año actual en el índice; el formulario presenta los errores del filtro. Este límite afecta a la consulta del calendario, sin cambiar fechas de planificación.
+
+Validación: Pint, lint, TypeScript y Vite correctos. Competencias: 7 pruebas correctas, 175 aserciones, incluyendo reloj simulado en 2031, año actual, años anteriores y rechazo del siguiente año. Navegador confirma selector hasta 2026 y consulta de 2025.
+
+Selector comprobado en móvil de 390 px sin desbordamiento, años futuros ni errores de JavaScript.
+
+## Preparación de commits organizados — 2026-10-04
+
+Revisado el árbol completo y separados cambios por dependencias, idioma, controles compartidos, autorización, presupuesto y bancos, historial anual, exportaciones, navegación, filtros, límites de precarga y documentación. Las partes de archivos compartidos se preparan por separado sin alterar el contenido final. La nueva contraseña inicial de usuarios de demostración se lee de DEMO_USER_PASSWORD y no se versiona; sin configuración se crean los roles y se omiten usuarios nuevos.
+
+Validación final: Pint, lint, TypeScript y Vite correctos; suite completa con 143 pruebas correctas, 1714 aserciones y el fallo previo de logout (espera /, recibe /login). Se conserva ese comportamiento ajeno a los cambios solicitados.

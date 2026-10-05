@@ -179,3 +179,8 @@ pantalla; un nuevo registro no reemplaza los anteriores del mismo año. Este
 ajuste procede de la solicitud del usuario, no de una respuesta de entrevista.
 El año se informa explícitamente y se exige al menos un logro o ranking; los
 datos desconocidos siguen siendo nulos. No se añadieron registros reales.
+
+
+## Corrección solicitada por el usuario — 2026-10-04
+
+RF-C05: los campos editables monto ejecutado y pago de árbitros ahora admiten únicamente importes decimales no negativos de hasta dos decimales. Esta solicitud sustituye la entrada textual anterior; los textos históricos se conservan sin convertir ni inventar moneda. Asignaciones admiten cuentas configuradas NIO/USD y toman la moneda de la cuenta. Los acumulados anuales no mezclan monedas.
