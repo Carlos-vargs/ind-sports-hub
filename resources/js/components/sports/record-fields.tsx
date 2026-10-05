@@ -6,6 +6,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -54,7 +55,7 @@ export function RecordField({
     value: string;
     onChange: (value: string) => void;
     error?: string;
-    type?: 'text' | 'number' | 'textarea' | 'date';
+    type?: 'text' | 'number' | 'textarea' | 'date' | 'money';
     required?: boolean;
     disabled?: boolean;
     maxLength?: number;
@@ -69,20 +70,46 @@ export function RecordField({
         'aria-describedby': error ? `${id}-error` : undefined,
         onChange: (
             event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-        ) => onChange(event.target.value),
+        ) => {
+            const next = event.target.value.replace(',', '.');
+            if (type !== 'money') {
+                onChange(event.target.value);
+            } else if (
+                /^(?:0|[1-9][0-9]{0,11})?(?:\.[0-9]{0,2})?$/.test(next)
+            ) {
+                onChange(next.startsWith('.') ? `0${next}` : next);
+            }
+        },
     };
     return (
         <div className="space-y-2">
             <Label htmlFor={id}>{label}</Label>
-            {type === 'textarea' ? (
+            {type === 'date' ? (
+                <DatePicker
+                    id={id}
+                    label={label}
+                    value={value}
+                    onChange={onChange}
+                    disabled={disabled}
+                    error={Boolean(error)}
+                    describedBy={error ? `${id}-error` : undefined}
+                />
+            ) : type === 'textarea' ? (
                 <Textarea {...props} rows={4} maxLength={maxLength} />
             ) : (
                 <Input
                     {...props}
-                    type={type}
+                    type={type === 'money' ? 'text' : type}
+                    inputMode={type === 'money' ? 'decimal' : undefined}
                     min={type === 'number' ? 0 : undefined}
                     step={type === 'number' ? 1 : undefined}
-                    maxLength={type === 'text' ? maxLength : undefined}
+                    maxLength={
+                        type === 'money'
+                            ? 15
+                            : type === 'text'
+                              ? maxLength
+                              : undefined
+                    }
                 />
             )}
             <div id={`${id}-error`}>
