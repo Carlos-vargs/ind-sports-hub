@@ -7,7 +7,7 @@ import {
 } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\FederationController::update
- * @see app/Http/Controllers/FederationController.php:203
+ * @see app/Http/Controllers/FederationController.php:211
  * @route '/federations/{federation}/profile'
  */
 export const update = (
@@ -29,7 +29,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationController::update
- * @see app/Http/Controllers/FederationController.php:203
+ * @see app/Http/Controllers/FederationController.php:211
  * @route '/federations/{federation}/profile'
  */
 update.url = (
@@ -72,7 +72,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\FederationController::update
- * @see app/Http/Controllers/FederationController.php:203
+ * @see app/Http/Controllers/FederationController.php:211
  * @route '/federations/{federation}/profile'
  */
 update.patch = (
@@ -89,7 +89,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\FederationController::update
- * @see app/Http/Controllers/FederationController.php:203
+ * @see app/Http/Controllers/FederationController.php:211
  * @route '/federations/{federation}/profile'
  */
 const updateForm = (
@@ -111,7 +111,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\FederationController::update
- * @see app/Http/Controllers/FederationController.php:203
+ * @see app/Http/Controllers/FederationController.php:211
  * @route '/federations/{federation}/profile'
  */
 updateForm.patch = (

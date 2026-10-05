@@ -24,9 +24,11 @@ import {
 import { dashboard } from '@/routes';
 import adminUsers from '@/routes/admin/users';
 import athletes from '@/routes/athletes';
+import budget from '@/routes/budget';
 import competitions from '@/routes/competitions';
 import federations from '@/routes/federations';
 import profile from '@/routes/profile';
+import reports from '@/routes/reports';
 import { PageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
@@ -40,11 +42,14 @@ import {
     Users,
 } from 'lucide-react';
 
-const pendingItems = [{ label: 'Reportes', icon: BarChart3 }];
-
 export function AppSidebar() {
     const page = usePage<PageProps>();
     const canViewFederations = page.props.auth.permissions.viewFederations;
+    const ownFederation =
+        !page.props.auth.permissions.accessAllFederations &&
+        page.props.navigation.federations.length === 1
+            ? page.props.navigation.federations[0]
+            : undefined;
     const canViewUsers = page.props.auth.permissions.viewUsers;
     const federationPath = page.url.split('?')[0];
     const federationsAreActive = federationPath.startsWith(
@@ -54,9 +59,16 @@ export function AppSidebar() {
     return (
         <Sidebar collapsible="icon">
             <SidebarHeader className="h-16 justify-center border-b px-3">
-                <Link href={dashboard.url()} className="block">
+                <Link
+                    href={
+                        ownFederation
+                            ? federations.show.url(ownFederation.id)
+                            : dashboard.url()
+                    }
+                    className="block"
+                >
                     <span className="group-data-[collapsible=icon]:hidden">
-                        <Brand />
+                        <Brand federationName={ownFederation?.name} />
                     </span>
                     <span className="hidden group-data-[collapsible=icon]:block">
                         <Brand compact />
@@ -83,7 +95,24 @@ export function AppSidebar() {
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
-                            {canViewFederations ? (
+                            {canViewFederations && ownFederation ? (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        tooltip="Mi federación"
+                                        isActive={federationsAreActive}
+                                    >
+                                        <Link
+                                            href={federations.show.url(
+                                                ownFederation.id,
+                                            )}
+                                        >
+                                            <Building2 />
+                                            <span>Mi federación</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ) : canViewFederations ? (
                                 <Collapsible
                                     defaultOpen={federationsAreActive}
                                     className="group/collapsible"
@@ -182,18 +211,47 @@ export function AppSidebar() {
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             )}
-                            {pendingItems.map((item) => (
-                                <SidebarMenuItem key={item.label}>
+                            {page.props.auth.permissions.viewBudget && (
+                                <SidebarMenuItem>
                                     <SidebarMenuButton
-                                        type="button"
-                                        tooltip={`${item.label} (próximamente)`}
-                                        disabled
+                                        asChild
+                                        tooltip="Asignaciones presupuestarias"
+                                        isActive={page.url.startsWith(
+                                            budget.index.url(),
+                                        )}
                                     >
-                                        <item.icon />
-                                        <span>{item.label}</span>
+                                        <Link href={budget.index.url()}>
+                                            <Building2 />
+                                            <span>
+                                                Asignaciones presupuestarias{' '}
+                                                {page.props.budgetUnreadCount >
+                                                0
+                                                    ? `(${page.props.budgetUnreadCount})`
+                                                    : ''}
+                                            </span>
+                                        </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
-                            ))}
+                            )}
+                            {page.props.auth.permissions.viewReports && (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        tooltip="Informes anuales"
+                                        isActive={
+                                            page.url.startsWith(
+                                                reports.index.url(),
+                                            ) ||
+                                            page.url.includes('/annual-report')
+                                        }
+                                    >
+                                        <Link href={reports.index.url()}>
+                                            <BarChart3 />
+                                            <span>Informes anuales</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )}
                         </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>

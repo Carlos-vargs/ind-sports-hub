@@ -6,7 +6,7 @@ import {
 } from './../../wayfinder';
 /**
  * @see \App\Http\Controllers\AthleteController::index
- * @see app/Http/Controllers/AthleteController.php:19
+ * @see app/Http/Controllers/AthleteController.php:25
  * @route '/athletes'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -21,7 +21,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\AthleteController::index
- * @see app/Http/Controllers/AthleteController.php:19
+ * @see app/Http/Controllers/AthleteController.php:25
  * @route '/athletes'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -30,7 +30,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\AthleteController::index
- * @see app/Http/Controllers/AthleteController.php:19
+ * @see app/Http/Controllers/AthleteController.php:25
  * @route '/athletes'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -40,7 +40,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\AthleteController::index
- * @see app/Http/Controllers/AthleteController.php:19
+ * @see app/Http/Controllers/AthleteController.php:25
  * @route '/athletes'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -50,7 +50,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\AthleteController::index
- * @see app/Http/Controllers/AthleteController.php:19
+ * @see app/Http/Controllers/AthleteController.php:25
  * @route '/athletes'
  */
 const indexForm = (
@@ -62,7 +62,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\AthleteController::index
- * @see app/Http/Controllers/AthleteController.php:19
+ * @see app/Http/Controllers/AthleteController.php:25
  * @route '/athletes'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -72,7 +72,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\AthleteController::index
- * @see app/Http/Controllers/AthleteController.php:19
+ * @see app/Http/Controllers/AthleteController.php:25
  * @route '/athletes'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

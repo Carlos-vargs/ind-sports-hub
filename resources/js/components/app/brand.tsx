@@ -1,4 +1,10 @@
-export function Brand({ compact = false }: { compact?: boolean }) {
+export function Brand({
+    compact = false,
+    federationName,
+}: {
+    compact?: boolean;
+    federationName?: string;
+}) {
     return (
         <div className="flex min-w-0 items-center gap-2.5">
             <span
@@ -16,11 +22,16 @@ export function Brand({ compact = false }: { compact?: boolean }) {
             </span>
             {!compact && (
                 <span className="min-w-0 leading-tight">
-                    <span className="block truncate text-sm font-semibold">
-                        Sistema Deportivo
+                    <span
+                        className="line-clamp-2 block text-sm font-semibold"
+                        title={federationName}
+                    >
+                        {federationName ?? 'Sistema Deportivo'}
                     </span>
                     <span className="text-muted-foreground block truncate text-xs">
-                        Gestión institucional
+                        {federationName
+                            ? 'Sistema Deportivo · IND'
+                            : 'Gestión institucional'}
                     </span>
                 </span>
             )}

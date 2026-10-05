@@ -14,8 +14,13 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -33,15 +38,21 @@ import {
 import AppLayout from '@/layouts/app-layout';
 import competitions from '@/routes/competitions';
 import federations from '@/routes/federations';
+import { PageProps } from '@/types';
 import { Icon } from '@iconify/react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
+    CalendarDays,
     Camera,
+    Ellipsis,
+    FileChartColumn,
+    Landmark,
     LoaderCircle,
     MapPin,
     Pencil,
     Search,
+    Share2,
     Trophy,
     Upload,
     UserPlus,
@@ -122,6 +133,8 @@ export default function Show({
     canUpdateAthlete,
     canViewAthlete,
     canViewCompetitions,
+    canViewAnnualReport,
+    canManageBankAccounts,
 }: {
     federation: Federation;
     athletesPage: AthletesPage;
@@ -131,7 +144,13 @@ export default function Show({
     canUpdateAthlete: boolean;
     canViewAthlete: boolean;
     canViewCompetitions: boolean;
+    canViewAnnualReport: boolean;
+    canManageBankAccounts: boolean;
 }) {
+    const { auth, navigation } = usePage<PageProps>().props;
+    const canBrowseFederations =
+        auth.permissions.accessAllFederations ||
+        navigation.federations.length !== 1;
     const [athletes, setAthletes] = useState(athletesPage.data);
     const [nextPageUrl, setNextPageUrl] = useState(athletesPage.next_page_url);
     const [athleteTotal, setAthleteTotal] = useState(athletesPage.total);
@@ -327,33 +346,14 @@ export default function Show({
             <Head title={federation.name} />
 
             <div className="mx-auto w-full max-w-7xl space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                {canBrowseFederations && (
                     <Button variant="ghost" size="sm" asChild>
                         <Link href={federations.index.url()}>
                             <ArrowLeft />
                             Federaciones
                         </Link>
                     </Button>
-                    {canViewCompetitions && (
-                        <Button variant="outline" asChild>
-                            <Link
-                                href={competitions.index.url({
-                                    query: { federation_id: federation.id },
-                                })}
-                            >
-                                Calendario de la federación
-                            </Link>
-                        </Button>
-                    )}
-                    {canUpdateFederation && (
-                        <Button variant="outline" asChild>
-                            <Link href={federations.edit.url(federation.id)}>
-                                <Pencil />
-                                Editar federación
-                            </Link>
-                        </Button>
-                    )}
-                </div>
+                )}
 
                 <Card className="gap-0 overflow-hidden rounded-lg py-0">
                     <div className="bg-brand-charcoal relative h-44 overflow-hidden sm:h-60">
@@ -471,28 +471,100 @@ export default function Show({
                                         </Tooltip>
                                     );
                                 })}
+                                {(canViewAnnualReport ||
+                                    canViewCompetitions ||
+                                    canManageBankAccounts ||
+                                    canUpdateFederation) && (
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="icon"
+                                                aria-label="Opciones de la federación"
+                                            >
+                                                <Ellipsis />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent
+                                            align="end"
+                                            className="w-64"
+                                        >
+                                            {canViewAnnualReport && (
+                                                <DropdownMenuItem asChild>
+                                                    <Link
+                                                        href={federations.annualReport.url(
+                                                            federation.id,
+                                                        )}
+                                                    >
+                                                        <FileChartColumn />
+                                                        Informe anual e
+                                                        historial
+                                                    </Link>
+                                                </DropdownMenuItem>
+                                            )}
+                                            {canViewCompetitions && (
+                                                <DropdownMenuItem asChild>
+                                                    <Link
+                                                        href={competitions.index.url(
+                                                            {
+                                                                query: {
+                                                                    federation_id:
+                                                                        federation.id,
+                                                                },
+                                                            },
+                                                        )}
+                                                    >
+                                                        <CalendarDays />
+                                                        Calendario de la
+                                                        federación
+                                                    </Link>
+                                                </DropdownMenuItem>
+                                            )}
+                                            {canManageBankAccounts && (
+                                                <DropdownMenuItem asChild>
+                                                    <Link
+                                                        href={federations.bankAccounts.edit.url(
+                                                            federation.id,
+                                                        )}
+                                                    >
+                                                        <Landmark />
+                                                        Bancos y cuentas
+                                                    </Link>
+                                                </DropdownMenuItem>
+                                            )}
+                                            {canUpdateFederation && (
+                                                <>
+                                                    <DropdownMenuItem asChild>
+                                                        <Link
+                                                            href={federations.edit.url(
+                                                                federation.id,
+                                                            )}
+                                                        >
+                                                            <Pencil />
+                                                            Editar federación
+                                                        </Link>
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem
+                                                        onSelect={() =>
+                                                            setSocialDialogOpen(
+                                                                true,
+                                                            )
+                                                        }
+                                                    >
+                                                        <Share2 />
+                                                        Editar redes sociales
+                                                    </DropdownMenuItem>
+                                                </>
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                )}
                                 {canUpdateFederation ? (
                                     <Dialog
                                         open={socialDialogOpen}
                                         onOpenChange={setSocialDialogOpen}
                                     >
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <DialogTrigger asChild>
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        size="icon"
-                                                        aria-label="Editar redes sociales"
-                                                    >
-                                                        <Pencil className="size-4" />
-                                                    </Button>
-                                                </DialogTrigger>
-                                            </TooltipTrigger>
-                                            <TooltipContent>
-                                                Editar redes sociales
-                                            </TooltipContent>
-                                        </Tooltip>
                                         <DialogContent>
                                             <DialogHeader>
                                                 <DialogTitle>
@@ -504,6 +576,7 @@ export default function Show({
                                                 </DialogDescription>
                                             </DialogHeader>
                                             <form
+                                                noValidate
                                                 className="space-y-4"
                                                 onSubmit={(event) => {
                                                     event.preventDefault();
@@ -631,225 +704,237 @@ export default function Show({
                     </div>
                 </Card>
 
-                <section aria-labelledby="active-athletes-heading">
-                    {canCreateAthlete ? (
-                        <div className="mb-3 flex justify-end">
-                            <Button type="button" size="sm" asChild>
-                                <Link
-                                    href={federations.athletes.create.url(
-                                        federation.id,
-                                    )}
+                {canViewAthlete && (
+                    <section aria-labelledby="active-athletes-heading">
+                        {canCreateAthlete ? (
+                            <div className="mb-3 flex justify-end">
+                                <Button type="button" size="sm" asChild>
+                                    <Link
+                                        href={federations.athletes.create.url(
+                                            federation.id,
+                                        )}
+                                    >
+                                        <UserPlus />
+                                        Nuevo atleta
+                                    </Link>
+                                </Button>
+                            </div>
+                        ) : null}
+
+                        <div className="mb-4 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                            <div className="flex items-center gap-2">
+                                <h3
+                                    id="active-athletes-heading"
+                                    className="text-xl font-semibold"
                                 >
-                                    <UserPlus />
-                                    Nuevo atleta
-                                </Link>
-                            </Button>
-                        </div>
-                    ) : null}
+                                    Atletas activos
+                                </h3>
+                                <Badge
+                                    variant="secondary"
+                                    className="tabular-nums"
+                                >
+                                    {athleteTotal}
+                                </Badge>
+                            </div>
 
-                    <div className="mb-4 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-                        <div className="flex items-center gap-2">
-                            <h3
-                                id="active-athletes-heading"
-                                className="text-xl font-semibold"
-                            >
-                                Atletas activos
-                            </h3>
-                            <Badge variant="secondary" className="tabular-nums">
-                                {athleteTotal}
-                            </Badge>
-                        </div>
-
-                        <div className="grid w-full gap-2 sm:grid-cols-2 lg:w-auto lg:grid-cols-[12rem_12rem_16rem]">
-                            <Select
-                                value={discipline}
-                                onValueChange={setDiscipline}
-                            >
-                                <SelectTrigger className="h-9 w-full">
-                                    <SelectValue placeholder="Disciplina" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">
-                                        Todas las disciplinas
-                                    </SelectItem>
-                                    {athleteFilters.disciplines.map(
-                                        (option) => (
-                                            <SelectItem
-                                                key={option}
-                                                value={option}
-                                            >
-                                                {option}
-                                            </SelectItem>
-                                        ),
-                                    )}
-                                </SelectContent>
-                            </Select>
-
-                            <Select
-                                value={category}
-                                onValueChange={setCategory}
-                            >
-                                <SelectTrigger className="h-9 w-full">
-                                    <SelectValue placeholder="Categoría" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">
-                                        Todas las categorías
-                                    </SelectItem>
-                                    {athleteFilters.categories.map((option) => (
-                                        <SelectItem key={option} value={option}>
-                                            {option}
+                            <div className="grid w-full gap-2 sm:grid-cols-2 lg:w-auto lg:grid-cols-[12rem_12rem_16rem]">
+                                <Select
+                                    value={discipline}
+                                    onValueChange={setDiscipline}
+                                >
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue placeholder="Disciplina" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Todas las disciplinas
                                         </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                                        {athleteFilters.disciplines.map(
+                                            (option) => (
+                                                <SelectItem
+                                                    key={option}
+                                                    value={option}
+                                                >
+                                                    {option}
+                                                </SelectItem>
+                                            ),
+                                        )}
+                                    </SelectContent>
+                                </Select>
 
-                            <div className="relative sm:col-span-2 lg:col-span-1">
-                                <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                                <Input
-                                    type="search"
-                                    value={search}
-                                    onChange={(event) =>
-                                        setSearch(event.target.value)
-                                    }
-                                    placeholder="Buscar atletas"
-                                    aria-label="Buscar atletas activos"
-                                    className="h-9 pr-9 pl-9"
-                                />
-                                {filtering ? (
-                                    <LoaderCircle className="text-muted-foreground absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin" />
-                                ) : null}
+                                <Select
+                                    value={category}
+                                    onValueChange={setCategory}
+                                >
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue placeholder="Categoría" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Todas las categorías
+                                        </SelectItem>
+                                        {athleteFilters.categories.map(
+                                            (option) => (
+                                                <SelectItem
+                                                    key={option}
+                                                    value={option}
+                                                >
+                                                    {option}
+                                                </SelectItem>
+                                            ),
+                                        )}
+                                    </SelectContent>
+                                </Select>
+
+                                <div className="relative sm:col-span-2 lg:col-span-1">
+                                    <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                                    <Input
+                                        type="search"
+                                        value={search}
+                                        onChange={(event) =>
+                                            setSearch(event.target.value)
+                                        }
+                                        placeholder="Buscar atletas"
+                                        aria-label="Buscar atletas activos"
+                                        className="pr-9 pl-9"
+                                    />
+                                    {filtering ? (
+                                        <LoaderCircle className="text-muted-foreground absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin" />
+                                    ) : null}
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div
-                        className={`grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${filtering ? 'opacity-60' : ''}`}
-                        aria-busy={filtering}
-                    >
-                        {athletes.map((athlete) => (
-                            <Card
-                                key={athlete.id}
-                                size="sm"
-                                className="relative rounded-lg text-center shadow-none"
-                            >
-                                {canUpdateAthlete ? (
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon-sm"
-                                                className="absolute top-2 right-2"
-                                                aria-label={`Editar a ${athlete.name}`}
-                                                asChild
-                                            >
+                        <div
+                            className={`grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${filtering ? 'opacity-60' : ''}`}
+                            aria-busy={filtering}
+                        >
+                            {athletes.map((athlete) => (
+                                <Card
+                                    key={athlete.id}
+                                    size="sm"
+                                    className="relative rounded-lg text-center shadow-none"
+                                >
+                                    {canUpdateAthlete ? (
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon-sm"
+                                                    className="absolute top-2 right-2"
+                                                    aria-label={`Editar a ${athlete.name}`}
+                                                    asChild
+                                                >
+                                                    <Link
+                                                        href={federations.athletes.edit.url(
+                                                            {
+                                                                federation:
+                                                                    federation.id,
+                                                                athlete:
+                                                                    athlete.id,
+                                                            },
+                                                        )}
+                                                    >
+                                                        <Pencil className="size-3.5" />
+                                                    </Link>
+                                                </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                Editar atleta
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    ) : null}
+                                    <CardContent className="flex min-w-0 flex-col items-center px-3">
+                                        <Avatar className="size-14">
+                                            {athlete.profile_image_url ? (
+                                                <AvatarImage
+                                                    src={
+                                                        athlete.profile_image_url
+                                                    }
+                                                    alt={athlete.name}
+                                                />
+                                            ) : null}
+                                            <AvatarFallback className="text-sm font-medium">
+                                                {initials(athlete.name)}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <CardTitle className="mt-3 line-clamp-2 text-sm">
+                                            {canViewAthlete ? (
                                                 <Link
-                                                    href={federations.athletes.edit.url(
+                                                    href={federations.athletes.show.url(
                                                         {
                                                             federation:
                                                                 federation.id,
                                                             athlete: athlete.id,
                                                         },
                                                     )}
+                                                    className="hover:text-primary underline-offset-4 hover:underline"
                                                 >
-                                                    <Pencil className="size-3.5" />
+                                                    {athlete.name}
                                                 </Link>
-                                            </Button>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            Editar atleta
-                                        </TooltipContent>
-                                    </Tooltip>
-                                ) : null}
-                                <CardContent className="flex min-w-0 flex-col items-center px-3">
-                                    <Avatar className="size-14">
-                                        {athlete.profile_image_url ? (
-                                            <AvatarImage
-                                                src={athlete.profile_image_url}
-                                                alt={athlete.name}
-                                            />
-                                        ) : null}
-                                        <AvatarFallback className="text-sm font-medium">
-                                            {initials(athlete.name)}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                    <CardTitle className="mt-3 line-clamp-2 text-sm">
-                                        {canViewAthlete ? (
-                                            <Link
-                                                href={federations.athletes.show.url(
-                                                    {
-                                                        federation:
-                                                            federation.id,
-                                                        athlete: athlete.id,
-                                                    },
-                                                )}
-                                                className="hover:text-primary underline-offset-4 hover:underline"
+                                            ) : (
+                                                athlete.name
+                                            )}
+                                        </CardTitle>
+                                        <CardDescription className="mt-0.5 truncate text-xs">
+                                            {athlete.discipline}
+                                        </CardDescription>
+                                        {athlete.category ? (
+                                            <Badge
+                                                variant="secondary"
+                                                className="mt-2 max-w-full truncate"
                                             >
-                                                {athlete.name}
-                                            </Link>
-                                        ) : (
-                                            athlete.name
-                                        )}
-                                    </CardTitle>
-                                    <CardDescription className="mt-0.5 truncate text-xs">
-                                        {athlete.discipline}
-                                    </CardDescription>
-                                    {athlete.category ? (
-                                        <Badge
-                                            variant="secondary"
-                                            className="mt-2 max-w-full truncate"
-                                        >
-                                            {athlete.category}
-                                        </Badge>
-                                    ) : null}
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-
-                    {!filtering && athletes.length === 0 ? (
-                        <div className="border-border flex min-h-40 items-center justify-center rounded-lg border border-dashed px-6 text-center">
-                            <p className="text-muted-foreground text-sm">
-                                No encontramos atletas activos con estos
-                                filtros.
-                            </p>
+                                                {athlete.category}
+                                            </Badge>
+                                        ) : null}
+                                    </CardContent>
+                                </Card>
+                            ))}
                         </div>
-                    ) : null}
 
-                    <div
-                        ref={loaderRef}
-                        className="flex min-h-16 items-center justify-center"
-                        aria-live="polite"
-                    >
-                        {loadingMore ? (
-                            <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                <LoaderCircle className="size-4 animate-spin" />
-                                Cargando atletas
-                            </span>
-                        ) : null}
-                        {loadError ? (
-                            <div className="flex items-center gap-2">
-                                <span className="text-destructive text-sm">
-                                    {loadError}
-                                </span>
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => void loadMore()}
-                                >
-                                    Reintentar
-                                </Button>
+                        {!filtering && athletes.length === 0 ? (
+                            <div className="border-border flex min-h-40 items-center justify-center rounded-lg border border-dashed px-6 text-center">
+                                <p className="text-muted-foreground text-sm">
+                                    No encontramos atletas activos con estos
+                                    filtros.
+                                </p>
                             </div>
                         ) : null}
-                        {!filtering && !nextPageUrl && athletes.length ? (
-                            <span className="text-muted-foreground text-sm">
-                                Mostrando todos los atletas activos
-                            </span>
-                        ) : null}
-                    </div>
-                </section>
 
+                        <div
+                            ref={loaderRef}
+                            className="flex min-h-16 items-center justify-center"
+                            aria-live="polite"
+                        >
+                            {loadingMore ? (
+                                <span className="text-muted-foreground flex items-center gap-2 text-sm">
+                                    <LoaderCircle className="size-4 animate-spin" />
+                                    Cargando atletas
+                                </span>
+                            ) : null}
+                            {loadError ? (
+                                <div className="flex items-center gap-2">
+                                    <span className="text-destructive text-sm">
+                                        {loadError}
+                                    </span>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => void loadMore()}
+                                    >
+                                        Reintentar
+                                    </Button>
+                                </div>
+                            ) : null}
+                            {!filtering && !nextPageUrl && athletes.length ? (
+                                <span className="text-muted-foreground text-sm">
+                                    Mostrando todos los atletas activos
+                                </span>
+                            ) : null}
+                        </div>
+                    </section>
+                )}
                 <input
                     ref={logoInputRef}
                     type="file"

@@ -6,7 +6,7 @@ import {
 } from './../../../../wayfinder';
 /**
  * @see \App\Http\Controllers\DashboardController::__invoke
- * @see app/Http/Controllers/DashboardController.php:15
+ * @see app/Http/Controllers/DashboardController.php:18
  * @route '/dashboard'
  */
 const DashboardController = (
@@ -23,7 +23,7 @@ DashboardController.definition = {
 
 /**
  * @see \App\Http\Controllers\DashboardController::__invoke
- * @see app/Http/Controllers/DashboardController.php:15
+ * @see app/Http/Controllers/DashboardController.php:18
  * @route '/dashboard'
  */
 DashboardController.url = (options?: RouteQueryOptions) => {
@@ -32,7 +32,7 @@ DashboardController.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\DashboardController::__invoke
- * @see app/Http/Controllers/DashboardController.php:15
+ * @see app/Http/Controllers/DashboardController.php:18
  * @route '/dashboard'
  */
 DashboardController.get = (
@@ -44,7 +44,7 @@ DashboardController.get = (
 
 /**
  * @see \App\Http\Controllers\DashboardController::__invoke
- * @see app/Http/Controllers/DashboardController.php:15
+ * @see app/Http/Controllers/DashboardController.php:18
  * @route '/dashboard'
  */
 DashboardController.head = (
@@ -56,7 +56,7 @@ DashboardController.head = (
 
 /**
  * @see \App\Http\Controllers\DashboardController::__invoke
- * @see app/Http/Controllers/DashboardController.php:15
+ * @see app/Http/Controllers/DashboardController.php:18
  * @route '/dashboard'
  */
 const DashboardControllerForm = (
@@ -68,7 +68,7 @@ const DashboardControllerForm = (
 
 /**
  * @see \App\Http\Controllers\DashboardController::__invoke
- * @see app/Http/Controllers/DashboardController.php:15
+ * @see app/Http/Controllers/DashboardController.php:18
  * @route '/dashboard'
  */
 DashboardControllerForm.get = (
@@ -80,7 +80,7 @@ DashboardControllerForm.get = (
 
 /**
  * @see \App\Http\Controllers\DashboardController::__invoke
- * @see app/Http/Controllers/DashboardController.php:15
+ * @see app/Http/Controllers/DashboardController.php:18
  * @route '/dashboard'
  */
 DashboardControllerForm.head = (

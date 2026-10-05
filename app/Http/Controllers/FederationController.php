@@ -21,8 +21,16 @@ use RuntimeException;
 
 class FederationController extends Controller
 {
-    public function index(): Response
+    public function index(): Response|RedirectResponse
     {
+        $user = request()->user();
+        if (! $user->can('federations.access-all')) {
+            $assigned = $user->federations()->limit(2)->get(['federations.id']);
+            if ($assigned->count() === 1) {
+                return redirect()->route('federations.show', $assigned->first());
+            }
+        }
+
         return Inertia::render('Federations/Index', [
             'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')
                 ->orderBy('name')

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Athlete;
+use App\Models\BudgetAllocation;
 use App\Models\Federation;
 use App\Models\FederationActivity;
 use App\Models\User;
@@ -22,6 +23,9 @@ class DashboardController extends Controller
         $activities = FederationAccess::constrain(FederationActivity::query(), $user)
             ->when(! $user->can('competitions.view'), fn ($query) => $query->whereRaw('1 = 0'));
         $activeAthletes = (clone $athletes)->where('status', 'active');
+        $budget = BudgetAllocation::query()->visibleTo($user)
+            ->when(! ($user->can('budget.view') || $user->can('budget.view-all')), fn ($query) => $query->whereRaw('1 = 0'));
+
         return Inertia::render('Dashboard', [
             'access' => [
                 'roles' => $user->getRoleNames(),
@@ -30,6 +34,11 @@ class DashboardController extends Controller
                 'canViewAthletes' => $user->can('athletes.view'),
                 'canViewFederations' => $user->can('federations.view'),
                 'canViewBudget' => $user->can('budget.view') || $user->can('budget.view-all'),
+            ],
+            'budgetSummary' => [
+                'pending' => (clone $budget)->where('status', 'pending')->count(),
+                'accepted' => (clone $budget)->where('status', 'accepted')->count(),
+                'cancelled' => (clone $budget)->where('status', 'cancelled')->count(),
             ],
             'summary' => [
                 'federations' => FederationAccess::constrain(Federation::query(), $user, 'id')->when(! $user->can('federations.view'), fn ($query) => $query->whereRaw('1 = 0'))->count(),
