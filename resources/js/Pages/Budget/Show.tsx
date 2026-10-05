@@ -12,6 +12,7 @@ import {
 import AppLayout from '@/layouts/app-layout';
 import routes from '@/routes/budget';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { Download, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { months, statusLabels, type BudgetAllocation } from './types';
 
@@ -43,6 +44,22 @@ export default function Show({
                         </Link>
                     </Button>
                     <div className="flex flex-wrap gap-2">
+                        <Button variant="outline" asChild>
+                            <a href={routes.pdf.url(allocation.id)}>
+                                <Download />
+                                Descargar PDF
+                            </a>
+                        </Button>
+                        <Button variant="outline" asChild>
+                            <a
+                                href={routes.print.url(allocation.id)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <Printer />
+                                Imprimir
+                            </a>
+                        </Button>
                         {canAccept && (
                             <Button
                                 onClick={() => {

@@ -6,11 +6,14 @@ use App\Http\Requests\BudgetAllocationRequest;
 use App\Models\BudgetAllocation;
 use App\Models\Federation;
 use App\Notifications\BudgetAssigned;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 use Inertia\Inertia;
 
 class BudgetAllocationController extends Controller
@@ -89,6 +92,47 @@ class BudgetAllocationController extends Controller
             'allocation' => $allocation->load(['federation:id,name,acronym', 'creator:id,name', 'recipient:id,name', 'events.user:id,name']),
             'canAccept' => Gate::allows('accept', $allocation) && $allocation->status === 'pending',
             'canCancel' => Gate::allows('cancel', $allocation) && $allocation->status !== 'cancelled',
+        ]);
+    }
+
+    public function pdf(BudgetAllocation $allocation)
+    {
+        $document = $this->document($allocation, true);
+        $options = new Options;
+        $options->set('isRemoteEnabled', false);
+        $options->set('isPhpEnabled', false);
+        $options->set('isJavascriptEnabled', false);
+        $options->set('defaultFont', 'DejaVu Sans');
+        $options->set('defaultMediaType', 'print');
+        $pdf = new Dompdf($options);
+        $pdf->loadHtml($document->render(), 'UTF-8');
+        $pdf->setPaper('A4');
+        $pdf->render();
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="asignacion-'.Str::slug($allocation->reference).'.pdf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    public function printDocument(BudgetAllocation $allocation)
+    {
+        return response($this->document($allocation, false)->render())
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    private function document(BudgetAllocation $allocation, bool $pdf): View
+    {
+        Gate::authorize('view', $allocation);
+        $allocation->load(['federation:id,name,acronym', 'creator:id,name', 'recipient:id,name', 'events.user:id,name']);
+
+        return view('budget.document', [
+            'allocation' => $allocation,
+            'pdf' => $pdf,
+            'logo' => 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('logo-ind.png'))),
+            'months' => [1 => 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+            'statuses' => ['pending' => 'Pendiente', 'accepted' => 'Aceptado', 'cancelled' => 'Cancelado'],
         ]);
     }
 

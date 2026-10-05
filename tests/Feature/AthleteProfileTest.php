@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\SportsDocuments;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Spatie\Permission\Models\Permission;
 
 test('athlete viewers can consult annual history without identity data or private document metadata', function () {
@@ -85,4 +86,45 @@ test('athlete directory enforces consultation permission and validates filters',
     $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
     $this->get(route('athletes.index', ['status' => 'inventado', 'federation_id' => 99999, 'search' => str_repeat('x', 101)]))->assertSessionHasErrors(['status', 'federation_id', 'search']);
+});
+
+test('athlete pdf includes full visible history and respects identification access', function (bool $canUpdate) {
+    $user = User::factory()->create();
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
+    if ($canUpdate) {
+        $user->givePermissionTo(Permission::findOrCreate('athletes.update'));
+    }
+    $athlete = Athlete::factory()->create(['identity_number' => 'IDENTIDAD-PDF-FICTICIA', 'has_passport' => false]);
+    $user->federations()->attach($athlete->federation_id);
+    $athlete->performances()->create(['year' => 2024, 'achievements' => 'Logro PDF ficticio']);
+    $athlete->seasons()->create(['federation_id' => $athlete->federation_id, 'year' => 2024, 'status' => 'active']);
+    $payload = null;
+    View::composer('athletes.record', function ($view) use (&$payload) {
+        $payload = $view->getData();
+    });
+    $response = $this->actingAs($user)->get(route('federations.athletes.pdf', [$athlete->federation_id, $athlete->id]))
+        ->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    expect($response->getContent())->toStartWith('%PDF-');
+    expect($payload['history'])->toHaveCount(1)->and($payload['seasons'])->toHaveCount(1)
+        ->and($payload['athlete'])->not->toHaveKey('identity_number');
+    if ($canUpdate) {
+        expect($payload['identification']['identity_number'])->toBe('IDENTIDAD-PDF-FICTICIA');
+    } else {
+        expect($payload['identification'])->toBeNull();
+    }
+})->with([true, false]);
+
+test('athlete pdf rejects guests missing permissions other federations and mismatched athlete bindings', function () {
+    $athlete = Athlete::factory()->create();
+    $other = Federation::factory()->create();
+    $url = route('federations.athletes.pdf', [$athlete->federation_id, $athlete->id]);
+    $this->get($url)->assertRedirect('/login');
+    $user = User::factory()->create();
+    $user->federations()->attach($athlete->federation_id);
+    $this->actingAs($user)->get($url)->assertForbidden();
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
+    $foreignAthlete = Athlete::factory()->for($other)->create();
+    $this->get(route('federations.athletes.pdf', [$other->id, $foreignAthlete->id]))->assertForbidden();
+    $user->federations()->attach($other);
+    $this->get(route('federations.athletes.pdf', [$other->id, $athlete->id]))->assertNotFound();
 });

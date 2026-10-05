@@ -104,3 +104,39 @@ test('budget validates positive fixed precision amount unique references and pai
     $this->post(route('budget.cancel', BudgetAllocation::first()), ['observations' => ''])->assertSessionHasErrors('observations');
     expect(BudgetAllocation::count())->toBe(1);
 });
+
+test('authorized users can download a real allocation pdf and print its complete snapshot', function (string $currency) {
+    $federation = Federation::factory()->create();
+    $creator = budgetUser(['budget.view-all', 'budget.create']);
+    $data = budgetData($federation, ['reference' => 'PRUEBA-PDF', 'concept' => '<script>alert("test")</script>', 'observations' => 'Observación de prueba']);
+    $federation->bankAccounts()->first()->update(['currency' => $currency]);
+    $this->actingAs($creator)->post(route('budget.store'), $data)->assertSessionHasNoErrors();
+    $allocation = BudgetAllocation::firstOrFail();
+    $recipient = budgetUser(['budget.view'], $federation);
+    foreach ([$creator, $recipient] as $user) {
+        $response = $this->actingAs($user)->get(route('budget.pdf', $allocation))
+            ->assertOk()->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'attachment; filename="asignacion-prueba-pdf.pdf"');
+        expect($response->getContent())->toStartWith('%PDF-');
+        $this->get(route('budget.print', $allocation))->assertOk()
+            ->assertSee('PRUEBA-PDF')->assertSee($federation->name)
+            ->assertSee($currency === 'USD' ? 'US$' : 'C$')
+            ->assertSee('TRANSFERENCIA-DEMO')->assertSee('0000123456')
+            ->assertSee('Responsable ficticio DAF')->assertSee('Observación de prueba')
+            ->assertSee('Historial del movimiento')->assertSee('Pendiente')
+            ->assertSee('<script>alert("test")</script>')->assertDontSee('<script>alert("test")</script>', false);
+    }
+    expect($allocation->refresh()->status)->toBe('pending')->and($allocation->events()->count())->toBe(1);
+})->with(['NIO', 'USD']);
+
+test('allocation documents reject guests other federations and users without budget permissions', function (string $endpoint) {
+    $federation = Federation::factory()->create();
+    $creator = budgetUser(['budget.view-all', 'budget.create']);
+    $this->actingAs($creator)->post(route('budget.store'), budgetData($federation));
+    $allocation = BudgetAllocation::firstOrFail();
+    foreach ([budgetUser(['budget.view'], Federation::factory()->create()), budgetUser([], $federation)] as $user) {
+        $this->actingAs($user)->get(route($endpoint, $allocation))->assertForbidden();
+    }
+    auth()->logout();
+    $this->get(route($endpoint, $allocation))->assertRedirect(route('login'));
+})->with(['budget.pdf', 'budget.print']);

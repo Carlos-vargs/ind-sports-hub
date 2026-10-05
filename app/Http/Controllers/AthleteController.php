@@ -11,9 +11,12 @@ use App\Models\SportsDocument;
 use App\Services\AthleteHistory;
 use App\Services\SportsDocuments;
 use App\Support\FederationAccess;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -48,6 +51,29 @@ class AthleteController extends Controller
     public function show(Federation $federation, Athlete $athlete): Response
     {
         return Inertia::render('Athletes/Show', $this->profile($federation, $athlete));
+    }
+
+    public function pdf(Federation $federation, Athlete $athlete)
+    {
+        $data = $this->profile($federation, $athlete);
+        $options = new Options;
+        $options->set('isRemoteEnabled', false);
+        $options->set('isPhpEnabled', false);
+        $options->set('isJavascriptEnabled', false);
+        $options->set('defaultFont', 'DejaVu Sans');
+        $options->set('defaultMediaType', 'print');
+        $pdf = new Dompdf($options);
+        $pdf->loadHtml(view('athletes.record', [...$data,
+            'logo' => 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('logo-ind.png'))),
+        ])->render(), 'UTF-8');
+        $pdf->setPaper('A4');
+        $pdf->render();
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="atleta-'.$athlete->id.'-'.Str::slug($athlete->first_name.' '.$athlete->last_name).'.pdf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     private function profile(Federation $federation, Athlete $athlete): array

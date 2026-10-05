@@ -1,3 +1,7 @@
+import {
+    excel as exportExcel,
+    pdf as exportPdf,
+} from '@/actions/App/Http/Controllers/FederationReportController';
 import InputError from '@/Components/InputError';
 import {
     categoryLabel,
@@ -22,7 +26,7 @@ import budget from '@/routes/budget';
 import federations from '@/routes/federations';
 import history from '@/routes/federations/history';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Download, Upload } from 'lucide-react';
+import { Download, FileSpreadsheet, FileText, Upload } from 'lucide-react';
 import { useState } from 'react';
 
 type Report = {
@@ -106,6 +110,26 @@ export default function AnnualReport({
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
+                        <Button variant="outline" asChild>
+                            <a
+                                href={exportExcel.url(federation.id, {
+                                    query: { year: report.year },
+                                })}
+                            >
+                                <FileSpreadsheet />
+                                Descargar Excel
+                            </a>
+                        </Button>
+                        <Button variant="outline" asChild>
+                            <a
+                                href={exportPdf.url(federation.id, {
+                                    query: { year: report.year },
+                                })}
+                            >
+                                <FileText />
+                                Descargar PDF
+                            </a>
+                        </Button>
                         {canImport && (
                             <>
                                 <Button variant="outline" asChild>

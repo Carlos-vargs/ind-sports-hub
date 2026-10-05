@@ -544,7 +544,186 @@ editForm.head = (
 
 edit.form = editForm;
 
+/**
+ * @see \App\Http\Controllers\AthleteController::pdf
+ * @see app/Http/Controllers/AthleteController.php:57
+ * @route '/federations/{federation}/athletes/{athlete}/pdf'
+ */
+export const pdf = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: pdf.url(args, options),
+    method: 'get',
+});
 
+pdf.definition = {
+    methods: ['get', 'head'],
+    url: '/federations/{federation}/athletes/{athlete}/pdf',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\AthleteController::pdf
+ * @see app/Http/Controllers/AthleteController.php:57
+ * @route '/federations/{federation}/athletes/{athlete}/pdf'
+ */
+pdf.url = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+) => {
+    if (Array.isArray(args)) {
+        args = {
+            federation: args[0],
+            athlete: args[1],
+        };
+    }
+
+    args = applyUrlDefaults(args);
+
+    const parsedArgs = {
+        federation:
+            typeof args.federation === 'object'
+                ? args.federation.id
+                : args.federation,
+        athlete:
+            typeof args.athlete === 'object' ? args.athlete.id : args.athlete,
+    };
+
+    return (
+        pdf.definition.url
+            .replace('{federation}', parsedArgs.federation.toString())
+            .replace('{athlete}', parsedArgs.athlete.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+    );
+};
+
+/**
+ * @see \App\Http\Controllers\AthleteController::pdf
+ * @see app/Http/Controllers/AthleteController.php:57
+ * @route '/federations/{federation}/athletes/{athlete}/pdf'
+ */
+pdf.get = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: pdf.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\AthleteController::pdf
+ * @see app/Http/Controllers/AthleteController.php:57
+ * @route '/federations/{federation}/athletes/{athlete}/pdf'
+ */
+pdf.head = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'head'> => ({
+    url: pdf.url(args, options),
+    method: 'head',
+});
+
+/**
+ * @see \App\Http\Controllers\AthleteController::pdf
+ * @see app/Http/Controllers/AthleteController.php:57
+ * @route '/federations/{federation}/athletes/{athlete}/pdf'
+ */
+const pdfForm = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: pdf.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\AthleteController::pdf
+ * @see app/Http/Controllers/AthleteController.php:57
+ * @route '/federations/{federation}/athletes/{athlete}/pdf'
+ */
+pdfForm.get = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: pdf.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\AthleteController::pdf
+ * @see app/Http/Controllers/AthleteController.php:57
+ * @route '/federations/{federation}/athletes/{athlete}/pdf'
+ */
+pdfForm.head = (
+    args:
+        | {
+              federation: number | { id: number };
+              athlete: number | { id: number };
+          }
+        | [
+              federation: number | { id: number },
+              athlete: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: pdf.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+pdf.form = pdfForm;
 
 /**
  * @see \App\Http\Controllers\AthleteController::show
@@ -871,6 +1050,6 @@ updateForm.patch = (
 
 update.form = updateForm;
 
-const AthleteController = { index, create, store, edit, show, update };
+const AthleteController = { index, create, store, edit, pdf, show, update };
 
 export default AthleteController;

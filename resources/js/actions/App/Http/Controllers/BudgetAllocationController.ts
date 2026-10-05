@@ -237,9 +237,319 @@ storeForm.post = (
 
 store.form = storeForm;
 
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::pdf
+ * @see app/Http/Controllers/BudgetAllocationController.php:98
+ * @route '/budget/{allocation}/pdf'
+ */
+export const pdf = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: pdf.url(args, options),
+    method: 'get',
+});
 
+pdf.definition = {
+    methods: ['get', 'head'],
+    url: '/budget/{allocation}/pdf',
+} satisfies RouteDefinition<['get', 'head']>;
 
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::pdf
+ * @see app/Http/Controllers/BudgetAllocationController.php:98
+ * @route '/budget/{allocation}/pdf'
+ */
+pdf.url = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { allocation: args };
+    }
 
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { allocation: args.id };
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            allocation: args[0],
+        };
+    }
+
+    args = applyUrlDefaults(args);
+
+    const parsedArgs = {
+        allocation:
+            typeof args.allocation === 'object'
+                ? args.allocation.id
+                : args.allocation,
+    };
+
+    return (
+        pdf.definition.url
+            .replace('{allocation}', parsedArgs.allocation.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+    );
+};
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::pdf
+ * @see app/Http/Controllers/BudgetAllocationController.php:98
+ * @route '/budget/{allocation}/pdf'
+ */
+pdf.get = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: pdf.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::pdf
+ * @see app/Http/Controllers/BudgetAllocationController.php:98
+ * @route '/budget/{allocation}/pdf'
+ */
+pdf.head = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'head'> => ({
+    url: pdf.url(args, options),
+    method: 'head',
+});
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::pdf
+ * @see app/Http/Controllers/BudgetAllocationController.php:98
+ * @route '/budget/{allocation}/pdf'
+ */
+const pdfForm = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: pdf.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::pdf
+ * @see app/Http/Controllers/BudgetAllocationController.php:98
+ * @route '/budget/{allocation}/pdf'
+ */
+pdfForm.get = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: pdf.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::pdf
+ * @see app/Http/Controllers/BudgetAllocationController.php:98
+ * @route '/budget/{allocation}/pdf'
+ */
+pdfForm.head = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: pdf.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+pdf.form = pdfForm;
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::printDocument
+ * @see app/Http/Controllers/BudgetAllocationController.php:119
+ * @route '/budget/{allocation}/print'
+ */
+export const printDocument = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: printDocument.url(args, options),
+    method: 'get',
+});
+
+printDocument.definition = {
+    methods: ['get', 'head'],
+    url: '/budget/{allocation}/print',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::printDocument
+ * @see app/Http/Controllers/BudgetAllocationController.php:119
+ * @route '/budget/{allocation}/print'
+ */
+printDocument.url = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { allocation: args };
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { allocation: args.id };
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            allocation: args[0],
+        };
+    }
+
+    args = applyUrlDefaults(args);
+
+    const parsedArgs = {
+        allocation:
+            typeof args.allocation === 'object'
+                ? args.allocation.id
+                : args.allocation,
+    };
+
+    return (
+        printDocument.definition.url
+            .replace('{allocation}', parsedArgs.allocation.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+    );
+};
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::printDocument
+ * @see app/Http/Controllers/BudgetAllocationController.php:119
+ * @route '/budget/{allocation}/print'
+ */
+printDocument.get = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: printDocument.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::printDocument
+ * @see app/Http/Controllers/BudgetAllocationController.php:119
+ * @route '/budget/{allocation}/print'
+ */
+printDocument.head = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'head'> => ({
+    url: printDocument.url(args, options),
+    method: 'head',
+});
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::printDocument
+ * @see app/Http/Controllers/BudgetAllocationController.php:119
+ * @route '/budget/{allocation}/print'
+ */
+const printDocumentForm = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: printDocument.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::printDocument
+ * @see app/Http/Controllers/BudgetAllocationController.php:119
+ * @route '/budget/{allocation}/print'
+ */
+printDocumentForm.get = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: printDocument.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\BudgetAllocationController::printDocument
+ * @see app/Http/Controllers/BudgetAllocationController.php:119
+ * @route '/budget/{allocation}/print'
+ */
+printDocumentForm.head = (
+    args:
+        | { allocation: number | { id: number } }
+        | [allocation: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: printDocument.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+printDocument.form = printDocumentForm;
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::show
@@ -638,6 +948,8 @@ const BudgetAllocationController = {
     index,
     create,
     store,
+    pdf,
+    printDocument,
     show,
     accept,
     cancel,

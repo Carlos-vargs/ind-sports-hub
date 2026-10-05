@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Federation;
 use App\Models\SportsHistoryImport;
 use App\Services\FederationAnnualReport;
+use App\Services\FederationAnnualReportExport;
 use App\Services\SportsHistoryExcel;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -44,6 +47,43 @@ class FederationReportController extends Controller
             'federation' => $federation->only(['id', 'name', 'acronym']), 'report' => $report,
             'canImport' => $request->user()->can('sports-history.import') && ($request->user()->can('sports-history.import-all') || $request->user()->federations()->whereKey($federation->id)->exists()),
             'canViewBudget' => $request->user()->can('budget.view-all') || ($request->user()->can('budget.view') && $request->user()->federations()->whereKey($federation->id)->exists()),
+        ]);
+    }
+
+    public function excel(Request $request, Federation $federation, FederationAnnualReport $reports, FederationAnnualReportExport $exports, SportsHistoryExcel $excel)
+    {
+        $report = $this->report($request, $federation, $reports);
+        $book = $exports->excel($federation, $report);
+
+        return response()->streamDownload(fn () => $excel->write($book, 'php://output'),
+            'informe-anual-'.Str::slug($federation->acronym).'-'.$report['year'].'.xlsx', [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Cache-Control' => 'private, no-store',
+            ]);
+    }
+
+    public function pdf(Request $request, Federation $federation, FederationAnnualReport $reports, FederationAnnualReportExport $exports)
+    {
+        $report = $this->report($request, $federation, $reports);
+        $options = new Options;
+        $options->set('isRemoteEnabled', false);
+        $options->set('isPhpEnabled', false);
+        $options->set('isJavascriptEnabled', false);
+        $options->set('defaultFont', 'DejaVu Sans');
+        $options->set('defaultMediaType', 'print');
+        $pdf = new Dompdf($options);
+        $pdf->loadHtml(view('federations.annual-report', [
+            'federation' => $federation, 'report' => $report,
+            'summary' => $exports->summary($report), 'notes' => $exports->notes($report), 'legacy' => $exports->legacy($report),
+            'logo' => 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('logo-ind.png'))),
+        ])->render(), 'UTF-8');
+        $pdf->setPaper('A4');
+        $pdf->render();
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="informe-anual-'.Str::slug($federation->acronym).'-'.$report['year'].'.pdf"',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 

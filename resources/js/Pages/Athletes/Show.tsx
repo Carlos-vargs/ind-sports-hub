@@ -6,6 +6,7 @@ import AppLayout from '@/layouts/app-layout';
 import athletesRoutes from '@/routes/athletes';
 import routes from '@/routes/federations';
 import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, Download, Pencil } from 'lucide-react';
 import { type AthleteAchievement } from './Partials/AthleteAchievements';
 import AthleteSeasons, { type AthleteSeason } from './Partials/AthleteSeasons';
 
@@ -57,25 +58,40 @@ export default function Show({
                             Directorio de atletas
                         </Link>
                     </Button>
-                    {canViewFederation && (
-                        <Button variant="ghost" asChild>
-                            <Link href={routes.show.url(federation.id)}>
-                                Volver a {federation.acronym}
-                            </Link>
-                        </Button>
-                    )}
-                    {canUpdate && (
+                    <div className="ml-auto flex flex-wrap justify-end gap-2">
+                        {canViewFederation && (
+                            <Button variant="outline" asChild>
+                                <Link href={routes.show.url(federation.id)}>
+                                    <ArrowLeft />
+                                    Volver a {federation.acronym}
+                                </Link>
+                            </Button>
+                        )}
+                        {canUpdate && (
+                            <Button variant="outline" asChild>
+                                <Link
+                                    href={routes.athletes.edit.url({
+                                        federation: federation.id,
+                                        athlete: athlete.id,
+                                    })}
+                                >
+                                    <Pencil />
+                                    Editar atleta
+                                </Link>
+                            </Button>
+                        )}
                         <Button variant="outline" asChild>
-                            <Link
-                                href={routes.athletes.edit.url({
+                            <a
+                                href={routes.athletes.pdf.url({
                                     federation: federation.id,
                                     athlete: athlete.id,
                                 })}
                             >
-                                Editar atleta
-                            </Link>
+                                <Download />
+                                Descargar PDF
+                            </a>
                         </Button>
-                    )}
+                    </div>
                 </div>
                 <div>
                     <h2 className="text-2xl font-semibold break-words">
