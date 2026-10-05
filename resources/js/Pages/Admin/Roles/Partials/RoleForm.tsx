@@ -50,7 +50,7 @@ export default function RoleForm({
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form className="space-y-6" onSubmit={submit}>
+                <form noValidate className="space-y-6" onSubmit={submit}>
                     <div className="space-y-2">
                         <Label htmlFor="role-name">Nombre</Label>
                         <Input

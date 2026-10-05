@@ -87,7 +87,7 @@ export default function NotificationPreferencesForm() {
     };
 
     return (
-        <form onSubmit={submit}>
+        <form noValidate onSubmit={submit}>
             <Card className="rounded-lg">
                 <CardHeader>
                     <CardTitle>Preferencias de notificación</CardTitle>

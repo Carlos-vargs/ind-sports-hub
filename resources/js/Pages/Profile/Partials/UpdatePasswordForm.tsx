@@ -59,7 +59,7 @@ export default function UpdatePasswordForm() {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form onSubmit={submit} className="space-y-4">
+                <form noValidate onSubmit={submit} className="space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="current_password">
                             Contraseña actual

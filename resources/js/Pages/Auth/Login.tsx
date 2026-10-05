@@ -55,7 +55,7 @@ export default function Login({
                     </div>
                 )}
 
-                <form onSubmit={submit} className="w-full space-y-6">
+                <form noValidate onSubmit={submit} className="w-full space-y-6">
                     <div className="space-y-4">
                         <div className="space-y-1.5">
                             <Label

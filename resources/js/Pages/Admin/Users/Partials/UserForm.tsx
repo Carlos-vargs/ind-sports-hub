@@ -92,7 +92,7 @@ export default function UserForm({
     };
 
     return (
-        <form className="space-y-6" onSubmit={submit}>
+        <form noValidate className="space-y-6" onSubmit={submit}>
             <Card className="rounded-lg shadow-none">
                 <CardHeader className="border-b">
                     <CardTitle>Información del usuario</CardTitle>
