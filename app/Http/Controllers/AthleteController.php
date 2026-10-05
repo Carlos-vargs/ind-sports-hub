@@ -8,6 +8,7 @@ use App\Models\Athlete;
 use App\Models\Federation;
 use App\Models\SportsDocument;
 use App\Services\SportsDocuments;
+use App\Support\FederationAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -24,7 +25,7 @@ class AthleteController extends Controller
             'status' => ['nullable', 'in:active,inactive'],
         ]);
         $search = trim((string) ($filters['search'] ?? ''));
-        $query = Athlete::query()->with('federation:id,name,acronym')
+        $query = FederationAccess::constrain(Athlete::query(), $request->user())->with('federation:id,name,acronym')
             ->when($filters['federation_id'] ?? null, fn ($q, $id) => $q->where('federation_id', $id))
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status));
         foreach (preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $term) {
@@ -37,7 +38,7 @@ class AthleteController extends Controller
         return Inertia::render('Athletes/Index', [
             'athletes' => $query->orderBy('first_name')->orderBy('last_name')->orderBy('id')
                 ->paginate(20, ['id', 'federation_id', 'first_name', 'last_name', 'discipline', 'category', 'status'])->withQueryString(),
-            'federations' => Federation::orderBy('name')->get(['id', 'name', 'acronym']),
+            'federations' => FederationAccess::constrain(Federation::query(), $request->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
             'filters' => ['search' => $search, 'federation_id' => $filters['federation_id'] ?? null, 'status' => $filters['status'] ?? null],
         ]);
     }

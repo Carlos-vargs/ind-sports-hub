@@ -130,6 +130,16 @@ final class PermissionCatalog
             'group_label' => 'Calendario y competencias',
             'group_description' => 'Planificación y seguimiento de competencias deportivas.',
         ],
+        ['name' => 'federations.access-all', 'label' => 'Acceso institucional a todas las federaciones', 'description' => 'Amplía el alcance de los permisos deportivos a todas las federaciones; no concede acciones por sí solo.', 'group' => 'federations', 'group_label' => 'Federaciones', 'group_description' => 'Información institucional y asignación federativa.'],
+        ['name' => 'competitions.documents.view', 'label' => 'Consultar documentos de competencias', 'description' => 'Consultar y descargar evidencias sin editar la competencia.', 'group' => 'competitions', 'group_label' => 'Calendario y competencias', 'group_description' => 'Planificación y seguimiento de competencias deportivas.'],
+        ['name' => 'sports-history.import-all', 'label' => 'Importar historial IND', 'description' => 'Importar historial de todas las federaciones con permiso de importación.', 'group' => 'sports-history', 'group_label' => 'Historial deportivo', 'group_description' => 'Historial deportivo.'],
+        ['name' => 'reports.view-all', 'label' => 'Consultar informes IND', 'description' => 'Consultar informes anuales de todas las federaciones.', 'group' => 'reports', 'group_label' => 'Informes anuales', 'group_description' => 'Consolidación deportiva.'],
+        ['name' => 'sports-history.import', 'label' => 'Importar historial deportivo', 'description' => 'Carga y confirmación de historial Excel.', 'group' => 'sports-history', 'group_label' => 'Historial deportivo', 'group_description' => 'Historial deportivo.'],
+        ['name' => 'budget.view', 'label' => 'Consultar asignaciones propias', 'description' => 'Ver movimientos de las federaciones asignadas.', 'group' => 'budget', 'group_label' => 'Asignaciones presupuestarias', 'group_description' => 'Asignaciones presupuestarias.'],
+        ['name' => 'budget.view-all', 'label' => 'Consultar asignaciones IND', 'description' => 'Consultar movimientos de todas las federaciones.', 'group' => 'budget', 'group_label' => 'Asignaciones presupuestarias', 'group_description' => 'Asignaciones presupuestarias.'],
+        ['name' => 'budget.create', 'label' => 'Crear asignaciones IND', 'description' => 'Registrar un movimiento destinado a una federación.', 'group' => 'budget', 'group_label' => 'Asignaciones presupuestarias', 'group_description' => 'Asignaciones presupuestarias.'],
+        ['name' => 'budget.accept', 'label' => 'Aceptar asignaciones propias', 'description' => 'Aceptar movimientos de federaciones asignadas.', 'group' => 'budget', 'group_label' => 'Asignaciones presupuestarias', 'group_description' => 'Asignaciones presupuestarias.'],
+        ['name' => 'budget.cancel', 'label' => 'Cancelar asignaciones IND', 'description' => 'Cancelar movimientos con una observación de auditoría.', 'group' => 'budget', 'group_label' => 'Asignaciones presupuestarias', 'group_description' => 'Asignaciones presupuestarias.'],
     ];
 
     /** @return array<int, string> */

@@ -17,6 +17,8 @@ class RolePermissionSeeder extends Seeder
         $administrator = Role::findOrCreate('Administrador');
         $administrator->syncPermissions($adminPermissions);
 
+        $this->call(UseCaseRoleSeeder::class);
+
         foreach ([
             'super-admin',
             'ind-admin',

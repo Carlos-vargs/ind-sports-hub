@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Federation;
+use App\Support\FederationAccess;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,6 +36,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'permissions' => [
+                    'accessAllFederations' => $request->user()?->can('federations.access-all') ?? false,
                     'viewFederations' => $request->user()?->can('federations.view') ?? false,
                     'viewAthletes' => $request->user()?->can('athletes.view') ?? false,
                     'viewCompetitions' => $request->user()?->can('competitions.view') ?? false,
@@ -46,7 +48,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'navigation' => [
                 'federations' => $request->user()?->can('federations.view')
-                    ? Federation::query()
+                    ? FederationAccess::constrain(Federation::query(), $request->user(), 'id')
                         ->orderBy('name')
                         ->get(['id', 'name', 'acronym'])
                     : [],

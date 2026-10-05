@@ -12,12 +12,14 @@ export default function Show({
     documents,
     documentTypes,
     canUpdate,
+    canViewDocuments,
 }: {
     competition: CompetitionRecord;
     types: Record<string, string>;
     documents: SavedDocument[];
     documentTypes: Record<string, string>;
     canUpdate: boolean;
+    canViewDocuments: boolean;
 }) {
     return (
         <AppLayout title={c.title}>
@@ -114,7 +116,7 @@ export default function Show({
                             </dl>
                         </RecordSection>
                     </div>
-                    {canUpdate && (
+                    {canViewDocuments && (
                         <div className="lg:col-span-4">
                             <RecordSection title="Documentación">
                                 {documents.length ? (

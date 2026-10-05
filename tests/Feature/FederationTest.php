@@ -12,6 +12,8 @@ test('an administrator can view federations', function () {
     $permission = Permission::findOrCreate('federations.view');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $federation = Federation::factory()->create();
 
     $response = $this->actingAs($user)->get('/federations');
@@ -43,6 +45,8 @@ test('an administrator can view the create federation form', function () {
     $permission = Permission::findOrCreate('federations.create');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
 
     $this->actingAs($user)
         ->get('/federations/create')
@@ -54,6 +58,8 @@ test('an administrator can create a federation', function () {
     $permission = Permission::findOrCreate('federations.create');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
 
     $response = $this->actingAs($user)->post('/federations', [
         'name' => 'Federación Nicaragüense de Ciclismo',
@@ -76,6 +82,8 @@ test('a user without create permission cannot create federations', function () {
     $permission = Permission::findOrCreate('federations.view');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
 
     $this->actingAs($user)
         ->get('/federations/create')
@@ -97,6 +105,8 @@ test('federation creation requires unique basic information', function () {
     $permission = Permission::findOrCreate('federations.create');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     Federation::factory()->create(['acronym' => 'FUT']);
 
     $this->actingAs($user)
@@ -120,6 +130,8 @@ test('an administrator can view and update a federation', function () {
     $permission = Permission::findOrCreate('federations.update');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $federation = Federation::factory()->create([
         'name' => 'Federación Original',
         'acronym' => 'FOR',
@@ -155,6 +167,8 @@ test('a user without update permission cannot edit federations', function () {
     $permission = Permission::findOrCreate('federations.view');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $federation = Federation::factory()->create();
 
     $this->actingAs($user)
@@ -177,6 +191,8 @@ test('federation updates preserve unique names and acronyms', function () {
     $permission = Permission::findOrCreate('federations.update');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $federation = Federation::factory()->create();
     $existing = Federation::factory()->create([
         'name' => 'Federación Existente',
@@ -199,6 +215,8 @@ test('an administrator can view a federation profile with active athletes and ac
     $permission = Permission::findOrCreate('federations.view');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $federation = Federation::factory()->create([
         'social_links' => ['instagram' => 'https://instagram.com/demo'],
     ]);
@@ -228,6 +246,8 @@ test('active athletes are paginated without exposing inactive athletes', functio
     $permission = Permission::findOrCreate('federations.view');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $federation = Federation::factory()->create();
     Athlete::factory()->count(17)->for($federation)->create();
     Athlete::factory()->inactive()->for($federation)->create();
@@ -244,6 +264,8 @@ test('active athletes can be filtered and searched', function () {
     $permission = Permission::findOrCreate('federations.view');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $federation = Federation::factory()->create();
 
     Athlete::factory()->for($federation)->create([
@@ -281,6 +303,8 @@ test('an administrator can store federation media on the configured disk', funct
     $permission = Permission::findOrCreate('federations.update');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $federation = Federation::factory()->create();
 
     $this->actingAs($user)
@@ -312,6 +336,8 @@ test('an administrator can update federation social links', function () {
     $permission = Permission::findOrCreate('federations.update');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $federation = Federation::factory()->create();
 
     $this->actingAs($user)
@@ -337,6 +363,8 @@ test('federation social links only accept http urls', function () {
     $permission = Permission::findOrCreate('federations.update');
     $user = User::factory()->create();
     $user->givePermissionTo($permission);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
+    $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $federation = Federation::factory()->create();
 
     $this->actingAs($user)

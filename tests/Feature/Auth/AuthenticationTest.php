@@ -5,6 +5,7 @@ use App\Models\Federation;
 use App\Models\FederationActivity;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Permission;
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
@@ -50,6 +51,10 @@ test('users can logout', function () {
 
 test('authenticated users receive the persisted dashboard summary', function () {
     $users = User::factory()->count(2)->create();
+    $users->first()->givePermissionTo(array_map(
+        fn ($name) => Permission::findOrCreate($name),
+        ['users.view', 'federations.view', 'federations.access-all', 'athletes.view', 'competitions.view'],
+    ));
     $federation = Federation::factory()->create();
     Athlete::factory()->count(3)->for($federation)->create([
         'discipline' => 'Atletismo',

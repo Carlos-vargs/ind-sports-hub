@@ -7,6 +7,7 @@ use App\Models\Competition;
 use App\Models\Federation;
 use App\Models\SportsDocument;
 use App\Services\SportsDocuments;
+use App\Support\FederationAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -24,7 +25,7 @@ class CompetitionController extends Controller
         ]);
         $year = (int) ($filters['year'] ?? now()->year);
         $month = isset($filters['month']) ? (int) $filters['month'] : null;
-        $query = Competition::query()->with('federation:id,name,acronym')
+        $query = FederationAccess::constrain(Competition::query(), $request->user())->with('federation:id,name,acronym')
             ->whereBetween('scheduled_on', [sprintf('%04d-01-01', $year), sprintf('%04d-12-31', $year)])
             ->when($month, fn ($q) => $q->whereMonth('scheduled_on', $month))
             ->when($filters['federation_id'] ?? null, fn ($q, $id) => $q->where('federation_id', $id));
@@ -32,7 +33,7 @@ class CompetitionController extends Controller
         return Inertia::render('Competitions/Index', [
             'competitions' => $query->orderBy('scheduled_on')->orderBy('id')->paginate(20)->withQueryString(),
             'filters' => ['year' => $year, 'month' => $month, 'federation_id' => $filters['federation_id'] ?? null],
-            'federations' => Federation::orderBy('name')->get(['id', 'name', 'acronym']),
+            'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
             'types' => Competition::TYPES,
             'canCreate' => $request->user()->can('competitions.create'),
         ]);
@@ -58,13 +59,15 @@ class CompetitionController extends Controller
     {
         $competition->load('federation:id,name,acronym');
         $canUpdate = $request->user()->can('competitions.update');
+        $canViewDocuments = $canUpdate || $request->user()->can('competitions.documents.view');
 
         return Inertia::render('Competitions/Show', [
             'competition' => [...$competition->withoutRelations()->toArray(), 'federation' => $competition->federation->only(['id', 'name', 'acronym'])],
             'types' => Competition::TYPES,
-            'documents' => $canUpdate ? app(SportsDocuments::class)->payload($competition->load('documents')) : [],
+            'documents' => $canViewDocuments ? app(SportsDocuments::class)->payload($competition->load('documents')) : [],
             'documentTypes' => SportsDocument::COMPETITION_TYPES,
             'canUpdate' => $canUpdate,
+            'canViewDocuments' => $canViewDocuments,
         ]);
     }
 
@@ -92,7 +95,7 @@ class CompetitionController extends Controller
     private function formProps(): array
     {
         return [
-            'federations' => Federation::orderBy('name')->get(['id', 'name', 'acronym']),
+            'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
             'types' => Competition::TYPES,
             'documentTypes' => SportsDocument::COMPETITION_TYPES,
         ];

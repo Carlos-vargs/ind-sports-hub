@@ -9,6 +9,7 @@ function achievementEditor(): User
 {
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate('athletes.update'));
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
 
     return $user;
 }

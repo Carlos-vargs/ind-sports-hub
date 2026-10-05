@@ -2,14 +2,15 @@
 
 use App\Models\User;
 use App\Support\PermissionCatalog;
+use App\Support\RoleCatalog;
 use Database\Seeders\RolePermissionSeeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-test('the seeder establishes administrador as the only initial role', function () {
+test('the seeder establishes the use case roles', function () {
     $this->seed(RolePermissionSeeder::class);
 
-    expect(Role::query()->pluck('name')->all())->toBe(['Administrador'])
+    expect(Role::query()->pluck('name')->all())->toEqualCanonicalizing(array_keys(RoleCatalog::permissions()))
         ->and(Permission::query()->pluck('name')->all())
         ->toEqualCanonicalizing(PermissionCatalog::names())
         ->and(Role::findByName('Administrador')->hasPermissionTo('roles.manage'))->toBeTrue()

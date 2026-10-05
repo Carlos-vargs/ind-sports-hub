@@ -38,6 +38,7 @@ class SportsDocumentController extends Controller
 
     public function competition(Competition $competition, SportsDocument $document): StreamedResponse
     {
+        abort_unless(request()->user()->can('competitions.update') || request()->user()->can('competitions.documents.view'), 403);
         abort_unless($document->documentable_type === Competition::class && $document->documentable_id === $competition->id, 404);
 
         return $this->download($document);

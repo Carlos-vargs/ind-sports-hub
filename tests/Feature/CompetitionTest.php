@@ -11,6 +11,7 @@ use Spatie\Permission\Models\Permission;
 function competitionUser(array $permissions = ['competitions.view', 'competitions.create', 'competitions.update']): User
 {
     $user = User::factory()->create();
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
     $user->givePermissionTo(array_map(fn ($name) => Permission::findOrCreate($name), $permissions));
 
     return $user;
@@ -27,7 +28,7 @@ test('competitions persist planning execution and private evidence', function ()
     $federation = Federation::factory()->create();
     $this->actingAs($user)->post('/competitions', competitionData($federation, [
         'types' => ['national', 'open'], 'planning_notes' => 'Plan anual', 'change_reason' => 'Mandato informado',
-        'results' => 'Resultados declarados', 'attendance' => 0, 'executed_amount' => '1000 córdobas informados', 'referee_payment' => 'Pendiente según informe',
+        'results' => 'Resultados declarados', 'attendance' => 0, 'executed_amount' => '1000.50', 'referee_payment' => '0.00',
         'documents' => ['photograph' => UploadedFile::fake()->image('competencia.png'), 'payment_record' => UploadedFile::fake()->create('pago.pdf', 20, 'application/pdf')],
     ]))->assertSessionHasNoErrors();
     $competition = Competition::firstOrFail();

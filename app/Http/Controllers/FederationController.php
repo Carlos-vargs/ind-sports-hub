@@ -9,6 +9,7 @@ use App\Http\Requests\FederationUpdateRequest;
 use App\Models\Federation;
 use App\Models\SportsDocument;
 use App\Services\SportsDocuments;
+use App\Support\FederationAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class FederationController extends Controller
     public function index(): Response
     {
         return Inertia::render('Federations/Index', [
-            'federations' => Federation::query()
+            'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')
                 ->orderBy('name')
                 ->get(['id', 'name', 'acronym', 'headquarters', 'description', 'logo_path'])
                 ->map(fn (Federation $federation): array => [
@@ -116,7 +117,7 @@ class FederationController extends Controller
                 'active_athletes_count' => $federation->active_athletes_count,
                 'activities_count' => $federation->activities_count,
             ],
-            'athletesPage' => $this->activeAthletesPage($federation, 1),
+            'athletesPage' => request()->user()->can('athletes.view') ? $this->activeAthletesPage($federation, 1) : ['data' => [], 'next_page_url' => null, 'total' => 0],
             'athleteFilters' => [
                 'disciplines' => $federation->athletes()
                     ->where('status', 'active')
@@ -145,6 +146,7 @@ class FederationController extends Controller
 
     public function activeAthletes(Request $request, Federation $federation): JsonResponse
     {
+        abort_unless($request->user()->can('athletes.view'), 403);
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'discipline' => ['nullable', 'string', 'max:100'],

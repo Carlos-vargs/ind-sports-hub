@@ -6,22 +6,36 @@ use App\Models\Athlete;
 use App\Models\Federation;
 use App\Models\FederationActivity;
 use App\Models\User;
+use App\Support\FederationAccess;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(Request $request): Response
     {
-        $activeAthletes = Athlete::query()->where('status', 'active');
-
+        $user = $request->user();
+        $athletes = FederationAccess::constrain(Athlete::query(), $user)
+            ->when(! $user->can('athletes.view'), fn ($query) => $query->whereRaw('1 = 0'));
+        $activities = FederationAccess::constrain(FederationActivity::query(), $user)
+            ->when(! $user->can('competitions.view'), fn ($query) => $query->whereRaw('1 = 0'));
+        $activeAthletes = (clone $athletes)->where('status', 'active');
         return Inertia::render('Dashboard', [
+            'access' => [
+                'roles' => $user->getRoleNames(),
+                'scope' => $user->can('federations.access-all') ? 'Todas las federaciones' : 'Federaciones asignadas',
+                'federations' => $user->federations()->pluck('acronym'),
+                'canViewAthletes' => $user->can('athletes.view'),
+                'canViewFederations' => $user->can('federations.view'),
+                'canViewBudget' => $user->can('budget.view') || $user->can('budget.view-all'),
+            ],
             'summary' => [
-                'federations' => Federation::query()->count(),
+                'federations' => FederationAccess::constrain(Federation::query(), $user, 'id')->when(! $user->can('federations.view'), fn ($query) => $query->whereRaw('1 = 0'))->count(),
                 'activeAthletes' => (clone $activeAthletes)->count(),
-                'users' => User::query()->count(),
-                'monthlyActivities' => FederationActivity::query()
+                'users' => $user->can('users.view') ? User::query()->count() : 1,
+                'monthlyActivities' => (clone $activities)
                     ->whereBetween('occurred_at', [now()->startOfMonth(), now()->endOfMonth()])
                     ->count(),
             ],
@@ -35,7 +49,7 @@ class DashboardController extends Controller
                     'name' => $athlete->discipline,
                     'value' => (int) $athlete->getAttribute('total'),
                 ]),
-            'recentAthletes' => Athlete::query()
+            'recentAthletes' => (clone $athletes)
                 ->with('federation:id,name,acronym')
                 ->latest()
                 ->limit(5)
@@ -54,7 +68,7 @@ class DashboardController extends Controller
                     ],
                     'registeredAt' => $athlete->created_at->toDateString(),
                 ]),
-            'recentActivities' => FederationActivity::query()
+            'recentActivities' => (clone $activities)
                 ->with('federation:id,name,acronym')
                 ->latest('occurred_at')
                 ->limit(4)

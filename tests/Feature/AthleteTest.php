@@ -11,6 +11,7 @@ test('authorized users can open dedicated athlete forms', function () {
         Permission::findOrCreate('athletes.create'),
         Permission::findOrCreate('athletes.update'),
     ]);
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
     $federation = Federation::factory()->create();
     $athlete = Athlete::factory()->for($federation)->create();
 
@@ -30,6 +31,7 @@ test('authorized users can open dedicated athlete forms', function () {
 test('an authorized user can create an athlete for a federation', function () {
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate('athletes.create'));
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
     $federation = Federation::factory()->create();
 
     $this->actingAs($user)
@@ -57,6 +59,7 @@ test('an authorized user can create an athlete for a federation', function () {
 test('an authorized user can update an athlete in its federation', function () {
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate('athletes.update'));
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
     $federation = Federation::factory()->create();
     $athlete = Athlete::factory()->for($federation)->create();
 
@@ -83,6 +86,7 @@ test('an authorized user can update an athlete in its federation', function () {
 test('an athlete cannot be updated through another federation', function () {
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate('athletes.update'));
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
     $federation = Federation::factory()->create();
     $otherFederation = Federation::factory()->create();
     $athlete = Athlete::factory()->for($otherFederation)->create();
@@ -124,6 +128,7 @@ test('athlete writes require their corresponding permissions', function () {
 test('athlete names discipline and status are required', function () {
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate('athletes.create'));
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
     $federation = Federation::factory()->create();
 
     $this->actingAs($user)
