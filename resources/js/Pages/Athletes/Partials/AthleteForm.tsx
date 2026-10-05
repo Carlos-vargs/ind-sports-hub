@@ -1,4 +1,7 @@
 import InputError from '@/Components/InputError';
+import CategorySelect, {
+    type SportsCategory,
+} from '@/components/sports/category-select';
 import DocumentUpload, {
     type SavedDocument,
 } from '@/components/sports/document-upload';
@@ -23,6 +26,7 @@ import { type FormEventHandler } from 'react';
 import AthleteAchievements, {
     type AthleteAchievement,
 } from './AthleteAchievements';
+import AthleteSeasons, { type AthleteSeason } from './AthleteSeasons';
 
 export type DepartmentOption = { value: string; label: string };
 export type EditableAthlete = {
@@ -31,6 +35,9 @@ export type EditableAthlete = {
     last_name: string;
     discipline: string;
     category: string | null;
+    category_id: number | null;
+    is_high_performance: boolean | null;
+    seasons: AthleteSeason[];
     status: 'active' | 'inactive';
     age: number | null;
     department: string | null;
@@ -45,18 +52,22 @@ export default function AthleteForm({
     federationId,
     athlete,
     departments,
+    categories,
     documentTypes,
 }: {
     federationId: number;
     athlete?: EditableAthlete;
     departments: DepartmentOption[];
+    categories: SportsCategory[];
     documentTypes: Record<string, string>;
 }) {
     const form = useForm({
         first_name: athlete?.first_name ?? '',
         last_name: athlete?.last_name ?? '',
         discipline: athlete?.discipline ?? '',
-        category: athlete?.category ?? '',
+        category_id: String(athlete?.category_id ?? ''),
+        is_high_performance:
+            athlete?.is_high_performance ?? (null as boolean | null),
         status: athlete?.status ?? ('active' as 'active' | 'inactive'),
         age: String(athlete?.age ?? ''),
         department: athlete?.department ?? '',
@@ -94,9 +105,18 @@ export default function AthleteForm({
                     federationId={federationId}
                     athleteId={athlete.id}
                     history={athlete.history}
+                    categories={categories}
                 />
             )}
-            <form className="space-y-6" onSubmit={submit}>
+            {athlete && (
+                <AthleteSeasons
+                    seasons={athlete.seasons}
+                    categories={categories}
+                    federationId={federationId}
+                    athleteId={athlete.id}
+                />
+            )}
+            <form noValidate className="space-y-6" onSubmit={submit}>
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-8">
                         <RecordSection title="Identificación del atleta">
@@ -190,18 +210,22 @@ export default function AthleteForm({
                                 <RecordField
                                     label="Disciplina"
                                     value={data.discipline}
-                                    onChange={(v) => setData('discipline', v)}
+                                    onChange={(v) => {
+                                        setData('discipline', v);
+                                        setData('category_id', '');
+                                    }}
                                     error={errors.discipline}
                                     maxLength={100}
                                     required
                                     disabled={processing}
                                 />
-                                <RecordField
-                                    label="Categoría"
-                                    value={data.category}
-                                    onChange={(v) => setData('category', v)}
-                                    error={errors.category}
-                                    maxLength={100}
+                                <CategorySelect
+                                    categories={categories}
+                                    federationId={federationId}
+                                    discipline={data.discipline}
+                                    value={data.category_id}
+                                    onChange={(v) => setData('category_id', v)}
+                                    error={errors.category_id}
                                     disabled={processing}
                                 />
                             </div>
@@ -248,6 +272,15 @@ export default function AthleteForm({
                     </div>
                     <aside className="space-y-6 lg:col-span-4">
                         <RecordSection title="Estado deportivo">
+                            <UnknownBoolean
+                                label="¿Atleta de alto rendimiento?"
+                                value={data.is_high_performance}
+                                onChange={(v) =>
+                                    setData('is_high_performance', v)
+                                }
+                                error={errors.is_high_performance}
+                                disabled={processing}
+                            />
                             <div className="space-y-2">
                                 <Label htmlFor="athlete-status">Estado</Label>
                                 <Select

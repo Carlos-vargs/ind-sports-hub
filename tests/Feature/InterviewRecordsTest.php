@@ -11,6 +11,7 @@ use Spatie\Permission\Models\Permission;
 function interviewUser(array $permissions): User
 {
     $user = User::factory()->create();
+    $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
     $user->givePermissionTo(array_map(fn ($name) => Permission::findOrCreate($name), $permissions));
 
     return $user;
@@ -31,18 +32,15 @@ test('interview federation data and optional documents persist privately', funct
     $user = interviewUser(['federations.create', 'federations.update']);
     $this->actingAs($user)->post('/federations', [
         ...interviewFederationData(), 'is_olympic' => false,
-        'report' => ['year' => 2026, 'national_teams_count' => 0, 'reported_athletes_count' => 12, 'national_events_count' => 3, 'international_events_count' => 2, 'registered_associations_count' => 1, 'annual_trainings_count' => 4, 'high_performance_athletes_count' => 2, 'budget' => '100000 córdobas reportados', 'categories' => 'Juvenil y mayor', 'medals' => 'Dos medallas', 'achievements' => 'Finalista', 'national_ranking' => 'Segundo', 'international_ranking' => 'En clasificación'],
         'documents' => ['legal_personality' => UploadedFile::fake()->create('personeria.pdf', 20, 'application/pdf')],
     ])->assertSessionHasNoErrors();
     $federation = Federation::where('acronym', 'FPE')->firstOrFail();
-    expect($federation->is_olympic)->toBeFalse()
-        ->and($federation->reports()->first()->national_teams_count)->toBe(0)
-        ->and($federation->reports()->first()->recorded_by)->toBe($user->id);
+    expect($federation->is_olympic)->toBeFalse()->and($federation->reports()->count())->toBe(0);
     $document = $federation->documents()->firstOrFail();
     Storage::disk('local')->assertExists($document->path);
     expect($document->uploaded_by)->toBe($user->id);
     $this->get("/federations/{$federation->id}/edit")->assertInertia(fn ($page) => $page
-        ->where('federation.report.year', 2026)
+        ->missing('federation.report')
         ->where('federation.documents.0.name', 'personeria.pdf')
         ->missing('federation.documents.0.path'));
     $this->get("/federations/{$federation->id}/documents/{$document->id}")->assertOk()->assertDownload('personeria.pdf');
@@ -53,7 +51,8 @@ test('annual reports preserve unknown values and earlier years', function () {
     $federation = Federation::factory()->create();
     $athlete = Athlete::factory()->for($federation)->create();
     foreach ([2025, 2026] as $year) {
-        $this->actingAs($user)->patch("/federations/{$federation->id}", [...interviewFederationData(), 'report' => ['year' => $year, 'national_events_count' => 2]])->assertSessionHasNoErrors();
+        $federation->reports()->create(['year' => $year, 'national_events_count' => 2]);
+        $this->actingAs($user);
         $this->patch("/federations/{$federation->id}/athletes/{$athlete->id}", [...interviewAthleteData(), 'report' => ['year' => $year, 'national_ranking' => (string) $year]])->assertSessionHasNoErrors();
     }
     expect($federation->reports()->count())->toBe(2)
@@ -95,7 +94,7 @@ test('interview fields validate without manufacturing mandatory data', function 
         ...interviewAthleteData(), 'age' => -1, 'department' => 'No existe', 'has_passport' => 'perhaps', 'report' => ['national_ranking' => '2'],
         'documents' => ['medical_record' => UploadedFile::fake()->create('clinico.pdf', 20, 'application/pdf')],
     ])->assertSessionHasErrors(['age', 'department', 'has_passport', 'report.year', 'documents']);
-    $this->post('/federations', [...interviewFederationData(), 'report' => ['year' => 2026, 'national_events_count' => -2]])->assertSessionHasErrors('report.national_events_count');
+    $this->post('/federations', [...interviewFederationData(), 'report' => ['year' => 2026, 'national_events_count' => -2]])->assertSessionHasErrors('report');
     $this->post("/federations/{$federation->id}/athletes", [...interviewAthleteData(), 'report' => ['year' => null, 'national_ranking' => null, 'international_ranking' => null, 'achievements' => null]])->assertSessionHasNoErrors();
     expect($federation->athletes()->first()->performances()->count())->toBe(0);
 });

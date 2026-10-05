@@ -4,6 +4,7 @@ use App\Models\BudgetAllocation;
 use App\Models\Federation;
 use App\Models\User;
 use App\Notifications\BudgetAssigned;
+use App\Services\FederationAnnualReport;
 use Spatie\Permission\Models\Permission;
 
 function budgetUser(array $permissions, ?Federation $federation = null): User
@@ -59,6 +60,24 @@ test('only assigned federation can accept with exact audit and no repeated trans
     expect($allocation->events()->count())->toBe(2);
 });
 
+test('annual budget sums only accepted period allocations with decimal precision and excludes cancellations', function () {
+    $federation = Federation::factory()->create();
+    $creator = budgetUser(['budget.view-all', 'budget.create', 'budget.cancel']);
+    $recipient = budgetUser(['budget.view', 'budget.accept'], $federation);
+    foreach (['0.10', '0.20', '10.99'] as $amount) {
+        $this->actingAs($creator)->post(route('budget.store'), budgetData($federation, ['amount' => $amount]))->assertSessionHasNoErrors();
+        $this->actingAs($recipient)->post(route('budget.accept', BudgetAllocation::latest('id')->first()))->assertSessionHasNoErrors();
+    }
+    $this->actingAs($creator)->post(route('budget.store'), budgetData($federation, ['amount' => '999.99']))->assertSessionHasNoErrors();
+    $this->post(route('budget.store'), budgetData($federation, ['amount' => '123.45', 'period_year' => now()->year - 1]))->assertSessionHasNoErrors();
+    expect(BudgetAllocation::acceptedTotal($federation->id, now()->year))->toBe('11.29');
+    $first = BudgetAllocation::orderBy('id')->first();
+    $this->post(route('budget.cancel', $first), ['observations' => 'Anulación ficticia'])->assertSessionHasNoErrors();
+    expect(app(FederationAnnualReport::class)->build($federation, now()->year)['accepted_budget'])->toBe('11.19')
+        ->and($first->refresh()->accepted_by)->toBe($recipient->id)->and($first->events()->count())->toBe(3);
+    $this->post(route('budget.cancel', $first), ['observations' => 'Otra anulación'])->assertSessionHasErrors('state');
+    $this->actingAs($recipient)->post(route('budget.accept', $first))->assertSessionHasErrors('state');
+});
 
 test('budget read list and transitions enforce permission and federation scope', function () {
     $federation = Federation::factory()->create();

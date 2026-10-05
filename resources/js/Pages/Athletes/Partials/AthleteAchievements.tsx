@@ -1,3 +1,6 @@
+import CategorySelect, {
+    type SportsCategory,
+} from '@/components/sports/category-select';
 import {
     RecordField,
     RecordSection,
@@ -15,9 +18,21 @@ import routes from '@/routes/federations/athletes/performances';
 import { useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 
-export type AthleteAchievement = AnnualReport & { id: number };
+export type AthleteAchievement = AnnualReport & {
+    id: number;
+    category_id: number | null;
+    results: string | null;
+    gold_medals: number | null;
+    silver_medals: number | null;
+    bronze_medals: number | null;
+};
 const empty = {
     year: '',
+    category_id: '',
+    results: '',
+    gold_medals: '',
+    silver_medals: '',
+    bronze_medals: '',
     national_ranking: '',
     international_ranking: '',
     achievements: '',
@@ -27,10 +42,12 @@ export default function AthleteAchievements({
     federationId,
     athleteId,
     history,
+    categories,
 }: {
     federationId: number;
     athleteId: number;
     history: AthleteAchievement[];
+    categories: SportsCategory[];
 }) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<number | null>(null);
@@ -43,6 +60,11 @@ export default function AthleteAchievements({
             entry
                 ? {
                       year: String(entry.year),
+                      category_id: String(entry.category_id ?? ''),
+                      results: entry.results ?? '',
+                      gold_medals: String(entry.gold_medals ?? ''),
+                      silver_medals: String(entry.silver_medals ?? ''),
+                      bronze_medals: String(entry.bronze_medals ?? ''),
                       national_ranking: entry.national_ranking ?? '',
                       international_ranking: entry.international_ranking ?? '',
                       achievements: entry.achievements ?? '',
@@ -127,6 +149,16 @@ export default function AthleteAchievements({
                                     {entry.international_ranking ??
                                         'Sin registrar'}
                                 </p>
+                                <p className="text-muted-foreground text-sm">
+                                    Oro: {entry.gold_medals ?? '—'} · Plata:{' '}
+                                    {entry.silver_medals ?? '—'} · Bronce:{' '}
+                                    {entry.bronze_medals ?? '—'}
+                                </p>
+                                {entry.results && (
+                                    <p className="text-sm whitespace-pre-wrap">
+                                        {entry.results}
+                                    </p>
+                                )}
                                 <p className="text-sm break-words whitespace-pre-wrap">
                                     {entry.achievements ??
                                         'Logro sin registrar'}
@@ -158,7 +190,7 @@ export default function AthleteAchievements({
                             historial del atleta.
                         </DialogDescription>
                     </DialogHeader>
-                    <form onSubmit={submit} className="space-y-5">
+                    <form noValidate onSubmit={submit} className="space-y-5">
                         <RecordField
                             label="Año del logro"
                             type="number"
@@ -167,6 +199,15 @@ export default function AthleteAchievements({
                             error={form.errors.year}
                             required
                             disabled={form.processing}
+                        />
+                        <CategorySelect
+                            categories={categories}
+                            federationId={federationId}
+                            value={form.data.category_id}
+                            onChange={(v) => form.setData('category_id', v)}
+                            error={form.errors.category_id}
+                            disabled={form.processing}
+                            allowCreate={false}
                         />
                         <RecordField
                             label="Logro deportivo"
@@ -179,6 +220,40 @@ export default function AthleteAchievements({
                             error={form.errors.achievements}
                             disabled={form.processing}
                         />
+                        <RecordField
+                            label="Resultado deportivo"
+                            type="textarea"
+                            maxLength={5000}
+                            value={form.data.results}
+                            onChange={(v) => form.setData('results', v)}
+                            error={form.errors.results}
+                            disabled={form.processing}
+                        />
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            {(
+                                [
+                                    'gold_medals',
+                                    'silver_medals',
+                                    'bronze_medals',
+                                ] as const
+                            ).map((key) => (
+                                <RecordField
+                                    key={key}
+                                    label={
+                                        key === 'gold_medals'
+                                            ? 'Medallas de oro'
+                                            : key === 'silver_medals'
+                                              ? 'Medallas de plata'
+                                              : 'Medallas de bronce'
+                                    }
+                                    type="number"
+                                    value={form.data[key]}
+                                    onChange={(v) => form.setData(key, v)}
+                                    error={form.errors[key]}
+                                    disabled={form.processing}
+                                />
+                            ))}
+                        </div>
                         <div className="grid gap-5 sm:grid-cols-2">
                             <RecordField
                                 label="Ranking nacional"

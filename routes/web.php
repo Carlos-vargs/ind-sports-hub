@@ -6,6 +6,9 @@ use App\Http\Controllers\AthleteController;
 use App\Http\Controllers\AthletePerformanceController;
 use App\Http\Controllers\BudgetAllocationController;
 use App\Http\Controllers\FederationBankAccountsController;
+use App\Http\Controllers\AthleteSeasonController;
+use App\Http\Controllers\SportsCategoryController;
+use App\Http\Controllers\FederationReportController;
 use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FederationController;
@@ -29,6 +32,15 @@ Route::get('/dashboard', DashboardController::class)
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/reports', [FederationReportController::class, 'index'])->middleware('can:federations.view')->name('reports.index');
+    Route::get('/federations/{federation}/annual-report', [FederationReportController::class, 'show'])->middleware('can:federations.view')->name('federations.annual-report');
+    Route::get('/federations/{federation}/history/template', [FederationReportController::class, 'template'])->middleware('can:sports-history.import')->name('federations.history.template');
+    Route::post('/federations/{federation}/history', [FederationReportController::class, 'preview'])->middleware('can:sports-history.import')->name('federations.history.preview');
+    Route::get('/federations/{federation}/history/{import}', [FederationReportController::class, 'importPreview'])->middleware('can:sports-history.import')->name('federations.history.show');
+    Route::post('/federations/{federation}/history/{import}/confirm', [FederationReportController::class, 'confirm'])->middleware('can:sports-history.import')->name('federations.history.confirm');
+    Route::post('/federations/{federation}/categories', [SportsCategoryController::class, 'store'])->name('federations.categories.store');
+    Route::post('/federations/{federation}/athletes/{athlete}/seasons', [AthleteSeasonController::class, 'store'])->scopeBindings()->middleware('can:athletes.update')->name('federations.athletes.seasons.store');
+
     Route::get('/federations/{federation}/bank-accounts', [FederationBankAccountsController::class, 'edit'])->middleware('can:federations.update')->name('federations.bank-accounts.edit');
     Route::put('/federations/{federation}/bank-accounts', [FederationBankAccountsController::class, 'update'])->middleware('can:federations.update')->name('federations.bank-accounts.update');
     Route::get('/budget', [BudgetAllocationController::class, 'index'])->name('budget.index');

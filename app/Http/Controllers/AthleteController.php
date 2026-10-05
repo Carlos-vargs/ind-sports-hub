@@ -6,7 +6,9 @@ use App\Enums\NicaraguaDepartment;
 use App\Http\Requests\AthleteRequest;
 use App\Models\Athlete;
 use App\Models\Federation;
+use App\Models\SportsCategory;
 use App\Models\SportsDocument;
+use App\Services\AthleteHistory;
 use App\Services\SportsDocuments;
 use App\Support\FederationAccess;
 use Illuminate\Http\RedirectResponse;
@@ -38,35 +40,42 @@ class AthleteController extends Controller
         return Inertia::render('Athletes/Index', [
             'athletes' => $query->orderBy('first_name')->orderBy('last_name')->orderBy('id')
                 ->paginate(20, ['id', 'federation_id', 'first_name', 'last_name', 'discipline', 'category', 'status'])->withQueryString(),
-            'federations' => FederationAccess::constrain(Federation::query(), $request->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
+            'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
             'filters' => ['search' => $search, 'federation_id' => $filters['federation_id'] ?? null, 'status' => $filters['status'] ?? null],
         ]);
     }
 
     public function show(Federation $federation, Athlete $athlete): Response
     {
+        return Inertia::render('Athletes/Show', $this->profile($federation, $athlete));
+    }
+
+    private function profile(Federation $federation, Athlete $athlete): array
+    {
         $canUpdate = request()->user()->can('athletes.update');
 
-        return Inertia::render('Athletes/Show', [
+        return [
             'federation' => $federation->only(['id', 'name', 'acronym']),
             'athlete' => $athlete->only([
                 'id', 'first_name', 'last_name', 'discipline', 'category', 'status',
-                'age', 'department', 'from_school_sport', 'academy', 'has_passport',
+                'age', 'department', 'from_school_sport', 'academy', 'has_passport', 'category_id', 'is_high_performance',
             ]),
-            'history' => $athlete->performances()->orderByDesc('year')->orderByDesc('id')->get(['id', 'year', 'national_ranking', 'international_ranking', 'achievements']),
+            'history' => $athlete->performances()->orderByDesc('year')->orderByDesc('id')->get(['id', 'year', 'national_ranking', 'international_ranking', 'achievements', 'results', 'gold_medals', 'silver_medals', 'bronze_medals', 'category_id']),
+            'seasons' => $athlete->seasons()->with('category')->orderByDesc('year')->get(),
             'canUpdate' => $canUpdate,
             'canViewFederation' => request()->user()->can('federations.view'),
             'identification' => $canUpdate ? [
                 'identity_number' => $athlete->identity_number,
                 'documents' => app(SportsDocuments::class)->payload($athlete->load('documents')),
             ] : null,
-        ]);
+        ];
     }
 
     public function create(Federation $federation): Response
     {
         return Inertia::render('Athletes/Create', [
             'departments' => NicaraguaDepartment::options(),
+            'categories' => SportsCategory::options($federation),
             'documentTypes' => SportsDocument::ATHLETE_TYPES,
             'federation' => $federation->only(['id', 'name', 'acronym']),
         ]);
@@ -76,9 +85,10 @@ class AthleteController extends Controller
         AthleteRequest $request,
         Federation $federation,
     ): RedirectResponse {
-        $data = $request->validated();
+        $data = app(AthleteHistory::class)->categoryData($request->validated(), $federation->id);
         app(SportsDocuments::class)->save(function () use ($request, $federation, $data) {
             $athlete = $federation->athletes()->create(Arr::except($data, ['report', 'documents']));
+            app(AthleteHistory::class)->current($athlete, $request->user()->id);
             $this->savePerformance($athlete, $data['report'] ?? [], $request->user()->id);
 
             return $athlete;
@@ -94,9 +104,10 @@ class AthleteController extends Controller
         Federation $federation,
         Athlete $athlete,
     ): RedirectResponse {
-        $data = $request->validated();
+        $data = app(AthleteHistory::class)->categoryData($request->validated(), $federation->id);
         app(SportsDocuments::class)->save(function () use ($request, $athlete, $data) {
             $athlete->update(Arr::except($data, ['report', 'documents']));
+            app(AthleteHistory::class)->current($athlete, $request->user()->id);
             $this->savePerformance($athlete, $data['report'] ?? [], $request->user()->id);
 
             return $athlete;
@@ -113,6 +124,7 @@ class AthleteController extends Controller
 
         return Inertia::render('Athletes/Edit', [
             'departments' => NicaraguaDepartment::options(),
+            'categories' => SportsCategory::options($federation),
             'documentTypes' => SportsDocument::ATHLETE_TYPES,
             'federation' => $federation->only(['id', 'name', 'acronym']),
             'athlete' => $athlete->only([
@@ -121,12 +133,13 @@ class AthleteController extends Controller
                 'last_name',
                 'discipline',
                 'category',
-                'status', 'age', 'department', 'identity_number',
+                'status', 'age', 'department', 'identity_number', 'category_id', 'is_high_performance',
                 'from_school_sport', 'academy', 'has_passport',
             ]) + [
                 'documents' => app(SportsDocuments::class)->payload($athlete),
                 'report' => $athlete->performances->first(),
                 'history' => $athlete->performances,
+                'seasons' => $athlete->seasons()->with('category')->orderByDesc('year')->get(),
             ],
         ]);
     }
@@ -134,7 +147,7 @@ class AthleteController extends Controller
     private function savePerformance(Athlete $athlete, array $report, int $userId): void
     {
         if (filled($report['year'] ?? null)) {
-            $athlete->performances()->updateOrCreate(['year' => $report['year']], [...$report, 'recorded_by' => $userId]);
+            $athlete->performances()->updateOrCreate(['year' => $report['year']], [...app(AthleteHistory::class)->performanceData($athlete, $report), 'recorded_by' => $userId]);
         }
     }
 }

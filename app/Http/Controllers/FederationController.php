@@ -47,9 +47,8 @@ class FederationController extends Controller
     public function store(FederationStoreRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $federation = app(SportsDocuments::class)->save(function () use ($data, $request) {
+        $federation = app(SportsDocuments::class)->save(function () use ($data) {
             $federation = Federation::query()->create(Arr::except($data, ['documents', 'report']));
-            $this->saveReport($federation, $data['report'] ?? [], $request->user()->id);
 
             return $federation;
         }, $request->file('documents', []), $request->user()->id);
@@ -61,7 +60,7 @@ class FederationController extends Controller
 
     public function edit(Federation $federation): Response
     {
-        $federation->load(['documents', 'reports' => fn ($query) => $query->orderByDesc('year')]);
+        $federation->load(['documents']);
 
         return Inertia::render('Federations/Edit', [
             'federation' => $federation->only([
@@ -73,8 +72,6 @@ class FederationController extends Controller
                 'is_olympic',
             ]) + [
                 'documents' => app(SportsDocuments::class)->payload($federation),
-                'report' => $federation->reports->first(),
-                'history' => $federation->reports,
             ],
             'documentTypes' => SportsDocument::FEDERATION_TYPES,
         ]);
@@ -85,9 +82,8 @@ class FederationController extends Controller
         Federation $federation,
     ): RedirectResponse {
         $data = $request->validated();
-        app(SportsDocuments::class)->save(function () use ($data, $request, $federation) {
+        app(SportsDocuments::class)->save(function () use ($data, $federation) {
             $federation->update(Arr::except($data, ['documents', 'report']));
-            $this->saveReport($federation, $data['report'] ?? [], $request->user()->id);
 
             return $federation;
         }, $request->file('documents', []), $request->user()->id);
@@ -141,6 +137,8 @@ class FederationController extends Controller
             'canUpdateAthlete' => request()->user()->can('athletes.update'),
             'canViewAthlete' => request()->user()->can('athletes.view'),
             'canViewCompetitions' => request()->user()->can('competitions.view'),
+            'canManageBankAccounts' => request()->user()->can('federations.update') && (request()->user()->can('budget.view-all') || request()->user()->federations()->whereKey($federation->id)->exists()),
+            'canViewAnnualReport' => request()->user()->can('reports.view-all') || request()->user()->federations()->whereKey($federation->id)->exists(),
         ]);
     }
 
@@ -282,13 +280,6 @@ class FederationController extends Controller
                 : null,
             'total' => $athletes->total(),
         ];
-    }
-
-    private function saveReport(Federation $federation, array $report, int $userId): void
-    {
-        if (filled($report['year'] ?? null)) {
-            $federation->reports()->updateOrCreate(['year' => $report['year']], [...$report, 'recorded_by' => $userId]);
-        }
     }
 
     private function mediaUrl(?string $path): ?string

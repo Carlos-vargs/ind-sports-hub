@@ -24,6 +24,9 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'from_school_sport',
     'academy',
     'has_passport',
+    'category_id',
+    'is_high_performance',
+    'historical_key',
 ])]
 class Athlete extends Model
 {
@@ -32,7 +35,7 @@ class Athlete extends Model
 
     protected function casts(): array
     {
-        return ['age' => 'integer', 'from_school_sport' => 'boolean', 'has_passport' => 'boolean'];
+        return ['age' => 'integer', 'from_school_sport' => 'boolean', 'has_passport' => 'boolean', 'is_high_performance' => 'boolean'];
     }
 
     /**
@@ -51,5 +54,15 @@ class Athlete extends Model
     public function documents(): MorphMany
     {
         return $this->morphMany(SportsDocument::class, 'documentable');
+    }
+
+    public function seasons(): HasMany
+    {
+        return $this->hasMany(AthleteSeason::class);
+    }
+
+    public function sportsCategory(): BelongsTo
+    {
+        return $this->belongsTo(SportsCategory::class, 'category_id');
     }
 }

@@ -31,6 +31,8 @@ class AthleteRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'category_id' => ['nullable', 'integer', Rule::exists('sports_categories', 'id')->where('federation_id', $this->route('federation')->id)->where(fn ($query) => $query->whereRaw('LOWER(discipline) = ?', [mb_strtolower((string) $this->input('discipline'))]))],
+            'is_high_performance' => ['nullable', 'boolean'],
             'age' => ['nullable', 'integer', 'between:0,130'],
             'department' => ['nullable', Rule::enum(NicaraguaDepartment::class)],
             'identity_number' => ['nullable', 'string', 'max:100'],

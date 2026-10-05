@@ -1,3 +1,4 @@
+import { type SportsCategory } from '@/components/sports/category-select';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import federationRoutes from '@/routes/federations';
@@ -10,10 +11,12 @@ type Federation = { id: number; name: string; acronym: string };
 export default function Create({
     federation,
     departments,
+    categories,
     documentTypes,
 }: {
     federation: Federation;
     departments: { value: string; label: string }[];
+    categories: SportsCategory[];
     documentTypes: Record<string, string>;
 }) {
     return (
@@ -34,6 +37,7 @@ export default function Create({
                 </div>
                 <AthleteForm
                     departments={departments}
+                    categories={categories}
                     documentTypes={documentTypes}
                     federationId={federation.id}
                 />

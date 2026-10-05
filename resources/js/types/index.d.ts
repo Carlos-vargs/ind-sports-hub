@@ -23,6 +23,7 @@ export type PageProps<
         permissions: {
             viewFederations: boolean;
             accessAllFederations: boolean;
+            viewReports: boolean;
             viewBudget: boolean;
             viewAthletes: boolean;
             viewCompetitions: boolean;

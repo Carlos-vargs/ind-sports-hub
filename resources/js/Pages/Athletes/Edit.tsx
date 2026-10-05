@@ -1,3 +1,4 @@
+import { type SportsCategory } from '@/components/sports/category-select';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import federationRoutes from '@/routes/federations';
@@ -10,12 +11,14 @@ type Federation = { id: number; name: string; acronym: string };
 export default function Edit({
     federation,
     departments,
+    categories,
     documentTypes,
     athlete,
 }: {
     federation: Federation;
     athlete: EditableAthlete;
     departments: { value: string; label: string }[];
+    categories: SportsCategory[];
     documentTypes: Record<string, string>;
 }) {
     const athleteName = `${athlete.first_name} ${athlete.last_name}`;
@@ -41,6 +44,7 @@ export default function Edit({
                 </div>
                 <AthleteForm
                     departments={departments}
+                    categories={categories}
                     documentTypes={documentTypes}
                     federationId={federation.id}
                     athlete={athlete}

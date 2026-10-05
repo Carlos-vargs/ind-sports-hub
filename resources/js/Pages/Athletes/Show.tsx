@@ -1,11 +1,13 @@
 import { SavedDocument } from '@/components/sports/document-upload';
-import { AnnualReport, RecordSection } from '@/components/sports/record-fields';
+import { RecordSection } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import athletesRoutes from '@/routes/athletes';
 import routes from '@/routes/federations';
 import { Head, Link } from '@inertiajs/react';
+import { type AthleteAchievement } from './Partials/AthleteAchievements';
+import AthleteSeasons, { type AthleteSeason } from './Partials/AthleteSeasons';
 
 type Athlete = {
     id: number;
@@ -19,6 +21,7 @@ type Athlete = {
     from_school_sport: boolean | null;
     academy: string | null;
     has_passport: boolean | null;
+    is_high_performance: boolean | null;
 };
 const knownBoolean = (value: boolean | null) =>
     value === null ? 'Sin registrar' : value ? 'Sí' : 'No';
@@ -27,13 +30,15 @@ export default function Show({
     athlete,
     federation,
     history,
+    seasons,
     canUpdate,
     canViewFederation,
     identification,
 }: {
     athlete: Athlete;
     federation: { id: number; name: string; acronym: string };
-    history: (AnnualReport & { id: number })[];
+    history: AthleteAchievement[];
+    seasons: AthleteSeason[];
     canUpdate: boolean;
     canViewFederation: boolean;
     identification: {
@@ -92,6 +97,12 @@ export default function Show({
                                     ['Categoría', athlete.category],
                                     ['Academia', athlete.academy],
                                     [
+                                        'Alto rendimiento',
+                                        knownBoolean(
+                                            athlete.is_high_performance,
+                                        ),
+                                    ],
+                                    [
                                         'Departamento o región',
                                         athlete.department,
                                     ],
@@ -121,6 +132,13 @@ export default function Show({
                                 ))}
                             </dl>
                         </RecordSection>
+                        <AthleteSeasons
+                            seasons={seasons}
+                            categories={[]}
+                            federationId={federation.id}
+                            athleteId={athlete.id}
+                            readonly
+                        />
                         <RecordSection
                             title="Historial anual de rendimiento"
                             description="Rankings y logros informados por año."
@@ -147,6 +165,31 @@ export default function Show({
                                                 [
                                                     'Logros deportivos',
                                                     record.achievements,
+                                                ],
+                                                ['Resultados', record.results],
+                                                [
+                                                    'Oro',
+                                                    record.gold_medals == null
+                                                        ? null
+                                                        : String(
+                                                              record.gold_medals,
+                                                          ),
+                                                ],
+                                                [
+                                                    'Plata',
+                                                    record.silver_medals == null
+                                                        ? null
+                                                        : String(
+                                                              record.silver_medals,
+                                                          ),
+                                                ],
+                                                [
+                                                    'Bronce',
+                                                    record.bronze_medals == null
+                                                        ? null
+                                                        : String(
+                                                              record.bronze_medals,
+                                                          ),
                                                 ],
                                             ].map(([label, value]) => (
                                                 <div key={label}>

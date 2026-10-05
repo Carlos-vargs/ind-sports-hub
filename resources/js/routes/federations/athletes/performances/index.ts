@@ -7,7 +7,7 @@ import {
 } from './../../../../wayfinder';
 /**
  * @see \App\Http\Controllers\AthletePerformanceController::store
- * @see app/Http/Controllers/AthletePerformanceController.php:13
+ * @see app/Http/Controllers/AthletePerformanceController.php:14
  * @route '/federations/{federation}/athletes/{athlete}/performances'
  */
 export const store = (
@@ -33,7 +33,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\AthletePerformanceController::store
- * @see app/Http/Controllers/AthletePerformanceController.php:13
+ * @see app/Http/Controllers/AthletePerformanceController.php:14
  * @route '/federations/{federation}/athletes/{athlete}/performances'
  */
 store.url = (
@@ -76,7 +76,7 @@ store.url = (
 
 /**
  * @see \App\Http\Controllers\AthletePerformanceController::store
- * @see app/Http/Controllers/AthletePerformanceController.php:13
+ * @see app/Http/Controllers/AthletePerformanceController.php:14
  * @route '/federations/{federation}/athletes/{athlete}/performances'
  */
 store.post = (
@@ -97,7 +97,7 @@ store.post = (
 
 /**
  * @see \App\Http\Controllers\AthletePerformanceController::store
- * @see app/Http/Controllers/AthletePerformanceController.php:13
+ * @see app/Http/Controllers/AthletePerformanceController.php:14
  * @route '/federations/{federation}/athletes/{athlete}/performances'
  */
 const storeForm = (
@@ -118,7 +118,7 @@ const storeForm = (
 
 /**
  * @see \App\Http\Controllers\AthletePerformanceController::store
- * @see app/Http/Controllers/AthletePerformanceController.php:13
+ * @see app/Http/Controllers/AthletePerformanceController.php:14
  * @route '/federations/{federation}/athletes/{athlete}/performances'
  */
 storeForm.post = (
@@ -141,7 +141,7 @@ store.form = storeForm;
 
 /**
  * @see \App\Http\Controllers\AthletePerformanceController::update
- * @see app/Http/Controllers/AthletePerformanceController.php:20
+ * @see app/Http/Controllers/AthletePerformanceController.php:21
  * @route '/federations/{federation}/athletes/{athlete}/performances/{performance}'
  */
 export const update = (
@@ -169,7 +169,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\AthletePerformanceController::update
- * @see app/Http/Controllers/AthletePerformanceController.php:20
+ * @see app/Http/Controllers/AthletePerformanceController.php:21
  * @route '/federations/{federation}/athletes/{athlete}/performances/{performance}'
  */
 update.url = (
@@ -220,7 +220,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\AthletePerformanceController::update
- * @see app/Http/Controllers/AthletePerformanceController.php:20
+ * @see app/Http/Controllers/AthletePerformanceController.php:21
  * @route '/federations/{federation}/athletes/{athlete}/performances/{performance}'
  */
 update.patch = (
@@ -243,7 +243,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\AthletePerformanceController::update
- * @see app/Http/Controllers/AthletePerformanceController.php:20
+ * @see app/Http/Controllers/AthletePerformanceController.php:21
  * @route '/federations/{federation}/athletes/{athlete}/performances/{performance}'
  */
 const updateForm = (
@@ -271,7 +271,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\AthletePerformanceController::update
- * @see app/Http/Controllers/AthletePerformanceController.php:20
+ * @see app/Http/Controllers/AthletePerformanceController.php:21
  * @route '/federations/{federation}/athletes/{athlete}/performances/{performance}'
  */
 updateForm.patch = (
