@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Http\Requests\Concerns\ValidatesSportsRecords;
 use App\Models\Competition;
 use App\Models\SportsDocument;
+use App\Support\MoneyRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,8 +30,8 @@ class CompetitionRequest extends FormRequest
             'change_reason' => ['nullable', 'string', 'max:5000'],
             'results' => ['nullable', 'string', 'max:5000'],
             'attendance' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
-            'executed_amount' => ['nullable', 'string', 'max:5000'],
-            'referee_payment' => ['nullable', 'string', 'max:5000'],
+            'executed_amount' => MoneyRules::amount(),
+            'referee_payment' => MoneyRules::amount(),
             ...$this->documentRules(SportsDocument::COMPETITION_TYPES),
             'documents.photograph' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:10240'],
         ];

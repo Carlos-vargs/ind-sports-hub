@@ -18,12 +18,13 @@ class CompetitionController extends Controller
 {
     public function index(Request $request): Response
     {
+        $currentYear = now()->year;
         $filters = $request->validate([
-            'year' => ['nullable', 'integer', 'between:1900,2100'],
+            'year' => ['nullable', 'integer', 'between:1900,'.$currentYear],
             'month' => ['nullable', 'integer', 'between:1,12'],
             'federation_id' => ['nullable', 'integer', 'exists:federations,id'],
         ]);
-        $year = (int) ($filters['year'] ?? now()->year);
+        $year = (int) ($filters['year'] ?? $currentYear);
         $month = isset($filters['month']) ? (int) $filters['month'] : null;
         $query = FederationAccess::constrain(Competition::query(), $request->user())->with('federation:id,name,acronym')
             ->whereBetween('scheduled_on', [sprintf('%04d-01-01', $year), sprintf('%04d-12-31', $year)])
@@ -32,6 +33,7 @@ class CompetitionController extends Controller
 
         return Inertia::render('Competitions/Index', [
             'competitions' => $query->orderBy('scheduled_on')->orderBy('id')->paginate(20)->withQueryString(),
+            'currentYear' => $currentYear,
             'filters' => ['year' => $year, 'month' => $month, 'federation_id' => $filters['federation_id'] ?? null],
             'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
             'types' => Competition::TYPES,

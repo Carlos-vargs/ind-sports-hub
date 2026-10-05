@@ -1,7 +1,15 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { FilterActions } from '@/components/ui/filter-actions';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import athletesRoutes from '@/routes/athletes';
 import federationRoutes from '@/routes/federations';
@@ -12,6 +20,7 @@ export default function Index({
     athletes,
     federations,
     filters,
+    canFilterFederation,
 }: {
     athletes: {
         data: Array<{
@@ -31,6 +40,7 @@ export default function Index({
         next_page_url: string | null;
     };
     federations: Array<{ id: number; name: string; acronym: string }>;
+    canFilterFederation: boolean;
     filters: {
         search: string;
         federation_id: number | null;
@@ -49,7 +59,9 @@ export default function Index({
             athletesRoutes.index.url(),
             {
                 ...(search ? { search } : {}),
-                ...(federation ? { federation_id: federation } : {}),
+                ...(canFilterFederation && federation
+                    ? { federation_id: federation }
+                    : {}),
                 ...(status ? { status } : {}),
             },
             {
@@ -72,10 +84,11 @@ export default function Index({
                 <Card className="shadow-none">
                     <CardContent>
                         <form
+                            noValidate
                             onSubmit={submit}
-                            className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                            className={`grid items-start gap-4 sm:grid-cols-2 ${canFilterFederation ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}
                         >
-                            <div className="space-y-2">
+                            <div className="flex flex-col gap-2">
                                 <Label htmlFor="athlete-search">
                                     Nombre o disciplina
                                 </Label>
@@ -88,48 +101,77 @@ export default function Index({
                                     disabled={loading}
                                 />
                             </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="athlete-federation">
-                                    Federación
-                                </Label>
-                                <select
-                                    id="athlete-federation"
-                                    className="bg-background border-input h-10 w-full rounded-md border px-3 text-sm"
-                                    value={federation}
-                                    onChange={(e) =>
-                                        setFederation(e.target.value)
+                            {canFilterFederation && (
+                                <div className="flex flex-col gap-2">
+                                    <Label htmlFor="athlete-federation">
+                                        Federación
+                                    </Label>
+                                    <Select
+                                        value={federation || 'all'}
+                                        onValueChange={(value) =>
+                                            setFederation(
+                                                value === 'all' ? '' : value,
+                                            )
+                                        }
+                                        disabled={loading}
+                                    >
+                                        <SelectTrigger
+                                            id="athlete-federation"
+                                            className="w-full"
+                                        >
+                                            <SelectValue placeholder="Todas las federaciones" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">
+                                                Todas las federaciones
+                                            </SelectItem>
+                                            {federations.map((f) => (
+                                                <SelectItem
+                                                    key={f.id}
+                                                    value={String(f.id)}
+                                                >
+                                                    {f.acronym} · {f.name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="athlete-status">Estado</Label>
+                                <Select
+                                    value={status || 'all'}
+                                    onValueChange={(value) =>
+                                        setStatus(value === 'all' ? '' : value)
                                     }
                                     disabled={loading}
                                 >
-                                    <option value="">
-                                        Todas las federaciones
-                                    </option>
-                                    {federations.map((f) => (
-                                        <option key={f.id} value={f.id}>
-                                            {f.acronym} · {f.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <SelectTrigger
+                                        id="athlete-status"
+                                        className="w-full"
+                                    >
+                                        <SelectValue placeholder="Activos e inactivos" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Activos e inactivos
+                                        </SelectItem>
+                                        <SelectItem value="active">
+                                            Activo
+                                        </SelectItem>
+                                        <SelectItem value="inactive">
+                                            Inactivo
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="athlete-status">Estado</Label>
-                                <select
-                                    id="athlete-status"
-                                    className="bg-background border-input h-10 w-full rounded-md border px-3 text-sm"
-                                    value={status}
-                                    onChange={(e) => setStatus(e.target.value)}
-                                    disabled={loading}
-                                >
-                                    <option value="">
-                                        Activos e inactivos
-                                    </option>
-                                    <option value="active">Activo</option>
-                                    <option value="inactive">Inactivo</option>
-                                </select>
-                            </div>
-                            <Button disabled={loading}>
-                                {loading ? 'Consultando…' : 'Consultar atletas'}
-                            </Button>
+                            <FilterActions>
+                                <Button disabled={loading}>
+                                    {loading
+                                        ? 'Consultando…'
+                                        : 'Consultar atletas'}
+                                </Button>
+                            </FilterActions>
                         </form>
                     </CardContent>
                 </Card>

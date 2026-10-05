@@ -44,6 +44,7 @@ class AthleteController extends Controller
             'athletes' => $query->orderBy('first_name')->orderBy('last_name')->orderBy('id')
                 ->paginate(20, ['id', 'federation_id', 'first_name', 'last_name', 'discipline', 'category', 'status'])->withQueryString(),
             'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
+            'canFilterFederation' => $request->user()->can('federations.access-all'),
             'filters' => ['search' => $search, 'federation_id' => $filters['federation_id'] ?? null, 'status' => $filters['status'] ?? null],
         ]);
     }

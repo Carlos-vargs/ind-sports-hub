@@ -5,6 +5,13 @@ import DocumentUpload, {
 import { RecordField, RecordSection } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import routes from '@/routes/competitions';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -55,8 +62,8 @@ export default function Form({
     };
     const textFields = {
         results: 'Resultados informados',
-        executed_amount: 'Monto ejecutado informado (incluye moneda o unidad)',
-        referee_payment: 'Pago de árbitros informado (incluye moneda o unidad)',
+        executed_amount: 'Monto ejecutado informado',
+        referee_payment: 'Pago de árbitros informado',
     } as const;
     return (
         <AppLayout title={title}>
@@ -75,6 +82,7 @@ export default function Form({
                     </p>
                 </div>
                 <form
+                    noValidate
                     onSubmit={submit}
                     className="grid grid-cols-1 gap-6 lg:grid-cols-12"
                 >
@@ -93,31 +101,34 @@ export default function Form({
                                     <Label htmlFor="competition-federation">
                                         Federación
                                     </Label>
-                                    <select
-                                        id="competition-federation"
-                                        className="bg-background border-input h-10 w-full rounded-md border px-3 text-sm"
+                                    <Select
                                         value={form.data.federation_id}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'federation_id',
-                                                e.target.value,
-                                            )
+                                        onValueChange={(value) =>
+                                            form.setData('federation_id', value)
                                         }
                                         disabled={form.processing}
                                         required
-                                        aria-invalid={
-                                            !!form.errors.federation_id
-                                        }
                                     >
-                                        <option value="">
-                                            Selecciona una federación
-                                        </option>
-                                        {federations.map((f) => (
-                                            <option key={f.id} value={f.id}>
-                                                {f.acronym} · {f.name}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        <SelectTrigger
+                                            id="competition-federation"
+                                            className="w-full"
+                                            aria-invalid={
+                                                !!form.errors.federation_id
+                                            }
+                                        >
+                                            <SelectValue placeholder="Selecciona una federación" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {federations.map((f) => (
+                                                <SelectItem
+                                                    key={f.id}
+                                                    value={String(f.id)}
+                                                >
+                                                    {f.acronym} · {f.name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                     <InputError
                                         message={form.errors.federation_id}
                                     />
@@ -175,7 +186,11 @@ export default function Form({
                                     <RecordField
                                         key={key}
                                         label={label}
-                                        type="textarea"
+                                        type={
+                                            key === 'results'
+                                                ? 'textarea'
+                                                : 'money'
+                                        }
                                         maxLength={5000}
                                         value={form.data[field]}
                                         onChange={(v) => form.setData(field, v)}

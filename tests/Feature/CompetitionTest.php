@@ -5,6 +5,7 @@ use App\Models\Federation;
 use App\Models\User;
 use App\Services\SportsDocuments;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 
@@ -106,4 +107,21 @@ test('competition evidence requires update permission and exact document owner',
     $this->get($url)->assertOk();
     Storage::disk('local')->delete($doc->path);
     $this->get($url)->assertNotFound();
+});
+
+test('calendar year filters stop at the current year', function () {
+    $this->travelTo(Carbon::parse('2031-10-04 12:00:00'));
+    $this->actingAs(competitionUser(['competitions.view']))
+        ->get(route('competitions.index'))
+        ->assertInertia(fn ($page) => $page->where('currentYear', 2031)->where('filters.year', 2031));
+    foreach ([1900, 2030, 2031] as $year) {
+        $this->get(route('competitions.index', ['year' => $year]))
+            ->assertSessionHasNoErrors()
+            ->assertInertia(fn ($page) => $page->where('filters.year', $year));
+    }
+    foreach ([1899, 2032] as $year) {
+        $this->from(route('competitions.index'))->get(route('competitions.index', ['year' => $year]))
+            ->assertRedirect(route('competitions.index'))->assertSessionHasErrors('year');
+    }
+    $this->travelBack();
 });

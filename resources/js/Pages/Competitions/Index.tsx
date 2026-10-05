@@ -1,10 +1,19 @@
+import InputError from '@/Components/InputError';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { FilterActions } from '@/components/ui/filter-actions';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { YearPicker } from '@/components/ui/year-picker';
 import AppLayout from '@/layouts/app-layout';
 import routes from '@/routes/competitions';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 import { CompetitionRecord, FederationOption } from './types';
 
@@ -28,6 +37,7 @@ export default function Index({
     federations,
     types,
     canCreate,
+    currentYear,
 }: {
     competitions: {
         data: CompetitionRecord[];
@@ -45,7 +55,9 @@ export default function Index({
     federations: FederationOption[];
     types: Record<string, string>;
     canCreate: boolean;
+    currentYear: number;
 }) {
+    const { errors } = usePage().props;
     const [year, setYear] = useState(String(filters.year));
     const [month, setMonth] = useState(
         filters.month ? String(filters.month) : '',
@@ -94,67 +106,102 @@ export default function Index({
                 <Card className="shadow-none">
                     <CardContent>
                         <form
-                            className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                            noValidate
+                            className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4"
                             onSubmit={apply}
                         >
-                            <div className="space-y-2">
+                            <div className="flex flex-col gap-2">
                                 <Label htmlFor="calendar-year">Año</Label>
-                                <Input
+                                <YearPicker
                                     id="calendar-year"
-                                    type="number"
-                                    min={1900}
-                                    max={2100}
+                                    label="Año"
+                                    maxYear={currentYear}
+                                    error={Boolean(errors.year)}
+                                    describedBy={
+                                        errors.year
+                                            ? 'calendar-year-error'
+                                            : undefined
+                                    }
                                     value={year}
-                                    onChange={(e) => setYear(e.target.value)}
-                                    required
+                                    onChange={setYear}
                                     disabled={loading}
                                 />
+                                <InputError
+                                    id="calendar-year-error"
+                                    message={errors.year}
+                                />
                             </div>
-                            <div className="space-y-2">
+                            <div className="flex flex-col gap-2">
                                 <Label htmlFor="calendar-month">Mes</Label>
-                                <select
-                                    id="calendar-month"
-                                    className="bg-background border-input h-10 w-full rounded-md border px-3 text-sm"
-                                    value={month}
-                                    onChange={(e) => setMonth(e.target.value)}
-                                    disabled={loading}
-                                >
-                                    <option value="">Todo el año</option>
-                                    {months.map((m, i) => (
-                                        <option key={m} value={i + 1}>
-                                            {m}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="calendar-federation">
-                                    Federación
-                                </Label>
-                                <select
-                                    id="calendar-federation"
-                                    className="bg-background border-input h-10 w-full rounded-md border px-3 text-sm"
-                                    value={federation}
-                                    onChange={(e) =>
-                                        setFederation(e.target.value)
+                                <Select
+                                    value={month || 'all'}
+                                    onValueChange={(value) =>
+                                        setMonth(value === 'all' ? '' : value)
                                     }
                                     disabled={loading}
                                 >
-                                    <option value="">
-                                        Todas las federaciones
-                                    </option>
-                                    {federations.map((f) => (
-                                        <option key={f.id} value={f.id}>
-                                            {f.acronym}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <SelectTrigger
+                                        id="calendar-month"
+                                        className="w-full"
+                                    >
+                                        <SelectValue placeholder="Todo el año" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Todo el año
+                                        </SelectItem>
+                                        {months.map((m, i) => (
+                                            <SelectItem
+                                                key={m}
+                                                value={String(i + 1)}
+                                            >
+                                                {m}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
-                            <Button disabled={loading}>
-                                {loading
-                                    ? 'Consultando…'
-                                    : 'Consultar calendario'}
-                            </Button>
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="calendar-federation">
+                                    Federación
+                                </Label>
+                                <Select
+                                    value={federation || 'all'}
+                                    onValueChange={(value) =>
+                                        setFederation(
+                                            value === 'all' ? '' : value,
+                                        )
+                                    }
+                                    disabled={loading}
+                                >
+                                    <SelectTrigger
+                                        id="calendar-federation"
+                                        className="w-full"
+                                    >
+                                        <SelectValue placeholder="Todas las federaciones" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Todas las federaciones
+                                        </SelectItem>
+                                        {federations.map((f) => (
+                                            <SelectItem
+                                                key={f.id}
+                                                value={String(f.id)}
+                                            >
+                                                {f.acronym}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <FilterActions>
+                                <Button disabled={loading}>
+                                    {loading
+                                        ? 'Consultando…'
+                                        : 'Consultar calendario'}
+                                </Button>
+                            </FilterActions>
                         </form>
                     </CardContent>
                 </Card>
