@@ -6,6 +6,7 @@ import {
     type RouteQueryOptions,
 } from './../../wayfinder';
 import athletes from './athletes';
+import bankAccounts from './bank-accounts';
 import documents from './documents';
 import media from './media';
 import profile from './profile';
@@ -684,6 +685,7 @@ showForm.head = (
 show.form = showForm;
 
 const federations = {
+    bankAccounts: Object.assign(bankAccounts, bankAccounts),
     athletes: Object.assign(athletes, athletes),
     documents: Object.assign(documents, documents),
     index: Object.assign(index, index),

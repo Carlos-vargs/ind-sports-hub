@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Federation;
+use App\Notifications\BudgetAssigned;
 use App\Support\FederationAccess;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -36,6 +37,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'permissions' => [
+                    'viewBudget' => ($request->user()?->can('budget.view') || $request->user()?->can('budget.view-all')) ?? false,
                     'accessAllFederations' => $request->user()?->can('federations.access-all') ?? false,
                     'viewFederations' => $request->user()?->can('federations.view') ?? false,
                     'viewAthletes' => $request->user()?->can('athletes.view') ?? false,
@@ -46,6 +48,7 @@ class HandleInertiaRequests extends Middleware
                     'manageRoles' => $request->user()?->can('roles.manage') ?? false,
                 ],
             ],
+            'budgetUnreadCount' => fn () => $request->user()?->unreadNotifications()->where('type', BudgetAssigned::class)->count() ?? 0,
             'navigation' => [
                 'federations' => $request->user()?->can('federations.view')
                     ? FederationAccess::constrain(Federation::query(), $request->user(), 'id')

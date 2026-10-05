@@ -22,6 +22,8 @@ export type PageProps<
         user: User;
         permissions: {
             viewFederations: boolean;
+            accessAllFederations: boolean;
+            viewBudget: boolean;
             viewAthletes: boolean;
             viewCompetitions: boolean;
             viewUsers: boolean;
@@ -30,6 +32,7 @@ export type PageProps<
             manageRoles: boolean;
         };
     };
+    budgetUnreadCount: number;
     navigation: {
         federations: Array<{
             id: number;

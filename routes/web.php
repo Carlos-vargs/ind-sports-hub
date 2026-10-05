@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AthleteController;
 use App\Http\Controllers\AthletePerformanceController;
+use App\Http\Controllers\BudgetAllocationController;
+use App\Http\Controllers\FederationBankAccountsController;
 use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FederationController;
@@ -27,6 +29,15 @@ Route::get('/dashboard', DashboardController::class)
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/federations/{federation}/bank-accounts', [FederationBankAccountsController::class, 'edit'])->middleware('can:federations.update')->name('federations.bank-accounts.edit');
+    Route::put('/federations/{federation}/bank-accounts', [FederationBankAccountsController::class, 'update'])->middleware('can:federations.update')->name('federations.bank-accounts.update');
+    Route::get('/budget', [BudgetAllocationController::class, 'index'])->name('budget.index');
+    Route::get('/budget/create', [BudgetAllocationController::class, 'create'])->name('budget.create');
+    Route::post('/budget', [BudgetAllocationController::class, 'store'])->name('budget.store');
+    Route::get('/budget/{allocation}', [BudgetAllocationController::class, 'show'])->name('budget.show');
+    Route::post('/budget/{allocation}/accept', [BudgetAllocationController::class, 'accept'])->name('budget.accept');
+    Route::post('/budget/{allocation}/cancel', [BudgetAllocationController::class, 'cancel'])->name('budget.cancel');
+
     Route::post('/federations/{federation}/athletes/{athlete}/performances', [AthletePerformanceController::class, 'store'])->scopeBindings()->middleware('can:athletes.update')->name('federations.athletes.performances.store');
     Route::patch('/federations/{federation}/athletes/{athlete}/performances/{performance}', [AthletePerformanceController::class, 'update'])->scopeBindings()->middleware('can:athletes.update')->name('federations.athletes.performances.update');
     Route::get('/athletes', [AthleteController::class, 'index'])->middleware('can:athletes.view')->name('athletes.index');

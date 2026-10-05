@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'logo_path',
     'cover_image_path',
     'is_olympic',
+    'bank_codes',
 ])]
 class Federation extends Model
 {
@@ -29,6 +30,7 @@ class Federation extends Model
     {
         return [
             'social_links' => 'array',
+            'bank_codes' => 'array',
             'is_olympic' => 'boolean',
         ];
     }
@@ -55,6 +57,11 @@ class Federation extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    public function bankAccounts(): HasMany
+    {
+        return $this->hasMany(FederationBankAccount::class);
     }
 
     public function reports(): HasMany
