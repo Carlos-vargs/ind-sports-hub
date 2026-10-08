@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\FederationAnnualReport;
 use App\Services\FederationAnnualReportExport;
 use Database\Seeders\UseCaseRoleSeeder;
+use Illuminate\Support\Carbon;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -85,4 +86,26 @@ test('institutional report list filters federations while federation users retai
     $this->get(route('reports.index'))->assertInertia(fn ($page) => $page->has('federations', 2)->where('selectedFederationId', null));
     $this->actingAs(exportReportUser('Encargado de federación', $first))->get(route('reports.index', ['federation_id' => $second->id]))->assertInertia(fn ($page) => $page
         ->where('canFilterFederation', false)->has('federationOptions', 0)->has('federations', 1)->where('federations.0.id', $first->id));
+});
+
+test('annual report pages and downloads reject years beyond the current year', function () {
+    $this->travelTo(Carbon::parse('2031-10-04 12:00:00'));
+    $federation = Federation::factory()->create();
+    $this->actingAs(exportReportUser('Moderador de federación', $federation));
+    $this->get(route('reports.index'))
+        ->assertInertia(fn ($page) => $page->where('currentYear', 2031)->where('year', 2031));
+    $this->get(route('federations.annual-report', $federation))
+        ->assertInertia(fn ($page) => $page->where('currentYear', 2031)->where('report.year', 2031));
+    $this->get(route('reports.index', ['year' => 2030]))
+        ->assertInertia(fn ($page) => $page->where('year', 2030));
+    $this->get(route('federations.annual-report', [$federation, 'year' => 2030]))
+        ->assertInertia(fn ($page) => $page->where('report.year', 2030));
+    foreach ([route('reports.index'), route('federations.annual-report', $federation),
+        route('federations.annual-report.excel', $federation), route('federations.annual-report.pdf', $federation)] as $url) {
+        foreach ([1899, 2032] as $year) {
+            $this->from(route('reports.index'))->get($url.'?year='.$year)
+                ->assertRedirect(route('reports.index'))->assertSessionHasErrors('year');
+        }
+    }
+    $this->travelBack();
 });

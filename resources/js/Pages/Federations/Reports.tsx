@@ -26,12 +26,14 @@ import { useState } from 'react';
 export default function Reports({
     federations,
     year,
+    currentYear,
     federationOptions,
     canFilterFederation,
     selectedFederationId,
 }: {
     federations: Array<{ id: number; name: string; acronym: string }>;
     year: number;
+    currentYear: number;
     federationOptions: Array<{ id: number; name: string; acronym: string }>;
     canFilterFederation: boolean;
     selectedFederationId: number | null;
@@ -76,6 +78,7 @@ export default function Reports({
                             <div className="flex w-full flex-col gap-2 sm:w-40">
                                 <Label htmlFor="report-year">Año</Label>
                                 <YearPicker
+                                    maxYear={currentYear}
                                     id="report-year"
                                     label="Año"
                                     value={selectedYear}

@@ -22,12 +22,13 @@ class FederationReportController extends Controller
         $options = Federation::query()->when(! $canFilterFederation,
             fn ($query) => $query->whereIn('id', $request->user()->federations()->select('federations.id')))
             ->orderBy('name')->get(['id', 'name', 'acronym']);
-        $rules = ['year' => ['nullable', 'integer', 'between:1900,2100']];
+        $currentYear = now()->year;
+        $rules = ['year' => ['nullable', 'integer', 'between:1900,'.$currentYear]];
         if ($canFilterFederation) {
             $rules['federation_id'] = ['nullable', 'integer', Rule::in($options->pluck('id')->all())];
         }
         $filters = $request->validate($rules);
-        $year = (int) ($filters['year'] ?? now()->year);
+        $year = (int) ($filters['year'] ?? $currentYear);
         $selectedFederationId = isset($filters['federation_id']) ? (int) $filters['federation_id'] : null;
 
         return Inertia::render('Federations/Reports', [
@@ -36,6 +37,7 @@ class FederationReportController extends Controller
             'canFilterFederation' => $canFilterFederation,
             'selectedFederationId' => $selectedFederationId,
             'year' => $year,
+            'currentYear' => $currentYear,
         ]);
     }
 
@@ -45,6 +47,7 @@ class FederationReportController extends Controller
 
         return Inertia::render('Federations/AnnualReport', [
             'federation' => $federation->only(['id', 'name', 'acronym']), 'report' => $report,
+            'currentYear' => now()->year,
             'canImport' => $request->user()->can('sports-history.import') && ($request->user()->can('sports-history.import-all') || $request->user()->federations()->whereKey($federation->id)->exists()),
             'canViewBudget' => $request->user()->can('budget.view-all') || ($request->user()->can('budget.view') && $request->user()->federations()->whereKey($federation->id)->exists()),
         ]);
@@ -90,7 +93,7 @@ class FederationReportController extends Controller
     private function report(Request $request, Federation $federation, FederationAnnualReport $reports): array
     {
         abort_unless($request->user()->can('reports.view-all') || $request->user()->federations()->whereKey($federation->id)->exists(), 403);
-        $year = (int) ($request->validate(['year' => ['nullable', 'integer', 'between:1900,2100']])['year'] ?? now()->year);
+        $year = (int) ($request->validate(['year' => ['nullable', 'integer', 'between:1900,'.now()->year]])['year'] ?? now()->year);
 
         return $reports->build($federation, $year);
     }

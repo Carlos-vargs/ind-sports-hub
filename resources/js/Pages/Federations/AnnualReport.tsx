@@ -67,11 +67,13 @@ type Report = {
 export default function AnnualReport({
     federation,
     report,
+    currentYear,
     canImport,
     canViewBudget,
 }: {
     federation: { id: number; name: string; acronym: string };
     report: Report;
+    currentYear: number;
     canImport: boolean;
     canViewBudget: boolean;
 }) {
@@ -172,6 +174,7 @@ export default function AnnualReport({
                             Año a consultar
                         </Label>
                         <YearPicker
+                            maxYear={currentYear}
                             id="annual-report-year"
                             label="Año a consultar"
                             value={yearForm.data.year}
