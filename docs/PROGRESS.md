@@ -470,3 +470,37 @@ Selector comprobado en móvil de 390 px sin desbordamiento, años futuros ni err
 Revisado el árbol completo y separados cambios por dependencias, idioma, controles compartidos, autorización, presupuesto y bancos, historial anual, exportaciones, navegación, filtros, límites de precarga y documentación. Las partes de archivos compartidos se preparan por separado sin alterar el contenido final. La nueva contraseña inicial de usuarios de demostración se lee de DEMO_USER_PASSWORD y no se versiona; sin configuración se crean los roles y se omiten usuarios nuevos.
 
 Validación final: Pint, lint, TypeScript y Vite correctos; suite completa con 143 pruebas correctas, 1714 aserciones y el fallo previo de logout (espera /, recibe /login). Se conserva ese comportamiento ajeno a los cambios solicitados.
+
+## Límite de años en informes anuales — 2026-10-04
+
+El listado de informes y el informe anual por federación pasan currentYear desde Laravel a YearPicker. Se permite consultar desde 1900 hasta el año actual; la validación del servidor aplica también a las descargas Excel/PDF y rechaza consultas futuras por URL. El máximo se actualiza automáticamente con el año del servidor.
+
+Validación: Pint, 15 pruebas de informes correctas (260 aserciones), lint, TypeScript y Vite. La prueba con reloj en 2031 verifica el año predeterminado, consultas anteriores y rechazo de años fuera del rango en ambas vistas y exportaciones.
+
+## Revisión de avance y validación para commits — 2026-10-07
+
+Revisados código, documentación, árbol de trabajo e historial. Están implementados
+la base Laravel/Inertia/React/Wayfinder, shell responsive y temas, autenticación,
+administración de usuarios y roles, seis perfiles operativos y aislamiento por
+federación; gestión de federaciones y atletas, historial anual y documentos
+privados; calendario, importación Excel, informes y exportaciones; bancos,
+asignaciones NIO/USD, recepción, cancelación y auditoría de movimientos.
+
+El dashboard tiene consultas persistidas y gráficos, pero conserva indicadores
+explícitamente demostrativos. La fase 7 no está completa: falta sustituir esas
+series y completar el alcance de indicadores previsto. También siguen pendientes
+Boneyard y su primer skeleton real, paginación del directorio federativo,
+secciones adicionales del expediente y reglas institucionales RF-C03/RF-F05.
+Los módulos operativos implementados no equivalen a completar todas las fases.
+
+Validación actual en Laradock: Pint, pnpm lint y pnpm build (TypeScript/Vite)
+correctos. Suite completa: 144 pruebas correctas, 1 fallo preexistente y 1790
+aserciones. El fallo de users can logout espera / y recibe /login, en
+tests/Feature/Auth/AuthenticationTest.php:49. Las pruebas de límite anual pasan.
+Revisión React: currentYear tipado, YearPicker compartido, etiquetas y errores
+asociados y validación independiente del servidor; sin nuevos efectos ni consultas.
+
+Pint --dirty necesitó una excepción safe.directory temporal para este repositorio
+en el contenedor por diferencia de propietarios; no se modificó la configuración
+global. Se separan la corrección anual con sus pruebas y la documentación de
+avance en commits firmados. No se incluyen archivos generados ni datos locales.

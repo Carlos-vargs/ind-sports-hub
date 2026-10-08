@@ -2,7 +2,7 @@
 
 ## Current Status
 
-The Laravel/Inertia foundation, shadcn/ui shell and authorization foundation are working. Federation and athlete creation/editing include interview fields, yearly records and private attachments. Calendar/competition registration, editing and period consultation are integrated. The athlete directory and individual sports/history profile are also implemented. Boneyard, federation directory server pagination, additional profile tabs and institutional approval rules remain pending.
+Reviewed on 2026-10-07: the Laravel/Inertia foundation, shadcn/ui shell and authorization foundation are working, including six operational profiles and federation access boundaries. Federation and athlete creation/editing include interview fields, yearly records and private attachments. Calendar/competition consultation, annual history import, consolidated reports, Excel/PDF exports, federation bank accounts and audited NIO/USD allocations are implemented. The athlete directory and individual sports/history profile are also implemented. The dashboard combines persisted queries with explicitly demonstrative indicators; Phase 7 remains incomplete. Boneyard, federation directory server pagination, additional profile tabs and institutional approval rules remain pending. Current validation: 144 tests pass and one pre-existing logout redirect assertion fails; Pint, lint and TypeScript/Vite build pass.
 
 Environment inspection started on 2026-09-22. Native WSL `docker` and `docker-compose` commands are unavailable, but Docker Desktop is reachable through `docker.exe` and `docker-compose.exe`. PHP and Composer commands are being run inside the Laradock workspace container as required.
 
@@ -420,3 +420,5 @@ Completada la unificación visual de Select y MultiSelect según Language de For
 Completada la corrección de alineación de filtros: separación mediante gap sin márgenes sobre controles ocultos, altura común de 32 px para fechas/años/búsquedas y componente compartido de alineación de acciones. Verificados escritorio y móvil con mediciones de posición y altura.
 
 Completado selector de año en Calendario usando YearPicker compartido y máximo dinámico proporcionado por Laravel. Cubiertos límites y actualización anual con reloj simulado, compilación y selección real en navegador.
+
+Completado el límite dinámico del año actual también en el listado de informes y en el informe anual por federación. Las descargas Excel/PDF comparten la validación; cubiertos años anteriores, predeterminados y futuros mediante reloj simulado.

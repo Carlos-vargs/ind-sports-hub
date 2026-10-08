@@ -308,4 +308,4 @@ Las rutas `budget.pdf` y `budget.print` reutilizan la Policy `view` de la asigna
 
 Las barras de filtros agrupan etiqueta, control y errores mediante flex-col/gap, evitando que los controles nativos ocultos de Radix afecten al espaciado. FilterActions reserva una línea equivalente a la etiqueta para alinear el botón con el campo, conservando la posición de los controles cuando aparecen errores debajo. Los campos y las acciones usan la altura predeterminada de 32 px.
 
-YearPicker admite maxYear sin cambiar su máximo predeterminado para otras vistas. El calendario recibe currentYear desde Laravel y usa ese mismo límite tanto en la cuadrícula como en la validación de filtros del controlador.
+YearPicker admite maxYear sin cambiar su máximo predeterminado para otras vistas. El calendario y las dos vistas de informes anuales reciben currentYear desde Laravel y usan ese mismo límite tanto en la cuadrícula como en la validación de filtros del controlador. Las exportaciones Excel y PDF del informe anual comparten la validación del rango 1900–año actual.
