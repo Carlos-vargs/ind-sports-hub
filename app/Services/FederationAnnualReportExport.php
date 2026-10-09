@@ -30,6 +30,7 @@ class FederationAnnualReportExport
             ['Ranking internacional federativo', $report['international_ranking']],
             ['Presupuesto aceptado (NIO · C$)', $report['accepted_budget']],
             ['Presupuesto aceptado (USD · US$)', $report['accepted_budget_usd']],
+            ...collect($report['expense_funding'] ?? [])->map(fn ($value, $key) => [['consumed' => 'Consumo de asignaciones del período', 'available' => 'Saldo de asignaciones del período', 'executed' => 'Ejecutado en eventos del año', 'pending' => 'Ejecutado pendiente de vinculación'][explode('_', $key)[0]].' · '.substr($key, -3), $value])->values()->all(),
         ];
     }
 

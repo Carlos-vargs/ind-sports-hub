@@ -50,6 +50,8 @@
     @endforeach
     <h2>Observaciones</h2>
     <p class="text">{{ $allocation->observations ?? 'Sin observaciones' }}</p>
+    @if ($allocation->is_simulated)<p><strong>DEMOSTRACIÓN · asignación simulada</strong></p>@endif
+    <p>Consumo vinculado: {{ $expenseFunding['consumed'] }} {{ $allocation->currency }} · Saldo disponible: {{ $expenseFunding['available'] }} {{ $allocation->currency }}</p>
     <h2>Concepto</h2>
     <p class="text">{{ $allocation->concept }}</p>
     <div class="amount">

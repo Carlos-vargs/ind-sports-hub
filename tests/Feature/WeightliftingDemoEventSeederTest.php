@@ -3,6 +3,7 @@
 use App\Models\Athlete;
 use App\Models\AthletePerformance;
 use App\Models\BudgetAllocation;
+use App\Models\BudgetExpenseMovement;
 use App\Models\Competition;
 use App\Models\CompetitionExpense;
 use App\Models\Federation;
@@ -10,9 +11,13 @@ use App\Models\FederationSourceRecord;
 use App\Models\NationalTeamMembership;
 use App\Models\SportsCategory;
 use App\Models\SportsModality;
+use App\Models\User;
 use App\Services\CompetitionRecords;
+use App\Services\EventExpenseFunding;
 use App\Services\FederationAnnualReport;
 use App\Services\FederationCalendarExport;
+use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\WeightliftingDemoBudgetSeeder;
 use Database\Seeders\WeightliftingDemoEventSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -121,4 +126,36 @@ test('foreign athletes and deleted demo records require reconciliation', functio
     $event->trials()->first()->entries()->first()->results()->first()->delete();
     expect(fn () => $this->seed(WeightliftingDemoEventSeeder::class))->toThrow(RuntimeException::class);
     expect(Competition::count())->toBe(1)->and(app(CompetitionRecords::class)->resultQuery($event->federation_id)->count())->toBe(44);
+});
+
+test('demo budget funds only simulated expenses and preserves manual corrections on repeat', function () {
+    $federation = weightliftingDemoReferences();
+    $this->seed(RolePermissionSeeder::class);
+    $admin = User::factory()->create();
+    $admin->assignRole('Administrador');
+    $this->seed(WeightliftingDemoEventSeeder::class);
+    $this->seed(WeightliftingDemoBudgetSeeder::class);
+    $allocation = BudgetAllocation::sole();
+    expect($allocation->is_simulated)->toBeTrue()
+        ->and(app(EventExpenseFunding::class)->balance($allocation))->toBe(['consumed' => '48000.00', 'available' => '2000.00'])
+        ->and(BudgetAllocation::acceptedTotal($federation->id, 2026))->toBe('0.00')
+        ->and(BudgetExpenseMovement::count())->toBe(6);
+    $allocation->update(['concept' => 'Descripción ficticia corregida manualmente']);
+    $this->seed(WeightliftingDemoBudgetSeeder::class);
+    expect(BudgetAllocation::count())->toBe(1)->and(BudgetExpenseMovement::count())->toBe(6)
+        ->and($allocation->fresh()->concept)->toBe('Descripción ficticia corregida manualmente');
+});
+
+test('demo budget requires references and an administrator and rolls back failures', function () {
+    $this->seed(RolePermissionSeeder::class);
+    weightliftingDemoReferences();
+    $this->seed(WeightliftingDemoEventSeeder::class);
+    expect(fn () => $this->seed(WeightliftingDemoBudgetSeeder::class))->toThrow(RuntimeException::class);
+    expect(BudgetAllocation::count())->toBe(0)->and(BudgetExpenseMovement::count())->toBe(0);
+    $admin = User::factory()->create();
+    $admin->assignRole('Administrador');
+    DB::unprepared("CREATE TRIGGER fictional_ledger_failure BEFORE INSERT ON budget_expense_movements BEGIN SELECT RAISE(ABORT, 'fictional failure'); END");
+    expect(fn () => $this->seed(WeightliftingDemoBudgetSeeder::class))->toThrow(QueryException::class);
+    expect(BudgetAllocation::count())->toBe(0)->and(BudgetExpenseMovement::count())->toBe(0)
+        ->and(CompetitionExpense::where('funding_status', 'linked')->count())->toBe(0);
 });

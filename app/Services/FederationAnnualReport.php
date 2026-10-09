@@ -67,6 +67,7 @@ class FederationAnnualReport
                 : $federation->competitions()->where('calendar_year', $year)->where('activity_kind', 'competition')->where(fn ($q) => $q->where('scope', 'national')->orWhereJsonContains('types', 'national'))->count(),
             'international_events_count' => $federation->competitions()->where('calendar_year', $year)->where('scope', 'international')->exists() ? $federation->competitions()->where('calendar_year', $year)->where('activity_kind', 'competition')->where('scope', 'international')->count() : ($year < now()->year ? $legacy?->international_events_count : null),
             'national_ranking' => $legacy?->national_ranking, 'international_ranking' => $legacy?->international_ranking,
+            'expense_funding' => app(EventExpenseFunding::class)->annualSummary($federation->id, $year),
             'accepted_budget' => BudgetAllocation::acceptedTotal($federation->id, $year), 'currency' => 'NIO',
             'accepted_budget_usd' => BudgetAllocation::acceptedTotal($federation->id, $year, 'USD'),
             'has_history' => $seasons->isNotEmpty() || $performances->isNotEmpty() || $eventResults->isNotEmpty(),

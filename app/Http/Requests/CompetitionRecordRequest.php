@@ -56,6 +56,11 @@ class CompetitionRecordRequest extends FormRequest
         }
         if ($this->routeIs('competitions.expenses.*')) {
             return [
+                'budget_allocation_id' => ['nullable', 'integer'],
+                'reason' => [$this->route('expense') ? 'required' : 'nullable', 'string', 'max:5000'],
+                'request_key' => ['nullable', 'uuid'],
+                'lock_version' => ['nullable', 'integer', 'min:0'],
+                'void' => ['sometimes', 'boolean'],
                 'concept' => ['required', 'string', 'max:255'],
                 'amount' => ['required', ...MoneyRules::amount()],
                 'currency' => ['required', Rule::in(['NIO', 'USD'])],

@@ -13,10 +13,12 @@ use App\Models\CompetitionResult;
 use App\Models\CompetitionTrial;
 use App\Models\FederationPerson;
 use App\Services\CompetitionRecords;
+use App\Services\EventExpenseFunding;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class CompetitionRecordController extends Controller
 {
@@ -89,7 +91,10 @@ class CompetitionRecordController extends Controller
     {
         $this->owns($expense, $competition->id, 'competition_id');
 
-        return $this->save($request, $competition, $expense ?? new CompetitionExpense, [...$request->validated(), 'competition_id' => $competition->id, 'recorded_by' => $request->user()->id], 'expense');
+        $row = [...$request->validated(), ...($expense ? ['id' => $expense->id] : [])];
+        $summary = app(EventExpenseFunding::class)->run($competition, $request->user()->id, $request->input('request_key') ?? (string) Str::uuid(), [$row]);
+
+        return back()->with('status', 'expense-saved')->with('expenseSummary', $summary);
     }
 
     public function reconcile(Request $request, Competition $competition, CompetitionResult $result)

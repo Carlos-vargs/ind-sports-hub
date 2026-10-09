@@ -19,7 +19,7 @@ class FederationCalendarExport
             $events->load(['trials.entries.results', 'trials.entries.members.participant', 'trials.entries.results.recognizedParticipant']);
         }
         if (in_array('expenses', $includes, true)) {
-            $events->load('expenses');
+            $events->load('expenses.allocation');
         }
         $sections = [
             ['title' => 'Calendario', 'headers' => ['Actividad', 'Inicio', 'Fin', 'Fecha', 'Estado', 'Tipo', 'Sede', 'Lugar', 'Organizador', 'Categorías y modalidades', 'Alcance'],
@@ -51,8 +51,10 @@ class FederationCalendarExport
             $sections[] = ['title' => 'Resultados', 'headers' => ['Actividad', 'Prueba', 'Categoría', 'Modalidad', 'Participación', 'Atleta o equipo', 'Integrantes', 'Reconocimiento individual', 'Fase', 'Intento', 'Posición', 'Marca', 'Unidad', 'Puntuación', 'Puntuación rival', 'Rival', 'Representación rival', 'Desenlace', 'Resultado', 'Medalla', 'Observaciones'], 'rows' => $rows];
         }
         if (in_array('expenses', $includes, true)) {
-            $sections[] = ['title' => 'Gastos', 'headers' => ['Actividad', 'Concepto', 'Importe', 'Moneda', 'Naturaleza', 'Observaciones'],
-                'rows' => $events->flatMap(fn ($event) => $event->expenses->map(fn ($expense) => [$event->title, $expense->concept, $expense->amount, $expense->currency, $expense->kind === 'executed' ? 'Ejecutado' : 'Presupuestado', $expense->notes]))->all()];
+            $sections[] = ['title' => 'Gastos', 'headers' => ['Actividad', 'Concepto', 'Importe', 'Moneda', 'Naturaleza', 'Observaciones', 'Asignación', 'Financiación', 'Estado', 'Simulación'],
+                'rows' => $events->flatMap(fn ($event) => $event->expenses->map(fn ($expense) => [$event->title, $expense->concept, $expense->amount, $expense->currency, $expense->kind === 'executed' ? 'Ejecutado' : 'Presupuestado', $expense->notes, $expense->allocation?->reference, ['linked' => 'Vinculado', 'pending' => 'Pendiente de vinculación', 'not_applicable' => 'Sin consumo de presupuesto'][$expense->funding_status] ?? $expense->funding_status, $expense->voided_at ? 'Anulado' : 'Vigente', $event->is_simulated ? 'Datos simulados' : 'No']))->all()];
+            $sections[] = ['title' => 'Financiación de gastos', 'headers' => ['Actividad', 'Financiación y moneda', 'Importe'],
+                'rows' => $events->flatMap(fn ($event) => collect(app(EventExpenseFunding::class)->eventTotals($event))->map(fn ($amount, $kind) => [$event->title, (str_starts_with($kind, 'linked_') ? 'Vinculado' : 'Pendiente').' · '.substr($kind, -3), $amount]))->all()];
             $sections[] = ['title' => 'Totales de gastos', 'headers' => ['Actividad', 'Naturaleza y moneda', 'Importe'],
                 'rows' => $events->flatMap(fn ($event) => collect(app(CompetitionRecords::class)->expenseTotals($event))->map(fn ($amount, $kind) => [$event->title, (str_starts_with($kind, 'executed_') ? 'Ejecutado' : 'Presupuestado').' · '.substr($kind, -3), $amount]))->all()];
         }

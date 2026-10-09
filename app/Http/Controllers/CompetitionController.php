@@ -134,7 +134,6 @@ class CompetitionController extends Controller
     {
         $canManage = $request->user()->can('competitions.update');
         $canViewExpenses = $request->user()->can('competition-expenses.view');
-        $competition->load('expenses');
 
         return [
             'statuses' => Competition::STATUSES, 'kinds' => Competition::KINDS,
@@ -150,10 +149,11 @@ class CompetitionController extends Controller
                     ->orWhereHas('permissions', fn ($permissions) => $permissions->where('name', 'federations.access-all'))
                     ->orWhereHas('roles.permissions', fn ($permissions) => $permissions->where('name', 'federations.access-all'));
             })->orderBy('name')->get(['id', 'name']) : [],
-            'expenses' => $canViewExpenses ? $competition->expenses : [],
+            'expenses' => $canViewExpenses ? $competition->expenses()->with('allocation:id,reference')->orderBy('id')->limit(12)->get() : [],
+            'expenseSummary' => $canViewExpenses ? $request->session()->get('expenseSummary') : null,
             'expenseTotals' => $canViewExpenses ? app(CompetitionRecords::class)->expenseTotals($competition) : [],
             'canViewExpenses' => $canViewExpenses, 'canManageExpenses' => $request->user()->can('competition-expenses.manage'),
-            'changes' => $competition->changes()->with('recorder:id,name')->latest('id')->get()->filter(fn ($change) => $canViewExpenses || $change->action !== 'expense')->map(function ($change) use ($canViewExpenses) {
+            'changes' => $competition->changes()->with('recorder:id,name')->latest('id')->get()->filter(fn ($change) => $canViewExpenses || ! str_starts_with($change->action, 'expense'))->map(function ($change) use ($canViewExpenses) {
                 return [...$change->only('id', 'action', 'recorded_by', 'reason', 'created_at'),
                     'author' => $change->recorder?->name,
                     'before' => $canViewExpenses ? $change->before : Arr::except($change->before ?? [], ['executed_amount', 'referee_payment']),

@@ -74,7 +74,7 @@ class WeightliftingDemoEventSeeder extends Seeder
                 return $event;
             }
             $event = $this->record('event', Competition::class, [
-                'federation_id' => $federation->id, 'title' => 'DEMOSTRACIÓN · Copa de Pesas 2026',
+                'is_simulated' => true, 'federation_id' => $federation->id, 'title' => 'DEMOSTRACIÓN · Copa de Pesas 2026',
                 'scheduled_on' => '2026-09-26', 'ends_on' => '2026-09-26', 'calendar_year' => 2026,
                 'date_precision' => 'exact', 'activity_kind' => 'competition', 'status' => 'planned',
                 'scope' => 'national', 'types' => ['national'], 'venue' => 'Gimnasio ficticio de demostración',

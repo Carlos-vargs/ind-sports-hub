@@ -10,14 +10,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
-#[Fillable(['federation_id', 'title', 'scheduled_on', 'types', 'planning_notes', 'change_reason', 'results', 'attendance', 'executed_amount', 'referee_payment', 'recorded_by', 'calendar_year', 'ends_on', 'date_precision', 'activity_kind', 'status', 'scope', 'venue', 'location', 'organizer', 'category_notes', 'expected_athletes', 'expected_staff'])]
+#[Fillable(['is_simulated', 'federation_id', 'title', 'scheduled_on', 'types', 'planning_notes', 'change_reason', 'results', 'attendance', 'executed_amount', 'referee_payment', 'recorded_by', 'calendar_year', 'ends_on', 'date_precision', 'activity_kind', 'status', 'scope', 'venue', 'location', 'organizer', 'category_notes', 'expected_athletes', 'expected_staff'])]
 class Competition extends Model
 {
     public const TYPES = ['national' => 'Nacional', 'open' => 'Abierto', 'qualifier' => 'Clasificatorio', 'official' => 'Oficial'];
 
     protected function casts(): array
     {
-        return ['scheduled_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d', 'calendar_year' => 'integer', 'types' => 'array', 'attendance' => 'integer'];
+        return ['is_simulated' => 'boolean', 'scheduled_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d', 'calendar_year' => 'integer', 'types' => 'array', 'attendance' => 'integer'];
     }
 
     public const STATUSES = ['planned' => 'Planificado', 'completed' => 'Realizado', 'suspended' => 'Suspendido', 'cancelled' => 'Cancelado'];

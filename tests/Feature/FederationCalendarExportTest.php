@@ -38,7 +38,7 @@ test('calendar exports every filtered row as literal text with authorized option
             ->and($calendar->getCell('A7')->getDataType())->toBe(DataType::TYPE_STRING)
             ->and($calendar->getCell('A32')->getValue())->toBe('Por confirmar ficticio')
             ->and($calendar->getDrawingCollection())->toHaveCount(1);
-        expect($book->getSheetNames())->toBe(['Calendario', 'Participantes', 'Resultados', 'Gastos', 'Totales de gastos']);
+        expect($book->getSheetNames())->toBe(['Calendario', 'Participantes', 'Resultados', 'Gastos', 'Financiación de gastos', 'Totales de gastos']);
         foreach ($book->getAllSheets() as $sheet) {
             $text = json_encode($sheet->toArray());
             expect($text)->not->toContain('privado-ficticio')->not->toContain('2005-12-22')->not->toContain('Federación ajena')->not->toContain('Otro mes');

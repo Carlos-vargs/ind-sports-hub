@@ -8,12 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['federation_id', 'bank_account_id', 'account_holder', 'reference', 'amount', 'rendered_amount', 'bank_name', 'destination_account', 'currency', 'issued_on', 'period_year', 'period_month', 'rendered_year', 'rendered_month', 'concept', 'check_number', 'transfer_number', 'observations', 'daf_responsible', 'planning_responsible', 'federation_followup_responsible', 'accounting_analyst', 'status', 'created_by', 'accepted_by', 'accepted_at'])]
+#[Fillable(['is_simulated', 'federation_id', 'bank_account_id', 'account_holder', 'reference', 'amount', 'rendered_amount', 'bank_name', 'destination_account', 'currency', 'issued_on', 'period_year', 'period_month', 'rendered_year', 'rendered_month', 'concept', 'check_number', 'transfer_number', 'observations', 'daf_responsible', 'planning_responsible', 'federation_followup_responsible', 'accounting_analyst', 'status', 'created_by', 'accepted_by', 'accepted_at'])]
 class BudgetAllocation extends Model
 {
     protected function casts(): array
     {
-        return ['amount' => 'decimal:2', 'rendered_amount' => 'decimal:2', 'issued_on' => 'date:Y-m-d', 'accepted_at' => 'datetime'];
+        return ['is_simulated' => 'boolean', 'amount' => 'decimal:2', 'rendered_amount' => 'decimal:2', 'issued_on' => 'date:Y-m-d', 'accepted_at' => 'datetime'];
     }
 
     public function federation(): BelongsTo
@@ -43,10 +43,15 @@ class BudgetAllocation extends Model
         }
     }
 
+    public function movements(): HasMany
+    {
+        return $this->hasMany(BudgetExpenseMovement::class);
+    }
+
     public static function acceptedTotal(int $federationId, int $year, string $currency = 'NIO'): string
     {
         $cents = 0;
-        foreach (static::where('federation_id', $federationId)->where('period_year', $year)->where('status', 'accepted')->where('currency', $currency)->pluck('amount') as $amount) {
+        foreach (static::where('federation_id', $federationId)->where('period_year', $year)->where('status', 'accepted')->where('is_simulated', false)->where('currency', $currency)->pluck('amount') as $amount) {
             $parts = explode('.', (string) $amount);
             $cents += (int) $parts[0] * 100 + (int) str_pad($parts[1] ?? '', 2, '0');
         }

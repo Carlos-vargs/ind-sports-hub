@@ -18,6 +18,7 @@ export const months = [
     'Diciembre',
 ];
 export type BudgetAllocation = {
+    is_simulated: boolean;
     id: number;
     reference: string;
     amount: string;

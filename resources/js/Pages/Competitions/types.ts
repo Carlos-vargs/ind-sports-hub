@@ -89,6 +89,11 @@ export type Trial = NamedOption & {
     entries: Entry[];
 };
 export type Expense = {
+    budget_allocation_id?: number | null;
+    funding_status?: string;
+    lock_version?: number;
+    voided_at?: string | null;
+    allocation?: { id: number; reference: string } | null;
     id: number;
     concept: string;
     amount: string;

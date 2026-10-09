@@ -8,6 +8,7 @@ use App\Http\Controllers\AthleteSeasonController;
 use App\Http\Controllers\BudgetAllocationController;
 use App\Http\Controllers\CalendarExportController;
 use App\Http\Controllers\CompetitionController;
+use App\Http\Controllers\CompetitionExpenseController;
 use App\Http\Controllers\CompetitionParticipationController;
 use App\Http\Controllers\CompetitionRecordController;
 use App\Http\Controllers\DashboardController;
@@ -71,6 +72,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/competitions/{competition}/entries/{entry}', [CompetitionRecordController::class, 'entry'])->name('competitions.entries.update');
     Route::post('/competitions/{competition}/results', [CompetitionRecordController::class, 'result'])->name('competitions.results.store');
     Route::patch('/competitions/{competition}/results/{result}', [CompetitionRecordController::class, 'result'])->name('competitions.results.update');
+    Route::get('/competitions/{competition}/expenses', [CompetitionExpenseController::class, 'index'])->name('competitions.expenses.index');
+    Route::post('/competitions/{competition}/expenses/batch', [CompetitionExpenseController::class, 'batch'])->name('competitions.expenses.batch');
     Route::post('/competitions/{competition}/expenses', [CompetitionRecordController::class, 'expense'])->name('competitions.expenses.store');
     Route::patch('/competitions/{competition}/expenses/{expense}', [CompetitionRecordController::class, 'expense'])->name('competitions.expenses.update');
     Route::post('/competitions/{competition}/results/{result}/reconcile', [CompetitionRecordController::class, 'reconcile'])->name('competitions.results.reconcile');

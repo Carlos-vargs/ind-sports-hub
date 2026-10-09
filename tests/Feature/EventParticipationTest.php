@@ -121,7 +121,7 @@ test('financial permissions protect concepts legacy fields and calendar payloads
     $this->get(route('competitions.show', $event))->assertInertia(fn ($page) => $page->missing('competition.executed_amount')->missing('competition.referee_payment')->where('canViewExpenses', false));
     $this->get(route('competitions.index', ['year' => 2026]))->assertInertia(fn ($page) => $page->missing('competitions.data.0.executed_amount'));
     $this->actingAs(eventUser('Encargado de federación', $federation))->post(route('competitions.expenses.store', $event), $data)->assertSessionHasNoErrors();
-    $this->actingAs(eventUser('Responsable financiero IND'))->patch(route('competitions.expenses.update', [$event, $event->expenses()->first()]), [...$data, 'amount' => '20.75'])->assertSessionHasNoErrors();
+    $this->actingAs(eventUser('Responsable financiero IND'))->patch(route('competitions.expenses.update', [$event, $event->expenses()->first()]), [...$data, 'amount' => '20.75', 'reason' => 'Corrección ficticia de importe'])->assertSessionHasNoErrors();
     $this->actingAs(eventUser('Planificación IND'))->post(route('competitions.expenses.store', $event), $data)->assertForbidden();
     $this->get(route('competitions.show', $event))->assertInertia(fn ($page) => $page->where('canViewExpenses', true)->where('canManageExpenses', false)->where('expenseTotals.executed_NIO', '20.75'));
     expect($event->expenses()->count())->toBe(1);

@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BudgetAllocationRequest;
 use App\Models\BudgetAllocation;
+use App\Models\CompetitionExpense;
 use App\Models\Federation;
 use App\Notifications\BudgetAssigned;
+use App\Services\EventExpenseFunding;
 use App\Services\ReportBranding;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -25,7 +27,7 @@ class BudgetAllocationController extends Controller
         $filters = $request->validate(['status' => ['nullable', 'in:pending,accepted,cancelled'], 'federation_id' => ['nullable', 'integer', 'exists:federations,id']]);
 
         return Inertia::render('Budget/Index', [
-            'allocations' => BudgetAllocation::visibleTo($request->user())->with('federation:id,name,acronym,logo_path')
+            'allocations' => BudgetAllocation::query()->visibleTo($request->user())->with('federation:id,name,acronym,logo_path')
                 ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
                 ->when($filters['federation_id'] ?? null, fn ($q, $id) => $q->where('federation_id', $id))
                 ->latest('id')->paginate(20)->withQueryString(),
@@ -89,8 +91,19 @@ class BudgetAllocationController extends Controller
             ->filter(fn ($notification) => ($notification->data['allocation_id'] ?? null) === $allocation->id)
             ->each->markAsRead();
 
+        $canViewExpenses = $request->user()->can('competition-expenses.view');
+        $tab = $request->query('tab', 'document');
+        if (! in_array($tab, ['document', 'history', 'breakdown'], true) || ($tab === 'breakdown' && ! $canViewExpenses)) {
+            $tab = 'document';
+        }
+        $request->validate(['expenses_page' => ['nullable', 'integer', 'min:1'], 'movements_page' => ['nullable', 'integer', 'min:1']]);
+
         return Inertia::render('Budget/Show', [
+            'activeTab' => $tab,
             'allocation' => $allocation->load(['federation:id,name,acronym,logo_path', 'creator:id,name', 'recipient:id,name', 'events.user:id,name']),
+            'expenseFunding' => [...app(EventExpenseFunding::class)->balance($allocation),
+                'movements' => $canViewExpenses ? $allocation->movements()->with(['expense.competition:id,title', 'recorder:id,name'])->latest('id')->paginate(12, ['*'], 'movements_page')->appends([...$request->query(), 'tab' => $tab]) : null,
+                'expenses' => $canViewExpenses ? CompetitionExpense::where('budget_allocation_id', $allocation->id)->with('competition:id,title')->latest('id')->paginate(12, ['*'], 'expenses_page')->appends([...$request->query(), 'tab' => $tab]) : null],
             'canAccept' => Gate::allows('accept', $allocation) && $allocation->status === 'pending',
             'canCancel' => Gate::allows('cancel', $allocation) && $allocation->status !== 'cancelled',
         ]);
@@ -131,6 +144,7 @@ class BudgetAllocationController extends Controller
         return view('budget.document', [
             'allocation' => $allocation,
             'pdf' => $pdf,
+            'expenseFunding' => app(EventExpenseFunding::class)->balance($allocation),
             'brandImages' => app(ReportBranding::class)->images($allocation->federation),
             'months' => [1 => 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
             'statuses' => ['pending' => 'Pendiente', 'accepted' => 'Aceptado', 'cancelled' => 'Cancelado'],
@@ -162,6 +176,9 @@ class BudgetAllocationController extends Controller
             Gate::authorize($target === 'accepted' ? 'accept' : 'cancel', $record);
             if ($record->status === 'cancelled' || ($target === 'accepted' && $record->status !== 'pending')) {
                 throw ValidationException::withMessages(['state' => 'El movimiento ya cambió de estado. Recarga para revisar su situación actual.']);
+            }
+            if ($target === 'cancelled' && EventExpenseFunding::cents(app(EventExpenseFunding::class)->balance($record)['consumed']) > 0) {
+                throw ValidationException::withMessages(['state' => 'La asignación tiene gastos vinculados. Reasigna o anula sus cargos antes de cancelarla.']);
             }
             $from = $record->status;
             $record->update(['status' => $target, ...($target === 'accepted' ? ['accepted_by' => $request->user()->id, 'accepted_at' => now()] : [])]);

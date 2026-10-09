@@ -17,10 +17,8 @@ class CompetitionRecords
     public function expenseTotals(Competition $competition): array
     {
         $totals = [];
-        foreach ($competition->expenses as $expense) {
-            $key = $expense->kind.'_'.$expense->currency;
-            $cents = (int) str_replace('.', '', $expense->amount);
-            $totals[$key] = ($totals[$key] ?? 0) + $cents;
+        foreach ($competition->expenses()->whereNull('voided_at')->selectRaw('kind, currency, SUM(amount) as amount')->groupBy('kind', 'currency')->orderByRaw('MIN(id)')->get() as $expense) {
+            $totals[$expense->kind.'_'.$expense->currency] = EventExpenseFunding::cents($expense->amount);
         }
 
         return array_map(fn ($cents) => intdiv($cents, 100).'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT), $totals);
