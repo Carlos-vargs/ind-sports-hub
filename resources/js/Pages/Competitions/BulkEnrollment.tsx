@@ -2,6 +2,7 @@ import InputError from '@/Components/InputError';
 import ChoiceField, { namedOptions } from '@/components/sports/choice-field';
 import { RecordField } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import participation from '@/routes/competitions/participation';
 import { useForm } from '@inertiajs/react';
@@ -67,11 +68,10 @@ function TrialPicker({
                     }}
                 />
                 <label className="flex items-center gap-2 text-sm">
-                    <input
-                        type="checkbox"
+                    <Checkbox
                         checked={allCategories}
-                        onChange={(e) => {
-                            setAllCategories(e.target.checked);
+                        onCheckedChange={(checked) => {
+                            setAllCategories(checked === true);
                             setPage(1);
                         }}
                     />
@@ -87,10 +87,9 @@ function TrialPicker({
                             key={t.id}
                             className="flex items-center gap-2 rounded-lg border p-3 text-sm"
                         >
-                            <input
-                                type="checkbox"
+                            <Checkbox
                                 checked={!!selected[t.id]}
-                                onChange={() => onToggle(t)}
+                                onCheckedChange={() => onToggle(t)}
                             />
                             {t.name} · {t.category?.name ?? 'Sin categoría'} ·{' '}
                             {t.modality?.name ?? 'Sin modalidad'}
@@ -360,8 +359,7 @@ export default function BulkEnrollment({
                                             status={a.status}
                                         >
                                             <label className="flex h-10 items-center gap-2">
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
                                                     checked={!!selected[a.id]}
                                                     disabled={
                                                         list.loading ||
@@ -371,7 +369,9 @@ export default function BulkEnrollment({
                                                             values.length >=
                                                                 100)
                                                     }
-                                                    onChange={() => toggle(a)}
+                                                    onCheckedChange={() =>
+                                                        toggle(a)
+                                                    }
                                                 />
                                                 <span className="line-clamp-2">
                                                     Seleccionar {a.name}
@@ -414,10 +414,11 @@ export default function BulkEnrollment({
                 {stage === 1 && (
                     <>
                         <label className="flex h-10 items-center gap-2">
-                            <input
-                                type="checkbox"
+                            <Checkbox
                                 checked={solo}
-                                onChange={(e) => setSolo(e.target.checked)}
+                                onCheckedChange={(checked) =>
+                                    setSolo(checked === true)
+                                }
                             />
                             Solo convocar, sin inscribir en pruebas
                         </label>
@@ -594,6 +595,7 @@ export default function BulkEnrollment({
                                                     }
                                                 </h4>
                                                 <RecordField
+                                                    required
                                                     label="Nombre del equipo"
                                                     value={t.name}
                                                     onChange={(name) =>
@@ -612,7 +614,8 @@ export default function BulkEnrollment({
                                                     }
                                                 />
                                                 <ChoiceField
-                                                    label="Selección de referencia (opcional)"
+                                                    labelOptional
+                                                    label="Selección de referencia"
                                                     value={String(
                                                         t.national_team_id ??
                                                             '',
@@ -650,12 +653,13 @@ export default function BulkEnrollment({
                                                             key={a.id}
                                                             className="flex items-center gap-2"
                                                         >
-                                                            <input
-                                                                type="checkbox"
+                                                            <Checkbox
                                                                 checked={t.athlete_ids.includes(
                                                                     a.id,
                                                                 )}
-                                                                onChange={(e) =>
+                                                                onCheckedChange={(
+                                                                    checked,
+                                                                ) =>
                                                                     setTeamDrafts(
                                                                         (
                                                                             current,
@@ -670,9 +674,8 @@ export default function BulkEnrollment({
                                                                                         ? {
                                                                                               ...row,
                                                                                               athlete_ids:
-                                                                                                  e
-                                                                                                      .target
-                                                                                                      .checked
+                                                                                                  checked ===
+                                                                                                  true
                                                                                                       ? [
                                                                                                             ...row.athlete_ids,
                                                                                                             a.id,

@@ -8,6 +8,7 @@ import ChoiceField, {
 } from '@/components/sports/choice-field';
 import { RecordField } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import routes from '@/routes/competitions';
 import { useForm } from '@inertiajs/react';
 import { FormEvent, useId } from 'react';
@@ -86,7 +87,8 @@ export function PersonForm({
                 required
             />
             <ChoiceField
-                label="Cuenta vinculada (opcional)"
+                labelOptional
+                label="Cuenta vinculada"
                 optional
                 options={linkedUsers.map((u) => ({
                     value: String(u.id),
@@ -149,6 +151,7 @@ export function ParticipantForm({
     return (
         <form id={formId} onSubmit={submit} className="space-y-4">
             <ChoiceField
+                labelOptional={!!f.data.person_id}
                 label="Atleta"
                 value={f.data.athlete_id}
                 options={athletes.map((a) => ({
@@ -168,6 +171,7 @@ export function ParticipantForm({
                 error={f.errors.athlete_id}
             />
             <ChoiceField
+                labelOptional={!!f.data.athlete_id}
                 label="Personal acompañante"
                 value={f.data.person_id}
                 options={namedOptions(people)}
@@ -185,6 +189,7 @@ export function ParticipantForm({
                 error={f.errors.person_id}
             />
             <RecordField
+                required
                 label="Función en esta actividad"
                 value={f.data.role}
                 onChange={(v) => f.setData('role', v)}
@@ -262,6 +267,7 @@ export function TrialForm({
                 allowCreate={false}
             />
             <ChoiceField
+                labelOptional
                 label="Modalidad de la prueba"
                 value={f.data.modality_id}
                 options={namedOptions(
@@ -362,6 +368,7 @@ export function EntryForm({
         <form id={formId} onSubmit={submit} className="space-y-4">
             {trial.participation_kind === 'team' && (
                 <ChoiceField
+                    labelOptional
                     label="Selección de referencia"
                     value={f.data.national_team_id}
                     options={namedOptions(teams)}
@@ -496,17 +503,24 @@ export function ResultForm({
             <div className="grid gap-4 sm:grid-cols-2">
                 {fields.map(([key, label]) => (
                     <RecordField
+                        optional={
+                            key !== 'phase' &&
+                            !(key === 'unit' && !!f.data.mark)
+                        }
                         key={key}
                         label={label}
                         value={f.data[key]}
                         onChange={(v) => f.setData(key, v)}
                         error={f.errors[key]}
-                        required={key === 'phase'}
+                        required={
+                            key === 'phase' || (key === 'unit' && !!f.data.mark)
+                        }
                     />
                 ))}
             </div>
             {collective && (
                 <ChoiceField
+                    labelOptional
                     label="Reconocimiento individual dentro del equipo"
                     value={f.data.recognized_participant_id}
                     options={entry.members.map((m) => ({
@@ -519,6 +533,7 @@ export function ResultForm({
                 />
             )}
             <ChoiceField
+                labelOptional
                 label="Desenlace"
                 value={f.data.outcome}
                 options={dictionaryOptions(outcomes)}
@@ -527,20 +542,20 @@ export function ResultForm({
                 error={f.errors.outcome}
             />
             <label className="flex items-center gap-2">
-                <input
-                    type="checkbox"
+                <Checkbox
                     checked={f.data.is_final}
-                    onChange={(e) =>
+                    onCheckedChange={(checked) =>
                         f.setData({
                             ...f.data,
-                            is_final: e.target.checked,
-                            medal: e.target.checked ? f.data.medal : '',
+                            is_final: checked === true,
+                            medal: checked === true ? f.data.medal : '',
                         })
                     }
                 />
                 Resultado o premio final
             </label>
             <ChoiceField
+                labelOptional
                 label="Medalla"
                 value={f.data.medal}
                 options={dictionaryOptions(medals)}
@@ -550,6 +565,7 @@ export function ResultForm({
                 error={f.errors.medal}
             />
             <RecordField
+                optional
                 label="Observaciones del resultado"
                 type="textarea"
                 value={f.data.notes}
@@ -579,6 +595,9 @@ export function ExpenseForm({
         currency: expense?.currency ?? 'NIO',
         kind: expense?.kind ?? 'executed',
         notes: expense?.notes ?? '',
+        reason: '',
+        lock_version: expense?.lock_version ?? 0,
+        budget_allocation_id: expense?.budget_allocation_id ?? null,
     });
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -598,6 +617,15 @@ export function ExpenseForm({
     };
     return (
         <form id={formId} onSubmit={submit} className="space-y-4">
+            {expense && (
+                <RecordField
+                    label="Motivo de corrección"
+                    value={f.data.reason}
+                    onChange={(reason) => f.setData('reason', reason)}
+                    error={f.errors.reason}
+                    required
+                />
+            )}
             <RecordField
                 label="Concepto del gasto"
                 value={f.data.concept}
@@ -634,6 +662,7 @@ export function ExpenseForm({
                 error={f.errors.kind}
             />
             <RecordField
+                optional
                 label="Observaciones del gasto"
                 type="textarea"
                 value={f.data.notes}

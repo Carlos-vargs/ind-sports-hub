@@ -11,6 +11,7 @@ import DocumentUpload, {
 } from '@/components/sports/document-upload';
 import { RecordField, RecordSection } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { MultiSelect } from '@/components/ui/multi-select';
 import {
@@ -21,6 +22,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
+import { fieldLabel } from '@/lib/field-label';
 import routes from '@/routes/competitions';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
@@ -214,6 +216,9 @@ export default function Form({
                                     />
                                 </div>
                                 <RecordField
+                                    optional={
+                                        form.data.date_precision === 'unknown'
+                                    }
                                     label="Fecha programada"
                                     type="date"
                                     value={form.data.scheduled_on}
@@ -229,7 +234,9 @@ export default function Form({
                                     }
                                     error={form.errors.scheduled_on}
                                     disabled={form.processing}
-                                    required
+                                    required={
+                                        form.data.date_precision !== 'unknown'
+                                    }
                                 />
                             </div>
                             <div className="grid gap-4 sm:grid-cols-2">
@@ -244,6 +251,8 @@ export default function Form({
                                     required
                                 />
                                 <RecordField
+                                    optional={!form.data.scheduled_on}
+                                    required={!!form.data.scheduled_on}
                                     label="Fecha final"
                                     type="date"
                                     value={form.data.ends_on}
@@ -294,6 +303,7 @@ export default function Form({
                                     error={form.errors.activity_kind}
                                 />
                                 <ChoiceField
+                                    labelOptional
                                     label="Alcance territorial"
                                     value={form.data.scope}
                                     options={dictionaryOptions({
@@ -308,12 +318,14 @@ export default function Form({
                                     optional
                                 />
                                 <RecordField
+                                    optional
                                     label="Sede"
                                     value={form.data.venue}
                                     onChange={(v) => form.setData('venue', v)}
                                     error={form.errors.venue}
                                 />
                                 <RecordField
+                                    optional
                                     label="Lugar"
                                     value={form.data.location}
                                     onChange={(v) =>
@@ -322,6 +334,7 @@ export default function Form({
                                     error={form.errors.location}
                                 />
                                 <RecordField
+                                    optional
                                     label="Organizador"
                                     value={form.data.organizer}
                                     onChange={(v) =>
@@ -364,7 +377,10 @@ export default function Form({
                                         placeholder="Seleccionar tipos de categoría"
                                         searchLabel="Buscar categoría"
                                         emptyMessage="No se encontraron categorías."
-                                        label="Selecciona las categorías de la actividad"
+                                        label={fieldLabel(
+                                            'Selecciona las categorías de la actividad',
+                                            true,
+                                        )}
                                         options={Object.fromEntries(
                                             availableCategories
                                                 .filter(
@@ -418,6 +434,7 @@ export default function Form({
                                     )}
                                 </div>
                                 <RecordField
+                                    optional
                                     label="Atletas previstos"
                                     type="number"
                                     value={form.data.expected_athletes}
@@ -427,6 +444,7 @@ export default function Form({
                                     error={form.errors.expected_athletes}
                                 />
                                 <RecordField
+                                    optional
                                     label="Personal previsto"
                                     type="number"
                                     value={form.data.expected_staff}
@@ -437,6 +455,7 @@ export default function Form({
                                 />
                             </div>
                             <RecordField
+                                optional
                                 label="Notas de planificación"
                                 type="textarea"
                                 maxLength={5000}
@@ -448,6 +467,7 @@ export default function Form({
                                 disabled={form.processing}
                             />
                             <RecordField
+                                optional
                                 label="Motivo del cambio o mandato federativo"
                                 type="textarea"
                                 maxLength={5000}
@@ -465,6 +485,7 @@ export default function Form({
                             description="Un campo vacío significa que no hay información registrada."
                         >
                             <RecordField
+                                optional
                                 label="Público asistente"
                                 type="number"
                                 value={form.data.attendance}
@@ -482,6 +503,7 @@ export default function Form({
                                         key as keyof typeof textFields;
                                     return (
                                         <RecordField
+                                            optional
                                             key={key}
                                             label={label}
                                             type={
@@ -541,15 +563,14 @@ export default function Form({
                                         key={key}
                                         className="flex items-center gap-3 text-sm"
                                     >
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
                                             checked={form.data.types.includes(
                                                 key,
                                             )}
-                                            onChange={(e) =>
+                                            onCheckedChange={(checked) =>
                                                 form.setData(
                                                     'types',
-                                                    e.target.checked
+                                                    checked === true
                                                         ? [
                                                               ...form.data
                                                                   .types,
@@ -560,7 +581,6 @@ export default function Form({
                                                           ),
                                                 )
                                             }
-                                            className="accent-primary size-4"
                                         />
                                         {label}
                                     </label>

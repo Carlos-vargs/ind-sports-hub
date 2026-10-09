@@ -34,7 +34,7 @@ export default function Index({
             <div className="mx-auto w-full max-w-7xl space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h2 className="text-2xl font-semibold">
+                        <h2 className="text-2xl font-semibold tabular-nums">
                             Asignaciones presupuestarias
                         </h2>
                         <p className="text-muted-foreground mt-1">
@@ -96,6 +96,14 @@ export default function Index({
                                     >
                                         {item.reference}
                                     </Link>
+                                    {item.is_simulated && (
+                                        <Badge
+                                            variant="outline"
+                                            className="ml-2"
+                                        >
+                                            Simulada
+                                        </Badge>
+                                    )}
                                     <p className="text-muted-foreground mt-1">
                                         {item.federation.name}
                                     </p>
@@ -106,7 +114,7 @@ export default function Index({
                                     </p>
                                 </div>
                                 <div className="space-y-2 text-right">
-                                    <p className="text-xl font-semibold">
+                                    <p className="text-xl font-semibold tabular-nums">
                                         {item.currency === 'USD' ? 'US$' : 'C$'}{' '}
                                         {item.amount}
                                     </p>

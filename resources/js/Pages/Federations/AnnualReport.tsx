@@ -58,6 +58,7 @@ type Report = {
     international_events_count: number | null;
     national_ranking: string | null;
     international_ranking: string | null;
+    expense_funding: Record<string, string>;
     accepted_budget: string;
     accepted_budget_usd: string;
     has_history: boolean;
@@ -99,7 +100,7 @@ export default function AnnualReport({
                 </Button>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h2 className="text-2xl font-semibold">
+                        <h2 className="text-2xl font-semibold tabular-nums">
                             Informe deportivo anual
                         </h2>
                         <p className="text-muted-foreground mt-1">
@@ -219,7 +220,7 @@ export default function AnnualReport({
                             <p className="text-muted-foreground text-sm">
                                 {label}
                             </p>
-                            <p className="mt-3 text-3xl font-semibold">
+                            <p className="mt-3 text-3xl font-semibold tabular-nums">
                                 {value}
                             </p>
                         </div>
@@ -248,7 +249,7 @@ export default function AnnualReport({
                                     <dt className="text-muted-foreground text-sm">
                                         {label}
                                     </dt>
-                                    <dd className="text-2xl font-semibold">
+                                    <dd className="text-2xl font-semibold tabular-nums">
                                         {value}
                                     </dd>
                                 </div>
@@ -383,8 +384,11 @@ export default function AnnualReport({
                                         {label}
                                     </dt>
                                     <dd>
-                                        {value ??
-                                            'Sin información estructurada'}
+                                        {value == null
+                                            ? 'Sin información estructurada'
+                                            : typeof value === 'number'
+                                              ? value
+                                              : value}
                                     </dd>
                                 </div>
                             ))}
@@ -398,10 +402,10 @@ export default function AnnualReport({
                         </p>
                     </RecordSection>
                     <RecordSection title="Presupuesto aceptado">
-                        <p className="text-3xl font-semibold">
+                        <p className="text-3xl font-semibold tabular-nums">
                             C$ {report.accepted_budget}
                         </p>
-                        <p className="text-xl font-semibold">
+                        <p className="text-xl font-semibold tabular-nums">
                             US$ {report.accepted_budget_usd}
                         </p>
                         <p className="text-muted-foreground text-sm">
@@ -409,6 +413,34 @@ export default function AnnualReport({
                             {report.year}. Las pendientes y canceladas se
                             excluyen. Los totales se mantienen separados por
                             moneda.
+                        </p>
+                        <div className="grid gap-2 text-sm sm:grid-cols-2">
+                            {Object.entries(report.expense_funding).map(
+                                ([key, value]) => (
+                                    <p key={key}>
+                                        {
+                                            (
+                                                {
+                                                    consumed:
+                                                        'Consumo de asignaciones del período',
+                                                    available:
+                                                        'Saldo de asignaciones del período',
+                                                    executed:
+                                                        'Ejecutado en eventos del año',
+                                                    pending:
+                                                        'Ejecutado pendiente de vinculación',
+                                                } as Record<string, string>
+                                            )[key.split('_')[0]]
+                                        }
+                                        : {value} {key.slice(-3)}
+                                    </p>
+                                ),
+                            )}
+                        </div>
+                        <p className="text-muted-foreground text-sm">
+                            El consumo sigue el año de origen de la asignación;
+                            la ejecución sigue el año del evento. Se excluyen
+                            los datos simulados.
                         </p>
                         {canViewBudget && (
                             <Button variant="outline" asChild>

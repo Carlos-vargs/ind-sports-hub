@@ -1,6 +1,7 @@
 import InputError from '@/Components/InputError';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { FilterActions } from '@/components/ui/filter-actions';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -273,12 +274,11 @@ export default function Index({
                                         key={key}
                                         className="flex items-center gap-2 text-sm"
                                     >
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
                                             checked={includes.includes(key)}
-                                            onChange={(e) =>
+                                            onCheckedChange={(checked) =>
                                                 setIncludes(
-                                                    e.target.checked
+                                                    checked === true
                                                         ? [...includes, key]
                                                         : includes.filter(
                                                               (v) => v !== key,

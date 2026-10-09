@@ -117,7 +117,16 @@ export default function Create({
             key={key}
             label={label}
             type={type}
-            required={required}
+            required={
+                required ||
+                (key === 'rendered_year' && !!form.data.rendered_month) ||
+                (key === 'rendered_month' && !!form.data.rendered_year)
+            }
+            optional={
+                !required &&
+                !(key === 'rendered_year' && !!form.data.rendered_month) &&
+                !(key === 'rendered_month' && !!form.data.rendered_year)
+            }
             maxLength={type === 'textarea' ? 5000 : 255}
             value={form.data[key]}
             onChange={(v) => form.setData(key, v)}
@@ -284,10 +293,7 @@ export default function Create({
                             )}
                         </div>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            {field(
-                                'reference',
-                                'Referencia (se genera si queda vacía)',
-                            )}
+                            {field('reference', 'Referencia')}
                             {field(
                                 'issued_on',
                                 'Fecha de emisión',
@@ -336,7 +342,7 @@ export default function Create({
                     </RecordSection>
                     <RecordSection
                         title="Información administrativa"
-                        description="Campos del documento físico de referencia, opcionales según el movimiento."
+                        description="Información complementaria del documento físico. La referencia se genera automáticamente cuando queda vacía."
                     >
                         <div className="grid gap-4 sm:grid-cols-2">
                             {field(

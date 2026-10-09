@@ -7,23 +7,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/app-layout';
 import routes from '@/routes/competitions';
 import { Head, Link } from '@inertiajs/react';
-import { ReactNode, useState } from 'react';
+import { useState } from 'react';
 import BulkEnrollment from './BulkEnrollment';
 import Convocation from './Convocation';
-import { ExpenseForm } from './RecordForms';
+import ExpenseEditor from './ExpenseEditor';
 import TrialBrowser from './TrialBrowser';
-import { CompetitionRecord, Expense, NamedOption, formatDate } from './types';
+import { CompetitionRecord, NamedOption, formatDate } from './types';
 
-function Editor({ title, children }: { title: string; children: ReactNode }) {
-    return (
-        <details className="dark:bg-card rounded-lg border bg-white p-4">
-            <summary className="cursor-pointer text-sm font-medium">
-                {title}
-            </summary>
-            <div className="mt-4">{children}</div>
-        </details>
-    );
-}
 type Change = {
     id: number;
     action: string;
@@ -45,8 +35,7 @@ export default function Show({
     modalities,
     teams,
     linkedUsers,
-    expenses,
-    expenseTotals,
+    expenseSummary,
     canViewExpenses,
     canManageExpenses,
     changes,
@@ -66,8 +55,13 @@ export default function Show({
     modalities: NamedOption[];
     teams: NamedOption[];
     linkedUsers: NamedOption[];
-    expenses: Expense[];
-    expenseTotals: Record<string, string>;
+    expenseSummary?: {
+        created: number;
+        updated: number;
+        voided: number;
+        pending: number;
+        warnings: { row: number; expense_id: number; message: string }[];
+    } | null;
     canViewExpenses: boolean;
     canManageExpenses: boolean;
     changes: Change[];
@@ -208,7 +202,11 @@ export default function Show({
                                             {label}
                                         </dt>
                                         <dd className="mt-1 break-words whitespace-pre-wrap">
-                                            {value ?? 'Sin registrar'}
+                                            {value == null
+                                                ? 'Sin registrar'
+                                                : typeof value === 'number'
+                                                  ? value
+                                                  : value}
                                         </dd>
                                     </div>
                                 ))}
@@ -289,70 +287,20 @@ export default function Show({
                         />
                     </TabsContent>
                     {canViewExpenses && (
-                        <TabsContent value="expenses" className="space-y-6">
+                        <TabsContent
+                            value="expenses"
+                            forceMount
+                            className="space-y-6 data-[state=inactive]:hidden"
+                        >
+                            <ExpenseEditor
+                                competition={c.id}
+                                canManage={canManageExpenses}
+                                initialSummary={expenseSummary}
+                            />
                             <RecordSection
-                                className="dark:bg-card bg-white"
-                                title="Gastos por concepto"
-                                description="Los totales se presentan por naturaleza y moneda. Las asignaciones IND y los importes legados se consultan por separado."
+                                title="Importes legados"
+                                description="Excluidos de los gastos estructurados y del saldo presupuestario."
                             >
-                                <div className="grid gap-3 sm:grid-cols-2">
-                                    {Object.entries(expenseTotals).map(
-                                        ([key, amount]) => (
-                                            <div
-                                                key={key}
-                                                className="rounded-lg border p-3"
-                                            >
-                                                <span className="text-muted-foreground text-sm">
-                                                    {key.startsWith('executed')
-                                                        ? 'Ejecutado'
-                                                        : 'Presupuestado'}{' '}
-                                                    ·{' '}
-                                                    {key.endsWith('NIO')
-                                                        ? 'NIO'
-                                                        : 'USD'}
-                                                </span>
-                                                <p className="font-semibold">
-                                                    {amount}
-                                                </p>
-                                            </div>
-                                        ),
-                                    )}
-                                </div>
-                                {expenses.map((expense) => (
-                                    <div
-                                        key={expense.id}
-                                        className="space-y-3 border-b pb-4"
-                                    >
-                                        <p>
-                                            <strong>{expense.concept}</strong> ·{' '}
-                                            {expense.amount} {expense.currency}{' '}
-                                            ·{' '}
-                                            {expense.kind === 'executed'
-                                                ? 'Ejecutado'
-                                                : 'Presupuestado'}
-                                        </p>
-                                        {expense.notes && (
-                                            <p className="text-muted-foreground text-sm">
-                                                {expense.notes}
-                                            </p>
-                                        )}
-                                        {canManageExpenses && (
-                                            <Editor
-                                                title={`Corregir gasto: ${expense.concept}`}
-                                            >
-                                                <ExpenseForm
-                                                    competition={c.id}
-                                                    expense={expense}
-                                                />
-                                            </Editor>
-                                        )}
-                                    </div>
-                                ))}
-                                {!expenses.length && (
-                                    <p className="text-muted-foreground">
-                                        No hay conceptos de gasto registrados.
-                                    </p>
-                                )}
                                 {(c.executed_amount != null ||
                                     c.referee_payment != null) && (
                                     <p className="text-muted-foreground">
@@ -364,11 +312,6 @@ export default function Show({
                                     </p>
                                 )}
                             </RecordSection>
-                            {canManageExpenses && (
-                                <Editor title="Registrar gasto">
-                                    <ExpenseForm competition={c.id} />
-                                </Editor>
-                            )}
                         </TabsContent>
                     )}
                     {canViewDocuments && (

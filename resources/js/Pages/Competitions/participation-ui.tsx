@@ -85,7 +85,11 @@ export function LoadState({
     retry: () => void;
 }) {
     return (
-        <div className="min-h-6" role="status" aria-live="polite">
+        <div
+            className={loading || error ? 'min-h-6' : 'sr-only'}
+            role="status"
+            aria-live="polite"
+        >
             {loading && (
                 <p className="text-muted-foreground text-sm">Cargando…</p>
             )}
@@ -146,6 +150,7 @@ export function Filters({
     status,
     setStatus,
     includeAvailable = false,
+    children,
 }: {
     q: string;
     setQ: (q: string) => void;
@@ -155,11 +160,12 @@ export function Filters({
     status?: string;
     setStatus?: (v: string) => void;
     includeAvailable?: boolean;
+    children?: ReactNode;
 }) {
     const id = useId();
     return (
         <div
-            className={`grid min-w-0 gap-3 ${setCategory || setStatus ? 'sm:grid-cols-3' : 'grid-cols-1'}`}
+            className={`grid min-w-0 gap-3 ${setCategory && (setStatus || children) ? 'sm:grid-cols-3' : setCategory || setStatus ? 'sm:grid-cols-2' : 'grid-cols-1'}`}
         >
             <div className="space-y-2">
                 <Label htmlFor={id}>Buscar por nombre</Label>
@@ -186,6 +192,7 @@ export function Filters({
                     optional
                 />
             )}
+            {children}
             {setStatus && (
                 <ChoiceField
                     label="Filtrar participación"

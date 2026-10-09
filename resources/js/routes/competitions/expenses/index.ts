@@ -6,8 +6,283 @@ import {
     type RouteQueryOptions,
 } from './../../../wayfinder';
 /**
+ * @see \App\Http\Controllers\CompetitionExpenseController::index
+ * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @route '/competitions/{competition}/expenses'
+ */
+export const index = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: index.url(args, options),
+    method: 'get',
+});
+
+index.definition = {
+    methods: ['get', 'head'],
+    url: '/competitions/{competition}/expenses',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::index
+ * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @route '/competitions/{competition}/expenses'
+ */
+index.url = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { competition: args };
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { competition: args.id };
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            competition: args[0],
+        };
+    }
+
+    args = applyUrlDefaults(args);
+
+    const parsedArgs = {
+        competition:
+            typeof args.competition === 'object'
+                ? args.competition.id
+                : args.competition,
+    };
+
+    return (
+        index.definition.url
+            .replace('{competition}', parsedArgs.competition.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+    );
+};
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::index
+ * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @route '/competitions/{competition}/expenses'
+ */
+index.get = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: index.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::index
+ * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @route '/competitions/{competition}/expenses'
+ */
+index.head = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'head'> => ({
+    url: index.url(args, options),
+    method: 'head',
+});
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::index
+ * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @route '/competitions/{competition}/expenses'
+ */
+const indexForm = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: index.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::index
+ * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @route '/competitions/{competition}/expenses'
+ */
+indexForm.get = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: index.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::index
+ * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @route '/competitions/{competition}/expenses'
+ */
+indexForm.head = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: index.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+index.form = indexForm;
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::batch
+ * @see app/Http/Controllers/CompetitionExpenseController.php:26
+ * @route '/competitions/{competition}/expenses/batch'
+ */
+export const batch = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
+    url: batch.url(args, options),
+    method: 'post',
+});
+
+batch.definition = {
+    methods: ['post'],
+    url: '/competitions/{competition}/expenses/batch',
+} satisfies RouteDefinition<['post']>;
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::batch
+ * @see app/Http/Controllers/CompetitionExpenseController.php:26
+ * @route '/competitions/{competition}/expenses/batch'
+ */
+batch.url = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { competition: args };
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { competition: args.id };
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            competition: args[0],
+        };
+    }
+
+    args = applyUrlDefaults(args);
+
+    const parsedArgs = {
+        competition:
+            typeof args.competition === 'object'
+                ? args.competition.id
+                : args.competition,
+    };
+
+    return (
+        batch.definition.url
+            .replace('{competition}', parsedArgs.competition.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+    );
+};
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::batch
+ * @see app/Http/Controllers/CompetitionExpenseController.php:26
+ * @route '/competitions/{competition}/expenses/batch'
+ */
+batch.post = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
+    url: batch.url(args, options),
+    method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::batch
+ * @see app/Http/Controllers/CompetitionExpenseController.php:26
+ * @route '/competitions/{competition}/expenses/batch'
+ */
+const batchForm = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: batch.url(args, options),
+    method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\CompetitionExpenseController::batch
+ * @see app/Http/Controllers/CompetitionExpenseController.php:26
+ * @route '/competitions/{competition}/expenses/batch'
+ */
+batchForm.post = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: batch.url(args, options),
+    method: 'post',
+});
+
+batch.form = batchForm;
+
+/**
  * @see \App\Http\Controllers\CompetitionRecordController::store
- * @see app/Http/Controllers/CompetitionRecordController.php:88
+ * @see app/Http/Controllers/CompetitionRecordController.php:90
  * @route '/competitions/{competition}/expenses'
  */
 export const store = (
@@ -29,7 +304,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::store
- * @see app/Http/Controllers/CompetitionRecordController.php:88
+ * @see app/Http/Controllers/CompetitionRecordController.php:90
  * @route '/competitions/{competition}/expenses'
  */
 store.url = (
@@ -72,7 +347,7 @@ store.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::store
- * @see app/Http/Controllers/CompetitionRecordController.php:88
+ * @see app/Http/Controllers/CompetitionRecordController.php:90
  * @route '/competitions/{competition}/expenses'
  */
 store.post = (
@@ -89,7 +364,7 @@ store.post = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::store
- * @see app/Http/Controllers/CompetitionRecordController.php:88
+ * @see app/Http/Controllers/CompetitionRecordController.php:90
  * @route '/competitions/{competition}/expenses'
  */
 const storeForm = (
@@ -106,7 +381,7 @@ const storeForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::store
- * @see app/Http/Controllers/CompetitionRecordController.php:88
+ * @see app/Http/Controllers/CompetitionRecordController.php:90
  * @route '/competitions/{competition}/expenses'
  */
 storeForm.post = (
@@ -125,7 +400,7 @@ store.form = storeForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::update
- * @see app/Http/Controllers/CompetitionRecordController.php:88
+ * @see app/Http/Controllers/CompetitionRecordController.php:90
  * @route '/competitions/{competition}/expenses/{expense}'
  */
 export const update = (
@@ -151,7 +426,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::update
- * @see app/Http/Controllers/CompetitionRecordController.php:88
+ * @see app/Http/Controllers/CompetitionRecordController.php:90
  * @route '/competitions/{competition}/expenses/{expense}'
  */
 update.url = (
@@ -194,7 +469,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::update
- * @see app/Http/Controllers/CompetitionRecordController.php:88
+ * @see app/Http/Controllers/CompetitionRecordController.php:90
  * @route '/competitions/{competition}/expenses/{expense}'
  */
 update.patch = (
@@ -215,7 +490,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::update
- * @see app/Http/Controllers/CompetitionRecordController.php:88
+ * @see app/Http/Controllers/CompetitionRecordController.php:90
  * @route '/competitions/{competition}/expenses/{expense}'
  */
 const updateForm = (
@@ -241,7 +516,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::update
- * @see app/Http/Controllers/CompetitionRecordController.php:88
+ * @see app/Http/Controllers/CompetitionRecordController.php:90
  * @route '/competitions/{competition}/expenses/{expense}'
  */
 updateForm.patch = (
@@ -268,6 +543,8 @@ updateForm.patch = (
 update.form = updateForm;
 
 const expenses = {
+    index: Object.assign(index, index),
+    batch: Object.assign(batch, batch),
     store: Object.assign(store, store),
     update: Object.assign(update, update),
 };

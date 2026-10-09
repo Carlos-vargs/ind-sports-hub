@@ -5,6 +5,7 @@ import ChoiceField, {
 } from '@/components/sports/choice-field';
 import { RecordField, RecordSection } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import competitionRoutes from '@/routes/competitions';
 import routes from '@/routes/competitions/participation';
 import { useForm } from '@inertiajs/react';
@@ -52,7 +53,9 @@ function ResultSummary({
             </p>
             <p>
                 {r.position ? `Posición ${r.position} · ` : ''}
-                {r.mark ? `${r.mark} ${r.unit ?? ''}` : 'Sin marca'}
+                {r.mark != null
+                    ? `${r.mark} ${r.unit ?? ''}`
+                    : 'Sin marca'}
             </p>
             {r.score && (
                 <p>
@@ -152,7 +155,8 @@ function RosterEditor({
             />
             {trial.participation_kind === 'team' && (
                 <ChoiceField
-                    label="Selección de referencia (opcional)"
+                    labelOptional
+                    label="Selección de referencia"
                     value={form.data.national_team_id}
                     options={teams.map((t) => ({
                         value: String(t.id),
@@ -195,11 +199,10 @@ function RosterEditor({
                                 key={p.id}
                                 className="flex items-center gap-2 rounded-lg border p-3"
                             >
-                                <input
-                                    type="checkbox"
+                                <Checkbox
                                     checked={!!selected[p.id]}
                                     disabled={p.status === 'withdrawn'}
-                                    onChange={() => toggle(p.id, p.name)}
+                                    onCheckedChange={() => toggle(p.id, p.name)}
                                 />
                                 {p.name}
                             </label>
@@ -297,7 +300,7 @@ export default function TrialBrowser({
     };
     return (
         <div className="space-y-5">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-4">
                 {canUpdate && (
                     <>
                         <Button onClick={openEnrollment}>
@@ -318,17 +321,19 @@ export default function TrialBrowser({
                 category={category}
                 setCategory={(v) => filter(setCategory, v)}
                 categories={categories}
-            />
-            <ChoiceField
-                label="Tipo de participación"
-                value={kind}
-                options={dictionaryOptions({
-                    individual: 'Individual',
-                    team: 'Equipo',
-                })}
-                optional
-                onChange={(v) => filter(setKind, v)}
-            />
+            >
+                <ChoiceField
+                    label="Tipo de participación"
+                    emptyLabel="Todos los tipos"
+                    value={kind}
+                    options={dictionaryOptions({
+                        individual: 'Individual',
+                        team: 'Equipo',
+                    })}
+                    optional
+                    onChange={(v) => filter(setKind, v)}
+                />
+            </Filters>
             <LoadState {...list} />
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {!list.loading &&
@@ -341,8 +346,8 @@ export default function TrialBrowser({
                             description={`${t.category?.name ?? 'Sin categoría'} · ${t.modality?.name ?? 'Sin modalidad'} · ${t.participation_kind === 'team' ? 'Equipo' : 'Individual'}`}
                         >
                             <p>
-                                {t.entries_count} inscritos · {t.results_count}{' '}
-                                resultados
+                                {t.entries_count} inscritos ·{' '}
+                                {t.results_count} resultados
                             </p>
                             <Button
                                 variant="outline"
