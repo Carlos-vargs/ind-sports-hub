@@ -17,6 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { fieldLabel } from '@/lib/field-label';
 import routes from '@/routes/federations/athletes/seasons';
 import { useForm } from '@inertiajs/react';
 import { useId, useState } from 'react';
@@ -149,7 +150,11 @@ export default function AthleteSeasons({
                             disabled={form.processing}
                         />
                         <Label htmlFor="season-status">
-                            Estado del período
+                            {fieldLabel(
+                                'Estado del período',
+                                Number(form.data.year) !==
+                                    new Date().getFullYear(),
+                            )}
                         </Label>
                         <Select
                             value={form.data.status || 'unknown'}
@@ -186,6 +191,7 @@ export default function AthleteSeasons({
                             allowCreate={false}
                         />
                         <UnknownBoolean
+                            optional
                             label="¿Atleta de alto rendimiento en ese año?"
                             value={form.data.is_high_performance}
                             onChange={(v) =>

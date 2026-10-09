@@ -29,6 +29,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import AppLayout from '@/layouts/app-layout';
+import { fieldLabel } from '@/lib/field-label';
 import competitions from '@/routes/competitions';
 import federations from '@/routes/federations';
 import { PageProps } from '@/types';
@@ -613,7 +614,10 @@ export default function Show({
                                                     <Label
                                                         htmlFor={`social-${network.key}`}
                                                     >
-                                                        {network.label}
+                                                        {fieldLabel(
+                                                            network.label,
+                                                            true,
+                                                        )}
                                                     </Label>
                                                     <Input
                                                         id={`social-${network.key}`}

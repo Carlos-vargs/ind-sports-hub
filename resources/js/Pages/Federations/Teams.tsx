@@ -9,6 +9,7 @@ import ChoiceField, {
 import { RecordField, RecordSection } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -115,6 +116,7 @@ function TeamForm({
                 error={f.errors.category_id}
             />
             <ChoiceField
+                labelOptional
                 label="Modalidad del grupo"
                 value={f.data.modality_id}
                 options={namedOptions(
@@ -129,10 +131,11 @@ function TeamForm({
                 optional
             />
             <label className="flex items-center gap-2">
-                <input
-                    type="checkbox"
+                <Checkbox
                     checked={f.data.is_active}
-                    onChange={(e) => f.setData('is_active', e.target.checked)}
+                    onCheckedChange={(checked) =>
+                        f.setData('is_active', checked === true)
+                    }
                 />
                 Grupo activo
             </label>
@@ -288,8 +291,7 @@ function MemberForm({
                                         }
                                     >
                                         <label className="flex h-10 items-center gap-2 text-sm">
-                                            <input
-                                                type="checkbox"
+                                            <Checkbox
                                                 name="team-athlete"
                                                 checked={selected.includes(
                                                     athlete.id,
@@ -303,7 +305,7 @@ function MemberForm({
                                                     ) &&
                                                         selected.length >= 100)
                                                 }
-                                                onChange={() => {
+                                                onCheckedChange={() => {
                                                     setSelected((current) =>
                                                         current.includes(
                                                             athlete.id,
@@ -349,7 +351,8 @@ function MemberForm({
             />
             <div className="grid gap-4 sm:grid-cols-2">
                 <RecordField
-                    label="Fecha de ingreso (si se conoce)"
+                    optional
+                    label="Fecha de ingreso"
                     type="date"
                     value={f.data.joined_on}
                     onChange={(v) => f.setData('joined_on', v)}
@@ -357,6 +360,7 @@ function MemberForm({
                 />
                 {membership && (
                     <RecordField
+                        optional
                         label="Fecha de salida"
                         type="date"
                         value={f.data.left_on}
@@ -366,6 +370,7 @@ function MemberForm({
                 )}
             </div>
             <RecordField
+                optional
                 label="Observaciones de membresía"
                 type="textarea"
                 value={f.data.notes}
@@ -410,8 +415,9 @@ function MemberCards({
         <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <p>
-                    {team.open_memberships_count} membresías abiertas ·{' '}
-                    {team.memberships_count} registros de historial
+                    {team.open_memberships_count} membresías
+                    abiertas · {team.memberships_count} registros
+                    de historial
                 </p>
                 {canManage && (
                     <Button onClick={onAdd}>
@@ -638,8 +644,10 @@ export default function Teams({
                             </Badge>
                         </div>
                         <p className="text-sm">
-                            {team.open_memberships_count} membresías abiertas ·{' '}
-                            {team.memberships_count} registros de historial
+                            {team.open_memberships_count}{' '}
+                            membresías abiertas ·{' '}
+                            {team.memberships_count} registros de
+                            historial
                         </p>
                         <div className="flex flex-wrap gap-2">
                             <Button

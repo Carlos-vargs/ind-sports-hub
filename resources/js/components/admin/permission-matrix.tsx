@@ -60,7 +60,7 @@ export default function PermissionMatrix({
                                         checked={checked}
                                         onCheckedChange={(value) =>
                                             onChange(
-                                                value
+                                                value === true
                                                     ? [
                                                           ...selectedIds,
                                                           permission.id,

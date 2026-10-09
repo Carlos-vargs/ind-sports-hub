@@ -132,6 +132,7 @@ export default function FederationForm({
                 <aside className="space-y-6 lg:col-span-4">
                     <RecordSection title="Clasificación deportiva">
                         <UnknownBoolean
+                            optional
                             label="¿Es olímpica?"
                             value={data.is_olympic}
                             onChange={(value) => setData('is_olympic', value)}

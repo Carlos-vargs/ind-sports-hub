@@ -6,6 +6,7 @@ import ChoiceField, {
 import { RecordField, RecordSection } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import routes from '@/routes/federations/catalog';
 import { useForm } from '@inertiajs/react';
@@ -138,13 +139,15 @@ function CatalogForm({
                         {base?.name} · {base?.discipline}
                     </p>
                     <RecordField
-                        label="Etiqueta del tipo (opcional)"
+                        optional
+                        label="Etiqueta del tipo"
                         value={form.data.type_label}
                         onChange={(value) => form.setData('type_label', value)}
                         error={form.errors.type_label}
                     />
                     <ChoiceField
-                        label="Sexo del tipo (opcional)"
+                        labelOptional
+                        label="Sexo del tipo"
                         optional
                         value={form.data.sex}
                         options={dictionaryOptions({
@@ -156,7 +159,8 @@ function CatalogForm({
                         error={form.errors.sex}
                     />
                     <RecordField
-                        label="Rama (opcional)"
+                        optional
+                        label="Rama"
                         value={form.data.branch}
                         onChange={(value) => form.setData('branch', value)}
                         error={form.errors.branch}
@@ -164,11 +168,12 @@ function CatalogForm({
                     <div className="grid gap-4 sm:grid-cols-2">
                         {(['min_age', 'max_age'] as const).map((field) => (
                             <RecordField
+                                optional
                                 key={field}
                                 label={
                                     field === 'min_age'
-                                        ? 'Edad mínima (opcional)'
-                                        : 'Edad máxima (opcional)'
+                                        ? 'Edad mínima'
+                                        : 'Edad máxima'
                                 }
                                 type="number"
                                 value={form.data[field]}
@@ -179,17 +184,30 @@ function CatalogForm({
                     </div>
                 </>
             )}
-            <label className="flex items-center gap-2">
-                <input
-                    type="checkbox"
+            <label htmlFor={`${id}-active`} className="flex items-center gap-2">
+                <Checkbox
+                    id={`${id}-active`}
+                    disabled={form.processing}
+                    aria-describedby={`${id}-active-help ${id}-active-error`}
+                    aria-invalid={Boolean(form.errors.is_active)}
                     checked={form.data.is_active}
-                    onChange={(event) =>
-                        form.setData('is_active', event.target.checked)
+                    onCheckedChange={(checked) =>
+                        form.setData('is_active', checked === true)
                     }
                 />
-                Elemento activo
+                Disponible para nuevos registros
             </label>
-            <InputError message={form.errors.is_active} />
+            <p
+                id={`${id}-active-help`}
+                className="text-muted-foreground text-sm"
+            >
+                Al desactivarlo, conserva su historial y sus referencias
+                existentes.
+            </p>
+            <InputError
+                id={`${id}-active-error`}
+                message={form.errors.is_active}
+            />
             <ModalActions>
                 <Button form={id} disabled={form.processing}>
                     Guardar{' '}
@@ -388,6 +406,7 @@ export default function Catalogs({
                                 ? 'Modalidad'
                                 : 'Categoría'
                     }
+                    size={view === 'types' ? 'compact' : 'default'}
                     description="Catálogo de esta federación. Los elementos inactivos conservan su historial."
                     onClose={() =>
                         setView(view.startsWith('type-') ? 'types' : undefined)
@@ -400,30 +419,42 @@ export default function Catalogs({
                                     Añadir tipo
                                 </Button>
                             )}
-                            {base.types.map((row) => (
-                                <div
-                                    key={row.id}
-                                    className="space-y-3 rounded-lg border p-4"
-                                >
-                                    <p className="font-medium">
-                                        {typeLabel(row)}
-                                    </p>
-                                    <p>
-                                        {row.is_active ? 'Activo' : 'Inactivo'}
-                                    </p>
-                                    {canManageCategories && (
-                                        <Button
-                                            variant="outline"
-                                            onClick={() => {
-                                                setType(row);
-                                                setView('type-edit');
-                                            }}
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                {base.types.map((row) => (
+                                    <div
+                                        key={row.id}
+                                        className="flex min-w-0 flex-col items-start gap-2 rounded-lg border p-3 text-sm"
+                                    >
+                                        <p className="w-full font-medium break-words">
+                                            {typeLabel(row)}
+                                        </p>
+                                        <Badge
+                                            variant={
+                                                row.is_active
+                                                    ? 'secondary'
+                                                    : 'outline'
+                                            }
                                         >
-                                            Editar tipo
-                                        </Button>
-                                    )}
-                                </div>
-                            ))}
+                                            {row.is_active
+                                                ? 'Activo'
+                                                : 'Inactivo'}
+                                        </Badge>
+                                        {canManageCategories && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="mt-auto"
+                                                onClick={() => {
+                                                    setType(row);
+                                                    setView('type-edit');
+                                                }}
+                                            >
+                                                Editar tipo
+                                            </Button>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
                             {base.types.length === 0 && (
                                 <p>
                                     Añade un tipo para utilizar esta categoría

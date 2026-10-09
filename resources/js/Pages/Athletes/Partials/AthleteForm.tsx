@@ -22,6 +22,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { fieldLabel } from '@/lib/field-label';
 import federationRoutes from '@/routes/federations';
 import { Link, useForm } from '@inertiajs/react';
 import { LoaderCircle, Save } from 'lucide-react';
@@ -147,6 +148,7 @@ export default function AthleteForm({
                                     disabled={processing}
                                 />
                                 <RecordField
+                                    optional
                                     label="Fecha de nacimiento"
                                     type="date"
                                     value={data.birth_date}
@@ -155,6 +157,7 @@ export default function AthleteForm({
                                     disabled={processing}
                                 />
                                 <ChoiceField
+                                    labelOptional
                                     label="Sexo"
                                     value={data.sex}
                                     options={dictionaryOptions({
@@ -168,6 +171,7 @@ export default function AthleteForm({
                                     disabled={processing}
                                 />
                                 <RecordField
+                                    optional={!data.birth_date}
                                     label={
                                         data.birth_date
                                             ? 'Edad calculada desde el nacimiento'
@@ -180,6 +184,7 @@ export default function AthleteForm({
                                     disabled={processing || !!data.birth_date}
                                 />
                                 <RecordField
+                                    optional
                                     label="Cédula"
                                     value={data.identity_number}
                                     onChange={(v) =>
@@ -191,7 +196,10 @@ export default function AthleteForm({
                                 />
                                 <div className="space-y-2">
                                     <Label htmlFor="athlete-department">
-                                        Departamento o región
+                                        {fieldLabel(
+                                            'Departamento o región',
+                                            true,
+                                        )}
                                     </Label>
                                     <Select
                                         value={data.department || 'unknown'}
@@ -229,6 +237,7 @@ export default function AthleteForm({
                                     <InputError message={errors.department} />
                                 </div>
                                 <UnknownBoolean
+                                    optional
                                     label="¿Dispone de pasaporte?"
                                     value={data.has_passport}
                                     onChange={(v) => setData('has_passport', v)}
@@ -262,6 +271,7 @@ export default function AthleteForm({
                                 />
                             </div>
                             <RecordField
+                                optional
                                 label="Academia"
                                 value={data.academy}
                                 onChange={(v) => setData('academy', v)}
@@ -269,6 +279,7 @@ export default function AthleteForm({
                                 disabled={processing}
                             />
                             <UnknownBoolean
+                                optional
                                 label="¿Proviene del deporte escolar?"
                                 value={data.from_school_sport}
                                 onChange={(v) =>
@@ -305,6 +316,7 @@ export default function AthleteForm({
                     <aside className="space-y-6 lg:col-span-4">
                         <RecordSection title="Estado deportivo">
                             <UnknownBoolean
+                                optional
                                 label="¿Atleta de alto rendimiento?"
                                 value={data.is_high_performance}
                                 onChange={(v) =>

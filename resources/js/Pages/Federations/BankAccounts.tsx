@@ -190,13 +190,14 @@ export default function BankAccounts({
                                         ] as const
                                     ).map((key) => (
                                         <RecordField
+                                            optional={key === 'label'}
                                             key={key}
                                             label={
                                                 {
                                                     account_number:
                                                         'Número de cuenta',
                                                     holder: 'Titular de la cuenta',
-                                                    label: 'Nombre de la cuenta (opcional)',
+                                                    label: 'Nombre de la cuenta',
                                                 }[key]
                                             }
                                             value={account[key]}

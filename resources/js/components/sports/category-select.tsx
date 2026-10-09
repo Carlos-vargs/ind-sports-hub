@@ -95,6 +95,7 @@ export default function CategorySelect({
     return (
         <div className="space-y-3">
             <ChoiceField
+                labelOptional
                 label="Categoría deportiva"
                 options={bases}
                 value={base}
@@ -106,6 +107,7 @@ export default function CategorySelect({
                 }}
             />
             <ChoiceField
+                labelOptional
                 label="Tipo de categoría"
                 options={choices
                     .filter((category) => key(category) === base)

@@ -1,6 +1,7 @@
 import InputError from '@/Components/InputError';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { fieldLabel } from '@/lib/field-label';
 import { CloudUpload, Download, FileText, X } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 
@@ -73,7 +74,7 @@ export default function DocumentUpload({
     return (
         <Card className="rounded-lg shadow-none">
             <CardHeader>
-                <CardTitle>{title}</CardTitle>
+                <CardTitle>{fieldLabel(title, true)}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
                 <div
@@ -143,7 +144,7 @@ export default function DocumentUpload({
                 </div>
                 <p id={`${id}-help`} className="text-muted-foreground text-xs">
                     {imagesOnly ? 'JPG, PNG o WEBP' : 'PDF, JPG, PNG o WEBP'} ·
-                    Máximo 10 MB · Opcional
+                    Máximo 10 MB
                 </p>
                 {file && (
                     <div

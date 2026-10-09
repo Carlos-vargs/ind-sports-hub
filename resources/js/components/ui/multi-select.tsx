@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import {
     Popover,
@@ -10,7 +11,7 @@ import {
     selectTriggerClassName,
 } from '@/components/ui/select-styles';
 import { cn } from 'cn';
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 
 export function MultiSelect({
@@ -116,28 +117,28 @@ export function MultiSelect({
                     className="max-h-64 overflow-y-auto pt-1"
                 >
                     {filteredOptions.map(([key, name]) => (
-                        <button
+                        <label
                             key={key}
-                            type="button"
-                            role="checkbox"
-                            aria-checked={value.includes(key)}
-                            className={selectItemClassName}
-                            onClick={() =>
-                                onChange(
-                                    value.includes(key)
-                                        ? value.filter((v) => v !== key)
-                                        : [...value, key],
-                                )
-                            }
-                        >
-                            {name}
-                            {value.includes(key) && (
-                                <Check
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute right-2 size-4"
-                                />
+                            htmlFor={`${id}-option-${key}`}
+                            className={cn(
+                                selectItemClassName,
+                                'cursor-pointer gap-2 pr-2',
                             )}
-                        </button>
+                        >
+                            <Checkbox
+                                id={`${id}-option-${key}`}
+                                checked={value.includes(key)}
+                                disabled={disabled}
+                                onCheckedChange={(checked) =>
+                                    onChange(
+                                        checked === true
+                                            ? [...value, key]
+                                            : value.filter((v) => v !== key),
+                                    )
+                                }
+                            />
+                            <span className="min-w-0 break-words">{name}</span>
+                        </label>
                     ))}
                     {!filteredOptions.length && (
                         <p className="text-muted-foreground p-2 text-sm">

@@ -17,6 +17,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { fieldLabel } from '@/lib/field-label';
 import { type ChangeEvent, type ReactNode, useId } from 'react';
 
 export function RecordSection({
@@ -50,6 +51,7 @@ export function RecordField({
     error,
     type = 'text',
     required = false,
+    optional = false,
     disabled = false,
     maxLength = 255,
 }: {
@@ -59,6 +61,7 @@ export function RecordField({
     error?: string;
     type?: 'text' | 'number' | 'textarea' | 'date' | 'money';
     required?: boolean;
+    optional?: boolean;
     disabled?: boolean;
     maxLength?: number;
 }) {
@@ -85,11 +88,13 @@ export function RecordField({
     };
     return (
         <div className="min-w-0 space-y-2">
-            <Label htmlFor={id}>{label}</Label>
+            <Label htmlFor={id}>
+                {fieldLabel(label, optional && !required)}
+            </Label>
             {type === 'date' ? (
                 <DatePicker
                     id={id}
-                    label={label}
+                    label={fieldLabel(label, optional && !required)}
                     value={value}
                     onChange={onChange}
                     disabled={disabled}
@@ -123,12 +128,14 @@ export function RecordField({
 
 export function UnknownBoolean({
     label,
+    optional = false,
     value,
     onChange,
     error,
     disabled,
 }: {
     label: string;
+    optional?: boolean;
     value: boolean | null;
     onChange: (value: boolean | null) => void;
     error?: string;
@@ -137,7 +144,7 @@ export function UnknownBoolean({
     const id = useId();
     return (
         <div className="min-w-0 space-y-2">
-            <Label htmlFor={id}>{label}</Label>
+            <Label htmlFor={id}>{fieldLabel(label, optional)}</Label>
             <Select
                 value={value === null ? 'unknown' : value ? 'yes' : 'no'}
                 onValueChange={(value) =>

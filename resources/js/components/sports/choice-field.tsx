@@ -7,6 +7,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { fieldLabel } from '@/lib/field-label';
 import { useId } from 'react';
 
 export default function ChoiceField({
@@ -17,6 +18,7 @@ export default function ChoiceField({
     error,
     disabled,
     optional = false,
+    labelOptional = false,
     emptyLabel,
 }: {
     label: string;
@@ -26,12 +28,13 @@ export default function ChoiceField({
     error?: string;
     disabled?: boolean;
     optional?: boolean;
+    labelOptional?: boolean;
     emptyLabel?: string;
 }) {
     const id = useId();
     return (
         <div className="flex min-w-0 flex-col gap-2">
-            <Label htmlFor={id}>{label}</Label>
+            <Label htmlFor={id}>{fieldLabel(label, labelOptional)}</Label>
             <Select
                 value={value || '__empty'}
                 onValueChange={(v) => onChange(v === '__empty' ? '' : v)}

@@ -145,9 +145,9 @@ export default function AthleteAchievements({
                                         'Sin registrar'}
                                 </p>
                                 <p className="text-muted-foreground text-sm">
-                                    Oro: {entry.gold_medals ?? '—'} · Plata:{' '}
-                                    {entry.silver_medals ?? '—'} · Bronce:{' '}
-                                    {entry.bronze_medals ?? '—'}
+                                    Oro: {entry.gold_medals ?? '—'} ·
+                                    Plata: {entry.silver_medals ?? '—'} ·
+                                    Bronce: {entry.bronze_medals ?? '—'}
                                 </p>
                                 {entry.results && (
                                     <p className="text-sm whitespace-pre-wrap">
@@ -174,7 +174,7 @@ export default function AthleteAchievements({
                             ? 'Registrar nuevo logro'
                             : 'Editar registro deportivo'
                     }
-                    description="El registro se guarda directamente y aparecerá en el historial del atleta."
+                    description="Registra al menos un logro, resultado, cantidad de medallas o ranking. El registro aparecerá en el historial del atleta."
                     onClose={() => {
                         if (!form.processing) setOpen(false);
                     }}
@@ -204,6 +204,7 @@ export default function AthleteAchievements({
                             allowCreate={false}
                         />
                         <RecordField
+                            optional
                             label="Logro deportivo"
                             type="textarea"
                             maxLength={5000}
@@ -215,6 +216,7 @@ export default function AthleteAchievements({
                             disabled={form.processing}
                         />
                         <RecordField
+                            optional
                             label="Resultado deportivo"
                             type="textarea"
                             maxLength={5000}
@@ -232,6 +234,7 @@ export default function AthleteAchievements({
                                 ] as const
                             ).map((key) => (
                                 <RecordField
+                                    optional
                                     key={key}
                                     label={
                                         key === 'gold_medals'
@@ -250,6 +253,7 @@ export default function AthleteAchievements({
                         </div>
                         <div className="grid gap-5 sm:grid-cols-2">
                             <RecordField
+                                optional
                                 label="Ranking nacional"
                                 value={form.data.national_ranking}
                                 onChange={(value) =>
@@ -259,6 +263,7 @@ export default function AthleteAchievements({
                                 disabled={form.processing}
                             />
                             <RecordField
+                                optional
                                 label="Ranking internacional"
                                 value={form.data.international_ranking}
                                 onChange={(value) =>

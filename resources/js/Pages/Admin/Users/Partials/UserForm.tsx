@@ -21,6 +21,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { fieldLabel } from '@/lib/field-label';
 import users from '@/routes/admin/users';
 import { Link, useForm } from '@inertiajs/react';
 import { LoaderCircle, Save } from 'lucide-react';
@@ -140,7 +141,9 @@ export default function UserForm({
                         <InputError message={errors.email} />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="phone">Teléfono</Label>
+                        <Label htmlFor="phone">
+                            {fieldLabel('Teléfono', true)}
+                        </Label>
                         <Input
                             id="phone"
                             value={data.phone}
@@ -177,7 +180,9 @@ export default function UserForm({
                         <InputError message={errors.department} />
                     </div>
                     <div className="space-y-2 md:col-span-2">
-                        <Label htmlFor="address">Dirección</Label>
+                        <Label htmlFor="address">
+                            {fieldLabel('Dirección', true)}
+                        </Label>
                         <Textarea
                             id="address"
                             value={data.address}
@@ -190,7 +195,10 @@ export default function UserForm({
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="password">
-                            {user ? 'Nueva contraseña' : 'Contraseña'}
+                            {fieldLabel(
+                                user ? 'Nueva contraseña' : 'Contraseña',
+                                !!user && !data.password,
+                            )}
                         </Label>
                         <Input
                             id="password"
@@ -206,7 +214,10 @@ export default function UserForm({
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="password-confirmation">
-                            Confirmar contraseña
+                            {fieldLabel(
+                                'Confirmar contraseña',
+                                !!user && !data.password,
+                            )}
                         </Label>
                         <Input
                             id="password-confirmation"
@@ -258,7 +269,7 @@ export default function UserForm({
                                                 toggleId(
                                                     data.role_ids,
                                                     role.id,
-                                                    Boolean(value),
+                                                    value === true,
                                                 ),
                                             )
                                         }
@@ -313,7 +324,7 @@ export default function UserForm({
                                                 toggleId(
                                                     data.federation_ids,
                                                     federation.id,
-                                                    Boolean(value),
+                                                    value === true,
                                                 ),
                                             )
                                         }

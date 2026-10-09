@@ -99,6 +99,7 @@ export default function Index({
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     disabled={loading}
+                                    placeholder="Buscar por nombre o disciplina"
                                 />
                             </div>
                             {canFilterFederation && (

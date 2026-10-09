@@ -24,6 +24,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { fieldLabel } from '@/lib/field-label';
 import profile from '@/routes/profile';
 import { PageProps } from '@/types';
 import { Link, useForm, usePage } from '@inertiajs/react';
@@ -173,7 +174,9 @@ export default function UpdateProfileInformationForm({
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="phone">Teléfono</Label>
+                            <Label htmlFor="phone">
+                                {fieldLabel('Teléfono', true)}
+                            </Label>
                             <Input
                                 id="phone"
                                 type="tel"
@@ -207,7 +210,7 @@ export default function UpdateProfileInformationForm({
                         {canAssignFederations ? (
                             <div className="space-y-2">
                                 <Label htmlFor="federation_ids">
-                                    Federaciones asignadas
+                                    {fieldLabel('Federaciones asignadas', true)}
                                 </Label>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
@@ -308,7 +311,9 @@ export default function UpdateProfileInformationForm({
                         ) : null}
 
                         <div className="space-y-2">
-                            <Label htmlFor="role">Rol</Label>
+                            <Label htmlFor="role">
+                                {fieldLabel('Rol', true)}
+                            </Label>
                             <Select
                                 value={data.role ?? undefined}
                                 onValueChange={(value) =>
@@ -340,7 +345,9 @@ export default function UpdateProfileInformationForm({
                         </div>
 
                         <div className="space-y-2 md:col-span-2">
-                            <Label htmlFor="address">Dirección</Label>
+                            <Label htmlFor="address">
+                                {fieldLabel('Dirección', true)}
+                            </Label>
                             <Input
                                 id="address"
                                 value={data.address}

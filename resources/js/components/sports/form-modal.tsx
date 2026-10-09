@@ -5,6 +5,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { cn } from 'cn';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -26,12 +27,14 @@ export function Modal({
     title,
     description = 'Revisa la información antes de guardar.',
     open = true,
+    size = 'default',
     onClose,
     children,
 }: {
     title: string;
     description?: string;
     open?: boolean;
+    size?: 'default' | 'compact';
     onClose: () => void;
     children: ReactNode;
 }) {
@@ -43,7 +46,12 @@ export function Modal({
                 if (!value) onClose();
             }}
         >
-            <DialogContent className="dark:bg-card flex h-dvh max-h-dvh! w-full! max-w-none! flex-col gap-4 overflow-hidden rounded-none! bg-white p-4! max-sm:top-0! max-sm:left-0! max-sm:translate-x-0! max-sm:translate-y-0! sm:h-auto sm:max-h-[90dvh]! sm:w-[calc(100%-2rem)]! sm:max-w-5xl! sm:rounded-lg! sm:p-6!">
+            <DialogContent
+                className={cn(
+                    'dark:bg-card flex h-dvh max-h-dvh! w-full! max-w-none! flex-col gap-4 overflow-hidden rounded-none! bg-white p-4! max-sm:top-0! max-sm:left-0! max-sm:translate-x-0! max-sm:translate-y-0! sm:h-auto sm:max-h-[90dvh]! sm:w-[calc(100%-2rem)]! sm:rounded-lg! sm:p-6!',
+                    size === 'compact' ? 'sm:max-w-2xl!' : 'sm:max-w-5xl!',
+                )}
+            >
                 <DialogHeader className="shrink-0 pr-8">
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>
