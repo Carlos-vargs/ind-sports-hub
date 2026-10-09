@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/app-layout';
+import { formatCount } from '@/lib/display-number';
 import routes from '@/routes/competitions';
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
@@ -205,7 +206,7 @@ export default function Show({
                                             {value == null
                                                 ? 'Sin registrar'
                                                 : typeof value === 'number'
-                                                  ? value
+                                                  ? formatCount(value)
                                                   : value}
                                         </dd>
                                     </div>

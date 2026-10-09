@@ -3,6 +3,7 @@ import ChoiceField from '@/components/sports/choice-field';
 import { RecordField } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { formatAmount } from '@/lib/display-number';
 import routes from '@/routes/competitions/expenses';
 import { router, useForm } from '@inertiajs/react';
 import { Plus, Save, Trash2, Undo2 } from 'lucide-react';
@@ -224,7 +225,7 @@ export default function ExpenseEditor({
                             · {name.endsWith('USD') ? 'USD' : 'NIO'}
                         </p>
                         <p className="font-semibold tabular-nums">
-                            {amount}
+                            {formatAmount(amount)}
                         </p>
                     </div>
                 ))}
@@ -479,7 +480,7 @@ export default function ExpenseEditor({
                                 <>
                                     <p className="font-medium break-words">
                                         {row.concept} ·{' '}
-                                        {row.amount}{' '}
+                                        {formatAmount(row.amount)}{' '}
                                         {row.currency} ·{' '}
                                         {row.kind === 'planned'
                                             ? 'Presupuestado'

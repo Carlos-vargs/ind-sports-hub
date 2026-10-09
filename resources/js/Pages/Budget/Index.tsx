@@ -9,6 +9,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
+import { formatAmount } from '@/lib/display-number';
 import routes from '@/routes/budget';
 import { Head, Link, router } from '@inertiajs/react';
 import { statusLabels, type BudgetAllocation } from './types';
@@ -116,7 +117,7 @@ export default function Index({
                                 <div className="space-y-2 text-right">
                                     <p className="text-xl font-semibold tabular-nums">
                                         {item.currency === 'USD' ? 'US$' : 'C$'}{' '}
-                                        {item.amount}
+                                        {formatAmount(item.amount)}
                                     </p>
                                     <Badge variant="secondary">
                                         {statusLabels[item.status]}

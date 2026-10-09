@@ -1,5 +1,6 @@
 import { RecordSection } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
+import { formatCount, formatMark } from '@/lib/display-number';
 import { medals, outcomes } from '@/Pages/Competitions/types';
 import competitions from '@/routes/competitions';
 import { Link } from '@inertiajs/react';
@@ -78,9 +79,16 @@ export default function EventResults({
                         <p>Reconocimiento individual: {r.recognized}</p>
                     )}
                     <p>
-                        Posición: {r.position ?? 'Sin registrar'} · Marca:{' '}
-                        {r.mark ?? 'Sin registrar'} {r.unit}
-                        {r.attempt ? ` · Intento ${r.attempt}` : ''}
+                        Posición:{' '}
+                        {r.position == null
+                            ? 'Sin registrar'
+                            : formatCount(r.position)}{' '}
+                        · Marca:{' '}
+                        {r.mark == null ? 'Sin registrar' : formatMark(r.mark)}{' '}
+                        {r.unit}
+                        {r.attempt
+                            ? ` · Intento ${formatCount(r.attempt)}`
+                            : ''}
                     </p>
                     {r.score && (
                         <p>

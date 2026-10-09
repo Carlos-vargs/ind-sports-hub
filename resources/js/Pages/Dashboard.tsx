@@ -10,6 +10,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
+import { formatCount } from '@/lib/display-number';
 import { index as budgetIndex } from '@/routes/budget';
 import { index as federationsIndex } from '@/routes/federations';
 import { Head, Link } from '@inertiajs/react';
@@ -152,7 +153,7 @@ function MetricCard({
             <CardContent className="flex min-h-28 items-end justify-between gap-4 py-4">
                 <div>
                     <p className="text-3xl font-semibold tabular-nums">
-                        {value}
+                        {formatCount(value)}
                     </p>
                     <p className="text-muted-foreground mt-2 text-xs">
                         {detail}
@@ -181,7 +182,7 @@ function ProgressMetric({
         <div className="border-r px-4 py-4 last:border-r-0">
             <p className="text-muted-foreground text-xs">{label}</p>
             <p className="mt-2 text-2xl font-semibold tabular-nums">
-                {value}
+                {formatCount(value)}
                 {suffix}
             </p>
             <div className="bg-muted mt-3 h-1.5 overflow-hidden rounded-full">
@@ -271,7 +272,7 @@ export default function Dashboard({
                                     Pendientes
                                 </p>
                                 <p className="text-2xl font-semibold">
-                                    {budgetSummary.pending}
+                                    {formatCount(budgetSummary.pending)}
                                 </p>
                             </div>
                             <div>
@@ -279,7 +280,7 @@ export default function Dashboard({
                                     Aceptadas
                                 </p>
                                 <p className="text-2xl font-semibold">
-                                    {budgetSummary.accepted}
+                                    {formatCount(budgetSummary.accepted)}
                                 </p>
                             </div>
                             <div>
@@ -287,7 +288,7 @@ export default function Dashboard({
                                     Canceladas
                                 </p>
                                 <p className="text-2xl font-semibold">
-                                    {budgetSummary.cancelled}
+                                    {formatCount(budgetSummary.cancelled)}
                                 </p>
                             </div>
                         </CardContent>
@@ -313,9 +314,7 @@ export default function Dashboard({
                             />
                             <MetricCard
                                 label="Atletas activos"
-                                value={summary.activeAthletes.toLocaleString(
-                                    'es-NI',
-                                )}
+                                value={summary.activeAthletes}
                                 detail="+12.5% en la serie demo anual"
                                 icon={Users}
                                 trend={demo.athleteTrend.map(
@@ -325,7 +324,7 @@ export default function Dashboard({
                             <MetricCard
                                 label="Actividad del mes"
                                 value={summary.monthlyActivities}
-                                detail={`${demo.upcomingEvents} eventos próximos · demo`}
+                                detail={`${formatCount(demo.upcomingEvents)} eventos próximos · demo`}
                                 icon={CalendarDays}
                                 trend={demo.weeklyActivity}
                             />
@@ -345,7 +344,7 @@ export default function Dashboard({
                                     <div className="flex items-end justify-between">
                                         <div>
                                             <p className="text-3xl font-semibold tabular-nums">
-                                                {totalDisciplines}
+                                                {formatCount(totalDisciplines)}
                                             </p>
                                             <p className="text-muted-foreground text-xs">
                                                 atletas representados
@@ -385,7 +384,9 @@ export default function Dashboard({
                                                         {discipline.name}
                                                     </span>
                                                     <span className="font-medium tabular-nums">
-                                                        {discipline.value}
+                                                        {formatCount(
+                                                            discipline.value,
+                                                        )}
                                                     </span>
                                                 </div>
                                             ),
@@ -498,7 +499,7 @@ export default function Dashboard({
                                 <ProgressMetric
                                     label="Federaciones reportando"
                                     value={demo.federationsReporting}
-                                    suffix={` / ${Math.max(summary.federations, demo.federationsReporting)}`}
+                                    suffix={` / ${formatCount(Math.max(summary.federations, demo.federationsReporting))}`}
                                     progress={
                                         (demo.federationsReporting /
                                             Math.max(
@@ -513,7 +514,7 @@ export default function Dashboard({
                                         Usuarios con acceso
                                     </p>
                                     <p className="mt-2 text-2xl font-semibold tabular-nums">
-                                        {summary.users}
+                                        {formatCount(summary.users)}
                                     </p>
                                     <div className="mt-3 flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400">
                                         <ShieldCheck className="size-3.5" />

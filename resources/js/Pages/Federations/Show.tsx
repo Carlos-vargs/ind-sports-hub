@@ -29,6 +29,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import AppLayout from '@/layouts/app-layout';
+import { formatCount } from '@/lib/display-number';
 import { fieldLabel } from '@/lib/field-label';
 import competitions from '@/routes/competitions';
 import federations from '@/routes/federations';
@@ -701,7 +702,9 @@ export default function Show({
                                     aria-hidden="true"
                                 />
                                 <p className="text-sm font-semibold tabular-nums">
-                                    {federation.active_athletes_count}
+                                    {formatCount(
+                                        federation.active_athletes_count,
+                                    )}
                                 </p>
                                 <p className="text-muted-foreground text-sm">
                                     Atletas activos
@@ -713,7 +716,7 @@ export default function Show({
                                     aria-hidden="true"
                                 />
                                 <p className="text-sm font-semibold tabular-nums">
-                                    {federation.activities_count}
+                                    {formatCount(federation.activities_count)}
                                 </p>
                                 <p className="text-muted-foreground text-sm">
                                     Actividades

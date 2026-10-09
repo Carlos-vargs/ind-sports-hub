@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/app-layout';
+import { formatAmount } from '@/lib/display-number';
 import routes from '@/routes/budget';
 import competitionRoutes from '@/routes/competitions';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
@@ -151,15 +152,15 @@ export default function Show({
                 >
                     <div className="grid gap-3 sm:grid-cols-3">
                         <p>
-                            Asignado: {allocation.amount}{' '}
+                            Asignado: {formatAmount(allocation.amount)}{' '}
                             {allocation.currency}
                         </p>
                         <p>
-                            Consumido: {expenseFunding.consumed}{' '}
+                            Consumido: {formatAmount(expenseFunding.consumed)}{' '}
                             {allocation.currency}
                         </p>
                         <p>
-                            Disponible: {expenseFunding.available}{' '}
+                            Disponible: {formatAmount(expenseFunding.available)}{' '}
                             {allocation.currency}
                         </p>
                     </div>
@@ -249,7 +250,7 @@ export default function Show({
                                         <dd>
                                             {allocation.rendered_amount === null
                                                 ? 'Sin registrar'
-                                                : `${allocation.currency === 'USD' ? 'US$' : 'C$'} ${allocation.rendered_amount}`}
+                                                : `${allocation.currency === 'USD' ? 'US$' : 'C$'} ${formatAmount(allocation.rendered_amount)}`}
                                         </dd>
                                     </div>
                                     <div className="p-3">
@@ -325,7 +326,7 @@ export default function Show({
                                     {allocation.currency === 'USD'
                                         ? 'US$'
                                         : 'C$'}{' '}
-                                    {allocation.amount}
+                                    {formatAmount(allocation.amount)}
                                 </p>
                             </div>
                             <div className="grid border-x border-b sm:grid-cols-3">
@@ -456,7 +457,7 @@ export default function Show({
                                                 {m.kind === 'charge'
                                                     ? 'Cargo'
                                                     : 'Reversión'}{' '}
-                                                · {m.amount}{' '}
+                                                · {formatAmount(m.amount)}{' '}
                                                 {allocation.currency} ·{' '}
                                                 {(
                                                     m as typeof m & {
@@ -559,7 +560,7 @@ export default function Show({
                                             </Link>
                                         </div>
                                         <p>
-                                            {expense.amount}{' '}
+                                            {formatAmount(expense.amount)}{' '}
                                             {expense.currency}
                                         </p>
                                         <div className="space-y-1">

@@ -8,6 +8,7 @@ import {
     type AnnualReport,
 } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
+import { formatCount } from '@/lib/display-number';
 import routes from '@/routes/federations/athletes/performances';
 import { useForm } from '@inertiajs/react';
 import { useId, useState, type FormEvent } from 'react';
@@ -145,9 +146,9 @@ export default function AthleteAchievements({
                                         'Sin registrar'}
                                 </p>
                                 <p className="text-muted-foreground text-sm">
-                                    Oro: {entry.gold_medals ?? '—'} ·
-                                    Plata: {entry.silver_medals ?? '—'} ·
-                                    Bronce: {entry.bronze_medals ?? '—'}
+                                    Oro: {formatCount(entry.gold_medals)} ·
+                                    Plata: {formatCount(entry.silver_medals)} ·
+                                    Bronce: {formatCount(entry.bronze_medals)}
                                 </p>
                                 {entry.results && (
                                     <p className="text-sm whitespace-pre-wrap">

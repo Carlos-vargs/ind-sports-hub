@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { YearPicker } from '@/components/ui/year-picker';
 import AppLayout from '@/layouts/app-layout';
+import { formatAmount, formatCount } from '@/lib/display-number';
 import budget from '@/routes/budget';
 import federations from '@/routes/federations';
 import history from '@/routes/federations/history';
@@ -221,7 +222,7 @@ export default function AnnualReport({
                                 {label}
                             </p>
                             <p className="mt-3 text-3xl font-semibold tabular-nums">
-                                {value}
+                                {formatCount(value)}
                             </p>
                         </div>
                     ))}
@@ -250,14 +251,16 @@ export default function AnnualReport({
                                         {label}
                                     </dt>
                                     <dd className="text-2xl font-semibold tabular-nums">
-                                        {value}
+                                        {formatCount(value)}
                                     </dd>
                                 </div>
                             ))}
                         </dl>
                         {report.medals.records_with_unknown_medals > 0 && (
                             <p className="text-muted-foreground text-sm">
-                                {report.medals.records_with_unknown_medals}{' '}
+                                {formatCount(
+                                    report.medals.records_with_unknown_medals,
+                                )}{' '}
                                 registros tienen cantidades de medallas sin
                                 completar. El total incluye únicamente las
                                 cantidades conocidas.
@@ -387,7 +390,7 @@ export default function AnnualReport({
                                         {value == null
                                             ? 'Sin información estructurada'
                                             : typeof value === 'number'
-                                              ? value
+                                              ? formatCount(value)
                                               : value}
                                     </dd>
                                 </div>
@@ -403,10 +406,10 @@ export default function AnnualReport({
                     </RecordSection>
                     <RecordSection title="Presupuesto aceptado">
                         <p className="text-3xl font-semibold tabular-nums">
-                            C$ {report.accepted_budget}
+                            C$ {formatAmount(report.accepted_budget)}
                         </p>
                         <p className="text-xl font-semibold tabular-nums">
-                            US$ {report.accepted_budget_usd}
+                            US$ {formatAmount(report.accepted_budget_usd)}
                         </p>
                         <p className="text-muted-foreground text-sm">
                             Suma de asignaciones aceptadas para el año{' '}
@@ -432,7 +435,7 @@ export default function AnnualReport({
                                                 } as Record<string, string>
                                             )[key.split('_')[0]]
                                         }
-                                        : {value} {key.slice(-3)}
+                                        : {formatAmount(value)} {key.slice(-3)}
                                     </p>
                                 ),
                             )}

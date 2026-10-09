@@ -2,6 +2,7 @@ import AdminNav from '@/components/admin/admin-nav';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
+import { formatCount } from '@/lib/display-number';
 import roles from '@/routes/admin/roles';
 import { Head, Link } from '@inertiajs/react';
 import { Pencil, Plus } from 'lucide-react';
@@ -46,10 +47,14 @@ export default function Index({ roles: rows }: { roles: RoleRow[] }) {
                                     <h3 className="font-medium">{role.name}</h3>
                                     <div className="mt-2 flex gap-2">
                                         <Badge variant="secondary">
-                                            {role.users_count} usuarios
+                                            {formatCount(role.users_count)}{' '}
+                                            usuarios
                                         </Badge>
                                         <Badge variant="outline">
-                                            {role.permissions_count} permisos
+                                            {formatCount(
+                                                role.permissions_count,
+                                            )}{' '}
+                                            permisos
                                         </Badge>
                                     </div>
                                 </div>

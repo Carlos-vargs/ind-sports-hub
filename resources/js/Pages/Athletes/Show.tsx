@@ -6,6 +6,7 @@ import { RecordSection } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
+import { formatCount } from '@/lib/display-number';
 import athletesRoutes from '@/routes/athletes';
 import routes from '@/routes/federations';
 import { Head, Link } from '@inertiajs/react';
@@ -243,7 +244,7 @@ export default function Show({
                                                     'Oro',
                                                     record.gold_medals == null
                                                         ? null
-                                                        : String(
+                                                        : formatCount(
                                                               record.gold_medals,
                                                           ),
                                                 ],
@@ -251,7 +252,7 @@ export default function Show({
                                                     'Plata',
                                                     record.silver_medals == null
                                                         ? null
-                                                        : String(
+                                                        : formatCount(
                                                               record.silver_medals,
                                                           ),
                                                 ],
@@ -259,7 +260,7 @@ export default function Show({
                                                     'Bronce',
                                                     record.bronze_medals == null
                                                         ? null
-                                                        : String(
+                                                        : formatCount(
                                                               record.bronze_medals,
                                                           ),
                                                 ],

@@ -19,6 +19,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { formatCount } from '@/lib/display-number';
 import routes from '@/routes/federations/teams';
 import { useForm } from '@inertiajs/react';
 import { Plus, Search, Users } from 'lucide-react';
@@ -415,8 +416,8 @@ function MemberCards({
         <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <p>
-                    {team.open_memberships_count} membresías
-                    abiertas · {team.memberships_count} registros
+                    {formatCount(team.open_memberships_count)} membresías
+                    abiertas · {formatCount(team.memberships_count)} registros
                     de historial
                 </p>
                 {canManage && (
@@ -644,9 +645,9 @@ export default function Teams({
                             </Badge>
                         </div>
                         <p className="text-sm">
-                            {team.open_memberships_count}{' '}
+                            {formatCount(team.open_memberships_count)}{' '}
                             membresías abiertas ·{' '}
-                            {team.memberships_count} registros de
+                            {formatCount(team.memberships_count)} registros de
                             historial
                         </p>
                         <div className="flex flex-wrap gap-2">

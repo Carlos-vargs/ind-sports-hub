@@ -2,6 +2,7 @@ import AdminNav from '@/components/admin/admin-nav';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
+import { formatCount } from '@/lib/display-number';
 import roles from '@/routes/admin/roles';
 import users from '@/routes/admin/users';
 import { type PageProps } from '@/types';
@@ -84,7 +85,10 @@ export default function Index({ users: rows }: { users: UserRow[] }) {
                                 )}
                                 {user.direct_permissions_count ? (
                                     <Badge variant="outline">
-                                        {user.direct_permissions_count} directos
+                                        {formatCount(
+                                            user.direct_permissions_count,
+                                        )}{' '}
+                                        directos
                                     </Badge>
                                 ) : null}
                             </div>

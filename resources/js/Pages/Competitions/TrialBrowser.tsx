@@ -6,6 +6,7 @@ import ChoiceField, {
 import { RecordField, RecordSection } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { formatCount, formatMark } from '@/lib/display-number';
 import competitionRoutes from '@/routes/competitions';
 import routes from '@/routes/competitions/participation';
 import { useForm } from '@inertiajs/react';
@@ -47,14 +48,14 @@ function ResultSummary({
         <div className="space-y-1 rounded-lg border p-3 text-sm">
             <p className="font-medium">
                 {r.phase}
-                {r.attempt ? ` · Intento ${r.attempt}` : ''} ·{' '}
+                {r.attempt ? ` · Intento ${formatCount(r.attempt)}` : ''} ·{' '}
                 {r.is_final ? 'Final' : 'Intermedio'}
                 {r.medal ? ` · ${medals[r.medal]}` : ''}
             </p>
             <p>
-                {r.position ? `Posición ${r.position} · ` : ''}
+                {r.position ? `Posición ${formatCount(r.position)} · ` : ''}
                 {r.mark != null
-                    ? `${r.mark} ${r.unit ?? ''}`
+                    ? `${formatMark(r.mark)} ${r.unit ?? ''}`
                     : 'Sin marca'}
             </p>
             {r.score && (
@@ -346,8 +347,8 @@ export default function TrialBrowser({
                             description={`${t.category?.name ?? 'Sin categoría'} · ${t.modality?.name ?? 'Sin modalidad'} · ${t.participation_kind === 'team' ? 'Equipo' : 'Individual'}`}
                         >
                             <p>
-                                {t.entries_count} inscritos ·{' '}
-                                {t.results_count} resultados
+                                {formatCount(t.entries_count)} inscritos ·{' '}
+                                {formatCount(t.results_count)} resultados
                             </p>
                             <Button
                                 variant="outline"
