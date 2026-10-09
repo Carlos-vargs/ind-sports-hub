@@ -1,19 +1,13 @@
 import InputError from '@/Components/InputError';
+import { Modal, ModalActions } from '@/components/sports/form-modal';
 import { RecordField } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
 import routes from '@/routes/budget';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Download, Printer } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { months, statusLabels, type BudgetAllocation } from './types';
 
 export default function Show({
@@ -25,6 +19,7 @@ export default function Show({
     canAccept: boolean;
     canCancel: boolean;
 }) {
+    const dialogFormId = useId();
     const [action, setAction] = useState<'accept' | 'cancel' | null>(null);
     const form = useForm({ observations: '' });
     const errors = form.errors as Record<string, string>;
@@ -323,26 +318,24 @@ export default function Show({
                         ))}
                     </ol>
                 </section>
-                <Dialog
-                    open={action !== null}
-                    onOpenChange={(value) => {
-                        if (!value && !form.processing) setAction(null);
-                    }}
-                >
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>
-                                {action === 'accept'
-                                    ? 'Aceptar asignación'
-                                    : 'Cancelar movimiento'}
-                            </DialogTitle>
-                            <DialogDescription>
-                                {action === 'accept'
-                                    ? `Se registrará tu recepción de ${allocation.reference} por ${allocation.currency === 'USD' ? 'US$' : 'C$'} ${allocation.amount}.`
-                                    : 'La cancelación quedará en el historial y excluirá el monto del presupuesto aceptado.'}
-                            </DialogDescription>
-                        </DialogHeader>
+                {action !== null && (
+                    <Modal
+                        title={
+                            action === 'accept'
+                                ? 'Aceptar asignación'
+                                : 'Cancelar movimiento'
+                        }
+                        description={
+                            action === 'accept'
+                                ? `Se registrará tu recepción de ${allocation.reference} por ${allocation.currency === 'USD' ? 'US$' : 'C$'} ${allocation.amount}.`
+                                : 'La cancelación quedará en el historial y excluirá el monto del presupuesto aceptado.'
+                        }
+                        onClose={() => {
+                            if (!form.processing) setAction(null);
+                        }}
+                    >
                         <form
+                            id={dialogFormId}
                             noValidate
                             className="space-y-4"
                             onSubmit={(event) => {
@@ -374,16 +367,22 @@ export default function Show({
                                 error={form.errors.observations}
                             />
                             <InputError message={errors.state} />
-                            <Button type="submit" disabled={form.processing}>
-                                {form.processing
-                                    ? 'Guardando…'
-                                    : action === 'accept'
-                                      ? 'Confirmar aceptación'
-                                      : 'Confirmar cancelación'}
-                            </Button>
+                            <ModalActions>
+                                <Button
+                                    form={dialogFormId}
+                                    type="submit"
+                                    disabled={form.processing}
+                                >
+                                    {form.processing
+                                        ? 'Guardando…'
+                                        : action === 'accept'
+                                          ? 'Confirmar aceptación'
+                                          : 'Confirmar cancelación'}
+                                </Button>
+                            </ModalActions>
                         </form>
-                    </DialogContent>
-                </Dialog>
+                    </Modal>
+                )}
             </div>
         </AppLayout>
     );

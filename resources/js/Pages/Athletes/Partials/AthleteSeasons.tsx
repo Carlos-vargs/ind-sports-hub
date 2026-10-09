@@ -2,19 +2,13 @@ import CategorySelect, {
     categoryLabel,
     type SportsCategory,
 } from '@/components/sports/category-select';
+import { Modal, ModalActions } from '@/components/sports/form-modal';
 import {
     RecordField,
     RecordSection,
     UnknownBoolean,
 } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -25,7 +19,7 @@ import {
 } from '@/components/ui/select';
 import routes from '@/routes/federations/athletes/seasons';
 import { useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 export type AthleteSeason = {
     id: number;
@@ -48,6 +42,7 @@ export default function AthleteSeasons({
     athleteId: number;
     readonly?: boolean;
 }) {
+    const formId = useId();
     const [open, setOpen] = useState(false);
     const form = useForm({
         year: '',
@@ -118,21 +113,16 @@ export default function AthleteSeasons({
                     Sin estados anuales registrados.
                 </p>
             )}
-            <Dialog
-                open={open}
-                onOpenChange={(v) => {
-                    if (!form.processing) setOpen(v);
-                }}
-            >
-                <DialogContent className="max-h-[90dvh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle>Estado deportivo anual</DialogTitle>
-                        <DialogDescription>
-                            Guardar el año actual también actualiza el perfil.
-                            Los otros años conservan su estado histórico.
-                        </DialogDescription>
-                    </DialogHeader>
+            {open && (
+                <Modal
+                    title={'Estado deportivo anual'}
+                    description="Guardar el año actual también actualiza el perfil. Los otros años conservan su estado histórico."
+                    onClose={() => {
+                        if (!form.processing) setOpen(false);
+                    }}
+                >
                     <form
+                        id={formId}
                         noValidate
                         className="space-y-4"
                         onSubmit={(event) => {
@@ -204,14 +194,20 @@ export default function AthleteSeasons({
                             error={form.errors.is_high_performance}
                             disabled={form.processing}
                         />
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing
-                                ? 'Guardando…'
-                                : 'Guardar estado anual'}
-                        </Button>
+                        <ModalActions>
+                            <Button
+                                form={formId}
+                                type="submit"
+                                disabled={form.processing}
+                            >
+                                {form.processing
+                                    ? 'Guardando…'
+                                    : 'Guardar estado anual'}
+                            </Button>
+                        </ModalActions>
                     </form>
-                </DialogContent>
-            </Dialog>
+                </Modal>
+            )}
         </RecordSection>
     );
 }

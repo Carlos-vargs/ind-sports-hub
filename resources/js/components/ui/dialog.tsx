@@ -54,13 +54,13 @@ function DialogContent({
             <DialogPrimitive.Content
                 data-slot="dialog-content"
                 className={cn(
-                    'bg-background data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 rounded-lg border p-6 shadow-lg duration-200',
+                    'bg-background data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg min-w-0 -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-lg border p-6 shadow-lg duration-200',
                     className,
                 )}
                 {...props}
             >
                 {children}
-                <DialogPrimitive.Close className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-4 right-4 rounded-md p-1 outline-none focus-visible:ring-2">
+                <DialogPrimitive.Close className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-4 right-4 z-20 rounded-md p-1 outline-none focus-visible:ring-2">
                     <X className="size-4" />
                     <span className="sr-only">Cerrar</span>
                 </DialogPrimitive.Close>
@@ -73,7 +73,10 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
     return (
         <div
             data-slot="dialog-header"
-            className={cn('flex flex-col gap-1.5', className)}
+            className={cn(
+                'bg-background sticky top-0 z-10 flex min-w-0 flex-col gap-1.5 pr-8',
+                className,
+            )}
             {...props}
         />
     );
@@ -84,7 +87,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="dialog-footer"
             className={cn(
-                'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
+                'bg-background sticky bottom-0 flex min-w-0 flex-col-reverse gap-2 pt-3 sm:flex-row sm:justify-end',
                 className,
             )}
             {...props}

@@ -1,13 +1,7 @@
 import InputError from '@/Components/InputError';
+import { Modal, ModalActions } from '@/components/sports/form-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
 import federations from '@/routes/federations';
 import history from '@/routes/federations/history';
@@ -211,23 +205,15 @@ export default function HistoryPreview({
                         Sin filas en esta selección.
                     </p>
                 )}
-                <Dialog
-                    open={confirming}
-                    onOpenChange={(v) => {
-                        if (!form.processing) setConfirming(v);
-                    }}
-                >
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Confirmar carga histórica</DialogTitle>
-                            <DialogDescription>
-                                Se insertarán {batch.payload.insert} registros
-                                para {federation.acronym}, incluyendo los nuevos
-                                expedientes indicados en la vista previa. Los
-                                duplicados idénticos se omitirán.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <div className="flex justify-end gap-3">
+                {confirming && (
+                    <Modal
+                        title="Confirmar carga histórica"
+                        description={`Se insertarán ${batch.payload.insert} registros para ${federation.acronym}, incluyendo los nuevos expedientes indicados en la vista previa. Los duplicados idénticos se omitirán.`}
+                        onClose={() => {
+                            if (!form.processing) setConfirming(false);
+                        }}
+                    >
+                        <ModalActions>
                             <Button
                                 variant="outline"
                                 disabled={form.processing}
@@ -254,9 +240,9 @@ export default function HistoryPreview({
                                     ? 'Importando…'
                                     : 'Insertar historial'}
                             </Button>
-                        </div>
-                    </DialogContent>
-                </Dialog>
+                        </ModalActions>
+                    </Modal>
+                )}
             </div>
         </AppLayout>
     );

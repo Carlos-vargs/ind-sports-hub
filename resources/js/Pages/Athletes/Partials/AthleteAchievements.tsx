@@ -1,22 +1,16 @@
 import CategorySelect, {
     type SportsCategory,
 } from '@/components/sports/category-select';
+import { Modal, ModalActions } from '@/components/sports/form-modal';
 import {
     RecordField,
     RecordSection,
     type AnnualReport,
 } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import routes from '@/routes/federations/athletes/performances';
 import { useForm } from '@inertiajs/react';
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 
 export type AthleteAchievement = AnnualReport & {
     id: number;
@@ -49,6 +43,7 @@ export default function AthleteAchievements({
     history: AthleteAchievement[];
     categories: SportsCategory[];
 }) {
+    const formId = useId();
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<number | null>(null);
     const [saved, setSaved] = useState(false);
@@ -172,25 +167,24 @@ export default function AthleteAchievements({
                     </p>
                 )}
             </RecordSection>
-            <Dialog
-                open={open}
-                onOpenChange={(value) => {
-                    if (!form.processing) setOpen(value);
-                }}
-            >
-                <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-                    <DialogHeader>
-                        <DialogTitle>
-                            {editing === null
-                                ? 'Registrar nuevo logro'
-                                : 'Editar registro deportivo'}
-                        </DialogTitle>
-                        <DialogDescription>
-                            El registro se guarda directamente y aparecerá en el
-                            historial del atleta.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <form noValidate onSubmit={submit} className="space-y-5">
+            {open && (
+                <Modal
+                    title={
+                        editing === null
+                            ? 'Registrar nuevo logro'
+                            : 'Editar registro deportivo'
+                    }
+                    description="El registro se guarda directamente y aparecerá en el historial del atleta."
+                    onClose={() => {
+                        if (!form.processing) setOpen(false);
+                    }}
+                >
+                    <form
+                        id={formId}
+                        noValidate
+                        onSubmit={submit}
+                        className="space-y-5"
+                    >
                         <RecordField
                             label="Año del logro"
                             type="number"
@@ -274,7 +268,7 @@ export default function AthleteAchievements({
                                 disabled={form.processing}
                             />
                         </div>
-                        <div className="flex flex-wrap justify-end gap-3">
+                        <ModalActions>
                             <Button
                                 type="button"
                                 variant="outline"
@@ -283,15 +277,19 @@ export default function AthleteAchievements({
                             >
                                 Cancelar
                             </Button>
-                            <Button type="submit" disabled={form.processing}>
+                            <Button
+                                form={formId}
+                                type="submit"
+                                disabled={form.processing}
+                            >
                                 {form.processing
                                     ? 'Guardando…'
                                     : 'Guardar registro'}
                             </Button>
-                        </div>
+                        </ModalActions>
                     </form>
-                </DialogContent>
-            </Dialog>
+                </Modal>
+            )}
         </>
     );
 }

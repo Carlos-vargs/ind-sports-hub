@@ -23,13 +23,15 @@ export function RecordSection({
     title,
     description,
     children,
+    className = '',
 }: {
     title: string;
     description?: string;
     children: ReactNode;
+    className?: string;
 }) {
     return (
-        <Card className="rounded-lg shadow-none">
+        <Card className={`rounded-lg shadow-none ${className}`}>
             <CardHeader className="border-b">
                 <CardTitle>{title}</CardTitle>
                 {description && (
@@ -82,7 +84,7 @@ export function RecordField({
         },
     };
     return (
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
             <Label htmlFor={id}>{label}</Label>
             {type === 'date' ? (
                 <DatePicker
@@ -134,7 +136,7 @@ export function UnknownBoolean({
 }) {
     const id = useId();
     return (
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
             <Label htmlFor={id}>{label}</Label>
             <Select
                 value={value === null ? 'unknown' : value ? 'yes' : 'no'}
