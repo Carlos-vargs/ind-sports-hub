@@ -1,3 +1,4 @@
+import { Modal, ModalActions } from '@/components/sports/form-modal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -7,14 +8,6 @@ import {
     CardDescription,
     CardTitle,
 } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -48,6 +41,7 @@ import {
     Ellipsis,
     FileChartColumn,
     Landmark,
+    Layers3,
     LoaderCircle,
     MapPin,
     Pencil,
@@ -56,14 +50,20 @@ import {
     Trophy,
     Upload,
     UserPlus,
+    UserRound,
+    Users,
 } from 'lucide-react';
 import {
     type ChangeEvent,
+    ComponentProps,
     useCallback,
     useEffect,
+    useId,
     useRef,
     useState,
 } from 'react';
+import Catalogs, { CatalogProps } from './Catalogs';
+import Teams from './Teams';
 
 type SocialLinks = Partial<
     Record<'facebook' | 'instagram' | 'youtube' | 'website', string>
@@ -135,8 +135,14 @@ export default function Show({
     canViewCompetitions,
     canViewAnnualReport,
     canManageBankAccounts,
+    activeTab,
+    teamPanel,
+    catalogPanel,
 }: {
     federation: Federation;
+    activeTab: 'athletes' | 'teams' | 'catalogs';
+    teamPanel: Omit<ComponentProps<typeof Teams>, 'federation'> | null;
+    catalogPanel: CatalogProps | null;
     athletesPage: AthletesPage;
     athleteFilters: AthleteFilters;
     canUpdateFederation: boolean;
@@ -151,9 +157,17 @@ export default function Show({
     const canBrowseFederations =
         auth.permissions.accessAllFederations ||
         navigation.federations.length !== 1;
+    const socialFormId = useId();
     const [athletes, setAthletes] = useState(athletesPage.data);
     const [nextPageUrl, setNextPageUrl] = useState(athletesPage.next_page_url);
     const [athleteTotal, setAthleteTotal] = useState(athletesPage.total);
+    useEffect(() => {
+        if (activeTab === 'athletes') {
+            setAthletes(athletesPage.data);
+            setNextPageUrl(athletesPage.next_page_url);
+            setAthleteTotal(athletesPage.total);
+        }
+    }, [activeTab, athletesPage]);
     const [search, setSearch] = useState('');
     const [discipline, setDiscipline] = useState('all');
     const [category, setCategory] = useState('all');
@@ -216,6 +230,7 @@ export default function Show({
     }, [filtering, loadingMore, nextPageUrl]);
 
     useEffect(() => {
+        if (activeTab !== 'athletes') return;
         if (initialFilterRenderRef.current) {
             initialFilterRenderRef.current = false;
 
@@ -281,7 +296,7 @@ export default function Show({
             window.clearTimeout(timeout);
             controller.abort();
         };
-    }, [category, discipline, federation.id, search]);
+    }, [activeTab, category, discipline, federation.id, search]);
 
     useEffect(() => {
         const loader = loaderRef.current;
@@ -561,112 +576,102 @@ export default function Show({
                                     </DropdownMenu>
                                 )}
                                 {canUpdateFederation ? (
-                                    <Dialog
+                                    <Modal
                                         open={socialDialogOpen}
-                                        onOpenChange={setSocialDialogOpen}
+                                        title="Redes sociales"
+                                        description="Guarda los enlaces oficiales del perfil de la federación."
+                                        onClose={() => {
+                                            if (!socialForm.processing)
+                                                setSocialDialogOpen(false);
+                                        }}
                                     >
-                                        <DialogContent>
-                                            <DialogHeader>
-                                                <DialogTitle>
-                                                    Redes sociales
-                                                </DialogTitle>
-                                                <DialogDescription>
-                                                    Guarda los enlaces oficiales
-                                                    del perfil de la federación.
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                            <form
-                                                noValidate
-                                                className="space-y-4"
-                                                onSubmit={(event) => {
-                                                    event.preventDefault();
-                                                    socialForm.patch(
-                                                        federations.profile.update.url(
-                                                            federation.id,
-                                                        ),
-                                                        {
-                                                            preserveScroll: true,
-                                                            onSuccess: () =>
-                                                                setSocialDialogOpen(
-                                                                    false,
-                                                                ),
-                                                        },
-                                                    );
-                                                }}
-                                            >
-                                                {socialNetworks.map(
-                                                    (network) => (
-                                                        <div
-                                                            key={network.key}
-                                                            className="space-y-2"
-                                                        >
-                                                            <Label
-                                                                htmlFor={`social-${network.key}`}
-                                                            >
-                                                                {network.label}
-                                                            </Label>
-                                                            <Input
-                                                                id={`social-${network.key}`}
-                                                                type="url"
-                                                                value={
-                                                                    socialForm
-                                                                        .data
-                                                                        .social_links[
-                                                                        network
-                                                                            .key
-                                                                    ] ?? ''
-                                                                }
-                                                                placeholder="https://"
-                                                                onChange={(
-                                                                    event,
-                                                                ) =>
-                                                                    socialForm.setData(
-                                                                        'social_links',
-                                                                        {
-                                                                            ...socialForm
-                                                                                .data
-                                                                                .social_links,
-                                                                            [network.key]:
-                                                                                event
-                                                                                    .target
-                                                                                    .value,
-                                                                        },
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
+                                        <form
+                                            id={socialFormId}
+                                            noValidate
+                                            className="space-y-4"
+                                            onSubmit={(event) => {
+                                                event.preventDefault();
+                                                socialForm.patch(
+                                                    federations.profile.update.url(
+                                                        federation.id,
                                                     ),
-                                                )}
-                                                {Object.values(
-                                                    socialForm.errors,
-                                                )[0] ? (
-                                                    <p
-                                                        className="text-destructive text-sm"
-                                                        role="alert"
+                                                    {
+                                                        preserveScroll: true,
+                                                        onSuccess: () =>
+                                                            setSocialDialogOpen(
+                                                                false,
+                                                            ),
+                                                    },
+                                                );
+                                            }}
+                                        >
+                                            {socialNetworks.map((network) => (
+                                                <div
+                                                    key={network.key}
+                                                    className="space-y-2"
+                                                >
+                                                    <Label
+                                                        htmlFor={`social-${network.key}`}
                                                     >
-                                                        {
-                                                            Object.values(
-                                                                socialForm.errors,
-                                                            )[0]
+                                                        {network.label}
+                                                    </Label>
+                                                    <Input
+                                                        id={`social-${network.key}`}
+                                                        type="url"
+                                                        value={
+                                                            socialForm.data
+                                                                .social_links[
+                                                                network.key
+                                                            ] ?? ''
                                                         }
-                                                    </p>
-                                                ) : null}
-                                                <DialogFooter>
-                                                    <Button
-                                                        type="submit"
-                                                        disabled={
-                                                            socialForm.processing
+                                                        placeholder="https://"
+                                                        onChange={(event) =>
+                                                            socialForm.setData(
+                                                                'social_links',
+                                                                {
+                                                                    ...socialForm
+                                                                        .data
+                                                                        .social_links,
+                                                                    [network.key]:
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                },
+                                                            )
                                                         }
-                                                    >
-                                                        {socialForm.processing ? (
-                                                            <LoaderCircle className="animate-spin" />
-                                                        ) : null}
-                                                        Guardar enlaces
-                                                    </Button>
-                                                </DialogFooter>
-                                            </form>
-                                        </DialogContent>
-                                    </Dialog>
+                                                    />
+                                                </div>
+                                            ))}
+                                            {Object.values(
+                                                socialForm.errors,
+                                            )[0] ? (
+                                                <p
+                                                    className="text-destructive text-sm"
+                                                    role="alert"
+                                                >
+                                                    {
+                                                        Object.values(
+                                                            socialForm.errors,
+                                                        )[0]
+                                                    }
+                                                </p>
+                                            ) : null}
+                                            <ModalActions>
+                                                <Button
+                                                    form={socialFormId}
+                                                    type="submit"
+                                                    disabled={
+                                                        socialForm.processing
+                                                    }
+                                                >
+                                                    {socialForm.processing ? (
+                                                        <LoaderCircle className="animate-spin" />
+                                                    ) : null}
+                                                    Guardar enlaces
+                                                </Button>
+                                            </ModalActions>
+                                        </form>
+                                    </Modal>
                                 ) : null}
                             </div>
                         </div>
@@ -684,28 +689,122 @@ export default function Show({
                         ) : null}
                     </div>
 
-                    <div className="grid border-t sm:grid-cols-2">
-                        <div className="flex items-center justify-center gap-3 px-6 py-5 sm:border-r">
-                            <span className="text-2xl font-semibold tabular-nums">
-                                {federation.active_athletes_count}
-                            </span>
-                            <span className="text-muted-foreground text-sm">
-                                Atletas activos
-                            </span>
+                    <div className="flex flex-wrap items-end justify-between gap-2 border-t px-4">
+                        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3">
+                            <div className="flex items-center gap-2 whitespace-nowrap">
+                                <UserRound
+                                    className="text-muted-foreground size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <p className="text-sm font-semibold tabular-nums">
+                                    {federation.active_athletes_count}
+                                </p>
+                                <p className="text-muted-foreground text-sm">
+                                    Atletas activos
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-2 whitespace-nowrap">
+                                <CalendarDays
+                                    className="text-muted-foreground size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <p className="text-sm font-semibold tabular-nums">
+                                    {federation.activities_count}
+                                </p>
+                                <p className="text-muted-foreground text-sm">
+                                    Actividades
+                                </p>
+                            </div>
                         </div>
-                        <div className="flex items-center justify-center gap-3 border-t px-6 py-5 sm:border-t-0">
-                            <span className="text-2xl font-semibold tabular-nums">
-                                {federation.activities_count}
-                            </span>
-                            <span className="text-muted-foreground text-sm">
-                                Actividades
-                            </span>
+                        <div
+                            role="tablist"
+                            onKeyDown={(event) => {
+                                if (
+                                    ![
+                                        'ArrowLeft',
+                                        'ArrowRight',
+                                        'Home',
+                                        'End',
+                                    ].includes(event.key)
+                                )
+                                    return;
+                                const tabs = Array.from(
+                                    event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                                        '[role="tab"]',
+                                    ),
+                                );
+                                const current = tabs.indexOf(
+                                    document.activeElement as HTMLButtonElement,
+                                );
+                                const next =
+                                    event.key === 'Home'
+                                        ? 0
+                                        : event.key === 'End'
+                                          ? tabs.length - 1
+                                          : (current +
+                                                (event.key === 'ArrowRight'
+                                                    ? 1
+                                                    : -1) +
+                                                tabs.length) %
+                                            tabs.length;
+                                event.preventDefault();
+                                tabs[next]?.focus();
+                                tabs[next]?.click();
+                            }}
+                            aria-label="Secciones de la federación"
+                            className="grid max-w-full grid-cols-3 px-0 sm:flex sm:flex-wrap sm:justify-end sm:gap-1 sm:px-4"
+                        >
+                            {(
+                                [
+                                    ['athletes', 'Atletas', UserRound],
+                                    ['teams', 'Selecciones', Users],
+                                    ['catalogs', 'Catálogos', Layers3],
+                                ] as const
+                            )
+                                .filter(
+                                    ([tab]) =>
+                                        tab !== 'athletes' || canViewAthlete,
+                                )
+                                .map(([tab, label, TabIcon]) => (
+                                    <Button
+                                        key={tab}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === tab}
+                                        aria-controls={`federation-panel-${tab}`}
+                                        id={`federation-tab-${tab}`}
+                                        variant="ghost"
+                                        className={`h-12 min-w-0 gap-1 rounded-none border-0 border-b-2 px-1 text-sm sm:gap-1.5 sm:px-2.5 ${activeTab === tab ? 'border-b-primary' : 'border-b-transparent'}`}
+                                        onClick={() =>
+                                            router.get(
+                                                federations.show.url(
+                                                    federation.id,
+                                                ),
+                                                { tab },
+                                                {
+                                                    preserveState: true,
+                                                    preserveScroll: true,
+                                                },
+                                            )
+                                        }
+                                    >
+                                        <TabIcon
+                                            aria-hidden="true"
+                                            className="size-4 sm:size-4"
+                                        />
+                                        {label}
+                                    </Button>
+                                ))}
                         </div>
                     </div>
                 </Card>
 
-                {canViewAthlete && (
-                    <section aria-labelledby="active-athletes-heading">
+                {activeTab === 'athletes' && canViewAthlete && (
+                    <section
+                        role="tabpanel"
+                        id="federation-panel-athletes"
+                        aria-labelledby="federation-tab-athletes"
+                    >
                         {canCreateAthlete ? (
                             <div className="mb-3 flex justify-end">
                                 <Button type="button" size="sm" asChild>
@@ -933,6 +1032,32 @@ export default function Show({
                                 </span>
                             ) : null}
                         </div>
+                    </section>
+                )}
+                {activeTab === 'teams' && teamPanel && (
+                    <section
+                        role="tabpanel"
+                        id="federation-panel-teams"
+                        aria-labelledby="federation-tab-teams"
+                    >
+                        <Teams
+                            key={federation.id}
+                            federation={federation}
+                            {...teamPanel}
+                        />
+                    </section>
+                )}
+                {activeTab === 'catalogs' && catalogPanel && (
+                    <section
+                        role="tabpanel"
+                        id="federation-panel-catalogs"
+                        aria-labelledby="federation-tab-catalogs"
+                    >
+                        <Catalogs
+                            key={federation.id}
+                            federation={federation.id}
+                            {...catalogPanel}
+                        />
                     </section>
                 )}
                 <input

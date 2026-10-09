@@ -7,7 +7,7 @@ import {
 } from './../../../../wayfinder';
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -22,7 +22,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -31,7 +31,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -41,7 +41,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -51,7 +51,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 const indexForm = (
@@ -63,7 +63,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -90,7 +90,7 @@ index.form = indexForm;
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 export const excel = (
@@ -112,7 +112,7 @@ excel.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 excel.url = (
@@ -155,7 +155,7 @@ excel.url = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 excel.get = (
@@ -172,7 +172,7 @@ excel.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 excel.head = (
@@ -189,7 +189,7 @@ excel.head = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 const excelForm = (
@@ -206,7 +206,7 @@ const excelForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 excelForm.get = (
@@ -223,7 +223,7 @@ excelForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 excelForm.head = (
@@ -247,7 +247,7 @@ excel.form = excelForm;
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 export const pdf = (
@@ -269,7 +269,7 @@ pdf.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 pdf.url = (
@@ -312,7 +312,7 @@ pdf.url = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 pdf.get = (
@@ -329,7 +329,7 @@ pdf.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 pdf.head = (
@@ -346,7 +346,7 @@ pdf.head = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 const pdfForm = (
@@ -363,7 +363,7 @@ const pdfForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 pdfForm.get = (
@@ -380,7 +380,7 @@ pdfForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 pdfForm.head = (
@@ -404,7 +404,7 @@ pdf.form = pdfForm;
 
 /**
  * @see \App\Http\Controllers\FederationReportController::show
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 export const show = (
@@ -426,7 +426,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::show
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 show.url = (
@@ -469,7 +469,7 @@ show.url = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::show
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 show.get = (
@@ -486,7 +486,7 @@ show.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::show
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 show.head = (
@@ -503,7 +503,7 @@ show.head = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::show
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 const showForm = (
@@ -520,7 +520,7 @@ const showForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::show
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 showForm.get = (
@@ -537,7 +537,7 @@ showForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::show
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 showForm.head = (
@@ -561,7 +561,7 @@ show.form = showForm;
 
 /**
  * @see \App\Http\Controllers\FederationReportController::template
- * @see app/Http/Controllers/FederationReportController.php:98
+ * @see app/Http/Controllers/FederationReportController.php:102
  * @route '/federations/{federation}/history/template'
  */
 export const template = (
@@ -583,7 +583,7 @@ template.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::template
- * @see app/Http/Controllers/FederationReportController.php:98
+ * @see app/Http/Controllers/FederationReportController.php:102
  * @route '/federations/{federation}/history/template'
  */
 template.url = (
@@ -626,7 +626,7 @@ template.url = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::template
- * @see app/Http/Controllers/FederationReportController.php:98
+ * @see app/Http/Controllers/FederationReportController.php:102
  * @route '/federations/{federation}/history/template'
  */
 template.get = (
@@ -643,7 +643,7 @@ template.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::template
- * @see app/Http/Controllers/FederationReportController.php:98
+ * @see app/Http/Controllers/FederationReportController.php:102
  * @route '/federations/{federation}/history/template'
  */
 template.head = (
@@ -660,7 +660,7 @@ template.head = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::template
- * @see app/Http/Controllers/FederationReportController.php:98
+ * @see app/Http/Controllers/FederationReportController.php:102
  * @route '/federations/{federation}/history/template'
  */
 const templateForm = (
@@ -677,7 +677,7 @@ const templateForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::template
- * @see app/Http/Controllers/FederationReportController.php:98
+ * @see app/Http/Controllers/FederationReportController.php:102
  * @route '/federations/{federation}/history/template'
  */
 templateForm.get = (
@@ -694,7 +694,7 @@ templateForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::template
- * @see app/Http/Controllers/FederationReportController.php:98
+ * @see app/Http/Controllers/FederationReportController.php:102
  * @route '/federations/{federation}/history/template'
  */
 templateForm.head = (
@@ -718,7 +718,7 @@ template.form = templateForm;
 
 /**
  * @see \App\Http\Controllers\FederationReportController::preview
- * @see app/Http/Controllers/FederationReportController.php:115
+ * @see app/Http/Controllers/FederationReportController.php:119
  * @route '/federations/{federation}/history'
  */
 export const preview = (
@@ -740,7 +740,7 @@ preview.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::preview
- * @see app/Http/Controllers/FederationReportController.php:115
+ * @see app/Http/Controllers/FederationReportController.php:119
  * @route '/federations/{federation}/history'
  */
 preview.url = (
@@ -783,7 +783,7 @@ preview.url = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::preview
- * @see app/Http/Controllers/FederationReportController.php:115
+ * @see app/Http/Controllers/FederationReportController.php:119
  * @route '/federations/{federation}/history'
  */
 preview.post = (
@@ -800,7 +800,7 @@ preview.post = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::preview
- * @see app/Http/Controllers/FederationReportController.php:115
+ * @see app/Http/Controllers/FederationReportController.php:119
  * @route '/federations/{federation}/history'
  */
 const previewForm = (
@@ -817,7 +817,7 @@ const previewForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::preview
- * @see app/Http/Controllers/FederationReportController.php:115
+ * @see app/Http/Controllers/FederationReportController.php:119
  * @route '/federations/{federation}/history'
  */
 previewForm.post = (
@@ -836,7 +836,7 @@ preview.form = previewForm;
 
 /**
  * @see \App\Http\Controllers\FederationReportController::importPreview
- * @see app/Http/Controllers/FederationReportController.php:129
+ * @see app/Http/Controllers/FederationReportController.php:133
  * @route '/federations/{federation}/history/{import}'
  */
 export const importPreview = (
@@ -862,7 +862,7 @@ importPreview.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::importPreview
- * @see app/Http/Controllers/FederationReportController.php:129
+ * @see app/Http/Controllers/FederationReportController.php:133
  * @route '/federations/{federation}/history/{import}'
  */
 importPreview.url = (
@@ -904,7 +904,7 @@ importPreview.url = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::importPreview
- * @see app/Http/Controllers/FederationReportController.php:129
+ * @see app/Http/Controllers/FederationReportController.php:133
  * @route '/federations/{federation}/history/{import}'
  */
 importPreview.get = (
@@ -925,7 +925,7 @@ importPreview.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::importPreview
- * @see app/Http/Controllers/FederationReportController.php:129
+ * @see app/Http/Controllers/FederationReportController.php:133
  * @route '/federations/{federation}/history/{import}'
  */
 importPreview.head = (
@@ -946,7 +946,7 @@ importPreview.head = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::importPreview
- * @see app/Http/Controllers/FederationReportController.php:129
+ * @see app/Http/Controllers/FederationReportController.php:133
  * @route '/federations/{federation}/history/{import}'
  */
 const importPreviewForm = (
@@ -967,7 +967,7 @@ const importPreviewForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::importPreview
- * @see app/Http/Controllers/FederationReportController.php:129
+ * @see app/Http/Controllers/FederationReportController.php:133
  * @route '/federations/{federation}/history/{import}'
  */
 importPreviewForm.get = (
@@ -988,7 +988,7 @@ importPreviewForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::importPreview
- * @see app/Http/Controllers/FederationReportController.php:129
+ * @see app/Http/Controllers/FederationReportController.php:133
  * @route '/federations/{federation}/history/{import}'
  */
 importPreviewForm.head = (
@@ -1016,7 +1016,7 @@ importPreview.form = importPreviewForm;
 
 /**
  * @see \App\Http\Controllers\FederationReportController::confirm
- * @see app/Http/Controllers/FederationReportController.php:138
+ * @see app/Http/Controllers/FederationReportController.php:142
  * @route '/federations/{federation}/history/{import}/confirm'
  */
 export const confirm = (
@@ -1042,7 +1042,7 @@ confirm.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::confirm
- * @see app/Http/Controllers/FederationReportController.php:138
+ * @see app/Http/Controllers/FederationReportController.php:142
  * @route '/federations/{federation}/history/{import}/confirm'
  */
 confirm.url = (
@@ -1084,7 +1084,7 @@ confirm.url = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::confirm
- * @see app/Http/Controllers/FederationReportController.php:138
+ * @see app/Http/Controllers/FederationReportController.php:142
  * @route '/federations/{federation}/history/{import}/confirm'
  */
 confirm.post = (
@@ -1105,7 +1105,7 @@ confirm.post = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::confirm
- * @see app/Http/Controllers/FederationReportController.php:138
+ * @see app/Http/Controllers/FederationReportController.php:142
  * @route '/federations/{federation}/history/{import}/confirm'
  */
 const confirmForm = (
@@ -1126,7 +1126,7 @@ const confirmForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::confirm
- * @see app/Http/Controllers/FederationReportController.php:138
+ * @see app/Http/Controllers/FederationReportController.php:142
  * @route '/federations/{federation}/history/{import}/confirm'
  */
 confirmForm.post = (

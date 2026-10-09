@@ -6,9 +6,16 @@ import {
     type RouteQueryOptions,
 } from './../../wayfinder';
 import documents from './documents';
+import entries from './entries';
+import expenses from './expenses';
+import participants from './participants';
+import participation from './participation';
+import people from './people';
+import results from './results';
+import trials from './trials';
 /**
  * @see \App\Http\Controllers\CompetitionController::index
- * @see app/Http/Controllers/CompetitionController.php:19
+ * @see app/Http/Controllers/CompetitionController.php:25
  * @route '/competitions'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -23,7 +30,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionController::index
- * @see app/Http/Controllers/CompetitionController.php:19
+ * @see app/Http/Controllers/CompetitionController.php:25
  * @route '/competitions'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -32,7 +39,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\CompetitionController::index
- * @see app/Http/Controllers/CompetitionController.php:19
+ * @see app/Http/Controllers/CompetitionController.php:25
  * @route '/competitions'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -42,7 +49,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\CompetitionController::index
- * @see app/Http/Controllers/CompetitionController.php:19
+ * @see app/Http/Controllers/CompetitionController.php:25
  * @route '/competitions'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -52,7 +59,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\CompetitionController::index
- * @see app/Http/Controllers/CompetitionController.php:19
+ * @see app/Http/Controllers/CompetitionController.php:25
  * @route '/competitions'
  */
 const indexForm = (
@@ -64,7 +71,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::index
- * @see app/Http/Controllers/CompetitionController.php:19
+ * @see app/Http/Controllers/CompetitionController.php:25
  * @route '/competitions'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -74,7 +81,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\CompetitionController::index
- * @see app/Http/Controllers/CompetitionController.php:19
+ * @see app/Http/Controllers/CompetitionController.php:25
  * @route '/competitions'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -91,7 +98,7 @@ index.form = indexForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionController::create
- * @see app/Http/Controllers/CompetitionController.php:42
+ * @see app/Http/Controllers/CompetitionController.php:54
  * @route '/competitions/create'
  */
 export const create = (
@@ -108,7 +115,7 @@ create.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionController::create
- * @see app/Http/Controllers/CompetitionController.php:42
+ * @see app/Http/Controllers/CompetitionController.php:54
  * @route '/competitions/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -117,7 +124,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\CompetitionController::create
- * @see app/Http/Controllers/CompetitionController.php:42
+ * @see app/Http/Controllers/CompetitionController.php:54
  * @route '/competitions/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -127,7 +134,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\CompetitionController::create
- * @see app/Http/Controllers/CompetitionController.php:42
+ * @see app/Http/Controllers/CompetitionController.php:54
  * @route '/competitions/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -137,7 +144,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\CompetitionController::create
- * @see app/Http/Controllers/CompetitionController.php:42
+ * @see app/Http/Controllers/CompetitionController.php:54
  * @route '/competitions/create'
  */
 const createForm = (
@@ -149,7 +156,7 @@ const createForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::create
- * @see app/Http/Controllers/CompetitionController.php:42
+ * @see app/Http/Controllers/CompetitionController.php:54
  * @route '/competitions/create'
  */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -159,7 +166,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\CompetitionController::create
- * @see app/Http/Controllers/CompetitionController.php:42
+ * @see app/Http/Controllers/CompetitionController.php:54
  * @route '/competitions/create'
  */
 createForm.head = (
@@ -178,7 +185,7 @@ create.form = createForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionController::store
- * @see app/Http/Controllers/CompetitionController.php:47
+ * @see app/Http/Controllers/CompetitionController.php:59
  * @route '/competitions'
  */
 export const store = (
@@ -195,7 +202,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionController::store
- * @see app/Http/Controllers/CompetitionController.php:47
+ * @see app/Http/Controllers/CompetitionController.php:59
  * @route '/competitions'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -204,7 +211,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\CompetitionController::store
- * @see app/Http/Controllers/CompetitionController.php:47
+ * @see app/Http/Controllers/CompetitionController.php:59
  * @route '/competitions'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -214,7 +221,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\CompetitionController::store
- * @see app/Http/Controllers/CompetitionController.php:47
+ * @see app/Http/Controllers/CompetitionController.php:59
  * @route '/competitions'
  */
 const storeForm = (
@@ -226,7 +233,7 @@ const storeForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::store
- * @see app/Http/Controllers/CompetitionController.php:47
+ * @see app/Http/Controllers/CompetitionController.php:59
  * @route '/competitions'
  */
 storeForm.post = (
@@ -240,7 +247,7 @@ store.form = storeForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionController::show
- * @see app/Http/Controllers/CompetitionController.php:58
+ * @see app/Http/Controllers/CompetitionController.php:76
  * @route '/competitions/{competition}'
  */
 export const show = (
@@ -262,7 +269,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionController::show
- * @see app/Http/Controllers/CompetitionController.php:58
+ * @see app/Http/Controllers/CompetitionController.php:76
  * @route '/competitions/{competition}'
  */
 show.url = (
@@ -305,7 +312,7 @@ show.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::show
- * @see app/Http/Controllers/CompetitionController.php:58
+ * @see app/Http/Controllers/CompetitionController.php:76
  * @route '/competitions/{competition}'
  */
 show.get = (
@@ -322,7 +329,7 @@ show.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::show
- * @see app/Http/Controllers/CompetitionController.php:58
+ * @see app/Http/Controllers/CompetitionController.php:76
  * @route '/competitions/{competition}'
  */
 show.head = (
@@ -339,7 +346,7 @@ show.head = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::show
- * @see app/Http/Controllers/CompetitionController.php:58
+ * @see app/Http/Controllers/CompetitionController.php:76
  * @route '/competitions/{competition}'
  */
 const showForm = (
@@ -356,7 +363,7 @@ const showForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::show
- * @see app/Http/Controllers/CompetitionController.php:58
+ * @see app/Http/Controllers/CompetitionController.php:76
  * @route '/competitions/{competition}'
  */
 showForm.get = (
@@ -373,7 +380,7 @@ showForm.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::show
- * @see app/Http/Controllers/CompetitionController.php:58
+ * @see app/Http/Controllers/CompetitionController.php:76
  * @route '/competitions/{competition}'
  */
 showForm.head = (
@@ -397,7 +404,7 @@ show.form = showForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionController::edit
- * @see app/Http/Controllers/CompetitionController.php:74
+ * @see app/Http/Controllers/CompetitionController.php:93
  * @route '/competitions/{competition}/edit'
  */
 export const edit = (
@@ -419,7 +426,7 @@ edit.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionController::edit
- * @see app/Http/Controllers/CompetitionController.php:74
+ * @see app/Http/Controllers/CompetitionController.php:93
  * @route '/competitions/{competition}/edit'
  */
 edit.url = (
@@ -462,7 +469,7 @@ edit.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::edit
- * @see app/Http/Controllers/CompetitionController.php:74
+ * @see app/Http/Controllers/CompetitionController.php:93
  * @route '/competitions/{competition}/edit'
  */
 edit.get = (
@@ -479,7 +486,7 @@ edit.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::edit
- * @see app/Http/Controllers/CompetitionController.php:74
+ * @see app/Http/Controllers/CompetitionController.php:93
  * @route '/competitions/{competition}/edit'
  */
 edit.head = (
@@ -496,7 +503,7 @@ edit.head = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::edit
- * @see app/Http/Controllers/CompetitionController.php:74
+ * @see app/Http/Controllers/CompetitionController.php:93
  * @route '/competitions/{competition}/edit'
  */
 const editForm = (
@@ -513,7 +520,7 @@ const editForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::edit
- * @see app/Http/Controllers/CompetitionController.php:74
+ * @see app/Http/Controllers/CompetitionController.php:93
  * @route '/competitions/{competition}/edit'
  */
 editForm.get = (
@@ -530,7 +537,7 @@ editForm.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::edit
- * @see app/Http/Controllers/CompetitionController.php:74
+ * @see app/Http/Controllers/CompetitionController.php:93
  * @route '/competitions/{competition}/edit'
  */
 editForm.head = (
@@ -554,7 +561,7 @@ edit.form = editForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionController::update
- * @see app/Http/Controllers/CompetitionController.php:83
+ * @see app/Http/Controllers/CompetitionController.php:102
  * @route '/competitions/{competition}'
  */
 export const update = (
@@ -576,7 +583,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionController::update
- * @see app/Http/Controllers/CompetitionController.php:83
+ * @see app/Http/Controllers/CompetitionController.php:102
  * @route '/competitions/{competition}'
  */
 update.url = (
@@ -619,7 +626,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::update
- * @see app/Http/Controllers/CompetitionController.php:83
+ * @see app/Http/Controllers/CompetitionController.php:102
  * @route '/competitions/{competition}'
  */
 update.patch = (
@@ -636,7 +643,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::update
- * @see app/Http/Controllers/CompetitionController.php:83
+ * @see app/Http/Controllers/CompetitionController.php:102
  * @route '/competitions/{competition}'
  */
 const updateForm = (
@@ -658,7 +665,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionController::update
- * @see app/Http/Controllers/CompetitionController.php:83
+ * @see app/Http/Controllers/CompetitionController.php:102
  * @route '/competitions/{competition}'
  */
 updateForm.patch = (
@@ -681,6 +688,13 @@ updateForm.patch = (
 update.form = updateForm;
 
 const competitions = {
+    participation: Object.assign(participation, participation),
+    people: Object.assign(people, people),
+    participants: Object.assign(participants, participants),
+    trials: Object.assign(trials, trials),
+    entries: Object.assign(entries, entries),
+    results: Object.assign(results, results),
+    expenses: Object.assign(expenses, expenses),
     index: Object.assign(index, index),
     create: Object.assign(create, create),
     store: Object.assign(store, store),

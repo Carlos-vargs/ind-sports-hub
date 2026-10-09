@@ -1,24 +1,8 @@
 import InputError from '@/Components/InputError';
-import { RecordField } from '@/components/sports/record-fields';
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import routes from '@/routes/federations/categories';
-import { useForm } from '@inertiajs/react';
-import { useId, useState } from 'react';
+import ChoiceField from '@/components/sports/choice-field';
+import routes from '@/routes/federations';
+import { Link } from '@inertiajs/react';
+import { useState } from 'react';
 
 export type SportsCategory = {
     id: number;
@@ -28,27 +12,39 @@ export type SportsCategory = {
     sex: string | null;
     min_age: number | null;
     max_age: number | null;
+    base_id?: number;
+    type_label?: string | null;
+    is_active?: boolean;
+    base?: {
+        id: number;
+        name: string;
+        discipline: string;
+        is_active: boolean;
+    } | null;
 };
-export function categoryLabel(category: SportsCategory) {
-    return [
-        category.name,
-        category.discipline,
-        category.branch,
-        category.sex === 'female'
-            ? 'Femenino'
-            : category.sex === 'male'
-              ? 'Masculino'
-              : category.sex === 'mixed'
-                ? 'Mixto'
+export function typeLabel(category: SportsCategory) {
+    return (
+        [
+            category.type_label,
+            category.sex === 'female'
+                ? 'Femenino'
+                : category.sex === 'male'
+                  ? 'Masculino'
+                  : category.sex === 'mixed'
+                    ? 'Mixto'
+                    : null,
+            category.branch,
+            category.min_age != null || category.max_age != null
+                ? `${category.min_age ?? '—'}–${category.max_age ?? '—'} años`
                 : null,
-        category.min_age != null || category.max_age != null
-            ? `${category.min_age ?? '—'}–${category.max_age ?? '—'} años`
-            : null,
-    ]
-        .filter(Boolean)
-        .join(' · ');
+        ]
+            .filter(Boolean)
+            .join(' · ') || 'Sin especificar'
+    );
 }
-
+export function categoryLabel(category: SportsCategory) {
+    return `${category.base?.name ?? category.name} · ${category.base?.discipline ?? category.discipline} · ${typeLabel(category)}`;
+}
 export default function CategorySelect({
     categories,
     value,
@@ -68,181 +64,76 @@ export default function CategorySelect({
     error?: string;
     allowCreate?: boolean;
 }) {
-    const id = useId();
-    const [open, setOpen] = useState(false);
-    const form = useForm({
-        name: '',
-        discipline: discipline ?? '',
-        branch: '',
-        sex: '',
-        min_age: '',
-        max_age: '',
-    });
-    const choices =
-        discipline === undefined
-            ? categories
-            : categories.filter(
-                  (c) =>
-                      c.discipline.toLowerCase() ===
-                      discipline.trim().toLowerCase(),
-              );
+    const [chosenBase, setChosenBase] = useState('');
+    const selected = categories.find(
+        (category) => String(category.id) === value,
+    );
+    const key = (category: SportsCategory) =>
+        String(category.base_id ?? category.id);
+    const choices = categories.filter(
+        (category) =>
+            String(category.id) === value ||
+            (category.is_active !== false &&
+                category.base?.is_active !== false &&
+                (discipline === undefined ||
+                    (
+                        category.base?.discipline ?? category.discipline
+                    ).toLowerCase() === discipline.trim().toLowerCase())),
+    );
+    const base = selected ? key(selected) : chosenBase;
+    const bases = Array.from(
+        new Map(
+            choices.map((category) => [
+                key(category),
+                {
+                    value: key(category),
+                    label: `${category.base?.name ?? category.name} · ${category.base?.discipline ?? category.discipline}`,
+                },
+            ]),
+        ).values(),
+    );
     return (
-        <div className="space-y-2">
-            <Label htmlFor={id}>Categoría deportiva</Label>
-            <Select
-                value={value || 'unknown'}
+        <div className="space-y-3">
+            <ChoiceField
+                label="Categoría deportiva"
+                options={bases}
+                value={base}
+                optional
                 disabled={disabled}
-                onValueChange={(v) => onChange(v === 'unknown' ? '' : v)}
-            >
-                <SelectTrigger
-                    id={id}
-                    className="w-full"
-                    aria-invalid={Boolean(error)}
-                >
-                    <SelectValue placeholder="Seleccionar categoría" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="unknown">Sin registrar</SelectItem>
-                    {choices.map((c) => (
-                        <SelectItem value={String(c.id)} key={c.id}>
-                            {categoryLabel(c)}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-            <InputError message={error} />
-            {allowCreate && (
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={disabled}
-                    onClick={() => {
-                        form.setData('discipline', discipline ?? '');
-                        form.clearErrors();
-                        setOpen(true);
-                    }}
-                >
-                    Crear categoría
-                </Button>
-            )}
-            <Dialog
-                open={open}
-                onOpenChange={(v) => {
-                    if (!form.processing) setOpen(v);
+                onChange={(id) => {
+                    setChosenBase(id);
+                    onChange('');
                 }}
-            >
-                <DialogContent className="max-h-[90dvh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle>Nueva categoría</DialogTitle>
-                        <DialogDescription>
-                            Define una categoría reutilizable para los atletas
-                            de esta federación.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <form
-                        noValidate
-                        className="space-y-4"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            form.post(routes.store.url(federationId), {
-                                preserveScroll: true,
-                                onSuccess: (page) => {
-                                    const list = page.props.categories as
-                                        SportsCategory[] | undefined;
-                                    const created = list?.find(
-                                        (c) =>
-                                            c.name === form.data.name.trim() &&
-                                            c.discipline ===
-                                                form.data.discipline.trim() &&
-                                            (c.branch ?? '') ===
-                                                form.data.branch.trim() &&
-                                            (c.sex ?? '') === form.data.sex &&
-                                            String(c.min_age ?? '') ===
-                                                form.data.min_age &&
-                                            String(c.max_age ?? '') ===
-                                                form.data.max_age,
-                                    );
-                                    if (created) onChange(String(created.id));
-                                    setOpen(false);
-                                    form.reset();
-                                },
-                            });
-                        }}
-                    >
-                        <RecordField
-                            label="Nombre de la categoría"
-                            value={form.data.name}
-                            onChange={(v) => form.setData('name', v)}
-                            error={form.errors.name}
-                            required
-                            disabled={form.processing}
-                            maxLength={100}
-                        />
-                        <RecordField
-                            label="Disciplina de la categoría"
-                            value={form.data.discipline}
-                            onChange={(v) => form.setData('discipline', v)}
-                            error={form.errors.discipline}
-                            required
-                            disabled={form.processing}
-                            maxLength={100}
-                        />
-                        <RecordField
-                            label="Rama (opcional)"
-                            value={form.data.branch}
-                            onChange={(v) => form.setData('branch', v)}
-                            error={form.errors.branch}
-                            disabled={form.processing}
-                            maxLength={100}
-                        />
-                        <Label htmlFor={`${id}-sex`}>Sexo (si aplica)</Label>
-                        <Select
-                            value={form.data.sex || 'unknown'}
-                            disabled={form.processing}
-                            onValueChange={(v) =>
-                                form.setData('sex', v === 'unknown' ? '' : v)
-                            }
-                        >
-                            <SelectTrigger id={`${id}-sex`} className="w-full">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="unknown">
-                                    No aplica / sin registrar
-                                </SelectItem>
-                                <SelectItem value="female">Femenino</SelectItem>
-                                <SelectItem value="male">Masculino</SelectItem>
-                                <SelectItem value="mixed">Mixto</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <InputError message={form.errors.sex} />
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            {(['min_age', 'max_age'] as const).map((key) => (
-                                <RecordField
-                                    key={key}
-                                    label={
-                                        key === 'min_age'
-                                            ? 'Edad mínima'
-                                            : 'Edad máxima'
-                                    }
-                                    value={form.data[key]}
-                                    type="number"
-                                    onChange={(v) => form.setData(key, v)}
-                                    error={form.errors[key]}
-                                    disabled={form.processing}
-                                />
-                            ))}
-                        </div>
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing
-                                ? 'Guardando…'
-                                : 'Guardar categoría'}
-                        </Button>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            />
+            <ChoiceField
+                label="Tipo de categoría"
+                options={choices
+                    .filter((category) => key(category) === base)
+                    .map((category) => ({
+                        value: String(category.id),
+                        label:
+                            typeLabel(category) +
+                            (category.is_active === false ||
+                            category.base?.is_active === false
+                                ? ' · Inactivo'
+                                : ''),
+                    }))}
+                value={value}
+                optional
+                disabled={disabled || !base}
+                onChange={onChange}
+            />
+            <InputError message={error} />
+            {allowCreate && federationId > 0 && (
+                <Link
+                    className="text-primary text-sm underline underline-offset-4"
+                    href={routes.show.url(federationId, {
+                        query: { tab: 'catalogs' },
+                    })}
+                >
+                    Administrar categorías y modalidades
+                </Link>
+            )}
         </div>
     );
 }

@@ -2,6 +2,9 @@ import InputError from '@/Components/InputError';
 import CategorySelect, {
     type SportsCategory,
 } from '@/components/sports/category-select';
+import ChoiceField, {
+    dictionaryOptions,
+} from '@/components/sports/choice-field';
 import DocumentUpload, {
     type SavedDocument,
 } from '@/components/sports/document-upload';
@@ -40,6 +43,8 @@ export type EditableAthlete = {
     seasons: AthleteSeason[];
     status: 'active' | 'inactive';
     age: number | null;
+    birth_date: string | null;
+    sex: string | null;
     department: string | null;
     identity_number: string | null;
     from_school_sport: boolean | null;
@@ -70,6 +75,8 @@ export default function AthleteForm({
             athlete?.is_high_performance ?? (null as boolean | null),
         status: athlete?.status ?? ('active' as 'active' | 'inactive'),
         age: String(athlete?.age ?? ''),
+        birth_date: athlete?.birth_date ?? '',
+        sex: athlete?.sex ?? '',
         department: athlete?.department ?? '',
         identity_number: athlete?.identity_number ?? '',
         academy: athlete?.academy ?? '',
@@ -140,12 +147,37 @@ export default function AthleteForm({
                                     disabled={processing}
                                 />
                                 <RecordField
-                                    label="Edad registrada"
+                                    label="Fecha de nacimiento"
+                                    type="date"
+                                    value={data.birth_date}
+                                    onChange={(v) => setData('birth_date', v)}
+                                    error={errors.birth_date}
+                                    disabled={processing}
+                                />
+                                <ChoiceField
+                                    label="Sexo"
+                                    value={data.sex}
+                                    options={dictionaryOptions({
+                                        male: 'Masculino',
+                                        female: 'Femenino',
+                                        other: 'Otro',
+                                    })}
+                                    onChange={(v) => setData('sex', v)}
+                                    error={errors.sex}
+                                    optional
+                                    disabled={processing}
+                                />
+                                <RecordField
+                                    label={
+                                        data.birth_date
+                                            ? 'Edad calculada desde el nacimiento'
+                                            : 'Edad registrada'
+                                    }
                                     value={data.age}
                                     type="number"
                                     onChange={(v) => setData('age', v)}
                                     error={errors.age}
-                                    disabled={processing}
+                                    disabled={processing || !!data.birth_date}
                                 />
                                 <RecordField
                                     label="Cédula"

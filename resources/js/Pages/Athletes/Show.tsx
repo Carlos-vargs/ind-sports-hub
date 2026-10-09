@@ -1,4 +1,7 @@
 import { SavedDocument } from '@/components/sports/document-upload';
+import EventResults, {
+    EventResultSummary,
+} from '@/components/sports/event-results';
 import { RecordSection } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +21,8 @@ type Athlete = {
     category: string | null;
     status: 'active' | 'inactive';
     age: number | null;
+    birth_date: string | null;
+    sex: string | null;
     department: string | null;
     from_school_sport: boolean | null;
     academy: string | null;
@@ -35,10 +40,21 @@ export default function Show({
     canUpdate,
     canViewFederation,
     identification,
+    eventResults,
+    memberships,
+    canViewEvents,
 }: {
     athlete: Athlete;
     federation: { id: number; name: string; acronym: string };
     history: AthleteAchievement[];
+    eventResults: EventResultSummary[];
+    canViewEvents: boolean;
+    memberships: {
+        id: number;
+        joined_on: string | null;
+        left_on: string | null;
+        team: { name: string; kind: string };
+    }[];
     seasons: AthleteSeason[];
     canUpdate: boolean;
     canViewFederation: boolean;
@@ -104,6 +120,31 @@ export default function Show({
                         {athlete.status === 'active' ? 'Activo' : 'Inactivo'}
                     </Badge>
                 </div>
+                <RecordSection title="Selecciones y preselecciones">
+                    <ul className="space-y-3">
+                        {memberships.map((m) => (
+                            <li key={m.id}>
+                                <strong>{m.team.name}</strong>
+                                <p className="text-muted-foreground text-sm">
+                                    Ingreso:{' '}
+                                    {m.joined_on ?? 'Sin fecha informada'} ·{' '}
+                                    {m.left_on
+                                        ? `Salida: ${m.left_on}`
+                                        : 'Membresía abierta'}
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                    {!memberships.length && (
+                        <p className="text-muted-foreground">
+                            Sin membresías registradas.
+                        </p>
+                    )}
+                </RecordSection>
+                <EventResults
+                    results={eventResults}
+                    canViewEvents={canViewEvents}
+                />
                 <div className="grid gap-6 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-8">
                         <RecordSection title="Información deportiva">
@@ -112,6 +153,19 @@ export default function Show({
                                     ['Disciplina', athlete.discipline],
                                     ['Categoría', athlete.category],
                                     ['Academia', athlete.academy],
+                                    [
+                                        'Sexo',
+                                        athlete.sex
+                                            ? (
+                                                  {
+                                                      male: 'Masculino',
+                                                      female: 'Femenino',
+                                                      other: 'Otro',
+                                                  } as Record<string, string>
+                                              )[athlete.sex]
+                                            : null,
+                                    ],
+                                    ['Fecha de nacimiento', athlete.birth_date],
                                     [
                                         'Alto rendimiento',
                                         knownBoolean(
@@ -123,7 +177,9 @@ export default function Show({
                                         athlete.department,
                                     ],
                                     [
-                                        'Edad registrada',
+                                        athlete.birth_date
+                                            ? 'Edad calculada'
+                                            : 'Edad registrada',
                                         athlete.age == null
                                             ? null
                                             : String(athlete.age),

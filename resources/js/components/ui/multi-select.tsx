@@ -20,6 +20,9 @@ export function MultiSelect({
     value,
     onChange,
     disabled,
+    placeholder = 'Seleccionar bancos',
+    searchLabel = 'Buscar banco',
+    emptyMessage = 'No se encontraron bancos.',
 }: {
     id: string;
     label: string;
@@ -27,6 +30,9 @@ export function MultiSelect({
     value: string[];
     onChange: (value: string[]) => void;
     disabled?: boolean;
+    placeholder?: string;
+    searchLabel?: string;
+    emptyMessage?: string;
 }) {
     const [search, setSearch] = useState('');
     const selectedNames = value
@@ -83,7 +89,7 @@ export function MultiSelect({
                         )}
                         title={selectedNames || undefined}
                     >
-                        {selectedNames || 'Seleccionar bancos'}
+                        {selectedNames || placeholder}
                     </span>
                     <ChevronDown className="text-muted-foreground size-4" />
                 </button>
@@ -98,8 +104,8 @@ export function MultiSelect({
             >
                 <div className="border-b p-1 pb-2">
                     <Input
-                        aria-label="Buscar banco"
-                        placeholder="Buscar banco…"
+                        aria-label={searchLabel}
+                        placeholder={`${searchLabel}…`}
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                     />
@@ -135,7 +141,7 @@ export function MultiSelect({
                     ))}
                     {!filteredOptions.length && (
                         <p className="text-muted-foreground p-2 text-sm">
-                            No se encontraron bancos.
+                            {emptyMessage}
                         </p>
                     )}
                 </div>

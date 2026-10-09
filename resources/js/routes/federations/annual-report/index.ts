@@ -7,7 +7,7 @@ import {
 } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 export const excel = (
@@ -29,7 +29,7 @@ excel.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 excel.url = (
@@ -72,7 +72,7 @@ excel.url = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 excel.get = (
@@ -89,7 +89,7 @@ excel.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 excel.head = (
@@ -106,7 +106,7 @@ excel.head = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 const excelForm = (
@@ -123,7 +123,7 @@ const excelForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 excelForm.get = (
@@ -140,7 +140,7 @@ excelForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::excel
- * @see app/Http/Controllers/FederationReportController.php:53
+ * @see app/Http/Controllers/FederationReportController.php:57
  * @route '/federations/{federation}/annual-report/excel'
  */
 excelForm.head = (
@@ -164,7 +164,7 @@ excel.form = excelForm;
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 export const pdf = (
@@ -186,7 +186,7 @@ pdf.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 pdf.url = (
@@ -229,7 +229,7 @@ pdf.url = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 pdf.get = (
@@ -246,7 +246,7 @@ pdf.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 pdf.head = (
@@ -263,7 +263,7 @@ pdf.head = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 const pdfForm = (
@@ -280,7 +280,7 @@ const pdfForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 pdfForm.get = (
@@ -297,7 +297,7 @@ pdfForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::pdf
- * @see app/Http/Controllers/FederationReportController.php:65
+ * @see app/Http/Controllers/FederationReportController.php:69
  * @route '/federations/{federation}/annual-report/pdf'
  */
 pdfForm.head = (

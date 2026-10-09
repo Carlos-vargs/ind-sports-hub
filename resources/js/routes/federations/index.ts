@@ -7,14 +7,18 @@ import {
 } from './../../wayfinder';
 import athletes from './athletes';
 import bankAccounts from './bank-accounts';
+import calendar from './calendar';
+import catalog from './catalog';
 import categories from './categories';
 import documents from './documents';
 import history from './history';
 import media from './media';
+import modalities from './modalities';
 import profile from './profile';
+import teams from './teams';
 /**
  * @see \App\Http\Controllers\FederationReportController::annualReport
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 export const annualReport = (
@@ -36,7 +40,7 @@ annualReport.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::annualReport
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 annualReport.url = (
@@ -79,7 +83,7 @@ annualReport.url = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::annualReport
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 annualReport.get = (
@@ -96,7 +100,7 @@ annualReport.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::annualReport
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 annualReport.head = (
@@ -113,7 +117,7 @@ annualReport.head = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::annualReport
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 const annualReportForm = (
@@ -130,7 +134,7 @@ const annualReportForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::annualReport
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 annualReportForm.get = (
@@ -147,7 +151,7 @@ annualReportForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::annualReport
- * @see app/Http/Controllers/FederationReportController.php:42
+ * @see app/Http/Controllers/FederationReportController.php:45
  * @route '/federations/{federation}/annual-report'
  */
 annualReportForm.head = (
@@ -171,7 +175,7 @@ annualReport.form = annualReportForm;
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:24
+ * @see app/Http/Controllers/FederationController.php:29
  * @route '/federations'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -186,7 +190,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:24
+ * @see app/Http/Controllers/FederationController.php:29
  * @route '/federations'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -195,7 +199,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:24
+ * @see app/Http/Controllers/FederationController.php:29
  * @route '/federations'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -205,7 +209,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:24
+ * @see app/Http/Controllers/FederationController.php:29
  * @route '/federations'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -215,7 +219,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:24
+ * @see app/Http/Controllers/FederationController.php:29
  * @route '/federations'
  */
 const indexForm = (
@@ -227,7 +231,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:24
+ * @see app/Http/Controllers/FederationController.php:29
  * @route '/federations'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -237,7 +241,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationController::index
- * @see app/Http/Controllers/FederationController.php:24
+ * @see app/Http/Controllers/FederationController.php:29
  * @route '/federations'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -254,7 +258,7 @@ index.form = indexForm;
 
 /**
  * @see \App\Http\Controllers\FederationController::create
- * @see app/Http/Controllers/FederationController.php:50
+ * @see app/Http/Controllers/FederationController.php:55
  * @route '/federations/create'
  */
 export const create = (
@@ -271,7 +275,7 @@ create.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationController::create
- * @see app/Http/Controllers/FederationController.php:50
+ * @see app/Http/Controllers/FederationController.php:55
  * @route '/federations/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -280,7 +284,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\FederationController::create
- * @see app/Http/Controllers/FederationController.php:50
+ * @see app/Http/Controllers/FederationController.php:55
  * @route '/federations/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -290,7 +294,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationController::create
- * @see app/Http/Controllers/FederationController.php:50
+ * @see app/Http/Controllers/FederationController.php:55
  * @route '/federations/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -300,7 +304,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationController::create
- * @see app/Http/Controllers/FederationController.php:50
+ * @see app/Http/Controllers/FederationController.php:55
  * @route '/federations/create'
  */
 const createForm = (
@@ -312,7 +316,7 @@ const createForm = (
 
 /**
  * @see \App\Http\Controllers\FederationController::create
- * @see app/Http/Controllers/FederationController.php:50
+ * @see app/Http/Controllers/FederationController.php:55
  * @route '/federations/create'
  */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -322,7 +326,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationController::create
- * @see app/Http/Controllers/FederationController.php:50
+ * @see app/Http/Controllers/FederationController.php:55
  * @route '/federations/create'
  */
 createForm.head = (
@@ -341,7 +345,7 @@ create.form = createForm;
 
 /**
  * @see \App\Http\Controllers\FederationController::store
- * @see app/Http/Controllers/FederationController.php:55
+ * @see app/Http/Controllers/FederationController.php:60
  * @route '/federations'
  */
 export const store = (
@@ -358,7 +362,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationController::store
- * @see app/Http/Controllers/FederationController.php:55
+ * @see app/Http/Controllers/FederationController.php:60
  * @route '/federations'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -367,7 +371,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\FederationController::store
- * @see app/Http/Controllers/FederationController.php:55
+ * @see app/Http/Controllers/FederationController.php:60
  * @route '/federations'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -377,7 +381,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationController::store
- * @see app/Http/Controllers/FederationController.php:55
+ * @see app/Http/Controllers/FederationController.php:60
  * @route '/federations'
  */
 const storeForm = (
@@ -389,7 +393,7 @@ const storeForm = (
 
 /**
  * @see \App\Http\Controllers\FederationController::store
- * @see app/Http/Controllers/FederationController.php:55
+ * @see app/Http/Controllers/FederationController.php:60
  * @route '/federations'
  */
 storeForm.post = (
@@ -403,7 +407,7 @@ store.form = storeForm;
 
 /**
  * @see \App\Http\Controllers\FederationController::edit
- * @see app/Http/Controllers/FederationController.php:69
+ * @see app/Http/Controllers/FederationController.php:74
  * @route '/federations/{federation}/edit'
  */
 export const edit = (
@@ -425,7 +429,7 @@ edit.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationController::edit
- * @see app/Http/Controllers/FederationController.php:69
+ * @see app/Http/Controllers/FederationController.php:74
  * @route '/federations/{federation}/edit'
  */
 edit.url = (
@@ -468,7 +472,7 @@ edit.url = (
 
 /**
  * @see \App\Http\Controllers\FederationController::edit
- * @see app/Http/Controllers/FederationController.php:69
+ * @see app/Http/Controllers/FederationController.php:74
  * @route '/federations/{federation}/edit'
  */
 edit.get = (
@@ -485,7 +489,7 @@ edit.get = (
 
 /**
  * @see \App\Http\Controllers\FederationController::edit
- * @see app/Http/Controllers/FederationController.php:69
+ * @see app/Http/Controllers/FederationController.php:74
  * @route '/federations/{federation}/edit'
  */
 edit.head = (
@@ -502,7 +506,7 @@ edit.head = (
 
 /**
  * @see \App\Http\Controllers\FederationController::edit
- * @see app/Http/Controllers/FederationController.php:69
+ * @see app/Http/Controllers/FederationController.php:74
  * @route '/federations/{federation}/edit'
  */
 const editForm = (
@@ -519,7 +523,7 @@ const editForm = (
 
 /**
  * @see \App\Http\Controllers\FederationController::edit
- * @see app/Http/Controllers/FederationController.php:69
+ * @see app/Http/Controllers/FederationController.php:74
  * @route '/federations/{federation}/edit'
  */
 editForm.get = (
@@ -536,7 +540,7 @@ editForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationController::edit
- * @see app/Http/Controllers/FederationController.php:69
+ * @see app/Http/Controllers/FederationController.php:74
  * @route '/federations/{federation}/edit'
  */
 editForm.head = (
@@ -560,7 +564,7 @@ edit.form = editForm;
 
 /**
  * @see \App\Http\Controllers\FederationController::update
- * @see app/Http/Controllers/FederationController.php:88
+ * @see app/Http/Controllers/FederationController.php:93
  * @route '/federations/{federation}'
  */
 export const update = (
@@ -582,7 +586,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationController::update
- * @see app/Http/Controllers/FederationController.php:88
+ * @see app/Http/Controllers/FederationController.php:93
  * @route '/federations/{federation}'
  */
 update.url = (
@@ -625,7 +629,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\FederationController::update
- * @see app/Http/Controllers/FederationController.php:88
+ * @see app/Http/Controllers/FederationController.php:93
  * @route '/federations/{federation}'
  */
 update.patch = (
@@ -642,7 +646,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\FederationController::update
- * @see app/Http/Controllers/FederationController.php:88
+ * @see app/Http/Controllers/FederationController.php:93
  * @route '/federations/{federation}'
  */
 const updateForm = (
@@ -664,7 +668,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\FederationController::update
- * @see app/Http/Controllers/FederationController.php:88
+ * @see app/Http/Controllers/FederationController.php:93
  * @route '/federations/{federation}'
  */
 updateForm.patch = (
@@ -688,7 +692,7 @@ update.form = updateForm;
 
 /**
  * @see \App\Http\Controllers\FederationController::show
- * @see app/Http/Controllers/FederationController.php:104
+ * @see app/Http/Controllers/FederationController.php:109
  * @route '/federations/{federation}'
  */
 export const show = (
@@ -710,7 +714,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationController::show
- * @see app/Http/Controllers/FederationController.php:104
+ * @see app/Http/Controllers/FederationController.php:109
  * @route '/federations/{federation}'
  */
 show.url = (
@@ -753,7 +757,7 @@ show.url = (
 
 /**
  * @see \App\Http\Controllers\FederationController::show
- * @see app/Http/Controllers/FederationController.php:104
+ * @see app/Http/Controllers/FederationController.php:109
  * @route '/federations/{federation}'
  */
 show.get = (
@@ -770,7 +774,7 @@ show.get = (
 
 /**
  * @see \App\Http\Controllers\FederationController::show
- * @see app/Http/Controllers/FederationController.php:104
+ * @see app/Http/Controllers/FederationController.php:109
  * @route '/federations/{federation}'
  */
 show.head = (
@@ -787,7 +791,7 @@ show.head = (
 
 /**
  * @see \App\Http\Controllers\FederationController::show
- * @see app/Http/Controllers/FederationController.php:104
+ * @see app/Http/Controllers/FederationController.php:109
  * @route '/federations/{federation}'
  */
 const showForm = (
@@ -804,7 +808,7 @@ const showForm = (
 
 /**
  * @see \App\Http\Controllers\FederationController::show
- * @see app/Http/Controllers/FederationController.php:104
+ * @see app/Http/Controllers/FederationController.php:109
  * @route '/federations/{federation}'
  */
 showForm.get = (
@@ -821,7 +825,7 @@ showForm.get = (
 
 /**
  * @see \App\Http\Controllers\FederationController::show
- * @see app/Http/Controllers/FederationController.php:104
+ * @see app/Http/Controllers/FederationController.php:109
  * @route '/federations/{federation}'
  */
 showForm.head = (
@@ -844,6 +848,10 @@ showForm.head = (
 show.form = showForm;
 
 const federations = {
+    catalog: Object.assign(catalog, catalog),
+    teams: Object.assign(teams, teams),
+    modalities: Object.assign(modalities, modalities),
+    calendar: Object.assign(calendar, calendar),
     bankAccounts: Object.assign(bankAccounts, bankAccounts),
     annualReport: Object.assign(annualReport, annualReport),
     history: Object.assign(history, history),

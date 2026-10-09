@@ -7,16 +7,13 @@ import {
     categoryLabel,
     type SportsCategory,
 } from '@/components/sports/category-select';
+import EventResults, {
+    EventResultSummary,
+} from '@/components/sports/event-results';
+import { Modal, ModalActions } from '@/components/sports/form-modal';
 import { RecordSection } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { FilterActions } from '@/components/ui/filter-actions';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,9 +24,11 @@ import federations from '@/routes/federations';
 import history from '@/routes/federations/history';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Download, FileSpreadsheet, FileText, Upload } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 type Report = {
+    event_results: EventResultSummary[];
+    declared_athletes_count: number | null;
     year: number;
     reported_athletes_count: number;
     active_athletes_count: number;
@@ -77,6 +76,7 @@ export default function AnnualReport({
     canImport: boolean;
     canViewBudget: boolean;
 }) {
+    const dialogFormId = useId();
     const [open, setOpen] = useState(false);
     const yearForm = useForm({ year: String(report.year) });
     const [achievementPage, setAchievementPage] = useState(0);
@@ -461,22 +461,16 @@ export default function AnnualReport({
                         </dl>
                     </details>
                 )}
-                <Dialog
-                    open={open}
-                    onOpenChange={(v) => {
-                        if (!upload.processing) setOpen(v);
-                    }}
-                >
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Subir historial Excel</DialogTitle>
-                            <DialogDescription>
-                                Seleccionaste {federation.acronym}. La carga
-                                muestra una vista previa antes de guardar datos
-                                deportivos.
-                            </DialogDescription>
-                        </DialogHeader>
+                {open && (
+                    <Modal
+                        title="Subir historial Excel"
+                        description={`Seleccionaste ${federation.acronym}. La carga muestra una vista previa antes de guardar datos deportivos.`}
+                        onClose={() => {
+                            if (!upload.processing) setOpen(false);
+                        }}
+                    >
                         <form
+                            id={dialogFormId}
                             noValidate
                             className="space-y-4"
                             onSubmit={(event) => {
@@ -526,21 +520,32 @@ export default function AnnualReport({
                                     Subiendo: {upload.progress.percentage}%
                                 </p>
                             )}
-                            <Button
-                                type="submit"
-                                disabled={
-                                    upload.processing ||
-                                    !upload.data.file ||
-                                    Boolean(fileError)
-                                }
-                            >
-                                {upload.processing
-                                    ? 'Validando…'
-                                    : 'Validar y ver vista previa'}
-                            </Button>
+                            <ModalActions>
+                                <Button
+                                    form={dialogFormId}
+                                    type="submit"
+                                    disabled={
+                                        upload.processing ||
+                                        !upload.data.file ||
+                                        Boolean(fileError)
+                                    }
+                                >
+                                    {upload.processing
+                                        ? 'Validando…'
+                                        : 'Validar y ver vista previa'}
+                                </Button>
+                            </ModalActions>
                         </form>
-                    </DialogContent>
-                </Dialog>
+                    </Modal>
+                )}
+                {report.declared_athletes_count !== null && (
+                    <p className="text-muted-foreground text-sm">
+                        Total declarado por la federación:{' '}
+                        {report.declared_athletes_count}. Los expedientes
+                        registrados se cuentan por separado.
+                    </p>
+                )}
+                <EventResults results={report.event_results} />
             </div>
         </AppLayout>
     );

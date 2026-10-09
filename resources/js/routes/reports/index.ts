@@ -6,7 +6,7 @@ import {
 } from './../../wayfinder';
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -21,7 +21,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -30,7 +30,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -40,7 +40,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -50,7 +50,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 const indexForm = (
@@ -62,7 +62,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -72,7 +72,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\FederationReportController::index
- * @see app/Http/Controllers/FederationReportController.php:19
+ * @see app/Http/Controllers/FederationReportController.php:20
  * @route '/reports'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

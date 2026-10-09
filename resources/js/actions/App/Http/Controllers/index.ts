@@ -4,11 +4,16 @@ import AthletePerformanceController from './AthletePerformanceController';
 import AthleteSeasonController from './AthleteSeasonController';
 import Auth from './Auth';
 import BudgetAllocationController from './BudgetAllocationController';
+import CalendarExportController from './CalendarExportController';
 import CompetitionController from './CompetitionController';
+import CompetitionParticipationController from './CompetitionParticipationController';
+import CompetitionRecordController from './CompetitionRecordController';
 import DashboardController from './DashboardController';
 import FederationBankAccountsController from './FederationBankAccountsController';
+import FederationCatalogController from './FederationCatalogController';
 import FederationController from './FederationController';
 import FederationReportController from './FederationReportController';
+import NationalTeamController from './NationalTeamController';
 import ProfileController from './ProfileController';
 import SportsCategoryController from './SportsCategoryController';
 import SportsDocumentController from './SportsDocumentController';
@@ -17,6 +22,26 @@ const Controllers = {
     DashboardController: Object.assign(
         DashboardController,
         DashboardController,
+    ),
+    CompetitionParticipationController: Object.assign(
+        CompetitionParticipationController,
+        CompetitionParticipationController,
+    ),
+    FederationCatalogController: Object.assign(
+        FederationCatalogController,
+        FederationCatalogController,
+    ),
+    NationalTeamController: Object.assign(
+        NationalTeamController,
+        NationalTeamController,
+    ),
+    CalendarExportController: Object.assign(
+        CalendarExportController,
+        CalendarExportController,
+    ),
+    CompetitionRecordController: Object.assign(
+        CompetitionRecordController,
+        CompetitionRecordController,
     ),
     FederationReportController: Object.assign(
         FederationReportController,
