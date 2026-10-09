@@ -1,8 +1,8 @@
 # Roles, módulos y usuarios de demostración
 
-Revisión de accesos: 8 de octubre de 2026. Evidencia inicial: 4 de octubre de 2026. Los perfiles son configuraciones técnicas de acceso; sus nombres no constituyen un catálogo oficial de cargos del IND.
+Revisión de accesos: 8 de octubre de 2026. Presentación UML: 9 de octubre de 2026. Evidencia inicial: 4 de octubre de 2026. Los perfiles son configuraciones técnicas de acceso; sus nombres no constituyen un catálogo oficial de cargos del IND.
 
-Diagramas Mermaid y matriz técnica de operaciones: [Casos de uso y accesos por rol](CASOS_DE_USO_Y_ACCESOS.md). Describen los perfiles predeterminados; los permisos efectivos pueden variar por ajustes manuales, varios roles y permisos directos.
+Láminas UML en Mermaid (un resumen y tres por perfil, con SVG/PNG A4) y matriz técnica de operaciones: [Casos de uso y accesos por rol](CASOS_DE_USO_Y_ACCESOS.md). Describen los perfiles predeterminados; los permisos efectivos pueden variar por ajustes manuales, varios roles y permisos directos.
 
 ## Evidencia y decisiones
 

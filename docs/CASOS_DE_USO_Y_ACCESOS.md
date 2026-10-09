@@ -1,172 +1,172 @@
 # Casos de uso y accesos por rol
 
-Revisión: 8 de octubre de 2026. Describe los seis perfiles **predeterminados del código**, no una certificación de las cuentas o roles personalizados de una base local.
+Revisión: 9 de octubre de 2026. Describe los seis perfiles **predeterminados del código**, no una certificación de las cuentas o roles personalizados de una base local.
 
-## Lectura y alcance
+## Notación UML y lectura
 
-Los actores representan perfiles técnicos y los óvalos, casos de uso. Se usa `flowchart` de Mermaid como representación de casos de uso, sin afirmar que sea un diagrama UML nativo. Los códigos UC permiten cruzar cada diagrama con la matriz. Las líneas discontinuas señalan condiciones; no representan permisos concedidos.
+Las **19 láminas** sustituyen los siete diagramas anteriores. Se conserva Mermaid como fuente editable, con notación visual de casos de uso UML: actores humanos fuera del sistema, nombre debajo de la figura, óvalos individuales y asociaciones continuas sin flechas. El rectángulo «Sistema IND» delimita el sistema. Los diagramas muestran acceso a funciones; no representan secuencias de ejecución.
 
-Laravel decide el acceso mediante permisos efectivos, alcance federativo, políticas y validaciones. La unión de varios roles y permisos directos puede ampliar las capacidades. Los seeders conservan modificaciones manuales de roles existentes; tener el nombre de un perfil no garantiza que sus permisos actuales coincidan con esta documentación.
+Cada óvalo corresponde a un código UC de la matriz. Los nombres breves no eliminan sus operaciones: «mantener» comprende registrar/editar y, para catálogos, desactivar; «gestionar gastos» comprende registro, corrección, financiación y anulación. Los detalles y condiciones se conservan en la matriz.
 
-- **Alcance deportivo:** `federations.access-all` o pertenencia a la federación mediante la relación usuario–federación. El alcance global no concede acciones por sí solo.
-- **Alcances específicos:** presupuestos, informes e importaciones aplican sus propias comprobaciones; no basta el alcance deportivo global.
-- **Acceso común:** sesión, perfil propio y preferencias de notificación no requieren un rol operativo. Dashboard requiere autenticación y correo verificado. Estas acciones comunes se omiten de los diagramas por rol para evitar repetición.
-- **Lectura y escritura:** consultar selecciones o participantes de un evento no concede edición ni acceso al expediente privado de sus atletas.
+No se usan relaciones `«include»` o `«extend»` para representar permisos. Las restricciones se presentan como texto y notas al pie. Los permisos efectivos, el alcance federativo, las políticas y las validaciones de Laravel continúan siendo la fuente de verdad.
 
-## Diagrama general
+- **Perfiles:** varios roles y permisos directos pueden ampliar accesos. Los seeders conservan ajustes manuales; el nombre de un rol no garantiza que una cuenta tenga exactamente las capacidades documentadas.
+- **Alcance deportivo:** `federations.access-all` o pertenencia a la federación mediante la relación usuario–federación. El alcance global no concede acciones.
+- **Alcances específicos:** presupuesto, informes e importaciones mantienen sus comprobaciones propias.
+- **Acceso común:** sesión, perfil propio y preferencias no requieren un rol operativo. Dashboard requiere autenticación y correo verificado. Se omiten de las láminas para evitar repetición.
+- **Datos privados:** consultar una selección o un participante no concede acceso al expediente privado del atleta.
 
-Resume los dominios disponibles. Cada acceso está condicionado por la matriz y los diagramas particulares; este actor genérico no recibe automáticamente todas las funciones.
+## Formatos y reproducción
 
-```mermaid
-flowchart TB
-    actor["Usuario autenticado<br/>Uno o varios perfiles de acceso"]
-    subgraph system["Sistema IND — dominios sujetos a autorización"]
-        direction TB
-        admin(["Administración<br/>Usuarios, roles y permisos"])
-        fed(["Federaciones<br/>Ficha, documentos y bancos"])
-        athletes(["Atletas<br/>Expedientes, temporadas y logros"])
-        teams(["Selecciones<br/>Grupos e historial de integrantes"])
-        catalogs(["Catálogos<br/>Categorías, tipos y modalidades"])
-        events(["Eventos<br/>Calendario, convocatoria y resultados"])
-        reports(["Informes<br/>Consulta, exportación e importación"])
-        budget(["Presupuesto y gastos<br/>Asignaciones, financiación y auditoría"])
-    end
-    actor --> admin & fed & athletes & teams & catalogs & events & reports & budget
-    admin ~~~ athletes ~~~ catalogs ~~~ reports
-    fed ~~~ teams ~~~ events ~~~ budget
-```
+Cada lámina incluye una fuente `.mmd`, un **SVG autocontenido** y un **PNG para A4 a 300 píxeles por pulgada**. El resumen utiliza orientación horizontal; las otras 18 láminas, vertical. Las imágenes no necesitan conexión ni paquetes de iconos para visualizarse.
 
-## Diagramas por rol
+Los visores que rendericen directamente `.mmd` deben admitir las formas de icono de Mermaid y registrar el paquete local `ind`, disponible en `actor-icon.json`. Las exportaciones usan Mermaid **11.17.2**, convierten los óvalos a elipses SVG, uniforman los textos y ajustan la composición a A4. El generador conserva todos los casos y asociaciones; no añade relaciones funcionales. Para una entrega académica, insertar el SVG o PNG exportado sin deformar sus proporciones.
 
-Cada óvalo enumera operaciones distintas y los códigos de la matriz que las autorizan. «Mantener» comprende registrar y editar; la desactivación se especifica en los catálogos. Una operación ausente no forma parte de las capacidades predeterminadas de ese perfil.
+[Fuentes, icono y guía de regeneración](diagrams/use-cases/README.md). Diseño basado en la [referencia de Creately](https://creately.com/diagram/example/fzj79cMCpmW/ejemplo-de-diagrama-de-caso-de-uso), utilizando el [soporte de iconos de Mermaid](https://mermaid.js.org/syntax/flowchart.html#icon-shape).
+
+## Resumen general
+
+Presenta seis actores y nueve casos representativos de consulta: UC01, UC05, UC10, UC14, UC16, UC19, UC25, UC28 y UC30. No sustituye las láminas detalladas ni concede funciones adicionales.
+
+![Sistema IND — Resumen general de casos de uso](diagrams/use-cases/general.svg)
+
+[Fuente Mermaid](diagrams/use-cases/general.mmd) · [SVG](diagrams/use-cases/general.svg) · [PNG A4](diagrams/use-cases/general.png)
+
+## Láminas por perfil
+
+Cada perfil se divide en Administración y catálogos (UC01–UC09, UC16–UC18), Actividad deportiva (UC10–UC15, UC19–UC24) e Informes y presupuesto (UC25–UC34). Cada lámina muestra únicamente los casos autorizados. Por ejemplo, la lámina de informes del Moderador no incluye acceso al presupuesto.
 
 ### Administrador
 
 Todas las federaciones para el alcance deportivo, informes e importaciones. Aceptar una asignación sigue limitado a federaciones asignadas. No hay un bypass por nombre de rol.
 
-```mermaid
-flowchart LR
-    actor["Administrador<br/>Alcance institucional"]
-    subgraph system["Sistema IND"]
-        direction TB
-        g0(["Administración<br/>UC01: Consultar usuarios<br/>UC02: Crear usuarios y accesos<br/>UC03: Editar usuarios y accesos<br/>UC04: Administrar roles y permisos"])
-        g1(["Federaciones<br/>UC05: Consultar ficha<br/>UC06: Crear federación<br/>UC07: Editar ficha y medios<br/>UC08: Descargar documentos federativos<br/>UC09: Administrar bancos y cuentas"])
-        g2(["Atletas<br/>UC10: Consultar expediente, historial y PDF<br/>UC11: Registrar atletas<br/>UC12: Editar atleta, temporadas y logros<br/>UC13: Consultar identificación y documentos"])
-        g3(["Selecciones<br/>UC14: Consultar grupos e integrantes<br/>UC15: Crear o editar grupos y membresías"])
-        g4(["Catálogos<br/>UC16: Consultar catálogos<br/>UC17: Registrar, editar y desactivar categorías/tipos<br/>UC18: Registrar, editar y desactivar modalidades"])
-        g5(["Eventos<br/>UC19: Consultar calendario y resultados<br/>UC20: Crear eventos<br/>UC21: Editar convocatoria, pruebas y resultados<br/>UC22: Conciliar historial y resultados<br/>UC23: Descargar documentos de eventos<br/>UC24: Exportar calendario y anexos deportivos"])
-        g6(["Gastos<br/>UC25: Consultar gastos y financiación<br/>UC26: Registrar, corregir, financiar y anular gastos<br/>UC27: Exportar anexos financieros"])
-        g7(["Informes<br/>UC28: Consultar y exportar informe anual<br/>UC29: Revisar y confirmar importación de historial"])
-        g8(["Presupuesto<br/>UC30: Consultar asignaciones, historial y PDF<br/>UC31: Consultar Desglose y movimientos<br/>UC32: Crear asignaciones IND<br/>UC33: Aceptar asignaciones propias<br/>UC34: Cancelar asignaciones sin consumo"])
-    end
-    actor --> g0 & g1 & g2 & g3 & g4 & g5 & g6 & g7 & g8
-    g8 -.-> condition["Aceptación: federación asignada<br/>y asignación pendiente"]
-    g8 -.-> cancel["Cancelación: motivo y consumo neto cero"]
-```
+#### Administración y catálogos
+
+![Administrador — Administración y catálogos](diagrams/use-cases/administrador-administracion.svg)
+
+[Fuente Mermaid](diagrams/use-cases/administrador-administracion.mmd) · [SVG](diagrams/use-cases/administrador-administracion.svg) · [PNG A4](diagrams/use-cases/administrador-administracion.png)
+
+#### Actividad deportiva
+
+![Administrador — Actividad deportiva](diagrams/use-cases/administrador-deportes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/administrador-deportes.mmd) · [SVG](diagrams/use-cases/administrador-deportes.svg) · [PNG A4](diagrams/use-cases/administrador-deportes.png)
+
+#### Informes y presupuesto
+
+![Administrador — Informes y presupuesto](diagrams/use-cases/administrador-informes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/administrador-informes.mmd) · [SVG](diagrams/use-cases/administrador-informes.svg) · [PNG A4](diagrams/use-cases/administrador-informes.png)
 
 ### Encargado de federación
 
 Solo federaciones asignadas. Mantiene información deportiva e institucional, gastos y cuentas; acepta asignaciones propias y no crea ni cancela asignaciones IND.
 
-```mermaid
-flowchart LR
-    actor["Encargado de federación<br/>Federaciones asignadas"]
-    subgraph system["Sistema IND"]
-        direction TB
-        g0(["Federaciones<br/>UC05: Consultar ficha<br/>UC07: Editar ficha y medios<br/>UC08: Descargar documentos federativos<br/>UC09: Administrar bancos y cuentas"])
-        g1(["Atletas<br/>UC10: Consultar expediente, historial y PDF<br/>UC11: Registrar atletas<br/>UC12: Editar atleta, temporadas y logros<br/>UC13: Consultar identificación y documentos"])
-        g2(["Selecciones<br/>UC14: Consultar grupos e integrantes<br/>UC15: Crear o editar grupos y membresías"])
-        g3(["Catálogos<br/>UC16: Consultar catálogos<br/>UC17: Registrar, editar y desactivar categorías/tipos<br/>UC18: Registrar, editar y desactivar modalidades"])
-        g4(["Eventos<br/>UC19: Consultar calendario y resultados<br/>UC20: Crear eventos<br/>UC21: Editar convocatoria, pruebas y resultados<br/>UC22: Conciliar historial y resultados<br/>UC23: Descargar documentos de eventos<br/>UC24: Exportar calendario y anexos deportivos"])
-        g5(["Gastos<br/>UC25: Consultar gastos y financiación<br/>UC26: Registrar, corregir, financiar y anular gastos<br/>UC27: Exportar anexos financieros"])
-        g6(["Informes<br/>UC28: Consultar y exportar informe anual<br/>UC29: Revisar y confirmar importación de historial"])
-        g7(["Presupuesto<br/>UC30: Consultar asignaciones, historial y PDF<br/>UC31: Consultar Desglose y movimientos<br/>UC33: Aceptar asignaciones propias"])
-    end
-    actor --> g0 & g1 & g2 & g3 & g4 & g5 & g6 & g7
-    g7 -.-> condition["Aceptación: federación asignada<br/>y asignación pendiente"]
-```
+#### Administración y catálogos
+
+![Encargado de federación — Administración y catálogos](diagrams/use-cases/encargado-administracion.svg)
+
+[Fuente Mermaid](diagrams/use-cases/encargado-administracion.mmd) · [SVG](diagrams/use-cases/encargado-administracion.svg) · [PNG A4](diagrams/use-cases/encargado-administracion.png)
+
+#### Actividad deportiva
+
+![Encargado de federación — Actividad deportiva](diagrams/use-cases/encargado-deportes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/encargado-deportes.mmd) · [SVG](diagrams/use-cases/encargado-deportes.svg) · [PNG A4](diagrams/use-cases/encargado-deportes.png)
+
+#### Informes y presupuesto
+
+![Encargado de federación — Informes y presupuesto](diagrams/use-cases/encargado-informes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/encargado-informes.mmd) · [SVG](diagrams/use-cases/encargado-informes.svg) · [PNG A4](diagrams/use-cases/encargado-informes.png)
 
 ### Moderador de federación
 
 Solo federaciones asignadas. Mantiene información deportiva e importa historial. No consulta ni gestiona gastos, presupuestos, bancos, documentos federativos o administración de usuarios.
 
-```mermaid
-flowchart LR
-    actor["Moderador de federación<br/>Federaciones asignadas"]
-    subgraph system["Sistema IND"]
-        direction TB
-        g0(["Federaciones<br/>UC05: Consultar ficha"])
-        g1(["Atletas<br/>UC10: Consultar expediente, historial y PDF<br/>UC11: Registrar atletas<br/>UC12: Editar atleta, temporadas y logros<br/>UC13: Consultar identificación y documentos"])
-        g2(["Selecciones<br/>UC14: Consultar grupos e integrantes<br/>UC15: Crear o editar grupos y membresías"])
-        g3(["Catálogos<br/>UC16: Consultar catálogos<br/>UC17: Registrar, editar y desactivar categorías/tipos<br/>UC18: Registrar, editar y desactivar modalidades"])
-        g4(["Eventos<br/>UC19: Consultar calendario y resultados<br/>UC20: Crear eventos<br/>UC21: Editar convocatoria, pruebas y resultados<br/>UC22: Conciliar historial y resultados<br/>UC23: Descargar documentos de eventos<br/>UC24: Exportar calendario y anexos deportivos"])
-        g5(["Informes<br/>UC28: Consultar y exportar informe anual<br/>UC29: Revisar y confirmar importación de historial"])
-    end
-    actor --> g0 & g1 & g2 & g3 & g4 & g5
-```
+#### Administración y catálogos
+
+![Moderador de federación — Administración y catálogos](diagrams/use-cases/moderador-administracion.svg)
+
+[Fuente Mermaid](diagrams/use-cases/moderador-administracion.mmd) · [SVG](diagrams/use-cases/moderador-administracion.svg) · [PNG A4](diagrams/use-cases/moderador-administracion.png)
+
+#### Actividad deportiva
+
+![Moderador de federación — Actividad deportiva](diagrams/use-cases/moderador-deportes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/moderador-deportes.mmd) · [SVG](diagrams/use-cases/moderador-deportes.svg) · [PNG A4](diagrams/use-cases/moderador-deportes.png)
+
+#### Informes y presupuesto
+
+![Moderador de federación — Informes y presupuesto](diagrams/use-cases/moderador-informes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/moderador-informes.mmd) · [SVG](diagrams/use-cases/moderador-informes.svg) · [PNG A4](diagrams/use-cases/moderador-informes.png)
 
 ### Responsable financiero IND
 
 Todas las federaciones. Consulta selecciones y catálogos, participantes/resultados y documentos de eventos. Gestiona gastos y asignaciones IND; no consulta expedientes de atletas ni modifica datos deportivos o cuentas bancarias.
 
-```mermaid
-flowchart LR
-    actor["Responsable financiero IND<br/>Alcance institucional"]
-    subgraph system["Sistema IND"]
-        direction TB
-        g0(["Federaciones<br/>UC05: Consultar ficha"])
-        g1(["Selecciones<br/>UC14: Consultar grupos e integrantes"])
-        g2(["Catálogos<br/>UC16: Consultar catálogos"])
-        g3(["Eventos<br/>UC19: Consultar calendario y resultados<br/>UC23: Descargar documentos de eventos<br/>UC24: Exportar calendario y anexos deportivos"])
-        g4(["Gastos<br/>UC25: Consultar gastos y financiación<br/>UC26: Registrar, corregir, financiar y anular gastos<br/>UC27: Exportar anexos financieros"])
-        g5(["Informes<br/>UC28: Consultar y exportar informe anual"])
-        g6(["Presupuesto<br/>UC30: Consultar asignaciones, historial y PDF<br/>UC31: Consultar Desglose y movimientos<br/>UC32: Crear asignaciones IND<br/>UC34: Cancelar asignaciones sin consumo"])
-    end
-    actor --> g0 & g1 & g2 & g3 & g4 & g5 & g6
-    g6 -.-> cancel["Cancelación: motivo y consumo neto cero"]
-```
+#### Administración y catálogos
+
+![Responsable financiero IND — Administración y catálogos](diagrams/use-cases/finanzas-administracion.svg)
+
+[Fuente Mermaid](diagrams/use-cases/finanzas-administracion.mmd) · [SVG](diagrams/use-cases/finanzas-administracion.svg) · [PNG A4](diagrams/use-cases/finanzas-administracion.png)
+
+#### Actividad deportiva
+
+![Responsable financiero IND — Actividad deportiva](diagrams/use-cases/finanzas-deportes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/finanzas-deportes.mmd) · [SVG](diagrams/use-cases/finanzas-deportes.svg) · [PNG A4](diagrams/use-cases/finanzas-deportes.png)
+
+#### Informes y presupuesto
+
+![Responsable financiero IND — Informes y presupuesto](diagrams/use-cases/finanzas-informes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/finanzas-informes.mmd) · [SVG](diagrams/use-cases/finanzas-informes.svg) · [PNG A4](diagrams/use-cases/finanzas-informes.png)
 
 ### Planificación IND
 
 Todas las federaciones. Consulta expedientes sin identificación/documentos privados, selecciones y categorías. Edita eventos, convocatoria, resultados y modalidades; no modifica membresías, categorías, gastos ni asignaciones.
 
-```mermaid
-flowchart LR
-    actor["Planificación IND<br/>Alcance institucional"]
-    subgraph system["Sistema IND"]
-        direction TB
-        g0(["Federaciones<br/>UC05: Consultar ficha"])
-        g1(["Atletas<br/>UC10: Consultar expediente, historial y PDF"])
-        g2(["Selecciones<br/>UC14: Consultar grupos e integrantes"])
-        g3(["Catálogos<br/>UC16: Consultar catálogos<br/>UC18: Registrar, editar y desactivar modalidades"])
-        g4(["Eventos<br/>UC19: Consultar calendario y resultados<br/>UC20: Crear eventos<br/>UC21: Editar convocatoria, pruebas y resultados<br/>UC23: Descargar documentos de eventos<br/>UC24: Exportar calendario y anexos deportivos"])
-        g5(["Gastos<br/>UC25: Consultar gastos y financiación<br/>UC27: Exportar anexos financieros"])
-        g6(["Informes<br/>UC28: Consultar y exportar informe anual"])
-        g7(["Presupuesto<br/>UC30: Consultar asignaciones, historial y PDF<br/>UC31: Consultar Desglose y movimientos"])
-    end
-    actor --> g0 & g1 & g2 & g3 & g4 & g5 & g6 & g7
-```
+#### Administración y catálogos
+
+![Planificación IND — Administración y catálogos](diagrams/use-cases/planificacion-administracion.svg)
+
+[Fuente Mermaid](diagrams/use-cases/planificacion-administracion.mmd) · [SVG](diagrams/use-cases/planificacion-administracion.svg) · [PNG A4](diagrams/use-cases/planificacion-administracion.png)
+
+#### Actividad deportiva
+
+![Planificación IND — Actividad deportiva](diagrams/use-cases/planificacion-deportes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/planificacion-deportes.mmd) · [SVG](diagrams/use-cases/planificacion-deportes.svg) · [PNG A4](diagrams/use-cases/planificacion-deportes.png)
+
+#### Informes y presupuesto
+
+![Planificación IND — Informes y presupuesto](diagrams/use-cases/planificacion-informes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/planificacion-informes.mmd) · [SVG](diagrams/use-cases/planificacion-informes.svg) · [PNG A4](diagrams/use-cases/planificacion-informes.png)
 
 ### Codirección IND
 
 Todas las federaciones. Consulta información deportiva, selecciones, catálogos, gastos, informes y presupuestos. No escribe registros operativos, no descarga documentos deportivos privados y no aprueba cambios del calendario.
 
-```mermaid
-flowchart LR
-    actor["Codirección IND<br/>Alcance institucional"]
-    subgraph system["Sistema IND"]
-        direction TB
-        g0(["Federaciones<br/>UC05: Consultar ficha"])
-        g1(["Atletas<br/>UC10: Consultar expediente, historial y PDF"])
-        g2(["Selecciones<br/>UC14: Consultar grupos e integrantes"])
-        g3(["Catálogos<br/>UC16: Consultar catálogos"])
-        g4(["Eventos<br/>UC19: Consultar calendario y resultados<br/>UC24: Exportar calendario y anexos deportivos"])
-        g5(["Gastos<br/>UC25: Consultar gastos y financiación<br/>UC27: Exportar anexos financieros"])
-        g6(["Informes<br/>UC28: Consultar y exportar informe anual"])
-        g7(["Presupuesto<br/>UC30: Consultar asignaciones, historial y PDF<br/>UC31: Consultar Desglose y movimientos"])
-    end
-    actor --> g0 & g1 & g2 & g3 & g4 & g5 & g6 & g7
-```
+#### Administración y catálogos
+
+![Codirección IND — Administración y catálogos](diagrams/use-cases/codireccion-administracion.svg)
+
+[Fuente Mermaid](diagrams/use-cases/codireccion-administracion.mmd) · [SVG](diagrams/use-cases/codireccion-administracion.svg) · [PNG A4](diagrams/use-cases/codireccion-administracion.png)
+
+#### Actividad deportiva
+
+![Codirección IND — Actividad deportiva](diagrams/use-cases/codireccion-deportes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/codireccion-deportes.mmd) · [SVG](diagrams/use-cases/codireccion-deportes.svg) · [PNG A4](diagrams/use-cases/codireccion-deportes.png)
+
+#### Informes y presupuesto
+
+![Codirección IND — Informes y presupuesto](diagrams/use-cases/codireccion-informes.svg)
+
+[Fuente Mermaid](diagrams/use-cases/codireccion-informes.mmd) · [SVG](diagrams/use-cases/codireccion-informes.svg) · [PNG A4](diagrams/use-cases/codireccion-informes.png)
 
 ## Matriz de casos, permisos y condiciones
 
@@ -241,6 +241,6 @@ flowchart LR
 | `BudgetAllocationPolicy`, `BudgetAllocationRequest`, `BudgetAllocationController` y `EventExpenseFunding` | Consulta, aceptación, cancelación, financiación y bitácora. |
 | `Admin/UserController`, `Admin/RoleController` y rutas administrativas | Gestión de cuentas y asignación de accesos. |
 
-Al modificar permisos, rutas, políticas o condiciones, actualizar la matriz y los siete diagramas conjuntamente. Verificar tanto los accesos permitidos como las operaciones ausentes de cada perfil. No usar únicamente la visibilidad de botones como evidencia de autorización.
+Al modificar permisos, rutas, políticas o condiciones, actualizar la matriz y las 19 láminas y sus fuentes Mermaid conjuntamente. Verificar tanto los accesos permitidos como las operaciones ausentes de cada perfil. No usar únicamente la visibilidad de botones como evidencia de autorización.
 
 Documentación relacionada: [Roles y usuarios](ROLES_Y_USUARIOS.md), [Arquitectura](ARCHITECTURE.md) y [Esquema de base de datos](DATABASE_SCHEMA.md).

@@ -927,3 +927,33 @@ Solo se modificó documentación; no se ejecutaron pruebas PHP, Pint, lint o
 build porque no cambió código, permisos, dependencias ni datos. Sin commits
 ni push en esta entrega. Los scripts y capturas de validación quedaron fuera
 del repositorio.
+
+### Casos de uso con notación UML en Mermaid (2026-10-09)
+
+Se sustituyeron los siete diagramas agrupados por 19 láminas: resumen general
+con seis actores y nueve casos representativos, y tres láminas por cada uno
+de los seis perfiles. Los 34 códigos UC y su matriz se conservaron. Cada caso
+tiene un óvalo independiente; actores humanos externos al Sistema IND, sin
+recuadro y con nombre debajo; asociaciones continuas sin flechas. Las condiciones
+se muestran como notas, sin inventar relaciones include/extend.
+
+Se añadieron 19 fuentes Mermaid, un paquete local de icono humano UML, manifiesto,
+generador documental y 19 parejas SVG/PNG. El generador utiliza Mermaid 11.17.2,
+normaliza elipses y texto a SVG puro, distribuye casos y actores sin modificar
+asociaciones y limita la composición a A4. El resumen es horizontal y las
+18 láminas por perfil, verticales. Los PNG incluyen resolución física de 300 ppp.
+Los SVG no requieren Mermaid, iconos externos o conexión para visualizarse.
+
+Validación: Node --check correcto; los 19 bloques pasaron parse y render de
+Mermaid; matriz y fuentes coinciden por perfil sin duplicar casos. Se verificó
+la igualdad de asociaciones entre fuente y SVG, actores externos sin recuadro,
+casos sin superposición y tipografía efectiva entre 9.3 y 12 pt en A4. Las
+19 imágenes PNG se generaron con la red deshabilitada; dimensiones, resolución
+física y CRC correctos. SVG sin scripts, imágenes externas o foreignObject;
+enlaces locales y git diff --check correctos. Inspección visual del resumen,
+láminas extensas y notas financieras confirmó textos dentro de sus figuras.
+
+Se actualizaron Casos de uso y accesos, Roles y usuarios, Arquitectura y Plan.
+Solo documentación y herramientas de sus diagramas: sin modificaciones de la
+aplicación, permisos, base de datos, usuarios o dependencias del proyecto. No
+se ejecutaron PHP, Pint, lint/build de la aplicación, commits ni push.

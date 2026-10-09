@@ -539,3 +539,11 @@ Repetición: 119 referencias omitidas sin duplicados ni sobrescritura.
 - [x] Diferenciar alcance federativo, datos privados y operaciones deportivas/financieras.
 - [x] Actualizar documentación de roles y arquitectura, conservando evidencia histórica.
 - [x] Validar sintaxis y renderizado de los siete diagramas, correspondencia y enlaces.
+
+### Láminas UML académicas en Mermaid (2026-10-09)
+
+- [x] Reemplazar figuras agrupadas por actores humanos y óvalos UC individuales.
+- [x] Crear un resumen y tres láminas por cada perfil, conservando la matriz de 34 casos.
+- [x] Añadir fuentes editables, icono local y exportaciones SVG/PNG autocontenidas A4.
+- [x] Mantener condiciones en notas y asociaciones continuas sin flechas.
+- [x] Verificar correspondencia, geometría, legibilidad, enlaces y reproducción offline.

@@ -513,8 +513,9 @@ años; la marca cero se muestra como cero.
 ## Documented use cases and role access
 
 [Casos de uso y accesos por rol](CASOS_DE_USO_Y_ACCESOS.md) documents the
-implemented authorization through one general Mermaid flowchart, six role
-diagrams and a 34-case permission matrix. Cases distinguish action permissions
+implemented authorization through 19 UML-style Mermaid plates (one overview and three module plates per role)
+and a 34-case permission matrix. Editable sources, the local actor icon and
+self-contained A4 SVG/PNG exports are stored in `docs/diagrams/use-cases`. Cases distinguish action permissions
 from federation scope, budget policies and financial validation. The diagrams
 describe default profiles, not the effective permissions of individual accounts.
 [Roles y usuarios](ROLES_Y_USUARIOS.md) provides the corresponding module summary.
@@ -523,3 +524,9 @@ Maintaining these documents requires checking routes, middleware, Form Requests,
 controllers and policies together. Frontend visibility is not authorization
 evidence. The documents preserve the initial single-role bootstrap as history
 and identify calendar approval and banking transfers as unimplemented.
+
+The academic presentation uses human actors outside the system boundary,
+one ellipse per use case and undirected associations. A documentation-only
+renderer normalizes SVG typography and layout, preserving the explicit Mermaid
+associations, with offline rasterization. It replaces the seven earlier
+flowcharts; the authorization model and UC identifiers remain unchanged.
