@@ -531,3 +531,11 @@ Repetición: 119 referencias omitidas sin duplicados ni sobrescritura.
 - [x] Inputs, opciones, textos libres y exportaciones conservados.
 - [x] Validación de cero, ausencias, cifras grandes y precisión decimal.
 - [x] Presupuesto #5, escritorio, móvil de 390 px, ambos temas y lint/build.
+
+### Casos de uso y accesos por rol
+
+- [x] Contrastar los seis perfiles predeterminados con permisos, rutas y autorizaciones backend.
+- [x] Documentar diagrama general, seis diagramas por rol y matriz de 34 casos.
+- [x] Diferenciar alcance federativo, datos privados y operaciones deportivas/financieras.
+- [x] Actualizar documentación de roles y arquitectura, conservando evidencia histórica.
+- [x] Validar sintaxis y renderizado de los siete diagramas, correspondencia y enlaces.

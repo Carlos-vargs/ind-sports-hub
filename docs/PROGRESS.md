@@ -899,3 +899,31 @@ Validación previa a la entrega en Laradock: Pint, pnpm lint y pnpm build
 correctos; suite PHP con 207 pruebas aprobadas y el fallo conocido de logout
 (espera `/`, recibe `/login`), con 2541 aserciones totales. No se hizo push
 ni se incluyeron documentos privados, datos reales o artefactos generados.
+
+### Casos de uso y accesos por rol (2026-10-08)
+
+Se añadió `CASOS_DE_USO_Y_ACCESOS.md`: un diagrama general y seis por perfil
+predeterminado, con actores, óvalos y referencias a una matriz de 34 casos.
+Se contrastaron catálogo de roles/permisos, seeders, rutas, middleware,
+Form Requests, controladores y política presupuestaria. La documentación
+distingue consulta, escritura, exportación, alcance federativo y condiciones
+financieras; no representa aprobación de calendario ni transferencias bancarias.
+
+Se actualizaron Roles y usuarios y Arquitectura para incluir gastos, selecciones,
+catálogos y modalidades, aceptación presupuestaria con vinculación federativa,
+cancelación sin consumo neto y acceso a datos privados. Se aclaró el comportamiento
+real del formulario administrativo de usuarios: asigna accesos bajo permisos
+de creación/edición de usuarios, sin aplicar permisos adicionales del catálogo.
+El bootstrap de un único rol y la validación anterior se conservan como historia.
+
+Validación: los siete bloques pasaron `mermaid.parse` y `mermaid.render` con
+Mermaid 11 en Edge headless. Se inspeccionó el renderizado de perfiles y se
+redujo la anchura del resumen general. Una comprobación estática cruzó los
+perfiles de los 34 casos con `RoleCatalog` y los códigos de cada diagrama:
+Administrador 34, Encargado 27, Moderador 18, Finanzas 14, Planificación 15 y
+Codirección 11. Los enlaces locales y `git diff --check` fueron correctos.
+
+Solo se modificó documentación; no se ejecutaron pruebas PHP, Pint, lint o
+build porque no cambió código, permisos, dependencias ni datos. Sin commits
+ni push en esta entrega. Los scripts y capturas de validación quedaron fuera
+del repositorio.

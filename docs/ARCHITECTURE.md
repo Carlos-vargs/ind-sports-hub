@@ -83,20 +83,23 @@ Authorization is server-side first:
 - Avoid direct role string comparisons in controllers and React when a policy or permission can express the rule.
 - Treat frontend permission checks as button/menu visibility only.
 
-The only seeded role is `Administrador`. Additional roles are created from the
-administration interface as institutional responsibilities are confirmed.
+The initial bootstrap seeded only `Administrador`. The current `RoleCatalog`
+defines six default technical access profiles, incorporated by incremental
+seeders without overwriting existing role customizations. Custom roles remain
+available through the administration interface.
 Role permissions, direct user permissions, and user-role assignments are
 managed through Spatie Laravel Permission. Permission names remain stable
 application capabilities because routes and middleware depend on them.
 
-Current federation capabilities are expressed through `federations.view`,
-`federations.create`, `federations.assign`, and `federations.update`. The
-directory, creation flow, profile, incremental athlete endpoint, and media
-upload routes all enforce these permissions in Laravel.
+Federation actions use `federations.view`, `federations.create` and
+`federations.update`, together with federation scope. `federations.assign`
+exists in the permission catalog, but user administration synchronizes
+federation assignments under `users.create` or `users.update`; it does not
+apply an additional check for that catalog capability.
 
 User administration is protected by `users.view`, `users.create`, and
-`users.update`; role creation and permission assignment are protected by
-`roles.manage`. Frontend checks only control visibility, while every route
+`users.update`, including role, direct-permission and federation assignments.
+Administration of the role catalog and its permissions requires `roles.manage`. Frontend checks only control visibility, while every route
 enforces the corresponding permission in Laravel.
 
 ## Wayfinder Usage
@@ -506,3 +509,17 @@ incluido el documento presupuestario de la interfaz. No modifica los datos
 Inertia, los formularios, las opciones de selección, los gráficos ni las
 exportaciones. Los resultados conservan puntuaciones libres, unidades y
 años; la marca cero se muestra como cero.
+
+## Documented use cases and role access
+
+[Casos de uso y accesos por rol](CASOS_DE_USO_Y_ACCESOS.md) documents the
+implemented authorization through one general Mermaid flowchart, six role
+diagrams and a 34-case permission matrix. Cases distinguish action permissions
+from federation scope, budget policies and financial validation. The diagrams
+describe default profiles, not the effective permissions of individual accounts.
+[Roles y usuarios](ROLES_Y_USUARIOS.md) provides the corresponding module summary.
+
+Maintaining these documents requires checking routes, middleware, Form Requests,
+controllers and policies together. Frontend visibility is not authorization
+evidence. The documents preserve the initial single-role bootstrap as history
+and identify calendar approval and banking transfers as unimplemented.

@@ -1,6 +1,8 @@
 # Roles, módulos y usuarios de demostración
 
-Revisión: 4 de octubre de 2026. Los perfiles son configuraciones técnicas de acceso; sus nombres no constituyen un catálogo oficial de cargos del IND.
+Revisión de accesos: 8 de octubre de 2026. Evidencia inicial: 4 de octubre de 2026. Los perfiles son configuraciones técnicas de acceso; sus nombres no constituyen un catálogo oficial de cargos del IND.
+
+Diagramas Mermaid y matriz técnica de operaciones: [Casos de uso y accesos por rol](CASOS_DE_USO_Y_ACCESOS.md). Describen los perfiles predeterminados; los permisos efectivos pueden variar por ajustes manuales, varios roles y permisos directos.
 
 ## Evidencia y decisiones
 
@@ -14,26 +16,26 @@ Se revisaron los tres DOCX de entrevistas y sus respuestas asentadas en `entrevi
 | Federaciones, pregunta 4; A03 00:00–00:22 | No se detallan responsables de revisión ni procedimiento de vigencia documental. | No se inventa un rol certificador ni una aprobación documental. |
 | Solicitud del usuario, 4 de octubre | Dos perfiles por federación: encargado y otro tipo moderador; usuario que envía dinero. | Nombres provisionales «Encargado de federación», «Moderador de federación» y perfil operativo financiero. La distinción entre ambos perfiles federativos es una propuesta técnica; no consta en las entrevistas. |
 
-El encargado administra el perfil institucional, sus cuentas bancarias y acepta asignaciones. El moderador registra atletas, temporadas, resultados, categorías, competencias e historial Excel. No administra bancos, dinero, usuarios ni roles. Ambos consultan el informe anual de su federación. Los alcances pueden modificarse desde Administración → Roles; los seeders incrementales conservan esas modificaciones.
+El encargado administra el perfil institucional, sus cuentas bancarias, los gastos de eventos y acepta asignaciones propias. El moderador registra atletas, temporadas, resultados, categorías, competencias e historial Excel. No administra bancos, dinero, usuarios ni roles. Ambos consultan el informe anual de su federación. Los alcances pueden modificarse desde Administración → Roles; los seeders incrementales conservan esas modificaciones.
 
-El perfil financiero registra y cancela asignaciones en el sistema. Esto no ejecuta transferencias bancarias. La recepción corresponde al encargado de la federación destinataria, con auditoría. Planificación y Codirección consultan el presupuesto institucional sin registrar, aceptar o cancelar movimientos.
+El perfil financiero registra y cancela asignaciones, y gestiona la financiación, corrección y anulación de gastos de eventos en el sistema. Esto no ejecuta transferencias bancarias. La recepción corresponde al encargado de la federación destinataria, con auditoría. Planificación y Codirección consultan el presupuesto institucional sin registrar, aceptar o cancelar movimientos.
 
 ## Matriz por módulo
 
 «Propias» significa únicamente federaciones asignadas en la relación usuario–federación.
 
-| Perfil | Federaciones | Atletas / rendimiento / categorías | Calendario | Informe anual / Excel | Asignaciones | Bancos y cuentas | Usuarios / roles |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Administrador | Crear, consultar y editar todas | Consultar y mantener todos | Consultar y mantener todo | Consultar e importar todas | Consultar, registrar, cancelar; aceptación solo con federación asignada | Administrar todas | Administrar |
-| Encargado de federación | Consultar y editar propias | Consultar y mantener propios | Consultar y mantener propio | Consultar e importar propias | Consultar y aceptar propias | Administrar propias | Sin acceso |
-| Moderador de federación | Consultar propias | Consultar y mantener propios | Consultar y mantener propio | Consultar e importar propias | Sin acceso al módulo | Sin acceso | Sin acceso |
-| Responsable financiero IND | Consultar todas | Sin acceso a expedientes | Consultar todas y descargar evidencias | Consultar todas; sin importación | Consultar, registrar y cancelar todas | Seleccionar cuenta activa para una asignación; sin editar catálogo | Sin acceso |
-| Planificación IND | Consultar todas | Consultar todos | Consultar, registrar y editar todas | Consultar todas; sin importación | Consultar todas | Sin edición | Sin acceso |
-| Codirección IND | Consultar todas | Consultar todos | Consultar todas | Consultar todas; sin importación | Consultar todas | Sin edición | Sin acceso |
+| Perfil | Federaciones | Atletas / historial | Selecciones y catálogos | Calendario y resultados | Gastos de eventos | Informe anual / importación | Asignaciones | Bancos / administración |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Administrador | Crear, consultar y editar todas | Consultar y mantener todos | Consultar y mantener todos | Consultar, crear, editar y exportar todos | Consultar y gestionar todos | Consultar, exportar e importar todas | Consultar, crear y cancelar; aceptar solo con federación asignada | Administrar cuentas bancarias, usuarios y roles |
+| Encargado de federación | Consultar y editar propias | Consultar y mantener propios | Consultar y mantener propios | Consultar, crear, editar y exportar propios | Consultar y gestionar propios | Consultar, exportar e importar propias | Consultar y aceptar propias | Administrar bancos propios; sin usuarios/roles |
+| Moderador de federación | Consultar propias | Consultar y mantener propios | Consultar y mantener propios | Consultar, crear, editar y exportar propios | Sin consulta ni gestión | Consultar, exportar e importar propias | Sin acceso | Sin acceso |
+| Responsable financiero IND | Consultar todas | Sin acceso a expedientes | Consultar todos; sin escritura | Consultar y exportar todos, descargar evidencias; sin escritura | Consultar y gestionar todos | Consultar y exportar todas; sin importación | Consultar, crear y cancelar todas; sin aceptación | Elegir cuenta activa al crear asignación; sin editar bancos ni usuarios/roles |
+| Planificación IND | Consultar todas | Consultar todos; sin datos privados ni escritura | Consultar todos; gestionar únicamente modalidades | Consultar, crear, editar resultados y exportar todos | Consultar todos; sin gestión | Consultar y exportar todas; sin importación | Consultar todas; sin operaciones | Sin edición bancaria ni usuarios/roles |
+| Codirección IND | Consultar todas | Consultar todos; sin datos privados ni escritura | Consultar todos; sin escritura | Consultar y exportar todos; sin escritura | Consultar todos; sin gestión | Consultar y exportar todas; sin importación | Consultar todas; sin operaciones | Sin edición bancaria ni usuarios/roles |
 
 El informe anual incluye totales agregados de presupuesto aceptado. Consultarlo no habilita acceso al detalle de movimientos ni a las acciones financieras.
 
-Los expedientes/documentos de atletas siguen requiriendo `athletes.update` para consultar identificación y descargar documentos privados. Finanzas y los perfiles de consulta no reciben ese permiso. Los documentos de competencias requieren `competitions.update` o el permiso independiente `competitions.documents.view`.
+Los expedientes y su PDF requieren `athletes.view`; consultar identificación y descargar documentos privados requiere `athletes.update`. Finanzas y los perfiles de consulta no reciben ese permiso. Los documentos de competencias requieren `competitions.update` o el permiso independiente `competitions.documents.view`.
 
 ## Vistas y aislamiento
 
@@ -46,6 +48,16 @@ Los expedientes/documentos de atletas siguen requiriendo `athletes.update` para 
 - Ningún perfil operativo recibe permisos para asignarse roles o federaciones desde su perfil.
 
 Las vistas comparten la arquitectura Inertia y los componentes existentes. No se crean aplicaciones independientes por rol. No se implementa una aprobación formal de calendario: falta confirmar solicitud, autorizador, estados, rechazo y auditoría de ese proceso.
+
+## Restricciones financieras y autorizaciones específicas
+
+- Aceptar una asignación requiere `budget.accept`, vinculación con la federación destinataria y estado pendiente, incluso para Administrador.
+- Cancelar requiere `budget.cancel` y `budget.view-all`, motivo y consumo neto cero. No ejecuta una transferencia bancaria.
+- Corregir, reasignar o anular gastos requiere `competition-expenses.manage`; el motivo y los movimientos conservan la auditoría. No basta editar el calendario.
+- La asignación usada para financiar un gasto debe estar aceptada y coincidir en federación, moneda y condición real/simulada; puede pertenecer a otro año. La falta de saldo deja el gasto pendiente.
+- Documento e historial institucional requieren consulta presupuestaria. Desglose y cargos/reversiones requieren además `competition-expenses.view`.
+- Categorías y tipos se mantienen con `athletes.create` o `athletes.update`; modalidades con `athletes.update` o `competitions.update`; grupos y membresías con `athletes.update`.
+- El formulario administrativo de usuarios asigna roles, permisos directos y federaciones bajo `users.create` o `users.update`. No aplica un requisito adicional de `federations.assign` o `roles.manage`. El catálogo de roles sí requiere `roles.manage`.
 
 ## Cuentas locales de demostración
 
@@ -83,7 +95,7 @@ El `DatabaseSeeder` también incluye estos perfiles para instalaciones nuevas. N
 
 El menú «Informes anuales» abre una vista por año con las federaciones autorizadas y enlaces a sus informes; reemplaza el antiguo botón deshabilitado de reportes.
 
-## Validación realizada
+## Validación histórica de la implementación (4 de octubre de 2026)
 
 - Pint, `pnpm lint` y `pnpm build` (TypeScript y Vite): correctos.
 - Pruebas nuevas de perfiles y aislamiento: 13 correctas, 358 aserciones.
