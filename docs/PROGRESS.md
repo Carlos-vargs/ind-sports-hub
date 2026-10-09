@@ -740,3 +740,162 @@ ignorados. Validación previa en Laradock: Pint correcto; suite completa con
 192 pruebas correctas y el fallo de logout previamente documentado (la prueba
 espera `/`, la aplicación redirige a `/login`), 2370 aserciones. Lint y build
 correctos. No se modifican los archivos de autenticación.
+
+### Catálogo compacto y checkbox uniformes (2026-10-08)
+
+Se aclara la disponibilidad de categorías, tipos y modalidades con el texto
+“Disponible para nuevos registros” y la conservación del historial al desactivar.
+Solo las tarjetas de tipos se compactan: padding de 12 px, texto de 14 px,
+badge de estado, edición pequeña y dos columnas en escritorio. Su listado usa
+la variante compacta del modal compartido (máximo 672 px), con “Añadir tipo”
+arriba a la izquierda y una columna en móvil.
+
+Se sustituyen los doce checkbox nativos deportivos por el componente Radix
+compartido de 16 px, corrigiendo selectores `data-state` y mostrando un signo
+menos para el estado indeterminado. MultiSelect conserva búsqueda y teclado,
+con controles etiquetados sin botones anidados. Los menús conservan sus
+primitivas y armonizan indicadores. Roles y permisos convierten explícitamente
+los booleanos; se elimina el wrapper legado sin usos. La biblioteca de referencia
+queda documentada como requisito para componentes nuevos.
+
+Validación en Laradock: `pnpm lint` y `pnpm build` correctos. Revisión en Edge con
+componentes compilados reales y respuestas Inertia ficticias interceptadas:
+modal de 672 px, etiquetas largas, escritorio y móvil de 390 px, temas claro y
+oscuro, checkbox de 16 px, un cambio por clic en etiqueta y barra espaciadora.
+MultiSelect conserva selecciones al buscar, admite Home/End y Escape y mantiene
+los valores elegidos. Sin errores JavaScript. El navegador integrado falló al
+conectar desde WSL; se utilizó Edge como alternativa. No se escribieron datos ni
+se cambiaron backend, dependencias o autenticación. No se ejecutan pruebas PHP
+porque este bloque modifica exclusivamente interfaz y documentación; el fallo
+previo de logout no se reevalúa en esta entrega. Sin commits ni push.
+
+### Contraste de checkbox en modo oscuro (2026-10-08)
+
+La clase `dark:bg-input/30` prevalecía sobre el fondo del estado marcado.
+Se añaden variantes explícitas de fondo primario para marcado e indeterminado
+en modo oscuro. Los indicadores de menú utilizan las mismas variantes y dejan
+de forzar el color de todos los descendientes al recibir foco, preservando el
+contraste del icono sobre el fondo seleccionado.
+
+Lint y build correctos dentro de Laradock. Revisión con respuestas ficticias:
+el checkbox marcado oscuro conserva fondo y borde `primary`, texto/icono
+`primary-foreground` con contraste, y responde una vez por pulsación de espacio.
+Se repiten las verificaciones de selector múltiple, temas y móvil de 390 px.
+Sin modificaciones de datos ni commits.
+
+### Revisión estructural de base de datos (2026-10-08)
+
+Se inspeccionó la estructura de PostgreSQL desde Laradock y se contrastó con
+migraciones y modelos: 43 tablas, 400 columnas, 63 claves foráneas y las
+17 migraciones aplicadas. `docs/DATABASE_SCHEMA.mmd` incluye el Mermaid completo;
+`docs/DATABASE_SCHEMA.md` presenta siete módulos, referencias polimórficas,
+restricciones únicas, acciones de FK y puntos de análisis del esquema legado.
+Cobertura completa verificada y nueve diagramas validados con el parser Mermaid.
+Consulta exclusivamente de metadatos; sin cambios de base, filas personales,
+migraciones o commits. No se ejecutan lint/build ni suite PHP porque la entrega
+consiste en documentación de estructura, sin cambios de código de aplicación.
+
+### Financiación y registro rápido de gastos (2026-10-08)
+
+Migración aplicada localmente: las asignaciones y actividades tienen indicador
+de simulación; los gastos conservan financiación, versión y anulación. El saldo
+se calcula con una bitácora de cargos y reversiones. Los ejecutados pendientes
+siguen en la ejecución sin consumir fondos; no se resta `rendered_amount`.
+Las correcciones y anulaciones requieren motivo y preservan los valores previos.
+
+Rutas de lote e individuales comparten validación y transacción, aislamiento,
+bloqueo ordenado y clave idempotente. La cancelación de una asignación con cargos
+netos se rechaza. Las asignaciones simuladas se muestran identificadas, pero se
+excluyen de los totales reales. Las exportaciones y el informe anual distinguen
+el origen presupuestario del año de ejecución de la actividad.
+
+El listado editable muestra doce registros por página y permite cien filas
+modificadas. Conserva borradores entre páginas y pestañas; avisa al abandonar.
+Las acciones de pruebas están a la derecha, los tres filtros en una fila y
+la región accesible de estado no ocupa espacio vacío. Se corrigió la generación
+de UUID en HTTP local mediante `crypto.getRandomValues` cuando no está disponible
+`crypto.randomUUID`, manteniendo claves aleatorias para idempotencia.
+
+El seeder explícito `WeightliftingDemoBudgetSeeder` se ejecutó y repitió sin
+sobrescritura: asignación ficticia #5, NIO 50.000 originales, seis gastos
+ejecutados con NIO 48.000 consumidos y NIO 2.000 disponibles. Evento #66.
+No se crearon usuarios ni cuentas bancarias.
+
+Validación en Laradock: suite completa con 204 pruebas correctas y el fallo
+previo de logout (espera `/`, obtiene `/login`); 32 pruebas específicas con
+329 aserciones correctas tras los ajustes y diez pruebas financieras correctas
+tras completar los totales. La última verificación de presupuesto y financiación
+pasó 19 pruebas / 219 aserciones. Pint, pnpm lint y pnpm build correctos. La prueba
+concurrente en un esquema PostgreSQL aislado confirmó que dos eventos no
+sobregiran una asignación y que el doble envío genera un cargo. El esquema
+de prueba fue eliminado.
+
+Revisión del evento y asignación con Edge/Playwright: escritorio, móvil de
+390 px, tema oscuro, dos filas de borrador conservadas al cambiar de pestaña,
+modal sin hueco de estado, exportaciones Excel/PDF reales y ausencia de errores
+JavaScript. Se utilizó una sesión temporal de un administrador existente,
+revocada al terminar; no se guardaron gastos de revisión en datos reales.
+
+Diagrama actualizado: 44 tablas, 419 columnas, 68 FK y 18 migraciones aplicadas.
+Los nueve diagramas Mermaid se validaron. Sin commits ni push.
+
+### Pestañas presupuestarias y etiquetas opcionales (2026-10-08)
+
+Asignación #5 revisada con Documento como entrada, Historial institucional y
+financiero separados, Desglose de seis gastos vinculados y saldos persistentes.
+Pestaña en URL; gastos y movimientos paginados independientemente a doce filas.
+Sin permisos financieros, el backend omite ambos conjuntos y normaliza Desglose
+a Documento. Los cargos anteriores usan sus instantáneas de concepto.
+
+Se centralizó `(opcional)` mediante `fieldLabel` y declaraciones explícitas en
+formularios. Se contrastaron reglas backend para atletas, grupos, pruebas,
+resultados, gastos, presupuestos, catálogos, cuentas bancarias, usuarios y perfil.
+Autenticación conserva campos obligatorios y controles con valores predeterminados.
+Se retiró “si se conoce”; filtros no se etiquetan como opcionales. Unidad de
+marca, fechas y período rendido ajustan la etiqueta según sus condiciones.
+
+Suite completa en Laradock: 207 pruebas correctas / 2541 aserciones totales y
+un fallo previo de logout (espera `/`, obtiene `/login`). Las tres nuevas pruebas
+de presupuesto pasaron: valores predeterminados/permisos, paginación y
+reasignación/anulación sin doble conteo. Pint, pnpm lint y pnpm build correctos.
+
+Edge/Playwright confirmó pestañas, enlaces directos, recarga, atrás/adelante,
+seis gastos, teclado, escritorio y móvil de 390 px, ambos temas sin errores JS.
+PDF e impresión completos; etiquetas opcionales y período rendido condicional
+verificados en formularios reales sin guardarlos. La sesión temporal de revisión
+fue revocada. Sin migraciones, seeders, cambios de datos de negocio, commits o push.
+
+### Números legibles en tarjetas (2026-10-08)
+
+Se unificaron contadores, importes y marcas visibles en tarjetas mediante
+`formatCount`, `formatAmount` y `formatMark`: formato es-NI, importes con dos
+decimales y marcas con hasta cuatro decimales sin ceros finales. Las cifras de
+cadenas decimales se procesan con BigInt para conservar precisión. Se mantienen
+cero, unidades, monedas y estados de información ausente.
+
+Se revisaron dashboard, presupuesto/documento/desglose, gastos, federaciones,
+selecciones, pruebas, expedientes/logros e informes anuales, además de tarjetas
+de usuarios y roles. Se conservan años, fechas, referencias, categorías, textos
+libres, valores de inputs, opciones de selectores y series de gráficos.
+
+Lint y build correctos dentro de Laradock. Verificación directa de utilidades:
+separadores, contadores grandes, centavos, números negativos, ausencia de valor
+y marcas como `99999999999999.1234` sin pérdida de cifras.
+Edge/Playwright confirmó presupuesto #5 con 50,000.00 / 48,000.00 / 2,000.00,
+desglose, escritorio y móvil de 390 px, ambos temas sin errores JavaScript ni
+desbordamiento. Los inputs de gastos conservaron `12000.00` y `11500.00`,
+incluso al cambiar de pestaña. Se revocó la sesión temporal de revisión.
+No se ejecutó suite PHP: no hubo cambios de backend. No hay migraciones, seeders,
+cambios de datos de negocio, modificaciones de exportaciones, commits o push.
+
+### Entrega mediante commits firmados (2026-10-08)
+
+A petición del usuario, se separó la entrega en financiación y auditoría,
+controles y etiquetas, vistas de presupuesto y gastos, formato numérico y
+documentación. Todos los commits se crean con la firma GPG configurada.
+La firma inicialmente falló; se retomó tras desbloquear el agente de firma.
+
+Validación previa a la entrega en Laradock: Pint, pnpm lint y pnpm build
+correctos; suite PHP con 207 pruebas aprobadas y el fallo conocido de logout
+(espera `/`, recibe `/login`), con 2541 aserciones totales. No se hizo push
+ni se incluyeron documentos privados, datos reales o artefactos generados.

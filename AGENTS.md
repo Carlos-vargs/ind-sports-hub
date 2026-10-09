@@ -72,3 +72,20 @@ vendor/bin/pint --dirty --format agent
 ```
 
 Keep the repository in a working state before moving to another phase.
+
+## Visual Component Reference
+
+Before adding any UI component, consult https://shadcndashboard.dev/components
+and adapt or reuse the existing local component. Use the standard checkbox
+reference at https://shadcndashboard.dev/components/checkbox. Keep Radix
+primitives, theme tokens, accessible labels, keyboard support, and controlled
+values; do not introduce native checkbox variants or nested interactive controls.
+
+## Optional Form Fields
+
+Use `fieldLabel` with explicit optionality for editable fields that the backend
+allows to remain empty. Labels end in `(opcional)`; do not use phrases such as
+`si se conoce`. Verify conditional rules and remove the suffix when a field
+becomes required. `ChoiceField.optional` controls clearing; `labelOptional`
+controls the label. Filters and controls with defaults do not imply optional
+form data. Do not infer optionality from a missing HTML `required` attribute.

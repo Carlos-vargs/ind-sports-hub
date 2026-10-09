@@ -387,3 +387,42 @@ reemplacen tarjetas o desplacen filtros al elegir personas.
 las membresías abiertas se omiten, las cerradas se conservan y no se sobrescriben
 cambios manuales. Las tarjetas mantienen alturas y espacios de datos faltantes;
 el resumen se limita a cantidad y no presenta nombres seleccionados.
+
+## Shared checkbox design reference (2026-10-08)
+
+Decision: Consult the Shadcn Dashboard component library before adding UI, adapt the local Radix primitives, and use one standard 16 px checkbox across forms and multi-select options. Preserve native Radix menu checkbox semantics.
+
+Reason: The previous shared checkbox used selectors for another primitive library, while sports forms used browser-native controls. Correct `data-state` selectors and shared theme tokens prevent inconsistent states without adding dependencies or changing business rules.
+
+## 2026-10-08 — Financiación mediante cargos y reversiones
+
+**Decisión:** vincular cada gasto ejecutado con una asignación aceptada concreta
+y mantener movimientos financieros inmutables, separados del importe original
+y de las rendiciones antiguas. Registrar correcciones mediante reversión y cargo;
+anular sin borrar y exigir motivo en registros existentes.
+
+**Motivo:** evitar descontar dos veces la ejecución, conservar auditoría y permitir
+financiar actividades con asignaciones de cualquier año sin mezclar monedas o
+federaciones. Los presupuestados no reservan saldo.
+
+**Consecuencias:** la falta de fondos produce gastos pendientes, no sobregiros;
+se bloquean asignaciones durante la operación y no se cancelan con consumo neto.
+La clave de solicitud hace idempotentes los lotes y la versión detecta conflictos
+de edición. Los datos simulados tienen indicadores explícitos y no financian
+actividades reales. El saldo mostrado corresponde a cargos netos y no a
+`rendered_amount`. No se modifica ni vincula automáticamente el gasto histórico.
+
+## 2026-10-08 — Pestañas de presupuesto y opcionalidad explícita
+
+**Decisión:** conservar Documento como entrada a la asignación y separar
+Historial y Desglose, manteniendo acciones y saldos visibles. El desglose usa
+referencias actuales; el historial financiero conserva instantáneas anteriores.
+
+**Motivo:** reducir la longitud de la ficha y evitar confundir gastos actuales
+con cargos o reversiones que explican su financiación.
+
+**Consecuencias:** pestaña persistente en URL y paginaciones independientes,
+con permisos financieros aplicados al contenido recibido. Las etiquetas
+opcionales se declaran según backend mediante una utilidad compartida; permitir
+una opción vacía no determina el texto de filtros. Las validaciones y los
+cálculos financieros no cambian.

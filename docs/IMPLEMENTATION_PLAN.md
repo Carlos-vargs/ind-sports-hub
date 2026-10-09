@@ -495,3 +495,39 @@ Repetición: 119 referencias omitidas sin duplicados ni sobrescritura.
 - [x] Lote transaccional de membresías con ámbito federativo, omisión de abiertas y rollback.
 
 - [x] Pestañas al borde inferior y contadores en línea con tipografía uniforme de 14 px.
+
+### Compact catalog and uniform checkboxes
+
+- [x] Clarify availability and preservation of historical references.
+- [x] Compact modal and responsive type cards; add action at upper left.
+- [x] Share 16 px Radix checkboxes across sports and administrative forms.
+- [x] Adapt multi-select options and menu indicators; remove unused legacy wrapper.
+- [x] Document mandatory component reference and reuse policy.
+
+### Gastos vinculados al presupuesto
+
+- [x] Referencia de financiación, versión, anulación y marcadores de simulación.
+- [x] Bitácora de cargos/reversiones y servicio transaccional compartido.
+- [x] Lotes idempotentes, control de saldo, pendientes y bloqueo de cancelación.
+- [x] Editor rápido con paginación, borradores, motivos y totales por moneda.
+- [x] Saldos y movimientos en asignaciones; anexos e informe anual diferenciados.
+- [x] Seeder explícito de NIO 50.000 / 48.000 / 2.000, sin crear cuentas.
+- [x] Acciones a la derecha, tres filtros y región de estado sin espacio vacío.
+- [x] Pruebas de dominio, endpoints, exportaciones y concurrencia PostgreSQL.
+
+### Pestañas de presupuesto y etiquetas opcionales
+
+- [x] Documento por defecto, Historial y Desglose con contexto visible.
+- [x] URL persistente, doce registros por página y permisos financieros.
+- [x] Desglose actual e historial con instantáneas tras reasignaciones.
+- [x] Opcionalidad explícita compartida y etiquetas condicionales según backend.
+- [x] Revisión de formularios deportivos, presupuestos, usuarios, perfil y autenticación.
+- [x] Suite PHP, Pint, lint/build y revisión visual móvil/escritorio/temas.
+
+### Números legibles en tarjetas
+
+- [x] Utilidades compartidas con agrupación es-NI y decimales exactos.
+- [x] Contadores, importes y marcas en tarjetas del proyecto.
+- [x] Inputs, opciones, textos libres y exportaciones conservados.
+- [x] Validación de cero, ausencias, cifras grandes y precisión decimal.
+- [x] Presupuesto #5, escritorio, móvil de 390 px, ambos temas y lint/build.

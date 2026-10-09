@@ -435,3 +435,74 @@ La cabecera federativa combina contadores y pestañas en una fila en escritorio,
 con iconos de 16 px, textos de 14 px y adaptación a pantallas pequeñas.
 Los contadores presentan icono, cantidad y etiqueta en una línea; las pestañas
 quedan alineadas al borde inferior de la cabecera.
+
+### Shared checkbox and compact catalog dialogs
+
+Sports forms, administration, login and multi-select options share the Radix checkbox component with 16 px theme styling and `data-state` selectors. Menu checkboxes keep Radix menu primitives and matching indicators. Controlled booleans use `checked === true`; selection rules and backend payloads remain unchanged. The unused legacy checkbox wrapper has been removed.
+
+The shared sports modal supports an optional `compact` size (672 px desktop maximum), used only for the catalog type list. Existing mobile sizing, scrolling and footer behavior remain in place. Catalog availability is labeled “Disponible para nuevos registros”, with an explanation that deactivation preserves historical references. No backend or database changes are required.
+
+### Referencia del esquema físico
+
+El [análisis del esquema PostgreSQL](DATABASE_SCHEMA.md) documenta las tablas,
+campos, restricciones y relaciones de la base local al 8 de octubre de 2026.
+El [Mermaid completo](DATABASE_SCHEMA.mmd) conserva los 419 campos de sus 44 tablas.
+Las referencias polimórficas y lógicas se distinguen de las 68 FK físicas.
+
+### Financiación de gastos de eventos
+
+`EventExpenseFunding` centraliza rutas individuales, lotes y seeder. Bloquea el
+evento, los gastos existentes y las asignaciones en orden estable, revalida
+relaciones, revierte cargos previos y registra cargos nuevos en una transacción.
+La clave UUID de solicitud y su huella impiden repetir operaciones o reutilizar
+una clave con otras filas. `lock_version` detecta borradores desactualizados.
+
+Los movimientos `budget_expense_movements` conservan instantánea, importe,
+autor, motivo y operación. Son inmutables desde el modelo. El saldo deriva de
+cargos menos reversiones; no modifica `amount` ni descuenta `rendered_amount`.
+Los gastos pendientes cuentan en la ejecución del evento, sin consumo de fondos;
+los presupuestados tampoco consumen. Se anula en lugar de borrar.
+
+La asignación puede pertenecer a otro año; debe estar aceptada y coincidir en
+federación, moneda y condición real/simulada. Las asignaciones simuladas se
+excluyen de los totales financieros reales. El informe distingue el consumo de
+las asignaciones del año consultado de la ejecución de eventos de ese año.
+
+El editor consulta doce gastos por página y guarda hasta cien filas modificadas.
+Conserva borradores entre páginas y pestañas, confirma navegación externa y
+muestra motivos, errores y advertencias por fila. Las exportaciones incluyen
+financiación, anulaciones y pendientes únicamente con permiso financiero.
+
+### Pestañas de asignación y desglose autorizado
+
+`BudgetAllocationController::show` expone `activeTab` desde
+`tab=document|history|breakdown`, con Documento como valor predeterminado y
+normalización de pestañas inválidas o no autorizadas. La interfaz usa Inertia
+y conserva parámetros al cambiar de pestaña o paginar. Los movimientos y
+gastos tienen paginaciones independientes de doce filas (`movements_page` y
+`expenses_page`). Solo usuarios con consulta de gastos reciben esos conjuntos.
+
+El desglose consulta gastos con referencia actual a la asignación, incluyendo
+pendientes y anulados identificados. Las reasignaciones permanecen en Historial
+a través de movimientos y sus instantáneas; no se repiten cargos en el desglose
+ni se recalcula el saldo desde las filas mostradas. El documento, PDF e impresión
+conservan su representación completa y las reglas financieras existentes.
+
+`fieldLabel` centraliza el sufijo `(opcional)`. Los formularios declaran
+opcionalidad explícita y ajustan los casos condicionales; no se infiere de
+`required=false`. En selectores, `labelOptional` se separa de `optional`, que
+únicamente permite una selección vacía. No hay cambios de esquema o datos.
+
+### Formato numérico de tarjetas
+
+`resources/js/lib/display-number.ts` comparte `formatCount`, `formatAmount` y
+`formatMark`. Agrupa enteros mediante Intl (`es-NI`) y procesa decimales mediante
+partes de texto y BigInt, evitando perder precisión de importes y marcas
+almacenados como cadenas. Los formatos son contadores enteros, importes con dos
+decimales y marcas con hasta cuatro decimales sin ceros finales.
+
+Se aplica en métricas y tarjetas deportivas, administrativas y financieras,
+incluido el documento presupuestario de la interfaz. No modifica los datos
+Inertia, los formularios, las opciones de selección, los gráficos ni las
+exportaciones. Los resultados conservan puntuaciones libres, unidades y
+años; la marca cero se muestra como cero.
