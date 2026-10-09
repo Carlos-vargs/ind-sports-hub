@@ -7,6 +7,7 @@ use App\Models\AthletePerformance;
 use App\Models\AthleteSeason;
 use App\Models\BudgetAllocation;
 use App\Models\Federation;
+use App\Models\NationalTeam;
 
 class FederationAnnualReport
 {
@@ -32,15 +33,21 @@ class FederationAnnualReport
         }
         $performances = AthletePerformance::where('federation_id', $federation->id)->where('year', $year)
             ->with(['athlete:id,first_name,last_name', 'category:id,name,discipline'])->orderBy('id')->get();
+        $performances = $performances->whereNull('competition_result_id')->values();
+        $eventResults = app(CompetitionRecords::class)->resultQuery($federation->id, $year)->orderBy('id')->get();
         $medals = [];
         foreach (['gold_medals', 'silver_medals', 'bronze_medals'] as $field) {
-            $medals[$field] = $performances->whereNotNull($field)->sum($field);
+            $medals[$field] = $performances->whereNotNull($field)->sum($field) + $eventResults->where('is_final', true)->where('medal', str_replace('_medals', '', $field))->count();
         }
         $athletesWithAchievements = $performances->whereNotNull('achievements')->pluck('athlete_id')->unique();
+        $eventAthletes = $eventResults->filter(fn ($result) => $result->is_final)->flatMap(fn ($result) => $result->recognizedParticipant ? [$result->recognizedParticipant->athlete_id] : $result->entry->members->map(fn ($member) => $member->participant->athlete_id))->filter();
+        $athletesWithAchievements = $athletesWithAchievements->merge($eventAthletes)->unique();
         $legacy = $federation->reports()->where('year', $year)->first();
 
         return [
-            'year' => $year, 'reported_athletes_count' => $seasons->count(),
+            'year' => $year,
+            'declared_athletes_count' => $federation->declared_athletes_year === $year ? $federation->declared_athletes_count : null,
+            'event_results' => $eventResults->map(fn ($result) => app(CompetitionRecords::class)->resultPayload($result)), 'reported_athletes_count' => $seasons->count(),
             'active_athletes_count' => $seasons->where('status', 'active')->count(),
             'inactive_athletes_count' => $seasons->where('status', 'inactive')->count(),
             'unknown_status_count' => $seasons->whereNull('status')->count(),
@@ -55,14 +62,14 @@ class FederationAnnualReport
                 'athlete' => trim($p->athlete->first_name.' '.$p->athlete->last_name),
                 'category' => $p->category?->name, 'achievements' => $p->achievements, 'results' => $p->results,
             ])->values(),
-            'national_teams_count' => $legacy?->national_teams_count,
+            'national_teams_count' => $year === now()->year ? NationalTeam::where('federation_id', $federation->id)->where('is_active', true)->count() : $legacy?->national_teams_count,
             'national_events_count' => $year < now()->year ? $legacy?->national_events_count
-                : $federation->competitions()->whereYear('scheduled_on', $year)->whereJsonContains('types', 'national')->count(),
-            'international_events_count' => $year < now()->year ? $legacy?->international_events_count : null,
+                : $federation->competitions()->where('calendar_year', $year)->where('activity_kind', 'competition')->where(fn ($q) => $q->where('scope', 'national')->orWhereJsonContains('types', 'national'))->count(),
+            'international_events_count' => $federation->competitions()->where('calendar_year', $year)->where('scope', 'international')->exists() ? $federation->competitions()->where('calendar_year', $year)->where('activity_kind', 'competition')->where('scope', 'international')->count() : ($year < now()->year ? $legacy?->international_events_count : null),
             'national_ranking' => $legacy?->national_ranking, 'international_ranking' => $legacy?->international_ranking,
             'accepted_budget' => BudgetAllocation::acceptedTotal($federation->id, $year), 'currency' => 'NIO',
             'accepted_budget_usd' => BudgetAllocation::acceptedTotal($federation->id, $year, 'USD'),
-            'has_history' => $seasons->isNotEmpty() || $performances->isNotEmpty(),
+            'has_history' => $seasons->isNotEmpty() || $performances->isNotEmpty() || $eventResults->isNotEmpty(),
             'legacy' => $legacy?->only(['year', 'reported_athletes_count', 'high_performance_athletes_count', 'categories', 'achievements', 'medals', 'budget']),
         ];
     }

@@ -6,6 +6,7 @@ use App\Models\Federation;
 use App\Models\SportsHistoryImport;
 use App\Services\FederationAnnualReport;
 use App\Services\FederationAnnualReportExport;
+use App\Services\ReportBranding;
 use App\Services\SportsHistoryExcel;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -78,7 +79,7 @@ class FederationReportController extends Controller
         $pdf->loadHtml(view('federations.annual-report', [
             'federation' => $federation, 'report' => $report,
             'summary' => $exports->summary($report), 'notes' => $exports->notes($report), 'legacy' => $exports->legacy($report),
-            'logo' => 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('logo-ind.png'))),
+            'brandImages' => app(ReportBranding::class)->images($federation),
         ])->render(), 'UTF-8');
         $pdf->setPaper('A4');
         $pdf->render();

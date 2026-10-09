@@ -12,8 +12,9 @@ p { margin: 6px 0; word-wrap: break-word; }
 .indicator { margin: 6px 0; border-bottom: 1px solid #eee; padding-bottom: 4px; }
 .category, .achievement { border-top: 1px solid #ddd; padding: 8px 0; }
 </style></head><body>
-<header><img src="{{ $logo }}" alt="Instituto Nicaragüense de Deportes"><h1>Informe deportivo anual</h1><p><strong>{{ $federation->name }} ({{ $federation->acronym }})</strong></p><p>Año {{ $report['year'] }}</p></header>
+<header>@include('reports.branding')<h1>Informe deportivo anual</h1><p><strong>{{ $federation->name }} ({{ $federation->acronym }})</strong></p><p>Año {{ $report['year'] }}</p></header>
 <h2>Resumen e indicadores federativos</h2>
+@if (($report['declared_athletes_count'] ?? null) !== null)<p>Total declarado por la federación: {{ $report['declared_athletes_count'] }}. Esta cifra es distinta de los expedientes registrados.</p>@endif
 @foreach ($summary as [$label, $value])<p class="indicator"><strong>{{ $label }}:</strong> {{ $value ?? 'Sin información estructurada' }}</p>@endforeach
 <h2>Categorías del período</h2>
 @forelse ($report['categories'] as $category)
@@ -28,6 +29,10 @@ p { margin: 6px 0; word-wrap: break-word; }
     @if ($item['achievements'])<p class="text">{{ $item['achievements'] }}</p>@endif
     @if ($item['results'])<p class="text">{{ $item['results'] }}</p>@endif</div>
 @empty<p>Sin logros o resultados registrados para este año.</p>@endforelse
+<h2>Resultados individuales y colectivos por evento</h2>
+@forelse (($report['event_results'] ?? []) as $result)
+<div class="achievement"><p><strong>{{ $result['event'] }} · {{ $result['trial'] }}</strong></p><p>{{ $result['participation_kind'] === 'team' ? 'Equipo' : 'Individual' }}: {{ $result['entry'] }} · {{ $result['category'] ?? 'Categoría por confirmar' }} · {{ $result['modality'] ?? 'Modalidad por confirmar' }}</p><p>Integrantes: {{ collect($result['members'])->pluck('name')->implode(', ') }}</p>@if ($result['recognized'])<p>Reconocimiento individual: {{ $result['recognized'] }}</p>@endif<p>{{ $result['phase'] }} · Posición: {{ $result['position'] ?? 'Sin registrar' }} · Marca: {{ $result['mark'] ?? 'Sin registrar' }} {{ $result['unit'] }} · Medalla: {{ $result['medal'] ?? 'Sin registrar' }}</p><p>{{ $result['notes'] }}</p></div>
+@empty<p>Sin resultados vinculados a eventos.</p>@endforelse
 @if ($legacy)
     <h2>Informe manual anterior — conservación de datos</h2>
     <p class="note">Estos datos no se suman a las cifras calculadas. Se conservan para revisar y trasladar el historial a registros estructurados.</p>

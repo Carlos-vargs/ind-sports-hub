@@ -6,6 +6,7 @@ use App\Http\Requests\BudgetAllocationRequest;
 use App\Models\BudgetAllocation;
 use App\Models\Federation;
 use App\Notifications\BudgetAssigned;
+use App\Services\ReportBranding;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class BudgetAllocationController extends Controller
         $filters = $request->validate(['status' => ['nullable', 'in:pending,accepted,cancelled'], 'federation_id' => ['nullable', 'integer', 'exists:federations,id']]);
 
         return Inertia::render('Budget/Index', [
-            'allocations' => BudgetAllocation::visibleTo($request->user())->with('federation:id,name,acronym')
+            'allocations' => BudgetAllocation::visibleTo($request->user())->with('federation:id,name,acronym,logo_path')
                 ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
                 ->when($filters['federation_id'] ?? null, fn ($q, $id) => $q->where('federation_id', $id))
                 ->latest('id')->paginate(20)->withQueryString(),
@@ -89,7 +90,7 @@ class BudgetAllocationController extends Controller
             ->each->markAsRead();
 
         return Inertia::render('Budget/Show', [
-            'allocation' => $allocation->load(['federation:id,name,acronym', 'creator:id,name', 'recipient:id,name', 'events.user:id,name']),
+            'allocation' => $allocation->load(['federation:id,name,acronym,logo_path', 'creator:id,name', 'recipient:id,name', 'events.user:id,name']),
             'canAccept' => Gate::allows('accept', $allocation) && $allocation->status === 'pending',
             'canCancel' => Gate::allows('cancel', $allocation) && $allocation->status !== 'cancelled',
         ]);
@@ -125,12 +126,12 @@ class BudgetAllocationController extends Controller
     private function document(BudgetAllocation $allocation, bool $pdf): View
     {
         Gate::authorize('view', $allocation);
-        $allocation->load(['federation:id,name,acronym', 'creator:id,name', 'recipient:id,name', 'events.user:id,name']);
+        $allocation->load(['federation:id,name,acronym,logo_path', 'creator:id,name', 'recipient:id,name', 'events.user:id,name']);
 
         return view('budget.document', [
             'allocation' => $allocation,
             'pdf' => $pdf,
-            'logo' => 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('logo-ind.png'))),
+            'brandImages' => app(ReportBranding::class)->images($allocation->federation),
             'months' => [1 => 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
             'statuses' => ['pending' => 'Pendiente', 'accepted' => 'Aceptado', 'cancelled' => 'Cancelado'],
         ]);

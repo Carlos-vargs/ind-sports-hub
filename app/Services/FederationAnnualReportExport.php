@@ -37,7 +37,7 @@ class FederationAnnualReportExport
     {
         $notes = [
             'Consolidado desde el historial deportivo, las competencias registradas y las asignaciones aceptadas.',
-            'Las medallas incluyen únicamente cantidades conocidas de resultados individuales del año; los registros incompletos no certifican ausencia de medallas.',
+            'Las medallas incluyen premios finales registrados y declaraciones no vinculadas. Cada medalla colectiva cuenta una vez; las declaraciones vinculadas se excluyen para evitar duplicados.',
             'El presupuesto incluye solo asignaciones aceptadas del año. Excluye pendientes y canceladas; las monedas se presentan por separado sin conversión.',
             'Los eventos actuales provienen del calendario; los indicadores históricos provienen de la plantilla o del registro legado. Sin información estructurada no equivale a cero.',
         ];
@@ -77,6 +77,10 @@ class FederationAnnualReportExport
             ['Logros y resultados', ['Atleta', 'Categoría', 'Logros', 'Resultados'], $achievements],
             ['Notas', ['Criterio de lectura'], array_map(fn ($note) => [$note], $this->notes($report))],
         ];
+        if (count($report['event_results'] ?? [])) {
+            $sheets[] = ['Resultados de eventos', ['Evento', 'Prueba', 'Categoría', 'Modalidad', 'Participación', 'Atleta o equipo', 'Integrantes', 'Reconocimiento', 'Fase', 'Posición', 'Marca', 'Unidad', 'Medalla', 'Observaciones'],
+                collect($report['event_results'])->map(fn ($r) => [$r['event'], $r['trial'], $r['category'], $r['modality'], $r['participation_kind'] === 'team' ? 'Equipo' : 'Individual', $r['entry'], collect($r['members'])->pluck('name')->implode(' · '), $r['recognized'], $r['phase'], $r['position'], $r['mark'], $r['unit'], $r['medal'], $r['notes']])->all()];
+        }
         if ($report['legacy']) {
             $sheets[] = ['Informe manual', ['Dato anterior (no se suma al consolidado)', 'Valor'], $this->legacy($report)];
         }
@@ -90,6 +94,7 @@ class FederationAnnualReportExport
                         is_int($value) ? DataType::TYPE_NUMERIC : DataType::TYPE_STRING);
                 }
             }
+            app(ReportBranding::class)->excel($sheet, $federation);
             $sheet->freezePane('A6');
             $sheet->setAutoFilter([1, 5, count($headers), max(5, count($contents))]);
             $sheet->getStyle('A1:B3')->getFont()->setBold(true);

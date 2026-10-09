@@ -9,6 +9,8 @@ use App\Models\Federation;
 use App\Models\SportsCategory;
 use App\Models\SportsDocument;
 use App\Services\AthleteHistory;
+use App\Services\CompetitionRecords;
+use App\Services\ReportBranding;
 use App\Services\SportsDocuments;
 use App\Support\FederationAccess;
 use Dompdf\Dompdf;
@@ -65,7 +67,7 @@ class AthleteController extends Controller
         $options->set('defaultMediaType', 'print');
         $pdf = new Dompdf($options);
         $pdf->loadHtml(view('athletes.record', [...$data,
-            'logo' => 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('logo-ind.png'))),
+            'brandImages' => app(ReportBranding::class)->images($federation),
         ])->render(), 'UTF-8');
         $pdf->setPaper('A4');
         $pdf->render();
@@ -85,10 +87,13 @@ class AthleteController extends Controller
             'federation' => $federation->only(['id', 'name', 'acronym']),
             'athlete' => $athlete->only([
                 'id', 'first_name', 'last_name', 'discipline', 'category', 'status',
-                'age', 'department', 'from_school_sport', 'academy', 'has_passport', 'category_id', 'is_high_performance',
+                'age', 'birth_date', 'sex', 'department', 'from_school_sport', 'academy', 'has_passport', 'category_id', 'is_high_performance',
             ]),
             'history' => $athlete->performances()->orderByDesc('year')->orderByDesc('id')->get(['id', 'year', 'national_ranking', 'international_ranking', 'achievements', 'results', 'gold_medals', 'silver_medals', 'bronze_medals', 'category_id']),
+            'eventResults' => app(CompetitionRecords::class)->resultsFor($athlete),
+            'memberships' => $athlete->memberships()->with(['team.category', 'team.modality'])->get(),
             'seasons' => $athlete->seasons()->with('category')->orderByDesc('year')->get(),
+            'canViewEvents' => request()->user()->can('competitions.view'),
             'canUpdate' => $canUpdate,
             'canViewFederation' => request()->user()->can('federations.view'),
             'identification' => $canUpdate ? [
@@ -160,7 +165,7 @@ class AthleteController extends Controller
                 'last_name',
                 'discipline',
                 'category',
-                'status', 'age', 'department', 'identity_number', 'category_id', 'is_high_performance',
+                'status', 'age', 'birth_date', 'sex', 'department', 'identity_number', 'category_id', 'is_high_performance',
                 'from_school_sport', 'academy', 'has_passport',
             ]) + [
                 'documents' => app(SportsDocuments::class)->payload($athlete),

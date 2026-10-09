@@ -3,6 +3,7 @@
 use App\Models\Competition;
 use App\Models\Federation;
 use App\Models\User;
+use App\Services\FederationCalendarExport;
 use App\Services\SportsDocuments;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -124,4 +125,25 @@ test('calendar year filters stop at the current year', function () {
             ->assertRedirect(route('competitions.index'))->assertSessionHasErrors('year');
     }
     $this->travelBack();
+});
+
+test('calendar name search filters dated pending and exported events with pagination', function () {
+    $federation = Federation::factory()->create();
+    $other = Federation::factory()->create();
+    for ($i = 0; $i < 21; $i++) {
+        Competition::create(competitionData($federation, ['title' => 'Copa Kime '.$i]));
+    }
+    Competition::create(competitionData($federation, ['title' => 'Otro campeonato']));
+    Competition::create(competitionData($other, ['title' => 'Copa Kime ajena']));
+    Competition::create(competitionData($federation, ['title' => 'Copa Kime sin fecha', 'scheduled_on' => null, 'calendar_year' => 2026]));
+    Competition::create(competitionData($federation, ['title' => 'Otra actividad pendiente', 'scheduled_on' => null, 'calendar_year' => 2026]));
+    Competition::create(competitionData($federation, ['title' => 'Copa Kime otro mes', 'scheduled_on' => '2026-10-01']));
+    $url = route('competitions.index', ['year' => 2026, 'month' => 9, 'federation_id' => $federation->id, 'q' => '  kIME  ']);
+    $this->actingAs(competitionUser(['competitions.view']))->get($url)->assertInertia(fn ($page) => $page->where('filters.q', 'kIME')->where('competitions.total', 21)->has('competitions.data', 20)->where('pending.total', 1)->where('pending.data.0.title', 'Copa Kime sin fecha')->where('competitions.next_page_url', fn ($url) => str_contains($url, 'q=')));
+    $this->get($url.'&page=2')->assertInertia(fn ($page) => $page->has('competitions.data', 1));
+    $report = app(FederationCalendarExport::class)->build($federation, 2026, 9, [], 'kime');
+    expect($report['sections'][0]['rows'])->toHaveCount(22);
+    $this->get(route('competitions.index', ['q' => str_repeat('a', 256)]))->assertSessionHasErrors('q');
+    Competition::create(competitionData($federation, ['title' => 'Copa 100%_real!']));
+    expect(Competition::titleContains('%_real!')->count())->toBe(1)->and(Competition::titleContains('   ')->count())->toBe(27);
 });

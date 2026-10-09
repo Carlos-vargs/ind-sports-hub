@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Competition;
+use App\Models\Federation;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+
+class FederationCalendarExport
+{
+    public function build(Federation $federation, int $year, ?int $month, array $includes, ?string $name = null): array
+    {
+        $events = $federation->competitions()->inPeriod($year, $month)->titleContains($name)->with(['federation', 'categories', 'trials.category', 'trials.modality'])->orderByRaw('CASE WHEN scheduled_on IS NULL THEN 1 ELSE 0 END')->orderBy('scheduled_on')->orderBy('id')->get();
+        if (in_array('participants', $includes, true)) {
+            $events->load('participants');
+        }
+        if (in_array('results', $includes, true)) {
+            $events->load(['trials.entries.results', 'trials.entries.members.participant', 'trials.entries.results.recognizedParticipant']);
+        }
+        if (in_array('expenses', $includes, true)) {
+            $events->load('expenses');
+        }
+        $sections = [
+            ['title' => 'Calendario', 'headers' => ['Actividad', 'Inicio', 'Fin', 'Fecha', 'Estado', 'Tipo', 'Sede', 'Lugar', 'Organizador', 'Categorías y modalidades', 'Alcance'],
+                'rows' => $events->map(fn ($event) => [$event->title, $event->scheduled_on?->format('d/m/Y') ?? 'Por confirmar', $event->ends_on?->format('d/m/Y'),
+                    ['exact' => 'Exacta', 'tentative' => 'Tentativa', 'unknown' => 'Por confirmar'][$event->date_precision], Competition::STATUSES[$event->status], Competition::KINDS[$event->activity_kind],
+                    $event->venue, $event->location, $event->organizer, $event->categories->map(fn ($category) => $category->name)->merge($event->trials->map(fn ($trial) => trim(($trial->category?->name ?? '').' '.($trial->modality?->name ?? ''))))->filter()->unique()->implode(' · ') ?: $event->category_notes,
+                    ['municipal' => 'Municipal', 'departmental' => 'Departamental', 'regional' => 'Regional', 'national' => 'Nacional', 'international' => 'Internacional'][$event->scope] ?? null])->all()],
+        ];
+        if (in_array('participants', $includes, true)) {
+            $sections[] = ['title' => 'Participantes', 'headers' => ['Actividad', 'Nombre', 'Afiliación', 'Función', 'Participación'],
+                'rows' => $events->flatMap(fn ($event) => $event->participants->map(fn ($participant) => [$event->title, $participant->name, $participant->affiliation, $participant->role,
+                    ['called' => 'Convocado', 'participated' => 'Participó', 'withdrawn' => 'Retirado'][$participant->status]]))->all()];
+        }
+        if (in_array('results', $includes, true)) {
+            $rows = [];
+            foreach ($events as $event) {
+                foreach ($event->trials as $trial) {
+                    foreach ($trial->entries as $entry) {
+                        foreach ($entry->results as $result) {
+                            $rows[] = [$event->title, $trial->name, $trial->category?->name, $trial->modality?->name, $trial->participation_kind === 'team' ? 'Equipo' : 'Individual',
+                                $entry->name, $entry->members->pluck('name')->implode(' · '), $result->recognizedParticipant?->name,
+                                $result->phase, $result->attempt, $result->position, $result->mark, $result->unit, $result->score, $result->opponent_score,
+                                $result->opponent, $result->opponent_representation, $result->outcome, $result->is_final ? 'Final' : 'Intermedio',
+                                ['gold' => 'Oro', 'silver' => 'Plata', 'bronze' => 'Bronce'][$result->medal] ?? null, $result->notes];
+                        }
+                    }
+                }
+            }
+            $sections[] = ['title' => 'Resultados', 'headers' => ['Actividad', 'Prueba', 'Categoría', 'Modalidad', 'Participación', 'Atleta o equipo', 'Integrantes', 'Reconocimiento individual', 'Fase', 'Intento', 'Posición', 'Marca', 'Unidad', 'Puntuación', 'Puntuación rival', 'Rival', 'Representación rival', 'Desenlace', 'Resultado', 'Medalla', 'Observaciones'], 'rows' => $rows];
+        }
+        if (in_array('expenses', $includes, true)) {
+            $sections[] = ['title' => 'Gastos', 'headers' => ['Actividad', 'Concepto', 'Importe', 'Moneda', 'Naturaleza', 'Observaciones'],
+                'rows' => $events->flatMap(fn ($event) => $event->expenses->map(fn ($expense) => [$event->title, $expense->concept, $expense->amount, $expense->currency, $expense->kind === 'executed' ? 'Ejecutado' : 'Presupuestado', $expense->notes]))->all()];
+            $sections[] = ['title' => 'Totales de gastos', 'headers' => ['Actividad', 'Naturaleza y moneda', 'Importe'],
+                'rows' => $events->flatMap(fn ($event) => collect(app(CompetitionRecords::class)->expenseTotals($event))->map(fn ($amount, $kind) => [$event->title, (str_starts_with($kind, 'executed_') ? 'Ejecutado' : 'Presupuestado').' · '.substr($kind, -3), $amount]))->all()];
+        }
+
+        return ['year' => $year, 'month' => $month, 'sections' => $sections];
+    }
+
+    public function excel(Federation $federation, array $report): Spreadsheet
+    {
+        $book = new Spreadsheet;
+        foreach ($report['sections'] as $index => $section) {
+            $sheet = $index === 0 ? $book->getActiveSheet() : $book->createSheet();
+            $sheet->setTitle($section['title']);
+            $rows = [['Calendario federativo', $report['year']], [$federation->name], ['Mes', $report['month'] ?? 'Todo el año'], ['Incluye actividades sin fecha en la sección Por confirmar.'], [], $section['headers'], ...array_values($section['rows'])];
+            foreach ($rows as $r => $values) {
+                foreach ($values as $c => $value) {
+                    $sheet->setCellValueExplicit([$c + 1, $r + 1], $value ?? 'Sin registrar', is_int($value) ? DataType::TYPE_NUMERIC : DataType::TYPE_STRING);
+                }
+            }
+            app(ReportBranding::class)->excel($sheet, $federation);
+            $sheet->freezePane('A7');
+            $sheet->setAutoFilter([1, 6, count($section['headers']), max(6, count($rows))]);
+            $sheet->getStyle([1, 6, count($section['headers']), 6])->getFont()->setBold(true);
+            $sheet->getStyle($sheet->calculateWorksheetDimension())->getAlignment()->setWrapText(true)->setVertical('top');
+            foreach ($sheet->getColumnIterator() as $column) {
+                $sheet->getColumnDimension($column->getColumnIndex())->setWidth(24);
+            }
+            $sheet->getColumnDimension('A')->setWidth(55);
+        }
+        $book->setActiveSheetIndex(0);
+
+        return $book;
+    }
+}

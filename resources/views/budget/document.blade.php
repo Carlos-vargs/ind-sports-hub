@@ -34,7 +34,7 @@
 @endif
 <article>
     <header>
-        <img src="{{ $logo }}" alt="Instituto Nicaragüense de Deportes">
+        @include('reports.branding')
         <h1>Instituto Nicaragüense de Deportes</h1>
         <p>División Administrativa Financiera</p>
         <h2>Asignación presupuestaria para federación deportiva</h2>

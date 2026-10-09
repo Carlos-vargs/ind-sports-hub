@@ -6,6 +6,7 @@ use App\Http\Controllers\AthleteController;
 use App\Http\Controllers\AthletePerformanceController;
 use App\Http\Controllers\AthleteSeasonController;
 use App\Http\Controllers\BudgetAllocationController;
+use App\Http\Controllers\CalendarExportController;
 use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\CompetitionParticipationController;
 use App\Http\Controllers\CompetitionRecordController;
@@ -58,6 +59,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/federations/{federation}/teams/{team}/memberships/bulk', [NationalTeamController::class, 'bulkMembers'])->name('federations.teams.memberships.bulk');
     Route::patch('/federations/{federation}/teams/{team}/memberships/{membership}', [NationalTeamController::class, 'updateMember'])->name('federations.teams.memberships.update');
     Route::post('/federations/{federation}/modalities', [NationalTeamController::class, 'modality'])->name('federations.modalities.store');
+    Route::get('/federations/{federation}/calendar/excel', [CalendarExportController::class, 'excel'])->middleware('can:competitions.view')->name('federations.calendar.excel');
+    Route::get('/federations/{federation}/calendar/pdf', [CalendarExportController::class, 'pdf'])->middleware('can:competitions.view')->name('federations.calendar.pdf');
     Route::post('/competitions/{competition}/people', [CompetitionRecordController::class, 'person'])->name('competitions.people.store');
     Route::patch('/competitions/{competition}/people/{person}', [CompetitionRecordController::class, 'person'])->name('competitions.people.update');
     Route::post('/competitions/{competition}/participants', [CompetitionRecordController::class, 'participant'])->name('competitions.participants.store');
