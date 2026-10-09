@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 
-function competitionUser(array $permissions = ['competitions.view', 'competitions.create', 'competitions.update']): User
+function competitionUser(array $permissions = ['competitions.view', 'competitions.create', 'competitions.update', 'competition-expenses.view', 'competition-expenses.manage']): User
 {
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
@@ -61,7 +61,7 @@ test('unknown execution values remain null and updating does not create another 
     $this->actingAs(competitionUser())->post('/competitions', competitionData($federation))->assertSessionHasNoErrors();
     $competition = Competition::firstOrFail();
     expect($competition->attendance)->toBeNull()->and($competition->executed_amount)->toBeNull()->and($competition->referee_payment)->toBeNull()->and($competition->types)->toBeNull();
-    $this->post(route('competitions.update', $competition), competitionData($federation, ['_method' => 'patch', 'scheduled_on' => '2027-01-15', 'results' => 'Resultado actualizado']))->assertSessionHasNoErrors();
+    $this->post(route('competitions.update', $competition), competitionData($federation, ['_method' => 'patch', 'scheduled_on' => '2027-01-15', 'change_reason' => 'Reprogramación de prueba', 'results' => 'Resultado actualizado']))->assertSessionHasNoErrors();
     expect(Competition::count())->toBe(1)->and($competition->refresh()->scheduled_on->format('Y-m-d'))->toBe('2027-01-15')->and($competition->results)->toBe('Resultado actualizado');
 });
 

@@ -3,8 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesSportsRecords;
+use App\Support\SportsCatalogRules;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class AthletePerformanceRequest extends FormRequest
 {
@@ -18,7 +18,7 @@ class AthletePerformanceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['nullable', 'integer', Rule::exists('sports_categories', 'id')->where('federation_id', $this->route('federation')->id)],
+            'category_id' => ['nullable', 'integer', SportsCatalogRules::category($this->route('federation')->id, array_filter([$this->route('performance')?->category_id]))],
             'results' => ['nullable', 'string', 'max:5000'],
             'gold_medals' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'silver_medals' => ['nullable', 'integer', 'min:0', 'max:100000'],

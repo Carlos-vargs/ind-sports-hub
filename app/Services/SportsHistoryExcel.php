@@ -252,7 +252,7 @@ class SportsHistoryExcel
                 }
                 $category = $this->categoryValues($v);
                 $categoryKey = $v['categoria'] === null ? null : SportsCategory::key($category);
-                $categoryId = $categoryKey === null ? null : SportsCategory::where('federation_id', $federation->id)->where('category_key', $categoryKey)->value('id');
+                $categoryId = $categoryKey === null ? null : SportsCategory::findCatalogType($federation->id, $category)?->id;
                 $seasonData = ['status' => $v['estado'], 'is_high_performance' => $this->boolean($v['alto_rendimiento']), 'category_id' => $categoryId];
                 $seasonKey = ($athlete ? 'id:'.$athlete->id : 'key:'.$v['clave_atleta']).'|'.$v['anio'];
                 $signature = [$v['estado'], $v['alto_rendimiento'], $categoryKey, $v['disciplina']];
@@ -338,9 +338,7 @@ class SportsHistoryExcel
                         'status' => 'inactive',
                     ]);
                 $categoryKey = SportsCategory::key($this->categoryValues($v));
-                $category = $v['categoria'] === null ? null : ($categoryCache[$categoryKey] ??= SportsCategory::firstOrCreate([
-                    'federation_id' => $federation->id, 'category_key' => SportsCategory::key($this->categoryValues($v)),
-                ], $this->categoryValues($v)));
+                $category = $v['categoria'] === null ? null : ($categoryCache[$categoryKey] ??= SportsCategory::firstOrCreateCatalogType($federation->id, $this->categoryValues($v)));
                 $seasonKey = $athlete->id.'|'.$v['anio'];
                 if (! isset($seasonCache[$seasonKey])) {
                     $athlete->seasons()->firstOrCreate(['federation_id' => $federation->id, 'year' => $v['anio']], [

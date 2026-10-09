@@ -13,6 +13,7 @@ class UseCaseRoleSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(EventPermissionSeeder::class);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         $newScope = false;
         foreach (PermissionCatalog::names() as $name) {

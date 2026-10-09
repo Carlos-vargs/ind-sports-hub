@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
+    'declared_athletes_count', 'declared_athletes_year',
     'name',
     'acronym',
     'headquarters',
@@ -29,6 +30,7 @@ class Federation extends Model
     protected function casts(): array
     {
         return [
+            'declared_athletes_year' => 'integer', 'declared_athletes_count' => 'integer',
             'social_links' => 'array',
             'bank_codes' => 'array',
             'is_olympic' => 'boolean',

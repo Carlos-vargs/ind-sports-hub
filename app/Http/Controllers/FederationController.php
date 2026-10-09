@@ -7,7 +7,11 @@ use App\Http\Requests\FederationProfileUpdateRequest;
 use App\Http\Requests\FederationStoreRequest;
 use App\Http\Requests\FederationUpdateRequest;
 use App\Models\Federation;
+use App\Models\NationalTeam;
+use App\Models\SportsCategory;
+use App\Models\SportsCategoryBase;
 use App\Models\SportsDocument;
+use App\Models\SportsModality;
 use App\Services\SportsDocuments;
 use App\Support\FederationAccess;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use RuntimeException;
@@ -108,7 +113,23 @@ class FederationController extends Controller
             'activities',
         ]);
 
+        $tab = request()->validate(['tab' => ['nullable', Rule::in(['athletes', 'teams', 'catalogs'])]])['tab'] ?? 'athletes';
+
         return Inertia::render('Federations/Show', [
+            'activeTab' => $tab,
+            'teamPanel' => $tab === 'teams' ? [
+                'teams' => NationalTeam::where('federation_id', $federation->id)->with(['category', 'modality'])->withCount(['memberships', 'memberships as open_memberships_count' => fn ($q) => $q->whereNull('left_on')])->orderBy('name')->get(),
+                'categories' => SportsCategory::options($federation),
+                'modalities' => SportsModality::where('federation_id', $federation->id)->orderBy('name')->get(['id', 'name', 'is_active']),
+                'canManage' => request()->user()->can('athletes.update'),
+            ] : null,
+            'catalogPanel' => $tab === 'catalogs' ? [
+                'categories' => SportsCategoryBase::where('federation_id', $federation->id)->with('types')->orderBy('discipline')->orderBy('name')->get(),
+                'modalities' => SportsModality::where('federation_id', $federation->id)->orderBy('name')->get(),
+                'canManageCategories' => request()->user()->can('athletes.create') || request()->user()->can('athletes.update'),
+                'canManageModalities' => request()->user()->can('athletes.update') || request()->user()->can('competitions.update'),
+            ] : null,
+
             'federation' => [
                 'id' => $federation->id,
                 'name' => $federation->name,
@@ -121,7 +142,7 @@ class FederationController extends Controller
                 'active_athletes_count' => $federation->active_athletes_count,
                 'activities_count' => $federation->activities_count,
             ],
-            'athletesPage' => request()->user()->can('athletes.view') ? $this->activeAthletesPage($federation, 1) : ['data' => [], 'next_page_url' => null, 'total' => 0],
+            'athletesPage' => $tab === 'athletes' && request()->user()->can('athletes.view') ? $this->activeAthletesPage($federation, 1) : ['data' => [], 'next_page_url' => null, 'total' => 0],
             'athleteFilters' => [
                 'disciplines' => $federation->athletes()
                     ->where('status', 'active')

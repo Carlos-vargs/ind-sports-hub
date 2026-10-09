@@ -140,6 +140,8 @@ final class PermissionCatalog
         ['name' => 'budget.create', 'label' => 'Crear asignaciones IND', 'description' => 'Registrar un movimiento destinado a una federación.', 'group' => 'budget', 'group_label' => 'Asignaciones presupuestarias', 'group_description' => 'Asignaciones presupuestarias.'],
         ['name' => 'budget.accept', 'label' => 'Aceptar asignaciones propias', 'description' => 'Aceptar movimientos de federaciones asignadas.', 'group' => 'budget', 'group_label' => 'Asignaciones presupuestarias', 'group_description' => 'Asignaciones presupuestarias.'],
         ['name' => 'budget.cancel', 'label' => 'Cancelar asignaciones IND', 'description' => 'Cancelar movimientos con una observación de auditoría.', 'group' => 'budget', 'group_label' => 'Asignaciones presupuestarias', 'group_description' => 'Asignaciones presupuestarias.'],
+        ['name' => 'competition-expenses.view', 'label' => 'Consultar gastos de eventos', 'description' => 'Consultar conceptos, monedas y ejecución dentro del alcance autorizado.', 'group' => 'competitions', 'group_label' => 'Calendario y competencias', 'group_description' => 'Planificación y seguimiento deportivo.'],
+        ['name' => 'competition-expenses.manage', 'label' => 'Registrar gastos de eventos', 'description' => 'Registrar y corregir gastos y los importes legados del calendario.', 'group' => 'competitions', 'group_label' => 'Calendario y competencias', 'group_description' => 'Planificación y seguimiento deportivo.'],
     ];
 
     /** @return array<int, string> */

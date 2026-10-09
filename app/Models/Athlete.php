@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'category',
     'status',
     'profile_image_path',
-    'age',
+    'age', 'birth_date', 'sex',
     'department',
     'identity_number',
     'from_school_sport',
@@ -35,12 +35,27 @@ class Athlete extends Model
 
     protected function casts(): array
     {
-        return ['age' => 'integer', 'from_school_sport' => 'boolean', 'has_passport' => 'boolean', 'is_high_performance' => 'boolean'];
+        return ['birth_date' => 'date:Y-m-d', 'age' => 'integer', 'from_school_sport' => 'boolean', 'has_passport' => 'boolean', 'is_high_performance' => 'boolean'];
     }
 
     /**
      * @return BelongsTo<Federation, $this>
      */
+    public function getAgeAttribute($value): ?int
+    {
+        return $this->birth_date ? (int) $this->birth_date->diffInYears(now()) : ($value === null ? null : (int) $value);
+    }
+
+    public function categoryRecord(): BelongsTo
+    {
+        return $this->belongsTo(SportsCategory::class, 'category_id');
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(NationalTeamMembership::class);
+    }
+
     public function federation(): BelongsTo
     {
         return $this->belongsTo(Federation::class);

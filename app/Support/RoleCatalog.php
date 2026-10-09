@@ -12,11 +12,11 @@ final class RoleCatalog
 
         return [
             'Administrador' => PermissionCatalog::names(),
-            'Encargado de federación' => [...$sports, 'federations.update', 'budget.view', 'budget.accept'],
+            'Encargado de federación' => [...$sports, 'competition-expenses.view', 'competition-expenses.manage', 'federations.update', 'budget.view', 'budget.accept'],
             'Moderador de federación' => $sports,
-            'Responsable financiero IND' => [...$institutional, 'competitions.documents.view', 'budget.view-all', 'budget.create', 'budget.cancel'],
-            'Planificación IND' => [...$institutional, 'athletes.view', 'competitions.create', 'competitions.update', 'budget.view-all'],
-            'Codirección IND' => [...$institutional, 'athletes.view', 'budget.view-all'],
+            'Responsable financiero IND' => [...$institutional, 'competition-expenses.view', 'competition-expenses.manage', 'competitions.documents.view', 'budget.view-all', 'budget.create', 'budget.cancel'],
+            'Planificación IND' => [...$institutional, 'competition-expenses.view', 'athletes.view', 'competitions.create', 'competitions.update', 'budget.view-all'],
+            'Codirección IND' => [...$institutional, 'competition-expenses.view', 'athletes.view', 'budget.view-all'],
         ];
     }
 }

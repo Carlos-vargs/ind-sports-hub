@@ -22,16 +22,14 @@ class AthleteHistory
     {
         if (array_key_exists('category_id', $data)) {
             $category = filled($data['category_id']) ? SportsCategory::findOrFail($data['category_id']) : null;
-            $data['category'] = $category?->name;
+            $data['category'] = $category?->base?->name ?? $category?->name;
             if ($category) {
-                $data['discipline'] = $category->discipline;
+                $data['discipline'] = $category->base?->discipline ?? $category->discipline;
             }
         } elseif (filled($data['category'] ?? null)) {
             // Compatibility for older clients; new UI always selects a category ID.
             $values = ['name' => trim($data['category']), 'discipline' => trim($data['discipline'])];
-            $category = SportsCategory::firstOrCreate([
-                'federation_id' => $federationId, 'category_key' => SportsCategory::key($values),
-            ], $values);
+            $category = SportsCategory::firstOrCreateCatalogType($federationId, $values);
             $data['category_id'] = $category->id;
         } elseif (array_key_exists('category', $data)) {
             $data['category_id'] = null;
