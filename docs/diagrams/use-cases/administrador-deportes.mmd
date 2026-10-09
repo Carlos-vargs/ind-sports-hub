@@ -1,0 +1,52 @@
+---
+config:
+  theme: base
+  htmlLabels: false
+  themeVariables:
+    primaryColor: '#ffffff'
+    primaryTextColor: '#000000'
+    primaryBorderColor: '#000000'
+    lineColor: '#000000'
+    clusterBkg: '#ffffff'
+    clusterBorder: '#000000'
+    fontFamily: 'Arial, sans-serif'
+    fontSize: '16px'
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 14
+    rankSpacing: 48
+    padding: 18
+---
+flowchart LR
+    ADM@{ icon: "ind:actor-uml", label: "Administrador", pos: "b", h: 64 }
+    subgraph SYSTEM["Sistema IND"]
+        direction TB
+        UC10(["UC10<br/>Consultar expediente e historial"])
+        UC11(["UC11<br/>Registrar atletas"])
+        UC12(["UC12<br/>Editar atleta, temporadas y logros"])
+        UC13(["UC13<br/>Consultar identificación y documentos"])
+        UC14(["UC14<br/>Consultar grupos e integrantes"])
+        UC15(["UC15<br/>Mantener grupos y membresías"])
+        UC19(["UC19<br/>Consultar calendario y resultados"])
+        UC20(["UC20<br/>Crear eventos"])
+        UC21(["UC21<br/>Editar convocatoria y resultados"])
+        UC22(["UC22<br/>Conciliar historial y resultados"])
+        UC23(["UC23<br/>Descargar documentos de eventos"])
+        UC24(["UC24<br/>Exportar calendario deportivo"])
+    end
+    ADM --- UC10
+    ADM --- UC11
+    ADM --- UC12
+    ADM --- UC13
+    ADM --- UC14
+    ADM --- UC15
+    ADM --- UC19
+    ADM --- UC20
+    ADM --- UC21
+    ADM --- UC22
+    ADM --- UC23
+    ADM --- UC24
+    classDef default fill:#ffffff,stroke:#000000,color:#000000,stroke-width:1px,font-family:Arial,font-size:16px
+    style SYSTEM fill:#ffffff,stroke:#000000,stroke-width:1.5px
+    classDef actor fill:transparent,stroke:none,color:#000000,font-family:Arial,font-size:16px
+    class ADM actor

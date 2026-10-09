@@ -1,0 +1,38 @@
+---
+config:
+  theme: base
+  htmlLabels: false
+  themeVariables:
+    primaryColor: '#ffffff'
+    primaryTextColor: '#000000'
+    primaryBorderColor: '#000000'
+    lineColor: '#000000'
+    clusterBkg: '#ffffff'
+    clusterBorder: '#000000'
+    fontFamily: 'Arial, sans-serif'
+    fontSize: '16px'
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 14
+    rankSpacing: 48
+    padding: 18
+---
+flowchart LR
+    COD@{ icon: "ind:actor-uml", label: "Codirección IND", pos: "b", h: 64 }
+    subgraph SYSTEM["Sistema IND"]
+        direction TB
+        UC25(["UC25<br/>Consultar gastos y financiación"])
+        UC27(["UC27<br/>Exportar anexos financieros"])
+        UC28(["UC28<br/>Consultar y exportar informe anual"])
+        UC30(["UC30<br/>Consultar asignaciones y documento"])
+        UC31(["UC31<br/>Consultar desglose y movimientos"])
+    end
+    COD --- UC25
+    COD --- UC27
+    COD --- UC28
+    COD --- UC30
+    COD --- UC31
+    classDef default fill:#ffffff,stroke:#000000,color:#000000,stroke-width:1px,font-family:Arial,font-size:16px
+    style SYSTEM fill:#ffffff,stroke:#000000,stroke-width:1.5px
+    classDef actor fill:transparent,stroke:none,color:#000000,font-family:Arial,font-size:16px
+    class COD actor

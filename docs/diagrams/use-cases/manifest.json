@@ -1,0 +1,221 @@
+{
+  "mermaidVersion": "11.17.2",
+  "pages": [
+    {
+      "file": "general",
+      "title": "Resumen general de casos de uso",
+      "role": "general",
+      "orientation": "landscape",
+      "scope": "Perfiles predeterminados · Casos representativos de consulta",
+      "notes": [
+        "Resumen: las operaciones restantes se detallan en las láminas por perfil.",
+        "Cada asociación exige los permisos y el alcance definidos en la matriz."
+      ]
+    },
+    {
+      "file": "administrador-administracion",
+      "title": "Administración y catálogos",
+      "role": "ADM",
+      "roleName": "Administrador",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "administrador-deportes",
+      "title": "Actividad deportiva",
+      "role": "ADM",
+      "roleName": "Administrador",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "administrador-informes",
+      "title": "Informes y presupuesto",
+      "role": "ADM",
+      "roleName": "Administrador",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Consulta, escritura y exportación conservan sus permisos independientes.",
+        "UC33: federación asignada y asignación pendiente, incluso para Administrador.",
+        "UC34: motivo obligatorio y consumo neto igual a cero.",
+        "UC26: financiación de la misma federación, moneda y condición real/simulada."
+      ]
+    },
+    {
+      "file": "encargado-administracion",
+      "title": "Administración y catálogos",
+      "role": "ENC",
+      "roleName": "Encargado de federación",
+      "orientation": "portrait",
+      "scope": "Federaciones asignadas",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "encargado-deportes",
+      "title": "Actividad deportiva",
+      "role": "ENC",
+      "roleName": "Encargado de federación",
+      "orientation": "portrait",
+      "scope": "Federaciones asignadas",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "encargado-informes",
+      "title": "Informes y presupuesto",
+      "role": "ENC",
+      "roleName": "Encargado de federación",
+      "orientation": "portrait",
+      "scope": "Federaciones asignadas",
+      "notes": [
+        "Consulta, escritura y exportación conservan sus permisos independientes.",
+        "UC33: federación asignada y asignación pendiente, incluso para Administrador.",
+        "UC26: financiación de la misma federación, moneda y condición real/simulada."
+      ]
+    },
+    {
+      "file": "moderador-administracion",
+      "title": "Administración y catálogos",
+      "role": "MOD",
+      "roleName": "Moderador de federación",
+      "orientation": "portrait",
+      "scope": "Federaciones asignadas",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "moderador-deportes",
+      "title": "Actividad deportiva",
+      "role": "MOD",
+      "roleName": "Moderador de federación",
+      "orientation": "portrait",
+      "scope": "Federaciones asignadas",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "moderador-informes",
+      "title": "Informes y presupuesto",
+      "role": "MOD",
+      "roleName": "Moderador de federación",
+      "orientation": "portrait",
+      "scope": "Federaciones asignadas",
+      "notes": [
+        "Consulta, escritura y exportación conservan sus permisos independientes."
+      ]
+    },
+    {
+      "file": "finanzas-administracion",
+      "title": "Administración y catálogos",
+      "role": "FIN",
+      "roleName": "Responsable financiero IND",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "finanzas-deportes",
+      "title": "Actividad deportiva",
+      "role": "FIN",
+      "roleName": "Responsable financiero IND",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "finanzas-informes",
+      "title": "Informes y presupuesto",
+      "role": "FIN",
+      "roleName": "Responsable financiero IND",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Consulta, escritura y exportación conservan sus permisos independientes.",
+        "UC34: motivo obligatorio y consumo neto igual a cero.",
+        "UC26: financiación de la misma federación, moneda y condición real/simulada."
+      ]
+    },
+    {
+      "file": "planificacion-administracion",
+      "title": "Administración y catálogos",
+      "role": "PLA",
+      "roleName": "Planificación IND",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "planificacion-deportes",
+      "title": "Actividad deportiva",
+      "role": "PLA",
+      "roleName": "Planificación IND",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "planificacion-informes",
+      "title": "Informes y presupuesto",
+      "role": "PLA",
+      "roleName": "Planificación IND",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Consulta, escritura y exportación conservan sus permisos independientes."
+      ]
+    },
+    {
+      "file": "codireccion-administracion",
+      "title": "Administración y catálogos",
+      "role": "COD",
+      "roleName": "Codirección IND",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "codireccion-deportes",
+      "title": "Actividad deportiva",
+      "role": "COD",
+      "roleName": "Codirección IND",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Las condiciones particulares se consultan en la matriz UC del documento."
+      ]
+    },
+    {
+      "file": "codireccion-informes",
+      "title": "Informes y presupuesto",
+      "role": "COD",
+      "roleName": "Codirección IND",
+      "orientation": "portrait",
+      "scope": "Alcance institucional",
+      "notes": [
+        "Consulta, escritura y exportación conservan sus permisos independientes."
+      ]
+    }
+  ]
+}
