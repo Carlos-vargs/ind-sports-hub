@@ -309,3 +309,129 @@ Las rutas `budget.pdf` y `budget.print` reutilizan la Policy `view` de la asigna
 Las barras de filtros agrupan etiqueta, control y errores mediante flex-col/gap, evitando que los controles nativos ocultos de Radix afecten al espaciado. FilterActions reserva una línea equivalente a la etiqueta para alinear el botón con el campo, conservando la posición de los controles cuando aparecen errores debajo. Los campos y las acciones usan la altura predeterminada de 32 px.
 
 YearPicker admite maxYear sin cambiar su máximo predeterminado para otras vistas. El calendario y las dos vistas de informes anuales reciben currentYear desde Laravel y usan ese mismo límite tanto en la cuadrícula como en la validación de filtros del controlador. Las exportaciones Excel y PDF del informe anual comparten la validación del rango 1900–año actual.
+
+## Selecciones, convocatorias y resultados — 2026-10-08
+
+`Competition` conserva las rutas existentes y admite actividades no competitivas,
+fecha exacta/tentativa/desconocida, intervalos, estados y auditoría. El período se
+consulta por intersección del intervalo; las fechas desconocidas se agrupan por
+año y se presentan «Por confirmar».
+
+Las selecciones/preselecciones tienen categoría y modalidad federativas y
+membresías históricas. La convocatoria pertenece al evento; atletas y personal
+sin cuenta pueden participar. Cada prueba tiene participaciones individuales o
+colectivas y una nómina con nombres conservados. Una membresía posterior no
+modifica esa nómina. Las escrituras se validan bajo bloqueo del evento.
+
+Los resultados pertenecen a una participación y fase/intento. Solo los premios
+finales aportan medallas al consolidado; una medalla colectiva aporta una unidad
+y aparece en los expedientes de todos los integrantes. Los reconocimientos se
+vinculan a un integrante del equipo. `AthletePerformance` conserva declaraciones
+legadas y no recibe copias de resultados nuevos. Un vínculo explícito con el
+resultado excluye la declaración del doble conteo.
+
+Los gastos usan decimal, naturaleza y moneda; no se suman a asignaciones IND ni
+a importes legados. Los permisos financieros también protegen los campos antiguos.
+Laravel restringe todas las relaciones y exportaciones al ámbito federativo.
+
+Los reportes reutilizan `ReportBranding`, PhpSpreadsheet y Dompdf. El calendario
+exporta todas las filas filtradas, con anexos opcionales autorizados, sin cédulas
+ni nacimientos. Excel escribe texto literal y PDF repite encabezados y pagina.
+La importación privada mantiene claves, huellas y procedencia en
+`federation_source_records`, con transacción, simulación y conflictos pendientes.
+
+Las categorías generales de una actividad se vinculan al catálogo federativo
+mediante `competition_sports_category`. Una actividad puede incluir varias;
+Laravel rechaza categorías ajenas. `category_notes` conserva solo el texto legado
+recibido en las fuentes. Las pruebas mantienen su categoría y modalidad propias.
+Un organizador vacío se presenta con las siglas federativas y sigue siendo editable.
+
+## Demostración local de pesas
+
+`WeightliftingDemoEventSeeder` resuelve federación, atletas y categorías mediante
+claves de procedencia, sin nombres personales en código. Crea un evento completo
+con nóminas, resultados, gastos y auditoría simulados usando las relaciones del
+sistema. Se ejecuta únicamente en local/testing, transaccionalmente y con bloqueo
+federativo; el registro de procedencia permite omitir una carga existente sin
+sobrescribir cambios manuales. No pertenece a `DatabaseSeeder`.
+
+### Convocatoria e inscripción por lote
+
+La ficha de competición entrega contadores y catálogos, sin el directorio completo
+ni árboles de participaciones/resultados. `CompetitionParticipationController`
+expone candidatos, convocatoria, personal y pruebas en páginas de 12 registros.
+Los candidatos usan una proyección explícita sin cédulas ni nacimientos. El detalle
+de prueba incluye finales; las fases e intentos se consultan al abrir una
+participación, también paginados. Las exportaciones mantienen sus consultas
+completas, independientes de estas páginas.
+
+`BulkEnrollment` comparte el panel entre ambas pestañas, retiene selección entre
+filtros/páginas y agrupa asignaciones por categoría, con ajustes individuales y
+nóminas colectivas explícitas. `Convocation` y `TrialBrowser` utilizan un editor
+contextual. Los selectores de ajustes personales/equipos se montan al desplegarse.
+Las consultas cancelan solicitudes obsoletas y se actualizan tras respuestas de
+Inertia. La edición de nóminas conserva seleccionados fuera de la página visible.
+
+El POST de lote exige `competitions.update` y acceso federativo, limita 100 atletas,
+valida referencias/tipos/nóminas y vuelve a validarlos bajo bloqueo de la competición
+antes de escribir en una transacción. Reutiliza convocatorias e inscripciones
+individuales; nunca cambia estados ni reemplaza equipos existentes. Un retirado
+requiere reactivación explícita. La auditoría registra identificador, huella del
+payload y cantidades creadas/omitidas: reenviar la misma solicitud devuelve el
+resultado original; reutilizar su identificador con otro contenido se rechaza.
+El identificador se genera en Laravel para soportar también la aplicación local
+sobre HTTP. No requiere migración y conserva las rutas individuales.
+
+El calendario y sus exportaciones comparten `Competition::titleContains` para
+filtrar el nombre parcialmente sin distinguir mayúsculas, tanto en registros
+fechados como pendientes. El parámetro `q` se valida y conserva en la paginación.
+
+### Ficha federativa y catálogo deportivo central
+
+`Federations/Show` mantiene la cabecera y cambia el panel inferior según `tab`
+(`athletes`, `teams`, `catalogs`). Laravel entrega únicamente el listado deportivo
+necesario para esa pestaña; grupos conservan contadores sin directorios ni nóminas.
+La ruta histórica de selecciones redirige a `federations.show?tab=teams` y las
+operaciones individuales conservan su contrato. Las pestañas usan Inertia y
+permiten recarga, navegación de historial y selección por teclado.
+
+`SportsCategoryBase` identifica una categoría por federación, disciplina y nombre
+normalizados. `SportsCategory` conserva sus IDs y `category_key`, ahora como tipo
+con `base_id`, etiqueta, sexo, rama y edades opcionales. La migración añade esas
+relaciones sin cambiar claves externas de atletas, temporadas, grupos, pruebas,
+resultados o calendario. `Sub 17 69 kg` y `Juvenil 69 kg` comparten base `69 kg`
+con sus etiquetas; `65` queda pendiente de conciliación. Los operadores de peso
+siguen siendo distintos. No se infieren tipos desde datos personales.
+
+`FederationCatalogController` administra bases, tipos y modalidades bajo el ámbito
+federativo existente: categorías requieren creación o edición de atletas;
+modalidades, edición de atletas o competencias. Se desactivan, sin eliminación
+física. `SportsCatalogRules` permite conservar referencias inactivas ya utilizadas,
+pero rechaza nuevas asignaciones. Los selectores muestran base y tipo por separado;
+calendario admite varios tipos. `findCatalogType`/`firstOrCreateCatalogType` unifican
+resolución para carga 2026, Excel histórico y clientes anteriores, sin duplicar
+registros manuales ni modificar claves de procedencia.
+
+`components/sports/form-modal` centraliza encabezado, cuerpo desplazable y acciones
+fuera de ese cuerpo mediante un portal contextual. Los botones conservan `form`
+para enviar el formulario correcto. En móvil ocupa el viewport; en escritorio
+limita altura y ancho. La selección de integrantes reserva un contador de seleccionados,
+retiene tarjetas mientras carga y muestra placeholders en la consulta inicial.
+Los componentes de campos y selects limitan anchos y permiten mensajes completos.
+
+La incorporación a selecciones admite varios atletas mediante
+`NationalTeamController::bulkMembers`: hasta 100 IDs explícitos, validados contra
+la federación y revalidados bajo bloqueo del grupo en una transacción. Reutiliza
+membresías abiertas sin cambiar fechas ni observaciones; una membresía cerrada
+permanece histórica y permite una nueva incorporación. Las rutas individuales
+continúan disponibles. La interfaz mantiene selección entre páginas y búsquedas,
+mostrando cantidad sin una tarjeta de resumen que modifique el alto del panel.
+
+Las tarjetas de personas reservan dos líneas para nombre y categoría, una para
+estado y espacios para controles. Candidatos, integrantes y convocatoria tienen
+alturas definidas y placeholders equivalentes, incluso sin fechas u observaciones.
+Las consultas conservan datos mientras recargan y no desmontan las tarjetas.
+La cabecera federativa combina contadores y pestañas en una fila en escritorio,
+con iconos de 16 px, textos de 14 px y adaptación a pantallas pequeñas.
+Los contadores presentan icono, cantidad y etiqueta en una línea; las pestañas
+quedan alineadas al borde inferior de la cabecera.

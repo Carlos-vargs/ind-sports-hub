@@ -282,3 +282,108 @@ Se incorpora [Dompdf](https://github.com/dompdf/dompdf) para una descarga PDF di
 ## Exportar el mismo consolidado que se consulta — 2026-10-04
 
 Excel y PDF del informe anual reutilizan el servicio de consolidación y exportan todas las filas del año, independientemente de la paginación visual. Se mantienen los datos desconocidos y los presupuestos NIO/USD separados, con datos legados diferenciados del cálculo. Se reutilizan PhpSpreadsheet y Dompdf ya instalados. El registro PDF del atleta reutiliza el contenido autorizado de su ficha. No se crean permisos adicionales para descargar: se conserva el permiso de consulta y las restricciones de identificación existentes.
+
+## ADR — Nóminas de eventos y premios estructurados — 2026-10-08
+
+Una selección permanente no representa una participación histórica. Se separan
+membresías y convocatorias, y se conserva la nómina de cada participación. Se
+admiten equipos de evento sin selección y federaciones con pruebas individuales
+y colectivas. Los resultados registran fases e intentos; los rivales externos
+son texto, sin padrón ni gestor de llaves. Las medallas finales se cuentan por
+participación/beneficiario, con reconocimiento individual opcional dentro de un
+equipo. Los resultados nuevos se consultan directamente desde evento, expediente
+e informe anual. Las declaraciones incompletas siguen como historial de 2026;
+la conciliación explícita excluye un legado del doble conteo.
+
+## ADR — Importación privada reproducible de 2026 — 2026-10-08
+
+Se versionan importador, seeder y pruebas ficticias; documentos y JSON reales
+permanecen fuera de Git. El seeder es explícito y no pertenece al sembrado demo.
+La procedencia conserva edades declaradas y discrepancias sin corregir cédulas
+ni inferir fechas, alto rendimiento o modalidades. Se conservan totales declarados
+separados de expedientes. Las coincidencias ambiguas requieren conciliación;
+repetir una fuente conocida omite su registro y preserva cambios manuales.
+Copa Kime contiene únicamente nueve conceptos ejecutados, NIO 92.300; cálculos
+auxiliares y costos de medallas no se convierten en gasto adicional o logros.
+
+## ADR — Autorización de gastos y calendario exportable — 2026-10-08
+
+Consulta y gestión de gastos son permisos independientes de editar actividades.
+Administrador, Encargado y Finanzas gestionan dentro de su ámbito; Planificación
+y Codirección también consultan. Los campos monetarios legados y anexos aplican
+la misma restricción. Se agrupan importes por naturaleza/moneda, sin conversión
+implícita ni suma a asignaciones IND. Los reportes comparten logos proporcionales,
+filtrado por intersección y tratamiento de fechas desconocidas.
+
+## Categorías controladas de actividades — 2026-10-08
+
+Por solicitud del usuario, las categorías generales dejan de editarse como texto
+libre y pasan a selección múltiple de registros federativos. No se infieren enlaces
+desde títulos importados; el texto legado se conserva como referencia. El
+organizador vacío utiliza las siglas federativas, sin sustituir un nombre indicado.
+
+## Demostración con atletas existentes — 2026-10-08
+
+El usuario eligió los atletas existentes de FEDELEPNI para revisar un evento
+finalizado. Se crea un evento separado identificado DEMOSTRACIÓN, con observaciones
+simuladas en cada resultado y gasto. Las medallas finales de arranque, envión y
+total son premios distintos; los intentos intermedios no aportan medallas. El total
+suma únicamente las mejores marcas válidas. La demostración aparece en los
+expedientes e informe anual de 2026 mediante las consultas existentes, sin copiar
+resultados al historial legado ni alterar expedientes o membresías. Mientras
+permanezca cargada contribuye a los consolidados locales, según el plan aprobado.
+
+## ADR: inscripción conjunta y consultas progresivas de competiciones
+
+**Decisión:** combinar convocatoria y asignación de pruebas en un solo lote,
+con tarjetas paginadas en servidor y selección explícita de los visibles. La
+categoría agrupa y sugiere pruebas; no introduce una regla de elegibilidad. Una
+selección permanente no se convierte implícitamente en equipo de evento.
+
+**Motivo:** cinco atletas inscritos en tres modalidades exigían cinco guardados
+de convocatoria y quince de participación, con repetición de selección y largos
+formularios en la ficha. El flujo conjunto reduce este caso a un guardado y cuatro
+asignaciones por categoría, preservando excepciones por atleta. Las fases dejan de
+cargarse hasta que se solicite una participación concreta.
+
+**Consecuencias:** se conservan rutas/relaciones y no se migran datos. El evento
+actúa como punto de bloqueo compartido con las operaciones individuales. La
+revalidación transaccional evita que cambios concurrentes de estado o nómina
+invaliden lo comprobado antes de adquirir el bloqueo. Se audita la huella y un UUID
+por envío para resolver doble envío sin duplicar la operación. El catálogo y las
+exportaciones no dependen del estado del paginador de la interfaz.
+
+## 2026-10-08 — Categoría base, tipos históricos y ficha con pestañas
+
+**Decisión:** introducir una categoría base y conservar `SportsCategory` como tipo,
+con sus identificadores y claves de importación. La categoría central administra
+nombre y disciplina; el tipo almacena sexo, rama, etiqueta y edades opcionales.
+Atletas, selección nacional y catálogos son paneles de la misma ficha federativa,
+con la pestaña en la URL y redirección de los enlaces históricos.
+
+**Motivo:** separar categorías como `53 kg` de sus tipos evita catálogos duplicados
+por sexo y concentra mantenimiento, sin reescribir expedientes y resultados.
+Retener los IDs protege nóminas históricas, medallas y exportaciones. La cabecera
+compartida conserva el contexto institucional mientras cambia el contenido.
+
+**Consecuencias:** las coincidencias inequívocas se concilian al migrar; Sub 17 y
+Juvenil conservan etiquetas sin límites de edad inventados, y nombres numéricos
+ambiguos siguen pendientes. Se desactivan catálogos utilizados, sin borrarlos;
+se conservan referencias antiguas al editar, pero no se asignan a registros nuevos.
+Los importadores resuelven claves originales y luego tipos equivalentes del
+catálogo; una coincidencia ambigua requiere conciliación. Un modal compartido
+mantiene acciones fuera del desplazamiento y asocia cada botón a su formulario.
+
+## 2026-10-08 — Incorporación múltiple a grupos nacionales
+
+**Decisión:** añadir una operación específica de lote para membresías, compatible
+con la edición individual, con selección explícita de atletas y límite de 100.
+El grupo es el punto de bloqueo compartido con la incorporación individual.
+
+**Motivo:** reducir guardados repetidos y evitar que los resúmenes de selección
+reemplacen tarjetas o desplacen filtros al elegir personas.
+
+**Consecuencias:** lote atómico con validación de ámbito antes y bajo bloqueo;
+las membresías abiertas se omiten, las cerradas se conservan y no se sobrescriben
+cambios manuales. Las tarjetas mantienen alturas y espacios de datos faltantes;
+el resumen se limita a cantidad y no presenta nombres seleccionados.

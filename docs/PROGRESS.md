@@ -504,3 +504,239 @@ Pint --dirty necesitó una excepción safe.directory temporal para este reposito
 en el contenedor por diferencia de propietarios; no se modificó la configuración
 global. Se separan la corrección anual con sus pruebas y la documentación de
 avance en commits firmados. No se incluyen archivos generados ni datos locales.
+
+## Federaciones, selecciones, resultados y datos de 2026 — 2026-10-08
+
+Implementados grupos nacionales con historial, convocatoria independiente,
+personal IND/federativo sin cuenta, pruebas y participaciones con nómina conservada,
+resultados por fase/intento y reconocimientos colectivos/individuales. Integrados
+expedientes e informes, con conciliación explícita del legado sin doble conteo.
+Gastos por concepto/naturaleza/moneda y permisos específicos también sobre campos
+antiguos. Exportaciones calendario Excel/PDF completas por período, anexos
+autorizados, logos opcionales y protección de datos personales/fórmulas.
+
+Aplicada migración y actualización incremental de permisos en el entorno local.
+Seeder privado explícito ejecutado: 183 registros; repetición 0 creados,
+183 omitidos, 0 pendientes. Incluye dos federaciones, veinte expedientes,
+62 actividades, veinte grupos, 21 membresías y once declaraciones. Nueve gastos
+ejecutados de Copa Kime suman exactamente NIO 92.300, verificados en la base.
+Conservadas 27 incidencias documentales y totales declarados 1.500/200 separados
+de los veinte expedientes. No se importaron años anteriores ni asociaciones
+inventadas de resultados ambiguos. Fuentes y datos reales ignorados por Git.
+
+Validación: Pint, pnpm lint y pnpm build correctos. Suite completa: 162 pruebas
+correctas y el mismo fallo preexistente de logout (1998 aserciones): espera `/`
+y recibe `/login`, AuthenticationTest.php:49. Pruebas ficticias cubren aislamiento,
+finanzas antiguas, grupos/nóminas, medallas, fases, fechas, logos, exportación,
+idempotencia, conflictos y rollback. Revisados React y accesibilidad de formularios.
+
+Revisión con Edge/Playwright: convocatoria de atleta y técnico sin cuenta,
+creación de prueba/participación/resultado final, preselección y gasto;
+descargas PDF/Excel HTTP 200; escritorio y móvil de 390 px sin desbordamiento ni
+solapamiento de pestañas. El navegador integrado no pudo iniciar por `sandboxCwd`
+en WSL; se usó Edge local. Las cuentas y datos ficticios de revisión se retiraron.
+No se crearon commits ni se hizo push. Instrucciones operativas en FEDERATION_IMPORT.md.
+
+Ajustadas tarjetas y formularios de competencias con fondo blanco en modo claro.
+Categorías de actividad convertidas a selección múltiple del catálogo y relación
+persistida; validación de pertenencia federativa, limpieza explícita de selección
+y preservación del texto importado. Organizador vacío usa las siglas en formulario,
+detalle y exportaciones; los nombres indicados se conservan.
+
+Validación de estos ajustes: 21 pruebas del módulo pasan (375 aserciones), Pint,
+pnpm lint y build correctos. Suite completa: 163 pruebas correctas y únicamente
+el fallo preexistente de logout (2017 aserciones). Verificados en Edge los fondos
+blancos del formulario y del editor de personal, siglas predeterminadas y ausencia
+de desbordamiento móvil; la revisión no modificó datos deportivos.
+
+## Copa de Pesas 2026 de demostración
+
+Cargado evento local 66 de FEDELEPNI: «DEMOSTRACIÓN · Copa de Pesas 2026»,
+realizado el 26/09/2026. Cinco atletas existentes, cuatro categorías controladas,
+tres modalidades, doce pruebas, quince participaciones y 45 resultados (intentos,
+mejores marcas y totales). Tres acompañantes ficticios y cinco pasos auditados.
+Quince premios finales: doce oros y tres platas; intentos sin medallas. Los datos
+se identifican como simulados y aparecen directamente en expedientes e informe
+anual, sin alterar identidad, membresías ni historial legado.
+
+Seis conceptos por naturaleza: NIO 50.000 presupuestados, 48.000 ejecutados.
+Repetición del seeder: 119 referencias omitidas, sin duplicados ni sobrescritura.
+El seeder es explícito, atómico, limitado a local/testing y usa referencias de
+procedencia; seis pruebas ficticias cubren carga, historial, totales, repetición,
+reutilización de modalidades, referencias faltantes/ajenas, borrados y rollback.
+
+Pint correcto. Suite completa: 169 pruebas pasan y persiste el único fallo conocido
+de logout (2079 aserciones). Revisión Edge en escritorio y móvil sin desbordamientos:
+evento realizado, auditoría, convocatoria, doce pruebas, diez mejores marcas,
+cinco totales, desglose financiero e historial del atleta con nueve resultados.
+Excel/PDF descargados con HTTP 200 y anexos de participantes/resultados/gastos;
+Excel incluye las 45 filas de resultados y PDF contiene los cinco participantes
+y ambos totales. Retirada la cuenta temporal de revisión. No hubo cambios de
+interfaz que requirieran nuevo lint/build; no se crearon commits ni se hizo push.
+
+## Convocatoria e inscripción rápida — 2026-10-08
+
+Implementado el panel compartido desde Convocatoria y Pruebas/resultados. Selección
+por tarjetas blancas, filtros en servidor y páginas de 12, conservación entre
+búsquedas/páginas y límite de 100. Asignaciones por categoría con ajustes por
+atleta, convocatoria sola y equipos con nómina explícita. Resumen antes de guardar,
+confirmación al cerrar con selección y conservación del borrador ante errores.
+La convocatoria y las pruebas usan tarjetas paginadas y un solo editor contextual;
+personal plegable, finales resumidos e intentos/fases consultados bajo demanda.
+
+Backend sin migraciones: referencias federativas y tipos validados dos veces,
+transacción bajo bloqueo del evento, reutilización de participantes/inscripciones,
+reactivación explícita de retirados, nóminas con resultados protegidas y auditoría
+con UUID/huella/cantidades para doble envío. UUID generado por Laravel: funciona
+sobre HTTP local. Las exportaciones siguen consultando la totalidad de registros.
+
+Validación: 10 pruebas nuevas con fixtures ficticias, incluidas 200 personas,
+12 registros por página, ausencia de datos personales en candidatos, fases diferidas,
+permisos/ámbito, categorías desconocidas, convocatoria sola, reactivación, equipos,
+reintentos y rollback. Bloque de convocatoria/resultados/exportaciones: 24 pruebas,
+308 aserciones. Suite completa: 179 pasan, 1 fallo previo de logout, 2187 aserciones;
+el fallo conserva la diferencia documentada entre redirección `/` y `/login`.
+Pint, pnpm lint, TypeScript/build y git diff --check correctos.
+
+Revisión en Edge local (navegador integrado bloqueado por conexión WSL): cinco atletas
+de cuatro categorías, quince inscripciones, un solo POST; selección persistente
+entre página y búsquedas, checkbox por teclado, aviso al cerrar y resultados de la
+copa de pesas consultados progresivamente. Móvil de 390 px: panel de 390×844, tarjetas
+blancas y ausencia de desbordamiento. Dos POST simultáneos sobre PostgreSQL generan
+una sola auditoría para el envío y cinco convocatorias, sin duplicados. Borrador
+conservado al rechazar un retirado y guardado posterior a reactivación explícita.
+Nómina editada con diez candidatos paginados; Excel/PDF de pesas con anexos responden
+HTTP 200. Referencia visual: competición local 66. El caso antes requería veinte
+guardados (cinco llamadas y quince inscripciones); ahora requiere uno, con asignación
+de modalidades por cuatro categorías y sin desplegar las 45 fases en la ficha.
+
+Retiradas la cuenta, la federación y los 200 atletas temporales de revisión al
+cerrar la validación. Los registros reales y la copa de demostración se conservan.
+No se crearon commits ni se hizo push.
+
+### Filtro por nombre del calendario
+
+Añadido campo «Nombre de la competencia», combinado con año, mes y federación.
+La búsqueda parcial no distingue mayúsculas, omite espacios exteriores y trata
+los caracteres `%` y `_` literalmente. Se aplica a eventos con fecha y «Por
+confirmar», conserva el filtro al paginar y lo envía a las exportaciones Excel/PDF.
+
+Validación del filtro: 12 pruebas de calendario/exportaciones correctas (264
+aserciones), Pint, pnpm lint y build correctos. Sin commits ni push.
+
+### Ficha federativa con pestañas y catálogo central — 2026-10-08
+
+Integradas Atletas, Selección nacional y Catálogos en la ficha, conservando hero,
+acciones y contadores compactos bajo el logo. La pestaña vive en la URL, admite
+recarga, atrás/adelante y teclado; `/federations/{id}/teams` redirige al mismo perfil.
+Grupos usan tarjetas blancas, filtros alineados, un editor contextual y consultas
+seguras de 12 atletas; no se entrega el directorio completo al abrir la pestaña.
+
+Aplicada migración incremental de categorías base. Se preservan IDs, claves y
+relaciones de los tipos anteriores; 69 kg concentra sus tipos Sub 17 y Juvenil,
+sin edades deducidas. El nombre `65` conserva su estado pendiente. Se registran,
+editan y desactivan bases, tipos y modalidades desde Catálogos, con alcance y
+permisos backend. Los selectores separan base/tipo y los importadores resuelven
+catálogos manuales sin duplicarlos. Elementos inactivos quedan disponibles para
+conservar referencias existentes, pero no para nuevas asignaciones.
+
+Unificado `form-modal` para grupos, membresías, convocatoria, pruebas, resultados,
+gastos, logros, estados anuales, catálogos, redes, carga histórica y presupuesto.
+Encabezado y acciones están fuera del cuerpo desplazable; botón externo asociado
+al formulario mediante `form`, cierre visible y controles desplegables portados.
+Reserva de resumen y placeholders de integrantes; búsquedas conservan las tarjetas
+anteriores durante carga, selección y borrador ante errores.
+
+Validación: suite PHP en Laradock, **189 pruebas correctas y 1 fallo previo de
+logout, 2348 aserciones**. El fallo sigue esperando `/` frente a `/login`.
+Pint, pnpm lint, TypeScript/build y git diff --check correctos. Previsualización de
+carga real: 0 creados, 183 omitidos, 0 pendientes. Repetición local de la copa de
+pesas: 119 referencias omitidas, sin sobrescritura, conservando 5 atletas,
+12 pruebas, 45 resultados y NIO 50.000/48.000 de presupuesto/ejecución.
+
+Revisión Edge en escritorio y móvil de 390 px: pestañas y enlaces antiguos,
+Catálogos de pesas y formularios; creación ficticia de una base con dos tipos,
+modalidad, grupo e integrante. Error de edades conserva borrador; selección persiste
+entre páginas, máximo 12 tarjetas. Seleccionar integrante produjo desplazamiento
+vertical de **0 px**; filtros de grupo tienen la misma coordenada vertical.
+Modales móviles de 390×844 con acciones y cierre visibles; logros, selector,
+redes y carga histórica sin desbordamiento. Excel/PDF del calendario 2026 con
+participantes, resultados y gastos responden HTTP 200 tras conciliación.
+
+Retirados la cuenta temporal pendiente de tarjetas, sus sesiones, la federación
+ficticia y sus 25 atletas, grupos y catálogos de revisión. Datos reales y copa de
+demostración conservados. Artefactos visuales permanecen locales fuera de Git.
+No se crearon commits ni se hizo push.
+
+### Ajuste visual de contadores, pestañas y paneles federativos — 2026-10-08
+
+Contadores compactos con iconos centrados sobre los números. Pestañas con iconos,
+separador superior y subrayado activo; «Selección nacional» se llama «Selecciones».
+Selecciones muestra cantidad filtrada junto al título, acción principal arriba a
+la derecha, filtro de tipo y búsqueda a la derecha del encabezado, como Atletas.
+Catálogos también reúne acciones arriba a la derecha, cantidad y búsqueda junto
+al encabezado; modalidades se administran desde esa barra.
+
+pnpm lint y build correctos (incluye TypeScript); git diff --check correcto.
+Revisión Edge: dos iconos de contadores y tres de pestañas, cantidad de 11 grupos
+coincidente con el servidor, contador a cero al buscar sin coincidencias, botón
+sobre encabezado y filtros alineados. Móvil de 390 px: tres pestañas en una fila,
+navegación funcional y Selecciones/Catálogos sin desbordamiento horizontal.
+Cuenta y sesiones temporales de revisión retiradas. Sin commits ni push.
+
+### Cabecera compacta y selección múltiple estable — 2026-10-08
+
+Contrastada la referencia pública y las cuatro capturas recibidas. Contadores y
+pestañas comparten fila en escritorio, con separador e iconos de 16 px; se elimina
+la fila adicional que aumentaba el blanco de la ficha. Añadir integrantes admite
+checkboxes, selección de visibles y limpieza, preservando selección entre páginas
+y búsquedas. El resumen muestra solamente cantidad; se elimina la tarjeta superior.
+
+Nuevo POST de membresías en lote: máximo 100 atletas, permisos y ámbito federativo,
+validación repetida bajo bloqueo del grupo, transacción y conteos creados/omitidos.
+No modifica membresías abiertas; conserva cerradas y referencias históricas.
+Rutas individuales compatibles. Se mantienen borrador y errores de selección.
+
+Tarjetas con alturas uniformes, nombre/categoría de dos líneas, estado reservado,
+placeholders de fechas y observaciones. Los datos cargados permanecen al recargar;
+los placeholders iniciales reservan las dimensiones del listado. Convocatoria de
+competiciones adopta el mismo patrón y conserva sus permisos y flujo de lote.
+
+Validación Laradock: 15 pruebas específicas correctas (207 aserciones); suite
+completa, 192 correctas y el único fallo previo de logout (2370 aserciones).
+Pint correcto, pnpm lint y build correctos. Edge: cabecera en una fila, candidatos
+208 px, integrantes 320 px y convocatoria 240 px, todas las tarjetas con el mismo
+alto en su listado. Desplazamiento al seleccionar: 0 px. Tres atletas seleccionados
+entre dos páginas, guardados en un POST y consultados desde integrantes. Móvil de
+390 px sin desbordamiento horizontal. Eliminados cuenta, sesiones y fixture de
+25 atletas de revisión; registros reales y evento 66 conservados. Sin commits
+ni push; documentos privados y artefactos locales fuera de Git.
+
+### Ajuste de pestañas al borde inferior (2026-10-08)
+
+La fila de contadores y pestañas alinea sus elementos al borde inferior de la
+cabecera federativa. La línea activa queda en el borde del bloque, manteniendo
+los tamaños y la distribución adaptable existentes.
+
+### Contadores compactos de federación (2026-10-08)
+
+Icono, cantidad y etiqueta de cada contador se presentan en una línea. Se reduce
+la altura del pie de cabecera conservando las pestañas en su borde inferior y
+el ajuste de los contadores en pantallas estrechas.
+
+Tipografía del pie federativo unificada a 14 px para cantidades, etiquetas y
+pestañas, también en móvil; se conservan los pesos y colores de cada elemento.
+
+### Revisión y commits firmados (2026-10-08)
+
+Por autorización del usuario, los cambios se agrupan en siete commits: dominio
+deportivo y catálogos; reportes y exportaciones; importación privada; evento de
+demostración; modales; integración de interfaz; documentación. Firma GPG activada
+y verificada con la clave ya configurada. No se ejecuta push.
+
+Revisión de 140 archivos del lote sin credenciales ni datos personales reales
+versionados. Documentos fuente, datos privados, logs y salida de build permanecen
+ignorados. Validación previa en Laradock: Pint correcto; suite completa con
+192 pruebas correctas y el fallo de logout previamente documentado (la prueba
+espera `/`, la aplicación redirige a `/login`), 2370 aserciones. Lint y build
+correctos. No se modifican los archivos de autenticación.

@@ -422,3 +422,76 @@ Completada la corrección de alineación de filtros: separación mediante gap si
 Completado selector de año en Calendario usando YearPicker compartido y máximo dinámico proporcionado por Laravel. Cubiertos límites y actualización anual con reloj simulado, compilación y selección real en navegador.
 
 Completado el límite dinámico del año actual también en el listado de informes y en el informe anual por federación. Las descargas Excel/PDF comparten la validación; cubiertos años anteriores, predeterminados y futuros mediante reloj simulado.
+
+## Federaciones, selecciones y carga de 2026 — 2026-10-08
+
+Implementados migración y relaciones, selecciones/preselecciones e historial,
+personal sin cuenta, convocatorias, pruebas, nóminas individuales/colectivas,
+resultados por fase/intento, logros y conciliación histórica; conceptos de gastos
+y permisos financieros; calendario Excel/PDF y encabezado institucional común.
+Las vistas Inertia usan Wayfinder y validación/autorización Laravel.
+
+Carga normalizada privada ejecutada y repetida: dos federaciones, veinte atletas,
+62 actividades (47 karate, 15 pesas), veinte grupos y 21 membresías respaldadas,
+once declaraciones de resultados y nueve gastos. No se inventaron pruebas ni
+resultados estructurados para declaraciones ambiguas. Se conservaron 27 incidencias
+para revisión; las dos fechas pendientes de pesas aparecen «Por confirmar».
+
+Operación: ejecutar migraciones, `db:seed --class=EventPermissionSeeder`, validar
+`federations:import-2026 --dry-run`, y ejecutar
+`db:seed --class=Federations2026Seeder`, siempre en Laradock. El archivo privado
+predeterminado es `storage/app/private/federations-2026/dataset.json`; el comando
+admite `--path`. Una discrepancia de fuente se informa pendiente y no sobrescribe.
+La carga no integra `DatabaseSeeder`. Véase `FEDERATION_IMPORT.md`.
+
+Ajustes de competencias: tarjetas blancas en modo claro; categorías generales
+seleccionadas del catálogo federativo, con relación persistida y validación de
+ámbito; organizador predeterminado con siglas cuando está vacío y edición libre.
+Se conserva el texto de categorías importadas como referencia sin asignaciones
+inventadas. Aplicada migración incremental de la relación de categorías.
+
+## Evento finalizado de demostración de pesas
+
+Implementado seeder explícito `WeightliftingDemoEventSeeder` y pruebas ficticias.
+Carga local ejecutada: cuatro categorías, tres modalidades, doce pruebas, cinco
+atletas existentes y tres acompañantes ficticios; 45 resultados, quince medallas
+finales y cinco pasos auditados de planificación a cierre. Seis conceptos con
+presupuesto NIO 50.000 y ejecución NIO 48.000, separados de asignaciones IND.
+Repetición: 119 referencias omitidas sin duplicados ni sobrescritura.
+
+### Convocatoria e inscripción rápida
+
+- [x] Consultas federativas de 12 candidatos, convocados, acompañantes y pruebas.
+- [x] Proyección segura de candidatos y eliminación de directorios/resultados del payload inicial.
+- [x] Panel compartido: selección persistente, máximo 100, filtros y selección de visibles.
+- [x] Asignaciones por categoría con excepciones, convocatoria sola y equipos explícitos.
+- [x] Resumen y guardado transaccional con revalidación, bloqueo, auditoría e idempotencia.
+- [x] Consulta compacta y edición contextual de convocatoria, personal y resultados.
+- [x] Finales en la prueba; fases/intentos y conciliación al abrir la participación.
+- [x] Pruebas ficticias de escala, permisos, alcance, duplicados, equipos y rollback.
+- [x] Revisión del flujo de cinco atletas/cuatro categorías y teclado en Edge local.
+- [x] Móvil de 390 px, concurrencia PostgreSQL, exportaciones y limpieza de fixtures temporales.
+
+- [x] Filtro por nombre en calendario, pendientes, paginación y exportaciones.
+
+### Ficha federativa, catálogos y formularios estables
+
+- [x] Hero conservado, contadores compactos y pestañas Atletas/Selecciones/Catálogos.
+- [x] Pestaña en URL, historial de navegación y redirección de rutas antiguas.
+- [x] Categoría base con tipos y migración que conserva IDs y procedencia.
+- [x] Conciliación inequívoca de 69 kg; etiquetas y nombres ambiguos preservados.
+- [x] Formularios centrales de registro, edición y desactivación con autorización federativa.
+- [x] Selectores comunes y resolución compartida en importadores y compatibilidad anterior.
+- [x] Restricción de nuevas asignaciones inactivas, preservando referencias históricas.
+- [x] Modales comunes con cuerpo desplazable, acciones visibles y campos sin recortes.
+- [x] Resumen de integrante estable, tarjetas de 12 y filtros alineados.
+- [x] Pruebas PHP, Pint, lint/build y revisión local de escritorio/móvil de 390 px.
+
+- [x] Iconos de contadores/pestañas, separador y panel Selecciones con cantidad, acción y filtros consistentes con Atletas.
+
+- [x] Cabecera compacta con contadores y pestañas en una fila de escritorio.
+- [x] Alturas estables y placeholders en candidatos, integrantes y convocatoria.
+- [x] Selección múltiple de integrantes persistente entre páginas, con resumen de cantidad.
+- [x] Lote transaccional de membresías con ámbito federativo, omisión de abiertas y rollback.
+
+- [x] Pestañas al borde inferior y contadores en línea con tipografía uniforme de 14 px.
