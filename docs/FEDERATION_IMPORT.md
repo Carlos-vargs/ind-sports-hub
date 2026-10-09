@@ -41,3 +41,27 @@ conflictos de inserción. Copa Kime: nueve gastos ejecutados NIO 92.300. No hay
 resultados estructurados importados sin prueba inequívoca; once declaraciones
 quedan disponibles para posterior conciliación desde el evento.
 
+## Evento de demostración local
+
+Después de la carga de fuentes, ejecutar dentro del workspace Laradock:
+
+```bash
+php artisan db:seed --class=WeightliftingDemoEventSeeder
+```
+
+Solo admite local/testing. Resuelve `pesas`, atletas 1, 2, 6, 8 y 9 y sus cuatro
+categorías a través de `federation_source_records`. Detiene la carga si faltan
+referencias o pertenecen a otra federación. Es independiente de `DatabaseSeeder`.
+
+Crea «DEMOSTRACIÓN · Copa de Pesas 2026», realizada el 26/09/2026, con sede ficticia,
+arranque/envión/total e intentos válidos y nulos explicados en observaciones.
+La carga es atómica: un error revierte todos los datos. Las 119 referencias propias
+se registran bajo `weightlifting-demo-event-2026`. Una repetición verifica integridad
+y omite la carga; un registro borrado requiere conciliación, sin reconstrucción
+ni sobrescritura automática. Las modalidades existentes se reutilizan.
+
+Los datos simulados aparecen en expedientes e informe anual de 2026 mientras el
+evento exista. Los nombres reales se resuelven en la base y no se versionan.
+Se conservan los datos personales, estados, historial legado y membresías recibidos.
+Los importes son NIO 50.000 presupuestados y 48.000 ejecutados en doce filas (seis
+conceptos por naturaleza); no se registran transferencias ni asignaciones IND.
