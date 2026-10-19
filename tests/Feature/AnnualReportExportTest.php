@@ -102,7 +102,7 @@ test('annual report pages and downloads reject years beyond the current year', f
         ->assertInertia(fn ($page) => $page->where('report.year', 2030));
     foreach ([route('reports.index'), route('federations.annual-report', $federation),
         route('federations.annual-report.excel', $federation), route('federations.annual-report.pdf', $federation)] as $url) {
-        foreach ([1899, 2032] as $year) {
+        foreach ([2020, 2032] as $year) {
             $this->from(route('reports.index'))->get($url.'?year='.$year)
                 ->assertRedirect(route('reports.index'))->assertSessionHasErrors('year');
         }

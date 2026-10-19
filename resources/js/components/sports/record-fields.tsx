@@ -1,3 +1,4 @@
+import { type DateProfile } from '@/components/date-limits';
 import InputError from '@/Components/InputError';
 import {
     Card,
@@ -17,6 +18,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { YearPicker } from '@/components/ui/year-picker';
 import { fieldLabel } from '@/lib/field-label';
 import { type ChangeEvent, type ReactNode, useId } from 'react';
 
@@ -54,16 +56,22 @@ export function RecordField({
     optional = false,
     disabled = false,
     maxLength = 255,
+    dateProfile = 'history',
+    minDate,
+    maxDate,
 }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
     error?: string;
-    type?: 'text' | 'number' | 'textarea' | 'date' | 'money';
+    type?: 'text' | 'number' | 'textarea' | 'date' | 'money' | 'year';
     required?: boolean;
     optional?: boolean;
     disabled?: boolean;
     maxLength?: number;
+    dateProfile?: DateProfile;
+    minDate?: Date;
+    maxDate?: Date;
 }) {
     const id = useId();
     const props = {
@@ -93,10 +101,24 @@ export function RecordField({
             </Label>
             {type === 'date' ? (
                 <DatePicker
+                    dateProfile={dateProfile}
+                    minDate={minDate}
+                    maxDate={maxDate}
                     id={id}
                     label={fieldLabel(label, optional && !required)}
                     value={value}
                     onChange={onChange}
+                    disabled={disabled}
+                    error={Boolean(error)}
+                    describedBy={error ? `${id}-error` : undefined}
+                />
+            ) : type === 'year' ? (
+                <YearPicker
+                    id={id}
+                    label={fieldLabel(label, optional && !required)}
+                    value={value}
+                    onChange={onChange}
+                    dateProfile={dateProfile}
                     disabled={disabled}
                     error={Boolean(error)}
                     describedBy={error ? `${id}-error` : undefined}

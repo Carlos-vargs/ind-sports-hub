@@ -9,6 +9,7 @@ use App\Models\SportsCategoryBase;
 use App\Services\CompetitionRecords;
 use App\Services\FederationDatasetImport;
 use App\Support\CategoryCatalog;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 function fictionalFederationDataset(): array
@@ -95,4 +96,14 @@ test('import resolves a manually registered catalog type without recreating it',
     $import->run(fictionalFederationDataset());
     $import->run(fictionalFederationDataset());
     expect(SportsCategory::count())->toBe(1)->and(SportsCategoryBase::count())->toBe(1)->and(Athlete::first()->category_id)->toBe($type->id)->and($type->fresh()->category_key)->toBe('manual-catalog-key');
+});
+
+test('documentary imports keep their year restriction and validate birth and membership windows', function () {
+    $this->travelTo(Carbon::parse('2026-10-18 12:00:00'));
+    foreach ([['athletes', 'birth_date', '1945-12-31'], ['athletes', 'birth_date', '2026-10-19'], ['memberships', 'joined_on', '2015-12-31'], ['memberships', 'left_on', '2027-01-01'], ['competitions', 'scheduled_on', '2027-01-01']] as [$section, $field, $value]) {
+        $data = fictionalFederationDataset();
+        $data[$section][0]['data'][$field] = $value;
+        expect(fn () => app(FederationDatasetImport::class)->run($data, dryRun: true))->toThrow(ValidationException::class);
+    }
+    $this->travelBack();
 });

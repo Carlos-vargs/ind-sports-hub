@@ -6,6 +6,7 @@ use App\Models\AthletePerformance;
 use App\Models\Federation;
 use App\Models\SportsCategory;
 use App\Models\SportsHistoryImport;
+use App\Support\DateLimits;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -40,7 +41,7 @@ class SportsHistoryExcel
             ['Plantilla de historial deportivo', $federation->name],
             ['federacion_id', (string) $federation->id],
             ['Historial', 'Una fila por logro/resultado. También admite una fila de estado sin resultados.'],
-            ['Año', 'Solo años anteriores al año actual. El año actual se registra desde el expediente.'],
+            ['Año', 'Años entre '.substr(DateLimits::bounds()['minDate'], 0, 4).' y '.(now()->year - 1).'. El año actual se registra desde el expediente.'],
             ['Identificación', 'Use atleta_id de la hoja Atletas; para incorporar un atleta nuevo, clave_atleta estable, nombres y apellidos.'],
             ['Clave externa', 'Conserve la misma clave_atleta en cada año. No use la misma clave para personas distintas.'],
             ['Referencia', 'referencia_registro es única por federación. Reimportar una fila idéntica se omite; una referencia con datos distintos bloquea.'],
@@ -168,7 +169,7 @@ class SportsHistoryExcel
             $skip = false;
             $athlete = null;
             if ($item['sheet'] === 'Indicadores') {
-                $rules = ['anio' => ['required', 'integer', 'between:1900,'.(now()->year - 1)]];
+                $rules = ['anio' => ['required', 'integer', DateLimits::yearRange(pastOnly: true)]];
                 foreach (array_slice(self::INDICATORS, 1, 3) as $field) {
                     $rules[$field] = ['nullable', 'integer', 'min:0', 'max:2147483647'];
                 }
@@ -193,7 +194,7 @@ class SportsHistoryExcel
             } else {
                 $validation = Validator::make($v, [
                     'referencia_registro' => ['required', 'string', 'max:100'],
-                    'anio' => ['required', 'integer', 'between:1900,'.(now()->year - 1)],
+                    'anio' => ['required', 'integer', DateLimits::yearRange(pastOnly: true)],
                     'atleta_id' => ['nullable', 'integer', 'min:1'], 'clave_atleta' => ['nullable', 'string', 'max:100'],
                     'nombres' => ['nullable', 'string', 'max:100'], 'apellidos' => ['nullable', 'string', 'max:100'],
                     'disciplina' => ['required', 'string', 'max:100'], 'categoria' => ['nullable', 'string', 'max:100'],

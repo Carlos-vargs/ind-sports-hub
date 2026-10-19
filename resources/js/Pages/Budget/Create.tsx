@@ -116,7 +116,9 @@ export default function Create({
         <RecordField
             key={key}
             label={label}
-            type={type}
+            type={
+                key === 'period_year' || key === 'rendered_year' ? 'year' : type
+            }
             required={
                 required ||
                 (key === 'rendered_year' && !!form.data.rendered_month) ||

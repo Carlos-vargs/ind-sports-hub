@@ -11,6 +11,7 @@ use App\Models\SportsModality;
 use App\Models\User;
 use App\Services\CompetitionRecords;
 use App\Services\SportsDocuments;
+use App\Support\DateLimits;
 use App\Support\FederationAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class CompetitionController extends Controller
     {
         $currentYear = now()->year;
         $filters = $request->validate([
-            'year' => ['nullable', 'integer', 'between:1900,'.$currentYear],
+            'year' => ['nullable', 'integer', DateLimits::yearRange('planning')],
             'month' => ['nullable', 'integer', 'between:1,12'],
             'q' => ['nullable', 'string', 'max:255'],
             'federation_id' => ['nullable', 'integer', 'exists:federations,id'],

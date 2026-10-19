@@ -6,6 +6,7 @@ use App\Models\Federation;
 use App\Services\FederationCalendarExport;
 use App\Services\ReportBranding;
 use App\Services\SportsHistoryExcel;
+use App\Support\DateLimits;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class CalendarExportController extends Controller
     private function report(Request $request, Federation $federation, FederationCalendarExport $export): array
     {
         $data = $request->validate([
-            'year' => ['nullable', 'integer', 'between:1900,'.now()->year],
+            'year' => ['nullable', 'integer', DateLimits::yearRange('planning')],
             'month' => ['nullable', 'integer', 'between:1,12'],
             'q' => ['nullable', 'string', 'max:255'],
             'include' => ['nullable', 'array', 'max:3'],

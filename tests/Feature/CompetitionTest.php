@@ -109,17 +109,17 @@ test('competition evidence requires update permission and exact document owner',
     $this->get($url)->assertNotFound();
 });
 
-test('calendar year filters stop at the current year', function () {
+test('calendar year filters allow ten past and two future years', function () {
     $this->travelTo(Carbon::parse('2031-10-04 12:00:00'));
     $this->actingAs(competitionUser(['competitions.view']))
         ->get(route('competitions.index'))
         ->assertInertia(fn ($page) => $page->where('currentYear', 2031)->where('filters.year', 2031));
-    foreach ([1900, 2030, 2031] as $year) {
+    foreach ([2021, 2030, 2031, 2033] as $year) {
         $this->get(route('competitions.index', ['year' => $year]))
             ->assertSessionHasNoErrors()
             ->assertInertia(fn ($page) => $page->where('filters.year', $year));
     }
-    foreach ([1899, 2032] as $year) {
+    foreach ([2020, 2034] as $year) {
         $this->from(route('competitions.index'))->get(route('competitions.index', ['year' => $year]))
             ->assertRedirect(route('competitions.index'))->assertSessionHasErrors('year');
     }

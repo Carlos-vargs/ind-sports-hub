@@ -14,6 +14,7 @@ use App\Models\NationalTeam;
 use App\Models\NationalTeamMembership;
 use App\Models\SportsCategory;
 use App\Models\SportsModality;
+use App\Support\DateLimits;
 use App\Support\MoneyRules;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -193,7 +194,7 @@ class FederationDatasetImport
 
     private function validate(array $dataset): void
     {
-        Validator::make($dataset, ['source' => ['required', 'string', 'max:100', 'regex:/^[a-z0-9-]+$/'], 'year' => ['required', 'integer', 'in:2026']])->validate();
+        Validator::make($dataset, ['source' => ['required', 'string', 'max:100', 'regex:/^[a-z0-9-]+$/'], 'year' => ['required', 'integer', 'in:2026', DateLimits::yearRange()]])->validate();
         $rules = $this->rules();
         $seen = [];
         foreach (self::MODELS as $section => $model) {
@@ -230,17 +231,17 @@ class FederationDatasetImport
         $ref = ['required', 'string'];
         $optional = ['nullable', 'string'];
         $count = ['nullable', 'integer', 'min:0', 'max:2147483647'];
-        $year = ['required', 'integer', 'in:2026'];
+        $year = ['required', 'integer', 'in:2026', DateLimits::yearRange()];
 
         return [
             'federations' => ['name' => $name, 'acronym' => $name, 'declared_athletes_count' => $count, 'declared_athletes_year' => $year],
             'categories' => ['federation' => $ref, 'name' => $name, 'discipline' => $name, 'sex' => ['nullable', Rule::in(['male', 'female', 'mixed'])], 'branch' => $optional, 'min_age' => $count, 'max_age' => $count],
             'modalities' => ['federation' => $ref, 'name' => $name],
-            'athletes' => ['federation' => $ref, 'category' => $optional, 'first_name' => $name, 'last_name' => $name, 'discipline' => $name, 'birth_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'], 'sex' => ['nullable', Rule::in(['male', 'female', 'other'])], 'department' => ['nullable', Rule::enum(NicaraguaDepartment::class)], 'identity_number' => $optional, 'status' => ['required', Rule::in(['active', 'inactive'])], 'is_high_performance' => ['nullable', 'boolean']],
+            'athletes' => ['federation' => $ref, 'category' => $optional, 'first_name' => $name, 'last_name' => $name, 'discipline' => $name, 'birth_date' => ['nullable', 'date_format:Y-m-d', DateLimits::dateRule('birth')], 'sex' => ['nullable', Rule::in(['male', 'female', 'other'])], 'department' => ['nullable', Rule::enum(NicaraguaDepartment::class)], 'identity_number' => $optional, 'status' => ['required', Rule::in(['active', 'inactive'])], 'is_high_performance' => ['nullable', 'boolean']],
             'seasons' => ['federation' => $ref, 'athlete' => $ref, 'category' => $optional, 'year' => $year, 'status' => ['required', Rule::in(['active', 'inactive'])], 'is_high_performance' => ['nullable', 'boolean'], 'source' => ['required', 'in:import']],
             'teams' => ['federation' => $ref, 'category' => $optional, 'modality' => $optional, 'name' => $name, 'kind' => ['required', 'in:selection,preselection'], 'is_active' => ['required', 'boolean']],
-            'memberships' => ['team' => $ref, 'athlete' => $ref, 'joined_on' => ['nullable', 'date_format:Y-m-d'], 'left_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:joined_on'], 'notes' => $text],
-            'competitions' => ['federation' => $ref, 'title' => $name, 'calendar_year' => $year, 'scheduled_on' => ['nullable', 'required_unless:date_precision,unknown', 'date_format:Y-m-d', 'after_or_equal:2026-01-01', 'before_or_equal:2026-12-31'], 'ends_on' => ['nullable', 'required_with:scheduled_on', 'date_format:Y-m-d', 'after_or_equal:scheduled_on'], 'date_precision' => ['required', 'in:exact,tentative,unknown'], 'activity_kind' => ['required', Rule::in(array_keys(Competition::KINDS))], 'status' => ['required', Rule::in(array_keys(Competition::STATUSES))], 'scope' => ['nullable', 'in:municipal,departmental,regional,national,international'], 'venue' => $optional, 'location' => $optional, 'organizer' => $optional, 'category_notes' => $text, 'planning_notes' => $text, 'expected_athletes' => $count, 'expected_staff' => $count],
+            'memberships' => ['team' => $ref, 'athlete' => $ref, 'joined_on' => ['nullable', 'date_format:Y-m-d', DateLimits::dateRule()], 'left_on' => ['nullable', 'date_format:Y-m-d', DateLimits::dateRule(), 'after_or_equal:joined_on'], 'notes' => $text],
+            'competitions' => ['federation' => $ref, 'title' => $name, 'calendar_year' => $year, 'scheduled_on' => ['nullable', 'required_unless:date_precision,unknown', 'date_format:Y-m-d', DateLimits::dateRule('planning'), 'after_or_equal:2026-01-01', 'before_or_equal:2026-12-31'], 'ends_on' => ['nullable', 'required_with:scheduled_on', 'date_format:Y-m-d', DateLimits::dateRule('planning'), 'after_or_equal:scheduled_on'], 'date_precision' => ['required', 'in:exact,tentative,unknown'], 'activity_kind' => ['required', Rule::in(array_keys(Competition::KINDS))], 'status' => ['required', Rule::in(array_keys(Competition::STATUSES))], 'scope' => ['nullable', 'in:municipal,departmental,regional,national,international'], 'venue' => $optional, 'location' => $optional, 'organizer' => $optional, 'category_notes' => $text, 'planning_notes' => $text, 'expected_athletes' => $count, 'expected_staff' => $count],
             'performances' => ['federation' => $ref, 'athlete' => $ref, 'category' => $optional, 'year' => $year, 'achievements' => $text, 'results' => $text, 'national_ranking' => $optional, 'international_ranking' => $optional, 'gold_medals' => $count, 'silver_medals' => $count, 'bronze_medals' => $count],
             'expenses' => ['competition' => $ref, 'concept' => $name, 'amount' => MoneyRules::amount(true), 'currency' => ['required', 'in:NIO,USD'], 'kind' => ['required', 'in:planned,executed'], 'notes' => $text],
         ];

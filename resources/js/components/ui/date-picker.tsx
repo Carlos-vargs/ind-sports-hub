@@ -1,3 +1,4 @@
+import { useDateLimits, type DateProfile } from '@/components/date-limits';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -18,6 +19,9 @@ export function DatePicker({
     disabled,
     error,
     describedBy,
+    dateProfile = 'history',
+    minDate,
+    maxDate,
 }: {
     id: string;
     label: string;
@@ -26,7 +30,11 @@ export function DatePicker({
     disabled?: boolean;
     error?: boolean;
     describedBy?: string;
+    dateProfile?: DateProfile;
+    minDate?: Date;
+    maxDate?: Date;
 }) {
+    const bounds = useDateLimits(dateProfile);
     const [open, setOpen] = useState(false);
     const parsed = value ? parseISO(value) : undefined;
     const selected = parsed && isValid(parsed) ? parsed : undefined;
@@ -56,12 +64,11 @@ export function DatePicker({
             <PopoverContent className="w-auto max-w-[calc(100vw-2rem)] p-0">
                 <Calendar
                     mode="single"
+                    minDate={minDate ?? parseISO(bounds.minDate)}
+                    maxDate={maxDate ?? parseISO(bounds.maxDate)}
                     selected={selected}
                     defaultMonth={selected}
                     autoFocus
-                    startMonth={new Date(1900, 0)}
-                    endMonth={new Date(2100, 11)}
-                    captionLayout="dropdown"
                     onSelect={(date) => {
                         onChange(date ? format(date, 'yyyy-MM-dd') : '');
                         setOpen(false);

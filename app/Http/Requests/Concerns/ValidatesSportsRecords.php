@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Concerns;
 
 use App\Models\SportsDocument;
+use App\Support\DateLimits;
 
 trait ValidatesSportsRecords
 {
@@ -21,7 +22,7 @@ trait ValidatesSportsRecords
         $fields = [...$counts, ...$texts];
         $rules = [
             'report' => ['sometimes', 'nullable', 'array:year,'.implode(',', $fields)],
-            'report.year' => ['nullable', 'required_with:'.implode(',', array_map(fn ($f) => 'report.'.$f, $fields)), 'integer', 'between:1900,2100'],
+            'report.year' => ['nullable', 'required_with:'.implode(',', array_map(fn ($f) => 'report.'.$f, $fields)), 'integer', DateLimits::yearRule('history', $this->route('athlete')?->performances()->where('year', (int) $this->input('report.year'))->value('year'))],
         ];
         foreach ($counts as $field) {
             $rules['report.'.$field] = ['nullable', 'integer', 'min:0', 'max:2147483647'];

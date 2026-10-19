@@ -72,6 +72,6 @@ test('calendar export permissions reject expenses and foreign federations', func
     $this->get(route($route, $other))->assertForbidden();
     $this->get(route($route, [$federation, 'include' => ['expenses']]))->assertForbidden();
     $this->get(route($route, [$federation, 'include' => ['participants']]))->assertOk();
-    $this->get(route($route, [$federation, 'year' => now()->year + 1]))->assertSessionHasErrors('year');
+    $this->get(route($route, [$federation, 'year' => now()->year + 3]))->assertSessionHasErrors('year');
     $this->get(route($route, [$federation, 'include' => ['invalid']]))->assertSessionHasErrors('include.0');
 })->with(['excel', 'pdf']);

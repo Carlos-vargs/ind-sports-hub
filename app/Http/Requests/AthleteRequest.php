@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\NicaraguaDepartment;
 use App\Http\Requests\Concerns\ValidatesSportsRecords;
 use App\Models\SportsDocument;
+use App\Support\DateLimits;
 use App\Support\SportsCatalogRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -34,7 +35,7 @@ class AthleteRequest extends FormRequest
         return [
             'category_id' => ['nullable', 'integer', SportsCatalogRules::category($this->route('federation')->id, array_filter([$this->route('athlete')?->category_id]))->where(fn ($query) => $query->whereExists(fn ($base) => $base->selectRaw('1')->from('sports_category_bases')->whereColumn('sports_category_bases.id', 'sports_categories.base_id')->whereRaw('LOWER(sports_category_bases.discipline) = ?', [mb_strtolower((string) $this->input('discipline'))]))->when($this->route('athlete')?->category_id, fn ($query) => $query->orWhere('id', $this->route('athlete')->category_id)))],
             'is_high_performance' => ['nullable', 'boolean'],
-            'birth_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today', 'after_or_equal:1900-01-01'],
+            'birth_date' => ['nullable', 'date_format:Y-m-d', DateLimits::dateRule('birth', $this->route('athlete')?->birth_date)],
             'sex' => ['nullable', Rule::in(['male', 'female', 'other'])],
             'age' => ['nullable', 'integer', 'between:0,130'],
             'department' => ['nullable', Rule::enum(NicaraguaDepartment::class)],

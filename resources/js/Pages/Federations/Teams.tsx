@@ -10,6 +10,7 @@ import { RecordField, RecordSection } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -350,7 +351,25 @@ function MemberForm({
                     .map(([, message]) => message)
                     .join(' ')}
             />
-            <div className="grid gap-4 sm:grid-cols-2">
+            {membership ? (
+                <DateRangePicker
+                    id={`${formId}-period`}
+                    label="Período de membresía"
+                    fromLabel="Inicio · Fecha de ingreso"
+                    toLabel="Fin · Fecha de salida"
+                    optional
+                    value={{ from: f.data.joined_on, to: f.data.left_on }}
+                    onChange={({ from, to }) =>
+                        f.setData((data) => ({
+                            ...data,
+                            joined_on: from,
+                            left_on: to,
+                        }))
+                    }
+                    errors={{ from: f.errors.joined_on, to: f.errors.left_on }}
+                    disabled={f.processing}
+                />
+            ) : (
                 <RecordField
                     optional
                     label="Fecha de ingreso"
@@ -358,18 +377,9 @@ function MemberForm({
                     value={f.data.joined_on}
                     onChange={(v) => f.setData('joined_on', v)}
                     error={f.errors.joined_on}
+                    disabled={f.processing}
                 />
-                {membership && (
-                    <RecordField
-                        optional
-                        label="Fecha de salida"
-                        type="date"
-                        value={f.data.left_on}
-                        onChange={(v) => f.setData('left_on', v)}
-                        error={f.errors.left_on}
-                    />
-                )}
-            </div>
+            )}
             <RecordField
                 optional
                 label="Observaciones de membresía"

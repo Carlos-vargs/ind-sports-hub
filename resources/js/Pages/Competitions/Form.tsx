@@ -203,6 +203,7 @@ export default function Form({
                                 <RecordField
                                     label="Fecha"
                                     type="date"
+                                    dateProfile="planning"
                                     value={form.data.scheduled_on}
                                     onChange={(v) =>
                                         form.setData('scheduled_on', v)

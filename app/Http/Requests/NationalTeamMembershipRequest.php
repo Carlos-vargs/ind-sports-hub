@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\DateLimits;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,8 +17,8 @@ class NationalTeamMembershipRequest extends FormRequest
     {
         return [
             'athlete_id' => ['required', 'integer', Rule::exists('athletes', 'id')->where('federation_id', $this->route('federation')->id)],
-            'joined_on' => ['nullable', 'date_format:Y-m-d'],
-            'left_on' => ['nullable', 'date_format:Y-m-d', ...($this->filled('joined_on') ? ['after_or_equal:joined_on'] : [])],
+            'joined_on' => ['nullable', 'date_format:Y-m-d', DateLimits::dateRule('history', $this->route('membership')?->joined_on)],
+            'left_on' => ['nullable', 'date_format:Y-m-d', DateLimits::dateRule('history', $this->route('membership')?->left_on), ...($this->filled('joined_on') ? ['after_or_equal:joined_on'] : [])],
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
     }

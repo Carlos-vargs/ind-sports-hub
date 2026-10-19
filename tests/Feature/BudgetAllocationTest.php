@@ -5,6 +5,7 @@ use App\Models\Federation;
 use App\Models\User;
 use App\Notifications\BudgetAssigned;
 use App\Services\FederationAnnualReport;
+use Illuminate\Support\Carbon;
 use Spatie\Permission\Models\Permission;
 
 function budgetUser(array $permissions, ?Federation $federation = null): User
@@ -140,3 +141,20 @@ test('allocation documents reject guests other federations and users without bud
     auth()->logout();
     $this->get(route($endpoint, $allocation))->assertRedirect(route('login'));
 })->with(['budget.pdf', 'budget.print']);
+
+test('budget dates and years obey the historical window', function () {
+    $this->travelTo(Carbon::parse('2026-10-18 12:00:00'));
+    $federation = Federation::factory()->create();
+    $this->actingAs(budgetUser(['budget.view-all', 'budget.create']));
+    foreach ([
+        ['period_year' => 2015], ['period_year' => 2027],
+        ['rendered_year' => 2015], ['rendered_year' => 2027],
+        ['issued_on' => '2015-12-31'], ['issued_on' => '2027-01-01'],
+    ] as $override) {
+        $this->post(route('budget.store'), budgetData($federation, $override))->assertSessionHasErrors(array_key_first($override));
+    }
+    foreach ([2016, 2026] as $year) {
+        $this->post(route('budget.store'), budgetData($federation, ['period_year' => $year, 'rendered_year' => $year, 'issued_on' => $year.'-12-31']))->assertSessionHasNoErrors();
+    }
+    $this->travelBack();
+});

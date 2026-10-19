@@ -150,6 +150,7 @@ export default function AthleteForm({
                                 <RecordField
                                     optional
                                     label="Fecha de nacimiento"
+                                    dateProfile="birth"
                                     type="date"
                                     value={data.birth_date}
                                     onChange={(v) => setData('birth_date', v)}

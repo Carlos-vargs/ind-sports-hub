@@ -202,7 +202,7 @@ export default function AthleteAchievements({
                     >
                         <RecordField
                             label="Año del logro"
-                            type="number"
+                            type="year"
                             value={form.data.year}
                             onChange={(value) => form.setData('year', value)}
                             error={form.errors.year}

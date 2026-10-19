@@ -8,6 +8,7 @@ use App\Services\FederationAnnualReport;
 use App\Services\FederationAnnualReportExport;
 use App\Services\ReportBranding;
 use App\Services\SportsHistoryExcel;
+use App\Support\DateLimits;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class FederationReportController extends Controller
             fn ($query) => $query->whereIn('id', $request->user()->federations()->select('federations.id')))
             ->orderBy('name')->get(['id', 'name', 'acronym']);
         $currentYear = now()->year;
-        $rules = ['year' => ['nullable', 'integer', 'between:1900,'.$currentYear]];
+        $rules = ['year' => ['nullable', 'integer', DateLimits::yearRange()]];
         if ($canFilterFederation) {
             $rules['federation_id'] = ['nullable', 'integer', Rule::in($options->pluck('id')->all())];
         }
@@ -94,7 +95,7 @@ class FederationReportController extends Controller
     private function report(Request $request, Federation $federation, FederationAnnualReport $reports): array
     {
         abort_unless($request->user()->can('reports.view-all') || $request->user()->federations()->whereKey($federation->id)->exists(), 403);
-        $year = (int) ($request->validate(['year' => ['nullable', 'integer', 'between:1900,'.now()->year]])['year'] ?? now()->year);
+        $year = (int) ($request->validate(['year' => ['nullable', 'integer', DateLimits::yearRange()]])['year'] ?? now()->year);
 
         return $reports->build($federation, $year);
     }

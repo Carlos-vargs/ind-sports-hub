@@ -33,6 +33,7 @@ export type PageProps<
             manageRoles: boolean;
         };
     };
+    dateLimits: import('@/components/date-limits').DateLimits;
     budgetUnreadCount: number;
     navigation: {
         federations: Array<{

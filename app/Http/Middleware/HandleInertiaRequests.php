@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Federation;
 use App\Notifications\BudgetAssigned;
+use App\Support\DateLimits;
 use App\Support\FederationAccess;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -34,6 +35,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'dateLimits' => DateLimits::shared(),
             'auth' => [
                 'user' => $request->user(),
                 'permissions' => [

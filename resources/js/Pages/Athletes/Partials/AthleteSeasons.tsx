@@ -1,3 +1,4 @@
+import { useDateLimits } from '@/components/date-limits';
 import CategorySelect, {
     categoryLabel,
     type SportsCategory,
@@ -43,6 +44,7 @@ export default function AthleteSeasons({
     athleteId: number;
     readonly?: boolean;
 }) {
+    const currentYear = Number(useDateLimits().maxDate.slice(0, 4));
     const formId = useId();
     const [open, setOpen] = useState(false);
     const form = useForm({
@@ -142,7 +144,7 @@ export default function AthleteSeasons({
                     >
                         <RecordField
                             label="Año del estado"
-                            type="number"
+                            type="year"
                             value={form.data.year}
                             onChange={(v) => form.setData('year', v)}
                             error={form.errors.year}
@@ -152,8 +154,7 @@ export default function AthleteSeasons({
                         <Label htmlFor="season-status">
                             {fieldLabel(
                                 'Estado del período',
-                                Number(form.data.year) !==
-                                    new Date().getFullYear(),
+                                Number(form.data.year) !== currentYear,
                             )}
                         </Label>
                         <Select
