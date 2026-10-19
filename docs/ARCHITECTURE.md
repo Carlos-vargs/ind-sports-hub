@@ -125,11 +125,11 @@ import { show } from '@/actions/App/Http/Controllers/FederationController'
 
 Boneyard is the official strategy for complex loading skeletons generated from real UI.
 
-Planned integration:
+Implemented for the five activity detail panels:
 
-- Install `boneyard-js` with pnpm.
+- `boneyard-js` is installed with pnpm.
 - Add `boneyard.config.json`.
-- Configure `boneyardPlugin()` in `vite.config.ts` without removing Laravel or React plugins.
+- `vite.config.js` enables `boneyardPlugin({ cdp })` when `BONEYARD_CDP` is set, preserving Laravel, React and Tailwind. Ordinary development does not start a capture browser.
 - Output generated bones to `resources/js/bones`.
 - Import `./bones/registry` once from the React entry point.
 - Use `Skeleton` from `boneyard-js/react` for real loading states.
@@ -212,7 +212,8 @@ workflows remain unimplemented until their scope is clarified.
 
 Competition belongs to Federation and stores scheduled date, overlapping
 reported types and optional planning/execution information. Consultation uses
-database year/month/federation filters and 20-record pagination through Inertia.
+database date-range/federation filters and 20-record pagination through Inertia.
+Legacy year/month links normalize to the equivalent date interval.
 Existing FederationActivity remains separate; no historical data is converted.
 Results and monetary values remain reported text until structured formats and
 units are confirmed. Attendance distinguishes unknown null from reported zero.
@@ -311,7 +312,7 @@ Las rutas `budget.pdf` y `budget.print` reutilizan la Policy `view` de la asigna
 
 Las barras de filtros agrupan etiqueta, control y errores mediante flex-col/gap, evitando que los controles nativos ocultos de Radix afecten al espaciado. FilterActions reserva una línea equivalente a la etiqueta para alinear el botón con el campo, conservando la posición de los controles cuando aparecen errores debajo. Los campos y las acciones usan la altura predeterminada de 32 px.
 
-YearPicker admite maxYear sin cambiar su máximo predeterminado para otras vistas. El calendario y las dos vistas de informes anuales reciben currentYear desde Laravel y usan ese mismo límite tanto en la cuadrícula como en la validación de filtros del controlador. Las exportaciones Excel y PDF del informe anual comparten la validación del rango 1900–año actual.
+YearPicker recibe mínimo y máximo desde DateLimits, con propiedades explícitas para usos específicos. Competencias usa el perfil de planificación (diez años pasados y dos futuros); informes usa historial (diez años pasados hasta el actual). Los filtros y sus exportaciones aplican los mismos límites en Laravel.
 
 ## Selecciones, convocatorias y resultados — 2026-10-08
 
@@ -347,7 +348,14 @@ Las categorías generales de una actividad se vinculan al catálogo federativo
 mediante `competition_sports_category`. Una actividad puede incluir varias;
 Laravel rechaza categorías ajenas. `category_notes` conserva solo el texto legado
 recibido en las fuentes. Las pruebas mantienen su categoría y modalidad propias.
-Un organizador vacío se presenta con las siglas federativas y sigue siendo editable.
+En creación y edición, «Categorías» es un filtro local múltiple y «Tipos
+(opcional)» es la selección que se guarda en `category_ids`. Filtrar conserva
+los tipos elegidos, incluso si pertenecen a otras categorías. La edición
+inicializa el filtro a partir de los tipos guardados; cambiar de federación
+limpia ambos controles. Las etiquetas omiten la disciplina repetida, excepto
+cuando es necesaria para distinguir categorías con el mismo nombre.
+El organizador es de solo lectura, derivado de las siglas federativas y calculado
+nuevamente por Laravel al guardar.
 
 ## Demostración local de pesas
 
@@ -530,3 +538,255 @@ one ellipse per use case and undirected associations. A documentation-only
 renderer normalizes SVG typography and layout, preserving the explicit Mermaid
 associations, with offline rasterization. It replaces the seven earlier
 flowcharts; the authorization model and UC identifiers remain unchanged.
+
+### Puntaje interno del atleta
+
+`AthletePoints` calcula valores al consultar desde logros existentes y resultados
+finales. Agrupa consultas por página, selecciona el mejor logro por evento y
+aplica ponderaciones fijas por alcance, antigüedad y edad. Las tarjetas reutilizan
+un componente compacto y reciben agregados, sin datos personales adicionales.
+Solo se añade `athlete_performances.scope` nullable; no existen tablas, rutas ni
+pantallas nuevas para gestionar puntajes. Véase [el criterio](ATHLETE_POINTS.md).
+
+`AthletePointsDemoSeeder` carga el flujo deportivo completo en una federación
+TEST-PTS, con fixtures identificados y procedencia estable. No modifica el
+cálculo: cinco eventos de prueba participan en él y un evento simulado sirve
+como control de exclusión. La carga solo admite local/testing, requiere autor
+Administrador existente y preserva cambios manuales al repetirla.
+
+## Estados y disponibilidad de funcionalidades — 2026-10-11
+
+`StatusResponse` entrega páginas Inertia 403/404 y estados parciales 503. El
+mantenimiento global usa Blade independiente y admite renderizado previo.
+`FeatureAvailability` y `EnsureFeatureAvailable` aplican configuración técnica
+después de autorización, cubriendo calendario, operaciones y exportaciones.
+`StatusState` reutiliza composición de página/bloque; `OfflineGuard` conserva la
+página montada y recupera foco sin reenviar operaciones. Contratos, límites y
+activación: [STATUS_PAGES.md](STATUS_PAGES.md).
+
+Los recursos de estados se ajustan a Shadcn Dashboard: SVG de mantenimiento
+alojado localmente (200 px en página, 144 px en bloque), SVG de bloqueo
+(160 × 58 px) y WifiOff de Lucide (16 px en contenedor de 32 px). La vista Blade
+global comparte el SVG y tamaño de página; no se modifican contratos ni lógica.
+
+## Formulario de actividades simplificado — 2026-10-15
+
+`CompetitionRequest` exige una fecha y deriva en servidor el año, la fecha final
+(igual a la seleccionada), la precisión exacta y el organizador (siglas de la
+federación de la actividad). La federación permanece inmutable al editar.
+El alcance solo se exige cuando `types` contiene `national`; de lo contrario se
+limpia. El motivo solo se exige para `cancelled` y se limpia en otros estados.
+El catálogo compartido incluye `pending` (Pendiente), sin cambiar el estado
+inicial `planned`.
+
+El formulario Inertia no envía los campos retirados de seguimiento ni las
+cantidades previstas; los endpoints rechazan su presencia, incluso nula.
+Las columnas históricas permanecen para importaciones, consultas y reportes.
+Las fechas anteriores se normalizan al guardar desde el formulario; no hay
+migración destructiva. Los cambios siguen registrándose en la auditoría.
+
+## Adjuntos de actividades sin clasificación — 2026-10-15
+
+La pestaña Documentos concentra carga y consulta. `competitions.documents.store`
+recibe un único `document` (PDF/JPG/PNG/WEBP, máximo 10 MB), exige
+`competitions.update`, aislamiento federativo y disponibilidad del calendario.
+El formulario principal rechaza `documents` y ya no recibe props documentales.
+
+`SportsDocuments::attach` crea un registro independiente con `type = null` y
+almacenamiento privado; registro y auditoría son transaccionales y el archivo
+nuevo se elimina ante fallos. Las descargas conservan la comprobación de dueño,
+permisos y las cabeceras privadas existentes. La auditoría documental solo es
+visible para quienes pueden consultar documentos. Los adjuntos existentes
+mantienen sus nombres y contenido, sin mostrar su clasificación en actividades.
+La migración permite `type` nulo y conserva el índice único por dueño/tipo para
+los documentos clasificados de federaciones y atletas. La reversión se detiene
+si existen adjuntos sin clasificación para evitar pérdida de datos.
+
+## Pestañas de actividades y selección por página — 2026-10-15
+
+La ficha de actividad expone `activeTab` desde Laravel, derivado de `tab` y
+limitado a `general`, `participants`, `results`, `expenses` y `documents`, según
+los permisos del usuario. Valores desconocidos o inaccesibles usan `general`.
+Las pestañas controladas navegan mediante Inertia GET, preservando estado,
+scroll y otros parámetros, siguiendo el patrón de Asignaciones. Los retornos
+existentes con `back()` conservan el contexto; la carga documental redirige a
+la ficha con `tab=documents`.
+
+El modal de inscripción utiliza la variante `wide` (1280 px / 95dvh en escritorio,
+pantalla completa en móvil), sin alterar las otras variantes. La selección
+masiva opera sobre candidatos elegibles visibles y preserva otras páginas y
+filtros, con estado parcial y máximo de 100 atletas. Las tarjetas usan botones
+con `aria-pressed`; los retirados siguen excluidos. La selección mantiene los
+pasos de revisión y la confirmación para descartar el borrador.
+
+
+### Activity panels: authenticated captures and loading
+
+`panel-loading.tsx` uses the generated registry, viewport breakpoints and captured
+height. `Show` immediately renders the destination skeleton during Inertia GET,
+reserves the previous panel height, and releases it when the destination is ready.
+Convocation, trials and expenses report completion of their first data request,
+including errors; later searches retain previous rows. AbortController prevents
+obsolete queries from applying results. Visit identities prevent an older
+navigation from clearing the latest loading indicator. Expense drafts remain
+mounted and submissions keep their existing processing indicators.
+
+Filters outside existing cards use the shared local `FiltersCard`: opaque white,
+border and padding, `dark:bg-card`, responsive controls. Skeletons expose
+`aria-busy`, a polite loading status and reduced-motion overrides.
+
+Regeneration (inside the Laradock project, with the Node PATH from AGENTS.md):
+
+1. Run `pnpm build` so the authenticated local application serves current components.
+2. Start Chrome with an isolated temporary profile and a local remote-debugging
+   port; sign in normally using a local development account. Keep the profile,
+   endpoint and session outside version control. Expose CDP only to the local
+   workspace if Docker needs a relay, and close it after capture.
+3. Set `BONEYARD_CDP` to that browser's CDP endpoint and run `pnpm bones:build`.
+   The endpoint is read from the environment, never embedded in source. When the
+   workspace cannot resolve the application hostname to nginx, set
+   `BONEYARD_UPSTREAM=http://nginx`; authenticated requests retain the application
+   Host header. No protected route is made public.
+4. Commit/review the five `.bones.json` files and generated `registry.ts` when
+   commits are requested. Never edit their content manually. Rebuild the app.
+5. Sign out and destroy the temporary browser profile/relay.
+
+`boneyard.config.json` captures activity 4 at 375, 768 and 1280 px. The capture
+script uses the official CLI and authenticated CDP context. Browser-only fictional
+responses in `scripts/competition-bones-fixtures.mjs` fill actual components;
+there are no fixture endpoints, database writes or duplicate skeleton layouts.
+The adapter excludes hidden force-mounted panels from discovery (Boneyard 1.10
+otherwise overwrites visible captures with empty bones) and fetches build assets
+through the same context for Chrome local-network restrictions. It validates all
+15 snapshots before succeeding. Ordinary application navigation uses neither
+adapter nor fixtures. Vite capture can use the same isolated CDP environment;
+the scripted CLI is the repeatable path that applies those fixtures.
+
+
+### Tipos de competencia y compatibilidad territorial (2026-10-16)
+
+El formulario usa únicamente `types`: Municipal, Departamental, Regional,
+Nacional, Internacional, Abierto, Clasificatorio y Oficial. Todos admiten
+selección simultánea. No envía `scope` ni muestra Alcance territorial, y Nacional
+no activa campos ni validación condicional. Laravel valida el catálogo, valores
+distintos y un máximo igual a su tamaño.
+
+Se conserva `scope` como proyección interna de compatibilidad para puntajes e
+importaciones existentes. El servidor ignora cualquier alcance enviado: conserva
+el anterior mientras siga entre los tipos territoriales seleccionados; si no,
+deriva el último nivel disponible en orden Municipal, Departamental, Regional,
+Nacional, Internacional, o null si no hay ninguno. No se modifica la política de
+puntajes. `typeCodes()` incorpora el alcance legado para presentarlo en el mismo
+grupo al consultar/editar, sin cambiar registros hasta guardarlos. La auditoría
+conserva antes/después. Exportaciones muestran todos los tipos territoriales y
+el informe anual reconoce Internacional también desde `types`.
+
+## Calendarios compartidos
+
+`components/ui/calendar.tsx` concentra el diseño de los calendarios de días,
+con `react-day-picker` y selectores Radix locales. Usa español, domingo como
+inicio de semana, mes/año y navegación derecha por defecto, y límites del
+perfil histórico calculados por Laravel. Elimina la hoja global de DayPicker: cuadrícula, botones,
+rangos, foco y estados utilizan tokens del tema y clases locales.
+
+Las variantes de https://shadcndashboard.dev/components/calendar se componen
+con la misma API tipada de DayPicker:
+
+| Referencia | Configuración de `Calendar` |
+|---|---|
+| Calendar-01 estándar | `captionLayout="label" navigationPosition="around"`; admite `mode="single"` o `mode="multiple"` |
+| Calendar-05 mes/año | `captionLayout="dropdown"` (predeterminado); `hideNavigation` reproduce la variante sin flechas |
+| Calendar-06 sin fines de semana | `disableWeekends`; combina los bloqueos existentes y excluye fechas deshabilitadas en rangos por defecto |
+| Calendar-09 rango personalizado | `mode="range"`, `selected` y `onSelect`; extremos circulares y franja continua con tokens del tema |
+| Calendar-10 navegación derecha | `navigationPosition="right"` (predeterminado), combinable con las anteriores |
+
+Se conservan los contratos de DayPicker para `month`/`onMonthChange`,
+`startMonth`/`endMonth`, `disabled`, `excludeDisabled`, componentes y formatos.
+Un consumidor de rangos puede configurar explícitamente `excludeDisabled`.
+
+`DatePicker` reutiliza esta base en todos los `RecordField type="date"`:
+nacimiento, competencia e ingreso. Mantiene valores locales `yyyy-MM-dd`,
+limpieza, errores y cierre tras seleccionar. `YearPicker` comparte la apariencia
+de la cabecera y sus flechas a la derecha; conserva cuadrícula de doce años,
+mínimo y máximo del perfil correspondiente, con propiedades explícitas para
+usos más restringidos.
+
+`DateRangePicker` recibe `{ from: string, to: string }` y errores independientes.
+Los botones Inicio/Fin eligen el extremo que se edita; seleccionar Inicio pasa
+a Fin y seleccionar Fin cierra el popover. Permite limpiar cada extremo sin
+alterar el otro, conserva rangos de un día y bloquea fechas invertidas. El
+popover mantiene el ancho del calendario. En membresías se conecta a
+`joined_on`/`left_on` mediante una única actualización del formulario; el alta
+individual o por lote conserva solo ingreso. Las etiquetas opcionales usan
+`fieldLabel`. El servidor conserva la validación y autorización existentes.
+
+
+## Límites dinámicos de fechas y años — 2026-10-18
+
+`App\Support\DateLimits` calcula los límites desde la fecha de Laravel y los
+comparte como `dateLimits` en Inertia. Cada perfil contiene `minDate` y `maxDate`
+en formato `yyyy-MM-dd`. `AppLayout` proporciona estos perfiles a los controles
+mediante `DateLimitsProvider`; las fixtures independientes deben proporcionar
+límites explícitos. No se calculan ventanas duplicadas en JavaScript.
+
+| Perfil | Mínimo | Máximo | Usos |
+|---|---|---|---|
+| `history` | 1 de enero del año actual menos 10 | 31 de diciembre del año actual | Membresías, informes, logros, estados y presupuesto |
+| `planning` | 1 de enero del año actual menos 10 | 31 de diciembre del año actual más 2 | Competencias, filtros y exportaciones del calendario |
+| `birth` | 1 de enero del año actual menos 80 | Hoy | Nacimiento de atletas |
+
+En 2026 corresponden a 2016–2026, 2016–2028 y 1946–hoy. Las ventanas avanzan con
+el cambio de año. Las reglas de fecha y año usan los mismos perfiles que los
+selectores; los mensajes muestran los límites vigentes. Las importaciones XLSX
+mantienen su máximo adicional de año anterior y el conjunto documental conserva
+su restricción a 2026, intersectada con la ventana vigente.
+
+`DatePicker` admite `dateProfile` y `minDate`/`maxDate`; `DateRangePicker` admite
+`minDate`/`maxDate` y por defecto usa historial. `RecordField` transmite límites
+y perfil, y `type="year"` reutiliza YearPicker para logros, estados y presupuesto.
+`YearPicker` admite `minYear`/`maxYear` y perfil, sin valores generales 1900/2100.
+`Calendar` limita tanto la navegación como los días seleccionables; combina
+estos límites con fines de semana y otras fechas deshabilitadas.
+
+Los valores anteriores fuera de ventana permanecen visibles y pueden enviarse
+sin cambios al editar otros campos. La excepción de validación compara con el
+valor persistido en el modelo vinculado a la ruta o en el registro anual del
+atleta correspondiente. No se admite crear un registro con ese valor ni cambiarlo
+por otro fuera del rango. En una competencia, conservar la fecha de inicio
+conserva también su fecha de fin persistida. Los controles muestran el mes o
+página de años permitidos más cercano al abrirse; no amplían las opciones por
+contener un valor antiguo. No hay migraciones ni eliminación de registros.
+
+
+## Rango del calendario de competencias — 2026-10-18
+
+El listado de competencias sustituye Año/Mes por un único `DateRangePicker`
+«Período», en modo `compact`: sin cabecera de extremos, primer clic para inicio
+y segundo para fin, con limpieza del período completo. El modo de membresías
+conserva la edición independiente de extremos. El estado editable conserva las cadenas
+`yyyy-MM-dd`; el filtro aplicado usa `filters.from`/`filters.to`, junto con nombre
+y federación. El rango ocupa las dos columnas anteriores en escritorio y ancho
+completo en móvil. Solo se aplica mediante «Consultar calendario». Los límites
+son los del perfil `planning`; ambos extremos son obligatorios y se admite un
+solo día. Se muestran errores independientes y se conserva el borrador inválido.
+
+`CalendarPeriod::fromRequest` es el normalizador compartido por el listado y las
+exportaciones. Sin parámetros temporales devuelve el año actual completo.
+Conserva los enlaces `year`/`month`, incluidos meses de años bisiestos. La
+presencia de `from` o `to` activa el contrato nuevo, que exige ambos extremos y
+tiene prioridad sobre año/mes; un extremo vacío no vuelve al valor predeterminado.
+
+`Competition::inDateRange` consulta intersección inclusiva de inicio/fin y usa
+inicio como fin cuando falta este último. Las actividades sin fecha se incluyen
+si `calendar_year` está entre los años del rango y siguen en su bloque separado.
+`inPeriod` conserva su firma anterior y delega en esta misma consulta.
+El alcance federativo, las autorizaciones y la búsqueda de texto literal se
+mantienen antes de paginar/exportar.
+
+Ambos paginadores adjuntan los filtros normalizados y la página del otro bloque.
+La navegación Inertia conserva el estado de filtros y anexos seleccionados.
+Los enlaces de descarga usan los filtros aplicados, no un borrador sin consultar.
+`FederationCalendarExport::build` recibe federación, `from`, `to`, anexos y nombre;
+el resultado contiene `from`, `to`, `period_label` y secciones. Excel y PDF muestran
+el período completo y lo incluyen en sus nombres de descarga. Las exportaciones
+conservan todos los registros coincidentes y sus anexos autorizados.

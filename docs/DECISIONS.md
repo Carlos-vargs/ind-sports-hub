@@ -426,3 +426,171 @@ con permisos financieros aplicados al contenido recibido. Las etiquetas
 opcionales se declaran según backend mediante una utilidad compartida; permitir
 una opción vacía no determina el texto de filtros. Las validaciones y los
 cálculos financieros no cambian.
+
+### Puntaje derivado de logros existentes (2026-10-09)
+
+Decisión: mantener reglas institucionales fijas en código y calcular el puntaje
+al consultar. Se añade solamente alcance nullable al historial; el resto usa
+resultados deportivos y datos de edad existentes. No se introduce un módulo de
+configuración, publicación, ajustes o evaluaciones persistidas.
+
+Se distingue el alcance del evento, reduce el aporte por antigüedad y aplica
+un descuento leve por edad. Élite exige 100 puntos y un podio nacional o
+internacional reciente con edad conocida. Las categorías juveniles son válidas.
+La clasificación es operativa; no acredita equivalencia científica entre
+federaciones. Los estados declarados se conservan independientes.
+
+Consecuencia: las tarjetas reflejan correcciones y paso del tiempo al recargar;
+los históricos sin alcance requieren completarlo. Los totales anuales mixtos
+se separan manualmente. El doble conteo solo puede resolverse mediante vínculos
+explícitos existentes, sin interpretar narraciones. [Reglas](ATHLETE_POINTS.md).
+
+## ADR: disponibilidad técnica y estados reutilizables — 2026-10-11
+
+**Decisión:** controlar funcionalidades por configuración Laravel, con estados
+`available`, `maintenance` y `disabled`; comprobar autorización antes de
+disponibilidad. El módulo padre prevalece sobre los bloques. Sin panel, tablas
+ni excepciones automáticas para administradores.
+
+**Motivo:** permitir cerrar una sección sin interrumpir las demás y bloquear
+también escrituras/descargas. Los permisos siguen siendo la fuente de acceso.
+
+**Consecuencias:** actualizar la caché de configuración al cambiar estados. El
+mantenimiento global sigue `artisan down/up` con vista Blade sin base de datos.
+La desconexión preserva formularios en memoria con un modal Radix; no agrega
+service worker, persistencia offline ni reenvío de operaciones. Véase
+[STATUS_PAGES.md](STATUS_PAGES.md).
+
+## ADR: una fecha y datos derivados en actividades — 2026-10-15
+
+**Decisión:** simplificar creación y edición a una fecha obligatoria y derivar
+su año, fin y precisión en Laravel. El organizador corresponde a las siglas de
+la federación seleccionada y no es editable. Alcance obligatorio solo para el
+tipo Nacional y motivo obligatorio solo para Cancelado.
+
+**Motivo:** aplicar el feedback del calendario y evitar campos duplicados o
+propios de convocatoria, resultados y gastos. Cambiar fecha u otro estado no
+requiere motivo; el historial conserva los valores previos.
+
+**Consecuencias:** se rechazan escrituras de público asistente, resultados
+informados, montos informados y cantidades previstas desde este formulario.
+Los datos históricos se conservan. Los rangos de prueba se convierten a una
+fecha al guardar y las actividades sin fecha deben completarla al editarse.
+Importación y reportes conservan sus contratos existentes. No hay borrado
+masivo, nuevas dependencias ni cambios en autorización.
+
+## ADR: adjuntos independientes desde Documentos — 2026-10-15
+
+**Decisión:** cargar documentos de actividades desde su pestaña Documentos,
+sin categorías y un archivo por envío. Cada carga agrega un registro nuevo,
+incluso si el nombre coincide con otro. PDF, JPG, PNG y WEBP hasta 10 MB.
+
+**Motivo:** evitar duplicar la gestión documental en el formulario principal y
+permitir adjuntos generales, conservando el cargador visual existente.
+
+**Consecuencias:** `sports_documents.type` admite nulos y mantiene el índice
+único previo; los tipos clasificados de otros módulos siguen siendo únicos.
+No se borran ni reclasifican archivos anteriores. No se añaden eliminación ni
+reemplazo. Se conservan permisos y descargas privadas; la carga deja auditoría
+sin exponer rutas de almacenamiento ni nombres a usuarios sin acceso documental.
+
+## ADR: pestaña de actividad como estado navegable — 2026-10-15
+
+**Decisión:** representar la pestaña de la ficha de actividad mediante `tab` en
+la URL, validada por Laravel y los permisos de consulta. Reutilizar la navegación
+Inertia GET de Asignaciones, conservando estado y scroll.
+
+**Motivo:** restaurar la sección al recargar, compartir enlaces o usar el
+historial del navegador, y mantener el contexto tras guardar.
+
+**Consecuencias:** pestañas inexistentes o restringidas muestran Información
+general. La carga de documentos vuelve explícitamente a `tab=documents`; los
+retornos con `back()` mantienen la URL de origen. No se amplían permisos ni se
+introduce persistencia local adicional.
+
+
+## ADR - Skeletons generados para las pestañas de actividades (2026-10-16)
+
+Decisión: aplicar Boneyard 1.10 a los cinco paneles de la ficha, con capturas
+responsivas autenticadas por CDP y fixtures exclusivamente en el capturador.
+Se conserva Laravel/Inertia y sus permisos. El plugin Vite requiere un CDP
+explícito; la generación repetible usa la CLI oficial con adaptaciones de
+captura para paneles ocultos y recursos locales. Los archivos generados no se
+mantienen manualmente.
+
+Motivo: evitar una segunda interfaz que diverja del panel real y cubrir tanto
+la navegación GET como su primera consulta de datos. La altura anterior se
+reserva solo durante la transición; las consultas posteriores conservan filas.
+Los formularios pendientes mantienen su estado y sus indicadores de envío.
+
+Alternativas descartadas: skeletons dibujados a mano para cada panel, rutas
+públicas de captura y esperas artificiales en la aplicación.
+
+
+## 2026-10-16 — Unificar alcance y tipo de competencia
+
+Decisión: retirar Alcance territorial del formulario y sumar sus opciones al
+catálogo compartido de tipos, manteniendo un único Nacional. Eliminar su
+obligatoriedad y visibilidad condicionadas a ese checkbox. `types` es la entrada
+editable; `scope` permanece como proyección calculada para consumidores legados,
+con las reglas documentadas en ARCHITECTURE.md. Los alcances históricos aparecen
+como tipos seleccionados y no se borran de forma general.
+
+Motivo: simplificar la planificación y conservar importaciones, exportaciones,
+auditoría y puntajes sin cambios de esquema ni nueva selección obligatoria.
+Esta decisión sustituye la regla anterior de alcance obligatorio para Nacional.
+
+## 2026-10-18 — Centralizar calendarios y períodos
+
+Decisión: extender el `Calendar` existente con opciones combinables de las
+referencias Calendar-01/05/06/09/10 de Shadcn Dashboard. Mes/año y flechas a la
+derecha son el valor predeterminado; fines de semana siguen habilitados salvo
+configuración explícita. Mantener react-day-picker, Radix y los tokens del tema,
+sin dependencias nuevas ni cinco implementaciones separadas.
+
+La edición de membresías usa un selector de período con extremos independientes
+para conservar ingreso o salida desconocidos. El alta mantiene solo ingreso.
+Los filtros anuales conservan su cuadrícula y límites con la misma cabecera.
+No cambian esquema, formatos de envío ni reglas del servidor.
+
+Motivo: mantener diseño y accesibilidad desde una base común y conservar la
+semántica de los registros existentes. Los rangos se eligen manualmente, sin
+atajos temporales. Las cinco configuraciones se documentan en ARCHITECTURE.md.
+
+## 2026-10-18 — Acotar fechas y años según su uso
+
+Decisión: sustituir los límites generales 1900–2100 por ventanas móviles
+calculadas en Laravel y compartidas con React. Historial, membresías, informes,
+logros, estados y presupuesto admiten desde enero del año actual menos diez
+hasta diciembre del actual. Competencias y sus consultas/exportaciones admiten
+además dos años futuros completos. Nacimiento admite desde enero del año actual
+menos ochenta hasta hoy. La definición de cada perfil reside en DateLimits.
+
+La política abarca los campos numéricos de año y las importaciones, manteniendo
+las restricciones adicionales que ya tenían las cargas documentales e históricas.
+Los datos antiguos se conservan y pueden guardarse sin cambios de fecha/año;
+solo el valor original comprobado en el servidor recibe esta excepción. Los
+selectores no amplían sus opciones para incluir valores antiguos.
+
+Motivo: ofrecer períodos útiles y consistentes, evitar planificación remota y
+conservar los expedientes existentes. Se sustituyen los límites descritos en las
+decisiones anteriores sobre filtros anuales y calendarios; se conserva su diseño
+compartido, los contratos de envío, permisos y autorización.
+
+## 2026-10-18 — Consultar competencias mediante un rango
+
+Decisión: reemplazar Año/Mes en competencias por Período con Desde/Hasta,
+reutilizando el selector compartido. El valor inicial es el año actual completo;
+la consulta requiere ambos extremos, admite un día y cruces de mes/año, y usa los
+límites de planificación existentes. La búsqueda y la federación siguen formando
+parte del mismo filtro aplicado.
+
+Listado y exportaciones comparten normalización e intersección inclusiva de
+fechas. Las actividades Por confirmar se conservan por los años comprendidos en
+el rango. Los enlaces antiguos de año/mes siguen funcionando; el contrato nuevo
+`from`/`to` tiene prioridad cuando aparece cualquiera de sus extremos. Se
+conserva `inPeriod` para consumidores anteriores.
+
+Motivo: permitir períodos arbitrarios sin dos controles temporales separados y
+mantener coherencia entre pantalla, paginación y descargas. Se conserva la
+selección de anexos al navegar; las descargas reflejan el rango consultado.

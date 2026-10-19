@@ -957,3 +957,509 @@ Se actualizaron Casos de uso y accesos, Roles y usuarios, Arquitectura y Plan.
 Solo documentación y herramientas de sus diagramas: sin modificaciones de la
 aplicación, permisos, base de datos, usuarios o dependencias del proyecto. No
 se ejecutaron PHP, Pint, lint/build de la aplicación, commits ni push.
+
+### Puntaje interno integrado con logros (2026-10-09)
+
+Se implementó el cálculo derivado en `AthletePoints` y un indicador compacto en
+las tarjetas del directorio general y la ficha federativa. Usa valores fijos por
+alcance, mejor podio final por evento, efectivos de nóminas colectivas y medallas
+del historial con alcance conocido. Los vínculos explícitos con resultados se
+excluyen del histórico para evitar duplicados. No interpreta narraciones.
+
+Se aplican porcentajes por antigüedad anual y edad, con enteros y un solo
+redondeo al final. La medalla de élite requiere 100 puntos, edad conocida y podio
+nacional/internacional del año actual o anterior. Los antecedentes manuales
+permanecen independientes. Las consultas son por lotes para la página visible;
+no se guardan puntajes ni se crean módulos, rutas, permisos o tareas periódicas.
+
+Se ejecutó en Laradock la única migración: alcance nullable en logros históricos.
+El formulario existente permite indicarlo, mantiene su etiqueta opcional y
+explica que los totales mixtos deben separarse manualmente. Los registros
+anteriores conservaron su información y alcance desconocido; no se cargaron
+seeders ni datos adicionales.
+
+Validación: Pint correcto; suite completa con 221 pruebas correctas y 2594
+aserciones, más el fallo previo de logout (espera `/`, recibe `/login`). Las pruebas
+nuevas cubren edades y años, fuentes, podios, colectivos, desconocidos,
+conciliación, alcance, permisos y consultas por lotes. Lint, TypeScript y build
+correctos. Edge comprobó tarjetas en 1440/390 px y oscuro, el selector de alcance
+y navegación por teclado en el modal, sin desbordamientos ni errores JavaScript.
+El navegador integrado no pudo conectar por la resolución del directorio WSL.
+
+Se actualizaron Arquitectura, Decisiones, Plan y diagramas físicos: 44 tablas,
+420 columnas y 68 FK. `ATHLETE_POINTS.md` documenta cálculo, limitaciones y uso.
+Sin commits ni push.
+
+### Datos de prueba del flujo de puntaje (2026-10-09)
+
+Se añadió y ejecutó `AthletePointsDemoSeeder`: federación ficticia TEST-PTS,
+ocho atletas, dos categorías, una modalidad, dieciséis temporadas, una selección
+con dos integrantes, seis eventos y cinco históricos. Se conserva la trayectoria
+de planificación, convocatoria, nómina, resultados y cierre en la bitácora,
+con un Administrador existente como autor. No se crearon cuentas ni gastos.
+
+Cinco eventos de prueba recorren el cálculo normal y uno se marca simulado para
+comprobar su exclusión. Todos usan etiquetas PRUEBA y pertenecen a la federación
+ficticia; no se alteraron los atletas o eventos existentes. Se muestran Ana con
+100 puntos y Hugo con 110 y medalla de élite; Carlos 95 por edad, Lucía 100 solo
+municipales, Diego 160 sin edad, Elena 144 sin podio reciente, Fabio 40 colectivo
+y Gabriela 0 por retirada. El histórico conciliado de Ana no duplica resultados.
+
+Pint correcto. Las 16 pruebas de puntaje y seeder pasaron con 108 aserciones,
+incluyendo inscripción anterior a retirada y auditoría de cierre. Se alineó
+la cronología de los fixtures recién cargados sin cambiar puntajes. La carga local se repitió sin duplicados y preserva cambios
+manuales; referencias incompletas o falta de Administrador detienen la carga.
+Edge comprobó las dos medallas visibles, historial y temporadas de Ana, evento
+realizado, 1440/390 px y claro/oscuro, sin overflow ni errores JavaScript.
+
+No hubo cambios de interfaz en esta entrega, por lo que no fue necesario
+reconstruir frontend ni repetir la suite completa ya ejecutada para el cálculo.
+Se actualizaron guía, Arquitectura y Plan. Sin commits ni push.
+
+## Estados de página y disponibilidad — 2026-10-11
+
+Implementados estados reutilizables 404, mantenimiento, funcionalidad deshabilitada,
+acceso denegado y sin conexión. Ilustraciones SVG originales locales, español,
+temas claro/oscuro, vistas de desarrollo y presentaciones página/bloque.
+
+Laravel aplica disponibilidad después de autenticación, alcance federativo y
+permisos específicos. Calendario y exportaciones pueden bloquearse por separado,
+incluyendo operaciones y URLs directas; ambos permanecen habilitados. El 404 de
+rutas desconocidas conserva la sesión y el shell. Mantenimiento global compatible
+con `artisan down/up` y renderizado previo sin sesiones/base de datos; Inertia
+recupera una página GET segura sin repetir escrituras.
+
+La capa sin conexión conserva los formularios montados, atrapa y restaura el foco,
+comprueba conectividad sin caché y no reenvía POST. Las respuestas HTTP 503 no se
+confunden con desconexión. Sin service worker ni persistencia tras cerrar/recargar.
+
+Validación específica: 14 pruebas backend, 217 aserciones. Pint, pnpm lint,
+TypeScript/Vite y git diff --check correctos. Prueba reproducible en Chromium:
+cinco vistas, bloque, 404 real, móvil y tema oscuro sin desbordamiento, campos
+conservados, Escape/foco, reconexión, distinción HTTP 503, recuperación de
+mantenimiento pre-renderizado y ausencia de errores JavaScript o POST repetidos.
+El navegador integrado falló por su contexto de ruta; se utilizó Chromium de
+pruebas independiente y también se verificaron las referencias empty-3/empty-4.
+
+Se preservaron los cambios anteriores de atletas y documentación. No se crearon
+commits. Guía de operación y extensión: [STATUS_PAGES.md](STATUS_PAGES.md).
+
+Suite completa final: 237 pruebas correctas y 1 fallo previo de logout
+(2866 aserciones): `AuthenticationTest` espera `/`, pero la aplicación redirige a
+`/login`. El mismo fallo se confirmó antes de esta implementación; no se modificó
+ese comportamiento.
+
+### Ajuste de imágenes de estados a las referencias
+
+Reemplazado el dibujo de mantenimiento por el SVG de Shadcn Dashboard a 200 px
+en páginas y 144 px en bloques; Blade global usa 200 px. Bloqueos usan el SVG
+compacto de referencia a 160 × 58 px; desconexión usa WifiOff de 16 px sobre un
+contenedor de 32 px. Títulos: mantenimiento 24 px; bloqueo/desconexión 16 px.
+Eliminados los dos SVG originales sustituidos sin referencias. No cambia la
+página 404 independiente ni el comportamiento de permisos o desconexión.
+Lint y build (TypeScript/Vite) correctos; sin nuevas dependencias ni commits.
+Verificación visual: 32 combinaciones de página/bloque, escritorio/móvil y temas;
+medidas de recursos y títulos correctas, sin desbordamiento ni errores JS. Diálogo
+offline conserva los campos y la vista Blade mantiene las mismas proporciones.
+El SVG de mantenimiento aplica inversión y rotación de tono solo en tema oscuro
+para conservar visibles los trazos sin modificar el archivo de referencia.
+
+## Formulario de actividades simplificado — 2026-10-15
+
+Aplicado el feedback de calendario en creación y edición: una fecha obligatoria,
+organizador automático de la federación, Pendiente en el catálogo de estados,
+alcance obligatorio solo para Nacional, Notas y motivo obligatorio solo cuando
+está Cancelado. Retirada la sección de seguimiento y las cantidades previstas.
+Laravel deriva los campos automáticos, limpia los condicionales ocultos y
+rechaza la presencia de campos retirados. Se conservan columnas y valores
+históricos, permisos, carga documental y auditoría. Sin migraciones ni borrado
+masivo; los rangos se unifican al guardar cada actividad.
+
+Verificación: Pint sobre PHP modificado, pnpm lint y pnpm build correctos.
+Suite completa: 247 pruebas correctas (2957 aserciones), un fallo preexistente
+en AuthenticationTest: logout espera `/` y el controlador ya devuelve `/login`.
+Regresiones relacionadas: 54 pruebas correctas (779 aserciones), incluyendo
+actividades, participación, gastos, formularios y exportación. Se verificó en
+Playwright con Chrome instalado: edición de la actividad 5, creación y edición
+de una actividad ficticia, errores de fecha/alcance/motivo, alternancia por
+teclado, envío multipart sin campos retirados y persistencia al desmarcar todos
+los tipos. La comprobación en PostgreSQL confirmó fecha única y limpieza de
+alcance/motivo. El registro temporal y su historial se eliminaron después.
+Browser integrado no inicia por incompatibilidad del directorio WSL; se utilizó
+el navegador instalado sin agregar dependencias. Revisado escritorio y móvil
+en tema oscuro; cuadrículas de una columna explícita evitan el recorte de
+controles con nombres largos de federación.
+
+## Adjuntos de actividades en Documentos — 2026-10-15
+
+Retiradas fotografía y documentación de pagos del formulario principal; los
+endpoints de creación/edición rechazan `documents`. La pestaña Documentos permite
+agregar archivos independientes sin clasificación (PDF/JPG/PNG/WEBP hasta 10 MB)
+y lista nombres originales, tamaño y descarga privada. Se reutiliza el cargador
+existente con etiqueta obligatoria en este envío; sus demás usos siguen siendo
+opcionales. Wayfinder incorpora el nuevo POST documental.
+
+La migración `2026_10_15_010000_allow_unclassified_sports_documents` se aplicó en
+PostgreSQL local. Conserva el índice único y permite múltiples tipos nulos.
+Las cargas no reemplazan archivos previos; el almacenamiento y auditoría
+manejan rollback y limpieza del nuevo archivo ante fallos. Se conserva el
+control federativo, disponibilidad técnica y permisos, incluida la privacidad
+de los nombres dentro del historial.
+
+Pruebas iniciales relacionadas: 24 correctas. Suite completa: 256 correctas,
+3088 aserciones, y el fallo preexistente de logout (espera `/`, devuelve `/login`).
+Lint, TypeScript y Vite correctos. Playwright con Chrome instalado verificó
+cargas repetidas del mismo nombre, descarga autenticada con contenido idéntico,
+rechazo cliente/servidor, pestaña conservada, selección limpiada y ausencia de
+cargadores en creación/edición. Escritorio y móvil oscuro sin desbordamiento ni
+errores JavaScript. Se usa este navegador porque Browser integrado no inicia
+con el directorio WSL de esta sesión. Sin nuevas dependencias ni commits.
+
+Comprobación final en PostgreSQL: ambos adjuntos mantuvieron `type = null` y
+sus dos entradas de auditoría. Eliminados la actividad temporal, su historial,
+los registros documentales y ambos archivos de prueba. Revisión React aplicada
+a composición, estado del formulario, permisos de UI, accesibilidad y tipos;
+el cargador obligatorio no altera la opcionalidad de los formularios existentes.
+
+## Distribución del formulario de actividades — 2026-10-15
+
+Organizador se presenta debajo de la descripción superior, fuera de Planificación
+y del formulario, como información derivada de la federación seleccionada. Se
+actualiza al cambiar de federación y muestra «Selecciona una federación» antes
+de elegirla. El bloque Categorías ocupa las dos columnas de Planificación en
+escritorio, incluidos categoría base, selección múltiple, errores y notas de
+origen; conserva una columna en móvil y ajusta textos largos.
+
+Lint, TypeScript y build correctos. Verificado con Playwright/Chrome instalado:
+encabezado informativo fuera del formulario, actualización del organizador,
+anchos de Categorías en escritorio y móvil, selección múltiple mediante teclado,
+creación y edición conservando dos categorías y notas. Tema oscuro sin
+desbordamientos ni errores JavaScript. Confirmada la persistencia en PostgreSQL
+y eliminada la actividad temporal con sus asociaciones e historial. Cambio
+exclusivamente visual, sin cambios en APIs, validaciones, esquema ni permisos.
+
+## Categorías, convocatoria y pestañas en URL — 2026-10-15
+
+Categoría base y Tipos de categoría (opcional) tienen etiquetas individuales y
+dos columnas en escritorio, manteniendo el bloque completo, errores y notas.
+En móvil se apilan. Solo el modal Convocar e inscribir atletas usa el tamaño
+amplio (1280 px / 95dvh); conserva pantalla completa móvil, foco y pie de acciones.
+
+Seleccionar todos es un checkbox alineado a la derecha, con estado parcial,
+que añade o quita candidatos elegibles de la página visible y conserva otras
+páginas/filtros. Respeta máximo 100 y excluye retirados; se deshabilita en carga,
+error, vacío o falta de capacidad, permitiendo desmarcar una página completa.
+Las tarjetas del modal usan Seleccionar/Seleccionado con `aria-pressed`. Se
+retiró Ver y quitar seleccionados, sin cambiar pasos ni confirmación de descarte.
+
+La ficha controla `activeTab` validado por Laravel desde la URL. Inertia conserva
+estado, scroll y parámetros adicionales. La navegación admite enlaces directos,
+recarga y Atrás/Adelante. Guardar convocatoria conserva `tab=participants` y la
+carga documental vuelve a `tab=documents`; los demás retornos `back()` mantienen
+su URL. No cambiaron definiciones de rutas, esquema ni permisos.
+
+Verificación: 31 pruebas específicas correctas (386 aserciones). Suite completa:
+268 correctas (3237 aserciones) y el fallo preexistente de logout (`/` esperado,
+`/login` actual). Pint, lint, TypeScript y Vite correctos. Revisión React de
+estado derivado, hooks, controles accesibles y tipos aplicada.
+
+Playwright/Chrome verificó la actividad 4, etiquetas alineadas, modal 1280 px,
+móvil oscuro sin desbordamiento, selección con teclado, estados parcial/marcado,
+retirados, límite 100, conservación entre páginas/filtros y estados vacío/error/
+carga mediante candidatos simulados. Con una actividad temporal se comprobó el
+guardado real de convocatoria y documento, sus pestañas de retorno, recarga e
+historial. Eliminados actividad, participante, auditoría y archivo temporales.
+
+## Tarjetas de filtros y skeletons de actividades — 2026-10-16
+
+Los filtros de Pruebas y resultados y los filtros sin tarjeta de sus modales
+usan `FiltersCard`, blanca y opaca en tema claro, `dark:bg-card` en oscuro, con
+borde y espaciado. Se reutilizan los contenedores de Convocatoria para evitar
+anidamientos. Se conservan resultados durante búsquedas/paginación; vacíos se
+muestran solo al terminar una consulta correcta.
+
+Instalado Boneyard 1.10.0 con pnpm e integrado el plugin Vite bajo un CDP
+explícito, sin sustituir Laravel/React/Tailwind. Generados cinco skeletons a
+375, 768 y 1280 px desde los componentes reales y datos ficticios limitados al
+capturador. Los 15 resultados tienen altura y bones válidos. Registro único en
+`app.tsx`. No se editan manualmente los archivos generados. La documentación de
+arquitectura describe cómo regenerarlos con un perfil temporal autenticado,
+sin rutas públicas, credenciales versionadas ni escrituras de fixtures.
+
+El GET de pestaña muestra inmediatamente el destino y reserva la altura previa.
+Convocatoria, Pruebas y resultados y Gastos esperan su primera respuesta; errores
+liberan el skeleton y mantienen Reintentar. La reserva se elimina al terminar.
+Se conservan URL, historial, permisos y los formularios durante procesamiento.
+Incluidos `aria-busy`, anuncio de carga y respeto a movimiento reducido.
+
+Verificación: 79 pruebas PHP relacionadas, 1119 aserciones, correctas dentro de
+Laradock. Lint y build (TypeScript/Vite) correctos. Revisión React aplicada a
+hooks, cancelación, estado derivado, accesibilidad y conservación de formularios.
+Playwright con Chrome instalado comprobó las cinco pestañas, consultas y GET
+lentos, conservación de filas/paginación, errores/reintento/vacío, navegación
+rápida, historial y recarga, tarjetas y skeletons en los tres tamaños y ambos
+temas, y animación desactivada con movimiento reducido. Prueba reproducible:
+`tests/Browser/competition-panel-loading.cjs`, usando un CDP autenticado local
+(`IND_TEST_CDP`) y Chrome instalado (`CHROMIUM_EXECUTABLE_PATH`), con sesiones
+copiadas solo en memoria y capturas fuera del repositorio (`IND_SCREENSHOT_DIR`).
+La prueba ampliada también verificó primera consulta lenta en Convocatoria y
+Gastos, reserva/liberación de altura, navegación cancelada, preservación del
+borrador de gastos al rechazar y aceptar cambios de pestaña, validación real de
+un archivo con contenido inválido sin sustituir el formulario por skeleton,
+y filtros del modal mediante teclado sin desbordamientos en los tres tamaños.
+No se guardaron datos de prueba. Al terminar se cerró la sesión de captura y
+se eliminó su perfil temporal y el relay CDP.
+
+La herramienta Browser integrada no pudo iniciar por un error de configuración
+WSL; se usó Playwright/Chrome como alternativa.
+
+Sin cambios de esquema, permisos o contratos del backend, ni commits. Se
+preservan los cambios previos del repositorio.
+
+## Tarjetas compactas en selección de atletas — 2026-10-16
+
+El modal Convocar e inscribir atletas usa la variante `compact` de `PersonCard`,
+con altura según contenido, padding de 12 px y separación de 8 px. Se retiraron
+los 240 px fijos, la altura mínima y las alturas reservadas de nombre/categoría.
+Se mantienen dos líneas máximas, ajuste de textos largos, nombre completo en
+`title` y en el nombre accesible del botón. Se eliminó Disponible para selección;
+solo los retirados conservan su indicación de reactivación. Los placeholders
+iniciales también son compactos. Las tarjetas de Convocatoria y Personal
+acompañante conservan su variante anterior; no cambian los paneles capturados
+por Boneyard ni requieren regeneración.
+
+Verificación: lint y build (TypeScript/Vite) correctos. Revisión React aplicada:
+variante opcional con valor predeterminado anterior, claves estables, sin cambios
+en estado de selección, controles o atributos accesibles. Playwright/Chrome
+verificó nombres y categorías largos/cortos/ausentes, selección con teclado,
+estados parcial/marcado, retirados, máximo 100, conservación entre páginas y
+filtros, carga inicial compacta, estados vacío/error y descarte del borrador.
+Comprobados 375, 768 y 1280 px en temas claro/oscuro, sin desbordamiento, con
+padding/separación medidos y tarjetas por debajo de la altura anterior. Capturas
+fuera del repositorio; sin escrituras de datos de prueba. Cerrada la sesión de
+prueba. Sin cambios de backend, esquema, permisos o commits.
+
+
+## Categorías múltiples y etiquetas simplificadas — 2026-10-16
+
+El formulario de actividades permite seleccionar varias Categorías para filtrar
+Tipos (opcional), también múltiples. Decisión confirmada: los tipos se eligen
+después, no se agregan automáticamente; cambiar categorías conserva los tipos
+ya elegidos. Al editar, el filtro se inicializa desde sus tipos guardados. Al
+cambiar federación se limpian ambos controles. Se reutiliza MultiSelect y se
+conserva el envío de `category_ids`, sin cambios de esquema, API o permisos.
+
+Se quitaron «base», el título Categorías redundante y la disciplina repetida en
+las opciones; se mantiene cuando distingue nombres de categoría coincidentes.
+La nota histórica se presenta como Fuente. Los dos controles conservan sus
+etiquetas, columnas en escritorio y disposición apilada en móvil. No cambia la
+selección individual de categorías en atletas ni otros módulos.
+
+Verificación: lint y build (TypeScript/Vite) correctos. Prueba PHP del catálogo de
+actividades correcta dentro de Laradock (19 aserciones). Playwright/Chrome
+comprobó dos categorías y dos tipos simultáneos, teclado, conservación al cambiar
+filtros, inicialización de una edición con tipos existentes, creación y limpieza
+al cambiar federación. Se inspeccionó el envío de los mismos IDs de tipo mediante
+un POST interceptado, sin escrituras de datos. Verificados 375/768/1280 px,
+alineación y ausencia de desbordamientos en temas claro/oscuro. Revisados estado
+local, etiquetas accesibles y conservación de selecciones. Capturas fuera del
+repositorio y sesión de prueba cerrada. Sin commits.
+
+
+## Alcance territorial integrado en Tipo de competencia — 2026-10-16
+
+Retirado Alcance territorial de creación/edición, del estado y del envío del
+formulario. Nacional ya no muestra, limpia ni exige otro campo. El catálogo
+compartido incluye Municipal, Departamental, Regional, Nacional, Internacional,
+Abierto, Clasificatorio y Oficial; conserva selección múltiple y validación
+Laravel de valores únicos/conocidos y tamaño del catálogo.
+
+Los alcances existentes se presentan entre los tipos sin alterar registros al
+consultar. `scope` se conserva como proyección calculada por el servidor para
+puntajes y datos legados; no se acepta como selección editable. La prioridad y
+conservación del valor previo se documentan en ARCHITECTURE.md. Se mantienen
+columnas, importaciones e historial, sin borrado general ni migración. El
+calendario exporta todos los tipos territoriales y el informe anual consulta
+Internacional tanto en el legado como en los tipos unificados.
+
+Playwright/Chrome verificó las ocho opciones, selección simultánea y teclado,
+creación/edición, ausencia del campo y de saltos al alternar Nacional, envío sin
+`scope` y 375/768/1280 px en temas claro/oscuro. El POST se interceptó sin
+escrituras de datos; capturas fuera del repositorio y sesión cerrada. Lint,
+TypeScript y build correctos. Revisión React de estado controlado, ausencia de
+lógica condicional anterior, etiquetas y conservación de los demás campos.
+Sin cambios de rutas, permisos, dependencias ni commits.
+
+Verificación backend final: Pint correcto en los archivos PHP modificados;
+87 pruebas relacionadas correctas (1243 aserciones) dentro de Laradock,
+incluyendo actividades, valores territoriales unificados, datos legados,
+auditoría, formatos inválidos, exportaciones, informe anual y puntajes.
+
+## 2026-10-18 — Calendarios unificados
+
+Implementadas las configuraciones combinables Calendar-01/05/06/09/10 sobre el
+`Calendar` existente. Se revisaron la página y los archivos públicos del registro
+Shadcn Dashboard; el diseño se adaptó a Radix, react-day-picker y los tokens del
+proyecto. Mes/año y flechas derechas son predeterminados. Las fechas de
+nacimiento, competencia e ingreso heredan el diseño a través de `DatePicker`.
+Los filtros de año comparten cabecera y botones sin perder límites actuales.
+
+La edición de membresías usa `DateRangePicker`: Inicio/Fin independientes,
+limpieza por extremo, errores asociados, extremos vacíos, rango del mismo día y
+bloqueo de fechas invertidas. Se preservan `joined_on`/`left_on` y su opcionalidad;
+el alta conserva solo ingreso. No se modificaron backend, esquema ni
+contratos, ni se agregaron dependencias.
+
+Validación: TypeScript, ESLint sin `--fix`, build y `git diff --check` correctos.
+Pruebas Chrome/Playwright con fixture de componentes reales y datos ficticios:
+escritorio claro (1280×900, America/Guatemala) y móvil oscuro (390×844,
+Pacific/Auckland). Cubren navegación de mes/año sin recortes ni solapamientos,
+rangos completos/abiertos/de un día, limpieza independiente, restricciones
+combinadas, errores accesibles, límites anuales, teclado, retorno de foco dentro
+de modales y ausencia de desbordamiento horizontal o errores de ejecución.
+Capturas fuera del código versionado. La fixture no crea rutas de aplicación.
+
+La suite Laravel en Laradock finalizó con 269 pruebas correctas y una falla
+preexistente (3264 aserciones): `AuthenticationTest > users can logout` espera
+`/`, mientras `AuthenticatedSessionController::destroy` redirige a `/login`.
+Ambos archivos están sin modificaciones respecto de HEAD. No se alteró ese flujo
+para este cambio visual. No se ejecutó Pint porque no se modificó PHP.
+
+La conexión al navegador integrado falló por `sandboxCwd is not a local file URI`;
+se usó Chrome aislado mediante el runtime de pruebas ya disponible. La página
+externa no permitió una captura fiable de todas sus vistas dinámicas; el código
+público de las cinco referencias sí pudo inspeccionarse. La apariencia local se
+revisó con capturas claro/oscuro. No se crearon commits.
+
+Build y lint finales correctos después de los ajustes visuales; servidores Vite
+de prueba detenidos. Las capturas de muestra se conservan en
+`storage/app/calendar-unified-light.png` y `storage/app/calendar-unified-dark.png`
+(archivos ignorados por Git).
+
+## 2026-10-18 — Límites de fechas y años ajustados
+
+Implementada DateLimits como fuente de los límites calculados desde Laravel:
+2016–2026 para historial en 2026, 2016–2028 para competencias y 1946–hoy para
+nacimiento. Inertia comparte los tres perfiles y AppLayout los proporciona a
+los calendarios y selectores anuales. RecordField admite `type="year"`; logros,
+estados y presupuesto usan la cuadrícula acotada en lugar de entrada numérica.
+Los días fuera del rango quedan ocultos o deshabilitados, incluidos los días
+adyacentes de otros meses.
+
+Se alinearon peticiones, consultas, informes, exportaciones e importaciones.
+La planificación puede encontrarse y exportarse hasta dos años futuros. Los
+informes terminan en el año actual; XLSX termina en el anterior y la carga
+documental conserva su año fijo. Los valores históricos fuera de ventana pueden
+verse y conservarse al editar otros campos, pero solo si coinciden con el valor
+persistido y vinculado al registro. No amplían los selectores. La edición de
+una competencia con inicio sin cambios conserva su fecha de fin original.
+
+Validación en Laradock: Pint limitado a los archivos PHP de esta tarea,
+TypeScript, ESLint sin `--fix`, build y `git diff --check` correctos. La suite
+completa finalizó con 290 pruebas correctas y una falla preexistente (3374
+aserciones): `AuthenticationTest > users can logout` espera `/`, pero la respuesta
+redirige a `/login`. No se modificaron el controlador ni esa prueba de logout.
+
+Las pruebas nuevas cubren extremos inclusivos y días inmediatamente fuera,
+cambio de 2026 a 2027 con reloj congelado, límites compartidos con React,
+nacimiento, competencias futuras y exportaciones, membresías y registros anuales
+antiguos, años presupuestarios e importaciones. Chrome/Playwright verificó
+escritorio claro y móvil oscuro en zonas horarias de Guatemala y Nueva Zelanda:
+listas de años acotadas, días no seleccionables, nacimiento hasta hoy,
+planificación máxima 2028, valores antiguos visibles sin ampliar opciones,
+limpieza, rangos abiertos, teclado y foco en modales. No hubo errores de ejecución.
+
+Se reutilizaron las skills y dependencias disponibles. No se instalaron paquetes,
+no hubo migraciones ni cambios de datos reales, y no se crearon commits. Los
+cambios previos del repositorio se conservaron.
+
+Servidor de pruebas detenido al finalizar; la aplicación vuelve a servir el
+build validado. Revisión React completada: perfiles compartidos, valores
+controlados, ausencia de efectos para sincronizar límites, errores asociados y
+conservación de foco y navegación por teclado.
+
+## 2026-10-18 — Período único en calendario y competencias
+
+Reemplazados los controles separados de año y mes por `DateRangePicker` con
+Desde/Hasta. Se inicia en el año actual completo y consulta con dos fechas
+obligatorias dentro del perfil de planificación. El rango puede cruzar meses y
+años o abarcar un solo día. El resumen muestra las fechas aplicadas y el control
+ocupa el espacio anterior de Año/Mes en escritorio, con ancho completo en móvil.
+
+CalendarPeriod normaliza los parámetros de listado y descargas; conserva enlaces
+antiguos de año/mes y da prioridad a `from`/`to` cuando se proporciona alguno.
+La consulta de Competition considera cualquier intersección inclusiva y usa el
+inicio cuando falta fin. Los pendientes conservan su bloque por los años del
+rango; `inPeriod` delega en la nueva consulta. Ambos paginadores conservan los
+filtros normalizados y la página del otro bloque. Los anexos seleccionados y el
+borrador de filtros se conservan con navegación Inertia. Exportar utiliza las
+fechas aplicadas, incluyendo encabezados, período y nombres de PDF/Excel.
+
+Validación en Laradock: Pint limitado a los archivos PHP de este cambio,
+TypeScript, ESLint sin `--fix`, build y `git diff --check` correctos. Once pruebas
+nuevas comprueban normalización, bisiestos, prioridad del contrato nuevo,
+fechas incompletas/inválidas/invertidas/fuera de rango, cruces entre años,
+extremos inclusivos, fin ausente, búsqueda, federación, pendientes y paginación
+independiente. Se comprobó la igualdad de filas entre consulta, servicio de
+exportación, hoja Excel y plantilla PDF, además de sus descargas HTTP.
+
+Suite completa: 301 pruebas correctas, una falla preexistente y 3652 aserciones.
+La única falla es `AuthenticationTest > users can logout`: espera `/` y obtiene
+`/login`; esos archivos no se modificaron. Se adaptaron las pruebas anteriores
+al nuevo contrato de filtros y del servicio de exportación.
+
+Chrome/Playwright verificó la página real Competitions/Index con props y respuestas
+Inertia ficticias: selección entre diciembre de 2026 y enero de 2027, límites
+2016–2028, aplicación con nombre y federación, descargas según filtros aplicados,
+anexos conservados en ambas paginaciones, extremo vacío con error independiente,
+teclado y retorno de foco. Escritorio claro 1280×900 y móvil oscuro 390×844 sin
+desbordamiento horizontal ni errores de ejecución. La fixture no crea rutas de
+aplicación ni utiliza datos reales; las capturas se guardan fuera del código.
+
+No se instalaron dependencias, no se alteraron permisos ni esquema, y no se
+crearon commits. Se conservaron los cambios previos del repositorio.
+
+Revisión React completada: selección controlada, estado aplicado separado del
+borrador, permisos conservados, etiquetas y errores accesibles, navegación con
+estado preservado y ausencia de efectos nuevos para sincronización. Servidor de
+fixtures detenido; la aplicación vuelve a servir el build validado.
+
+
+### Ajuste visual del filtro Período — 2026-10-18
+
+Se retiró el bloque superior Desde/Hasta del popover de competencias mediante
+el modo compacto del selector compartido. El primer clic inicia un rango nuevo
+y el segundo lo completa; «Limpiar período» borra ambos extremos. Membresías
+conserva sus controles independientes. Se mantienen límites, errores y teclado.
+
+Validación: ESLint sin corrección, TypeScript y build correctos dentro de Laradock.
+Las pruebas de navegador del filtro comprueban escritorio claro y móvil oscuro,
+selección, limpieza, mismo día, errores y foco. No se modificó PHP.
+
+
+## 2026-10-18 — Organización de cambios en commits firmados
+
+A solicitud explícita, se revisó el árbol completo y se dividieron los archivos
+compartidos mediante staging selectivo, conservando su contenido final. Orden:
+
+1. Puntaje derivado y datos ficticios de atletas.
+2. Dependencia, configuración y capturas fuente de Boneyard.
+3. Formulario, documentos y navegación/carga de la ficha de actividades.
+4. Calendarios comunes y ventanas dinámicas de fechas y años.
+5. Consulta y exportaciones por rango, con selector compacto.
+6. Estados de aplicación, disponibilidad y recuperación de conexión.
+7. Documentación consolidada y resultados de validación.
+
+Se utiliza la firma GPG ya configurada. No se incluyen `.env`, credenciales,
+sesiones, datos reales, dependencias instaladas ni build de producción. Las
+capturas `.bones.json` y el registro de Boneyard son fuentes necesarias para
+los skeletons, no archivos temporales de la ejecución. No se realiza push.
+
+Validación antes de los commits dentro de Laradock: Pint en modo comprobación
+sobre todo el PHP modificado/nuevo, ESLint sin corrección automática, TypeScript
+y build correctos. `php artisan test`: 301 correctas, 1 falla preexistente y
+3652 aserciones. `AuthenticationTest > users can logout` sigue esperando `/`
+mientras el controlador redirige a `/login`; no se alteraron esos archivos.
+`git diff --check` correcto. Las pruebas de interacción de calendarios y del
+filtro, ejecutadas en el ajuste previo sobre el mismo código final, pasaron
+en escritorio claro y móvil oscuro.

@@ -218,7 +218,7 @@ Required path:
 
 ## Blockers
 
-- Boneyard is not installed yet.
+- Boneyard is installed; activity detail now supplies the first five real responsive loading states. Other modules remain outside this implementation.
 
 ## September 29 - Interview integration
 
@@ -547,3 +547,127 @@ Repetición: 119 referencias omitidas sin duplicados ni sobrescritura.
 - [x] Añadir fuentes editables, icono local y exportaciones SVG/PNG autocontenidas A4.
 - [x] Mantener condiciones en notas y asociaciones continuas sin flechas.
 - [x] Verificar correspondencia, geometría, legibilidad, enlaces y reproducción offline.
+
+### Puntaje interno integrado (2026-10-09)
+
+- [x] Cálculo por lotes con tabla fija, mejor logro por evento y conciliación explícita.
+- [x] Ponderación por alcance, antigüedad y edad; élite con podio reciente.
+- [x] Campo alcance opcional en logros existentes, sin alterar registros anteriores.
+- [x] Puntaje e icono compacto en tarjetas del directorio y ficha federativa.
+- [x] Pruebas ficticias, Pint, lint/build y revisión móvil; documentación física.
+
+No se incluyen configuración externa, permisos, informes o datos de demostración.
+
+### Datos locales para comprobar el puntaje (2026-10-09)
+
+- [x] Seeder explícito con federación y atletas ficticios separados.
+- [x] Flujo de eventos y logros: convocatoria, nómina, resultados, cierre y conciliación.
+- [x] Casos visibles de élite, alcance local, edad, antigüedad y colectivo.
+- [x] Carga repetible, pruebas y ejecución local sin alterar atletas existentes.
+
+## Estados de aplicación y disponibilidad — 2026-10-11
+
+Implementados 404, mantenimiento global/parcial, falta de permisos, funcionalidad
+deshabilitada y desconexión con conservación de formularios. Calendario completo
+y exportaciones independientes integrados, ambos habilitados por defecto.
+Incluye vistas de desarrollo de página/bloque, contratos TypeScript, pruebas de
+backend y comprobación reproducible de navegador. Operación y extensión en
+[STATUS_PAGES.md](STATUS_PAGES.md).
+
+Ajuste visual completado: referencias SVG locales para mantenimiento y bloqueo,
+icono compacto para desconexión y títulos de 24/16 px según el estado. Se conserva
+la presentación de la página 404 independiente.
+
+## Feedback del formulario de actividades — 2026-10-15
+
+- [x] Unificar fecha y derivar metadatos y organizador en Laravel.
+- [x] Retirar seguimiento y cantidades previstas del formulario y bloquear su escritura.
+- [x] Agregar Pendiente; condicionar alcance Nacional y motivo de cancelación.
+- [x] Mantener datos históricos, documentos, permisos y auditoría.
+- [x] Actualizar pruebas de contratos anteriores y agregar regresiones del formulario.
+- [x] Ejecutar Pint, lint y build; suite completa con fallo preexistente de logout.
+- [x] Verificar flujo real en navegador, teclado, escritorio y móvil oscuro; eliminar datos temporales.
+
+## Adjuntos independientes en actividades — 2026-10-15
+
+- [x] Retirar cargas del formulario principal y rechazar su escritura.
+- [x] Permitir cargas sucesivas sin clasificación desde Documentos.
+- [x] Mantener descarga privada, permisos, aislamiento y auditoría.
+- [x] Aplicar migración nullable sin eliminar archivos ni unicidad de tipos existentes.
+- [x] Verificar validación, nombres repetidos, conservación de archivos y rollback ante fallos.
+- [x] Verificar navegador: pestaña conservada, errores, carga/descarga y móvil oscuro.
+
+## Categorías, selección y pestañas persistentes — 2026-10-15
+
+- [x] Separar etiquetas y columnas de Categoría base y Tipos de categoría.
+- [x] Ampliar únicamente el modal de inscripción y sustituir selección individual por botones accesibles.
+- [x] Agregar selección masiva de página con estado parcial, retirados excluidos y límite de 100.
+- [x] Controlar pestañas desde URL, validar permisos y conservar contexto tras guardar.
+- [x] Probar enlaces directos, permisos, recarga/historial, paginación y carga documental.
+- [x] Verificar Pint, pruebas, lint, build y navegador en escritorio y móvil oscuro.
+
+
+## 2026-10-16 - Filtros y carga de la ficha de actividades
+
+Implementado: tarjetas opacas para filtros sin contenedor, instalación Boneyard,
+plugin Vite condicionado al CDP, registro único y cinco skeletons generados a
+375/768/1280 px. Captura autenticada con fixtures ficticios de los componentes
+reales, sin rutas públicas ni escrituras de datos. La guía de regeneración está
+en ARCHITECTURE.md. Fase 4 dispone de su primera integración funcional.
+
+La navegación mantiene encabezado/pestañas, muestra inmediatamente el destino,
+espera la primera consulta asíncrona y libera la altura reservada al terminar.
+Filtros/paginación conservan filas previas; errores y reintentos siguen visibles.
+Sin cambios de esquema, rutas, autorización ni contratos del backend.
+
+
+## Categorías múltiples y etiquetas simples — 2026-10-16
+
+- [x] Permitir varias categorías como filtro local y conservar los tipos elegidos.
+- [x] Simplificar a Categorías y Tipos (opcional), sin encabezado duplicado ni disciplina repetida salvo ambigüedad.
+- [x] Inicializar el filtro desde tipos existentes y limpiar categorías/tipos al cambiar federación, conservando `category_ids` y las reglas Laravel.
+
+
+## Alcance unificado con tipos de competencia — 2026-10-16
+
+- [x] Retirar el campo y la dependencia de Nacional en creación y edición.
+- [x] Incluir Municipal, Departamental, Regional e Internacional en Tipo de competencia, conservando Nacional y los otros tipos existentes.
+- [x] Mantener la compatibilidad territorial mediante datos derivados en Laravel, presentar valores históricos y adaptar exportaciones e informe anual.
+- [x] Cubrir selección múltiple, Nacional sin campo adicional, valores inválidos, compatibilidad e historial; verificar navegador y controles existentes.
+
+## 2026-10-18 — Unificación de calendarios
+
+- [x] Centralizar apariencia y opciones combinables Calendar-01/05/06/09/10.
+- [x] Aplicar mes/año y navegación derecha en fechas individuales.
+- [x] Integrar períodos con extremos opcionales en edición de membresías.
+- [x] Alinear filtros anuales conservando sus límites.
+- [x] Añadir fixture de componentes y pruebas de interacción con datos ficticios.
+- [x] Validar TypeScript, lint sin `--fix`, build y suite Laravel en Laradock.
+  La suite registra una falla ajena al calendario en la redirección de logout;
+  detalles y resultados finales en PROGRESS.md.
+
+## 2026-10-18 — Ventanas de fecha y año por contexto
+
+- [x] Centralizar perfiles historial, planificación y nacimiento en DateLimits.
+- [x] Compartir límites Laravel con React y acotar navegación y días adyacentes.
+- [x] Aplicar selectores de año a logros, estados anuales y presupuesto.
+- [x] Alinear formularios, filtros, exportaciones e importaciones con los perfiles.
+- [x] Conservar valores originales fuera del rango al editar otros campos.
+- [x] Probar límites inclusivos, días adyacentes, cambio de año y datos antiguos.
+- [x] Validar Pint en los archivos PHP de este cambio, TypeScript, lint y build.
+- [x] Ejecutar suite Laravel y pruebas de interacción claro/oscuro y móvil.
+  Resultado: 290 pruebas Laravel correctas y la falla preexistente de logout;
+  pruebas Chrome correctas. Sin migraciones ni commits.
+
+## 2026-10-18 — Filtro de competencias por rango
+
+- [x] Sustituir Año/Mes por Período con Desde/Hasta y año actual predeterminado.
+- [x] Compartir normalización, validación y consulta inclusiva entre listado y exportaciones.
+- [x] Mantener enlaces antiguos y pendientes de los años comprendidos en el rango.
+- [x] Conservar filtros y anexos al paginar; exportar el período aplicado completo.
+- [x] Adaptar encabezados y nombres de archivos PDF/Excel.
+- [x] Probar límites, intersecciones, varios años, errores y paginación independiente.
+- [x] Verificar la página Inertia en escritorio claro y móvil oscuro con datos ficticios.
+- [x] Ejecutar Pint, TypeScript, lint sin corrección automática, build y suite Laravel.
+  Resultado: 301 pruebas correctas y la falla previa de logout. Sin migraciones,
+  dependencias nuevas ni commits.

@@ -119,6 +119,7 @@ erDiagram
         integer bronze_medals "integer; NULL"
         varchar historical_reference "character varying(100); NULL"
         bigint competition_result_id FK "bigint; NULL"
+        varchar scope "character varying(20); NULL"
     }
     national_teams {
         bigint id PK "bigint; NOT NULL; autoincrement"
@@ -363,7 +364,7 @@ erDiagram
         bigint id PK "bigint; NOT NULL; autoincrement"
         varchar documentable_type "character varying(255); NOT NULL"
         bigint documentable_id "bigint; NOT NULL"
-        varchar type "character varying(60); NOT NULL"
+        varchar type "character varying(60); NULL"
         varchar original_name "character varying(255); NOT NULL"
         varchar path "character varying(255); NOT NULL"
         varchar mime_type "character varying(100); NOT NULL"

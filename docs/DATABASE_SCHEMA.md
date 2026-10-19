@@ -1,12 +1,12 @@
 # Base de datos de IND Sports Hub
 
-Revisión del 8 de octubre de 2026. Fuente: metadatos de la base local PostgreSQL,
-las 18 migraciones aplicadas y los modelos/servicios del proyecto. Se inspeccionó
+Revisión actualizada el 18 de octubre de 2026. Fuente: metadatos de la base local PostgreSQL,
+las 20 migraciones versionadas y los modelos/servicios del proyecto. Se inspeccionó
 solo estructura, sin consultar ni publicar registros personales.
 
-**44 tablas · 419 columnas · 68 claves foráneas físicas.** No hay migraciones
-pendientes entre los archivos del repositorio y la tabla de migraciones local.
-Esta revisión describe lo implementado, no un modelo propuesto.
+**44 tablas · 420 columnas · 68 claves foráneas físicas.** Esta revisión describe
+el esquema definido por las migraciones y modelos del repositorio; no certifica
+que todas las migraciones estén aplicadas en cada entorno.
 
 El archivo [DATABASE_SCHEMA.mmd](DATABASE_SCHEMA.mmd) contiene el diagrama
 Mermaid completo con todas las tablas, campos y claves foráneas. Los diagramas
@@ -191,6 +191,7 @@ erDiagram
         integer bronze_medals "integer; NULL"
         varchar historical_reference "character varying(100); NULL"
         bigint competition_result_id FK "bigint; NULL"
+        varchar scope "character varying(20); NULL"
     }
     national_teams {
         bigint id PK "bigint; NOT NULL; autoincrement"
@@ -558,7 +559,7 @@ erDiagram
         bigint id PK "bigint; NOT NULL; autoincrement"
         varchar documentable_type "character varying(255); NOT NULL"
         bigint documentable_id "bigint; NOT NULL"
-        varchar type "character varying(60); NOT NULL"
+        varchar type "character varying(60); NULL"
         varchar original_name "character varying(255); NOT NULL"
         varchar path "character varying(255); NOT NULL"
         varchar mime_type "character varying(100); NOT NULL"
@@ -913,3 +914,7 @@ y relaciones de modelos. El esquema fue actualizado tras aplicar la migración f
 la demostración local. El diagrama contiene únicamente metadatos. No se
 realizó una auditoría global de datos,
 rendimiento, huérfanos, duplicados existentes o de permisos efectivos.
+
+El puntaje interno añade únicamente `athlete_performances.scope`, nullable.
+Los puntajes y la condición de élite son derivados al consultar: no hay tablas
+ni columnas persistidas para ellos. Véase [el criterio](ATHLETE_POINTS.md).

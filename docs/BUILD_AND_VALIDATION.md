@@ -148,3 +148,76 @@ Para validar el flujo financiero y su integración:
 ```bash
 php artisan test --filter='EventExpenseFundingTest|WeightliftingDemoEventSeederTest|FederationCalendarExportTest|EventParticipationTest'
 ```
+
+## Calendarios: pruebas de interacción
+
+La fixture `tests/Browser/calendars.html` usa los componentes reales con datos
+ficticios, sin ruta Laravel ni acceso a registros. Solo se sirve mediante Vite.
+Desde el workspace, en `/var/www/ind-sports-hub`, iniciar:
+
+```bash
+export PATH=/home/laradock/.nvm/versions/node/v26.5.0/bin:$PATH
+node tests/Browser/calendars-server.mjs
+```
+
+Usa el puerto 3001 publicado por Laradock y reutiliza la configuración Vite del
+proyecto. En otra terminal con `playwright-core` ya disponible, ejecutar:
+
+```bash
+node tests/Browser/calendars.cjs
+```
+
+Variables opcionales: `IND_TEST_BASE_URL` (URL completa de la fixture),
+`CHROMIUM_EXECUTABLE_PATH` (Chrome instalado) e `IND_SCREENSHOT_DIR` (capturas;
+predeterminado: carpeta temporal del sistema). No se instalan dependencias para
+esta prueba. Detener el servidor al terminar para volver a servir el build.
+
+Cubre las cinco configuraciones, mes/año sin recortes ni solapamiento, fechas
+individuales, rangos y restricciones combinadas, extremos vacíos, errores,
+foco y teclado en modal, filtros anuales, claro/oscuro, móvil/escritorio y
+conservación de fechas en zonas horarias opuestas.
+
+La fixture de calendarios proporciona explícitamente los perfiles que Laravel
+calcula para el 18 de octubre de 2026. Las pruebas comprueban 2016–2026 para
+años históricos, 1946–hoy para nacimiento y 2016–2028 para planificación,
+incluidos días adyacentes no seleccionables y valores legados que se muestran
+sin ampliar los selectores. `DateLimitsTest` valida las mismas ventanas en el
+servidor y su cambio automático al congelar el reloj en el año siguiente.
+
+## Período del listado de competencias
+
+Con el servidor de fixtures de calendarios en ejecución, comprobar la página
+Inertia real con datos ficticios mediante:
+
+```bash
+node tests/Browser/competition-calendar.cjs
+```
+
+Usa `playwright-core` y Chrome ya disponibles. `IND_TEST_ORIGIN` permite cambiar
+`http://localhost:3001`; `CHROMIUM_EXECUTABLE_PATH` selecciona Chrome y
+`IND_SCREENSHOT_DIR` cambia la carpeta temporal de capturas. La página de prueba
+es `tests/Browser/competition-calendar.html` y no requiere sesión ni acceso a
+registros. El test intercepta las respuestas Inertia para verificar rangos,
+consulta, enlaces de exportación, conservación de anexos, paginación y errores.
+
+Las pruebas PHP de `CompetitionCalendarRangeTest` comprueban el comportamiento
+real del servidor y la igualdad del período y filas en listado, Excel y PDF.
+
+
+## Revisión para commits firmados — 2026-10-18
+
+Se ejecutó nuevamente dentro de `/var/www/ind-sports-hub` en Laradock:
+
+- `php artisan test`: 301 pruebas correctas, 1 falla preexistente, 3652 aserciones.
+- `vendor/bin/pint --test --format agent` con la lista explícita del PHP modificado
+  y nuevo: correcto, sin reformatear otros archivos.
+- `pnpm exec eslint resources/js --ext .js,.jsx,.ts,.tsx --ignore-path .gitignore`:
+  correcto, sin `--fix`.
+- `pnpm build` (`tsc && vite build`): correcto.
+- `git diff --check`: correcto en el host.
+
+La falla conocida continúa en `tests/Feature/Auth/AuthenticationTest.php:49`: el
+logout espera `/` y recibe `/login`. El controlador y esa prueba permanecen
+sin cambios. La división de commits modifica únicamente el índice Git, sin
+modificar el código validado. No se ejecutaron migraciones ni seeders en esta
+revisión.
