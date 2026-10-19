@@ -1,3 +1,6 @@
+import AthletePoints, {
+    type AthletePointsData,
+} from '@/components/sports/athlete-points';
 import { Modal, ModalActions } from '@/components/sports/form-modal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -84,7 +87,7 @@ type Federation = {
     activities_count: number;
 };
 
-type Athlete = {
+type Athlete = AthletePointsData & {
     id: number;
     first_name: string;
     last_name: string;
@@ -985,6 +988,9 @@ export default function Show({
                                         <CardDescription className="mt-0.5 truncate text-xs">
                                             {athlete.discipline}
                                         </CardDescription>
+                                        <div className="mt-2">
+                                            <AthletePoints {...athlete} />
+                                        </div>
                                         {athlete.category ? (
                                             <Badge
                                                 variant="secondary"

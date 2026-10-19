@@ -9,6 +9,7 @@ use App\Models\Federation;
 use App\Models\SportsCategory;
 use App\Models\SportsDocument;
 use App\Services\AthleteHistory;
+use App\Services\AthletePoints;
 use App\Services\CompetitionRecords;
 use App\Services\ReportBranding;
 use App\Services\SportsDocuments;
@@ -42,9 +43,13 @@ class AthleteController extends Controller
                 ->orWhereRaw('LOWER(discipline) LIKE ?', [$pattern]));
         }
 
+        $athletes = $query->orderBy('first_name')->orderBy('last_name')->orderBy('id')
+            ->paginate(20, ['id', 'federation_id', 'first_name', 'last_name', 'discipline', 'category', 'status', 'age', 'birth_date'])->withQueryString();
+        $scores = app(AthletePoints::class)->forAthletes($athletes->getCollection());
+        $athletes->through(fn ($athlete) => [...$athlete->only(['id', 'federation_id', 'first_name', 'last_name', 'discipline', 'category', 'status']), 'federation' => $athlete->federation, ...$scores[$athlete->id]]);
+
         return Inertia::render('Athletes/Index', [
-            'athletes' => $query->orderBy('first_name')->orderBy('last_name')->orderBy('id')
-                ->paginate(20, ['id', 'federation_id', 'first_name', 'last_name', 'discipline', 'category', 'status'])->withQueryString(),
+            'athletes' => $athletes,
             'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
             'canFilterFederation' => $request->user()->can('federations.access-all'),
             'filters' => ['search' => $search, 'federation_id' => $filters['federation_id'] ?? null, 'status' => $filters['status'] ?? null],
@@ -89,7 +94,7 @@ class AthleteController extends Controller
                 'id', 'first_name', 'last_name', 'discipline', 'category', 'status',
                 'age', 'birth_date', 'sex', 'department', 'from_school_sport', 'academy', 'has_passport', 'category_id', 'is_high_performance',
             ]),
-            'history' => $athlete->performances()->orderByDesc('year')->orderByDesc('id')->get(['id', 'year', 'national_ranking', 'international_ranking', 'achievements', 'results', 'gold_medals', 'silver_medals', 'bronze_medals', 'category_id']),
+            'history' => $athlete->performances()->orderByDesc('year')->orderByDesc('id')->get(['id', 'year', 'scope', 'national_ranking', 'international_ranking', 'achievements', 'results', 'gold_medals', 'silver_medals', 'bronze_medals', 'category_id']),
             'eventResults' => app(CompetitionRecords::class)->resultsFor($athlete),
             'memberships' => $athlete->memberships()->with(['team.category', 'team.modality'])->get(),
             'seasons' => $athlete->seasons()->with('category')->orderByDesc('year')->get(),

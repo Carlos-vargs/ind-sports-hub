@@ -1,3 +1,6 @@
+import AthletePoints, {
+    type AthletePointsData,
+} from '@/components/sports/athlete-points';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { FilterActions } from '@/components/ui/filter-actions';
@@ -23,16 +26,18 @@ export default function Index({
     canFilterFederation,
 }: {
     athletes: {
-        data: Array<{
-            id: number;
-            federation_id: number;
-            first_name: string;
-            last_name: string;
-            discipline: string;
-            category: string | null;
-            status: 'active' | 'inactive';
-            federation: { name: string; acronym: string };
-        }>;
+        data: Array<
+            AthletePointsData & {
+                id: number;
+                federation_id: number;
+                first_name: string;
+                last_name: string;
+                discipline: string;
+                category: string | null;
+                status: 'active' | 'inactive';
+                federation: { name: string; acronym: string };
+            }
+        >;
         total: number;
         current_page: number;
         last_page: number;
@@ -199,6 +204,7 @@ export default function Index({
                                         {a.federation.acronym} · {a.discipline}
                                         {a.category ? ` · ${a.category}` : ''}
                                     </p>
+                                    <AthletePoints {...a} />
                                     <p className="text-sm">
                                         {a.status === 'active'
                                             ? 'Activo'

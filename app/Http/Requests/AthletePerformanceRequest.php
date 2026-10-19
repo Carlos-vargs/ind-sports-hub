@@ -3,8 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesSportsRecords;
+use App\Services\AthletePoints;
 use App\Support\SportsCatalogRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AthletePerformanceRequest extends FormRequest
 {
@@ -23,6 +25,7 @@ class AthletePerformanceRequest extends FormRequest
             'gold_medals' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'silver_medals' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'bronze_medals' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'scope' => ['nullable', Rule::in(array_keys(AthletePoints::VALUES))],
             'year' => ['required', 'integer', 'between:1900,2100'],
             'national_ranking' => ['nullable', 'required_without_all:international_ranking,achievements,results,gold_medals,silver_medals,bronze_medals', 'string', 'max:255'],
             'international_ranking' => ['nullable', 'required_without_all:national_ranking,achievements,results,gold_medals,silver_medals,bronze_medals', 'string', 'max:255'],

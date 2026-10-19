@@ -1,6 +1,7 @@
 import CategorySelect, {
     type SportsCategory,
 } from '@/components/sports/category-select';
+import ChoiceField from '@/components/sports/choice-field';
 import { Modal, ModalActions } from '@/components/sports/form-modal';
 import {
     RecordField,
@@ -15,14 +16,23 @@ import { useId, useState, type FormEvent } from 'react';
 
 export type AthleteAchievement = AnnualReport & {
     id: number;
+    scope: string | null;
     category_id: number | null;
     results: string | null;
     gold_medals: number | null;
     silver_medals: number | null;
     bronze_medals: number | null;
 };
+const scopes = [
+    { value: 'municipal', label: 'Municipal' },
+    { value: 'departmental', label: 'Departamental' },
+    { value: 'regional', label: 'Regional territorial' },
+    { value: 'national', label: 'Nacional' },
+    { value: 'international', label: 'Internacional' },
+];
 const empty = {
     year: '',
+    scope: '',
     category_id: '',
     results: '',
     gold_medals: '',
@@ -56,6 +66,7 @@ export default function AthleteAchievements({
             entry
                 ? {
                       year: String(entry.year),
+                      scope: entry.scope ?? '',
                       category_id: String(entry.category_id ?? ''),
                       results: entry.results ?? '',
                       gold_medals: String(entry.gold_medals ?? ''),
@@ -146,7 +157,10 @@ export default function AthleteAchievements({
                                         'Sin registrar'}
                                 </p>
                                 <p className="text-muted-foreground text-sm">
-                                    Oro: {formatCount(entry.gold_medals)} ·
+                                    {scopes.find(
+                                        (scope) => scope.value === entry.scope,
+                                    )?.label ?? 'Alcance sin registrar'}{' '}
+                                    · Oro: {formatCount(entry.gold_medals)} ·
                                     Plata: {formatCount(entry.silver_medals)} ·
                                     Bronce: {formatCount(entry.bronze_medals)}
                                 </p>
@@ -195,6 +209,22 @@ export default function AthleteAchievements({
                             required
                             disabled={form.processing}
                         />
+                        <ChoiceField
+                            label="Alcance del logro"
+                            labelOptional
+                            optional
+                            value={form.data.scope}
+                            onChange={(value) => form.setData('scope', value)}
+                            error={form.errors.scope}
+                            disabled={form.processing}
+                            options={scopes}
+                        />
+                        <p className="text-muted-foreground text-sm">
+                            Registra las medallas de un mismo año y alcance. Si
+                            mezclan alcances, sepáralas en registros distintos.
+                            Sin alcance se conserva el historial, pero no suma
+                            puntos.
+                        </p>
                         <CategorySelect
                             categories={categories}
                             federationId={federationId}

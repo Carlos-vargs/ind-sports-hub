@@ -12,6 +12,7 @@ use App\Models\SportsCategory;
 use App\Models\SportsCategoryBase;
 use App\Models\SportsDocument;
 use App\Models\SportsModality;
+use App\Services\AthletePoints;
 use App\Services\SportsDocuments;
 use App\Support\FederationAccess;
 use Illuminate\Http\JsonResponse;
@@ -280,6 +281,8 @@ class FederationController extends Controller
             ->orderBy('last_name')
             ->paginate(15, page: $page);
 
+        $scores = app(AthletePoints::class)->forAthletes($athletes->getCollection());
+
         $activeFilters = array_filter([
             'search' => $search,
             'discipline' => $filters['discipline'] ?? null,
@@ -297,6 +300,7 @@ class FederationController extends Controller
                     'category' => $athlete->category,
                     'status' => $athlete->status,
                     'profile_image_url' => $this->mediaUrl($athlete->profile_image_path),
+                    ...$scores[$athlete->id],
                 ])
                 ->values()
                 ->all(),
