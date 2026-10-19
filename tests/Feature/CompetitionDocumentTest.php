@@ -86,6 +86,8 @@ test('activity attachments enforce authentication permissions federation boundar
     $this->actingAs(competitionUser(['competitions.view']));
     $this->get(route('competitions.show', $event))->assertInertia(fn ($page) => $page->has('documents', 0)->has('changes', 0));
     $this->actingAs(competitionUser());
+    config(['availability.calendar.state' => 'disabled']);
+    $this->post($url, $file())->assertForbidden();
     expect($event->documents()->count())->toBe(1);
 });
 

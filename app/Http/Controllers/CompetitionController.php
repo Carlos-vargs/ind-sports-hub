@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\CompetitionRecords;
 use App\Services\SportsDocuments;
 use App\Support\CalendarPeriod;
+use App\Support\FeatureAvailability;
 use App\Support\FederationAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,6 +49,7 @@ class CompetitionController extends Controller
             'kinds' => Competition::KINDS,
             'canViewExpenses' => $request->user()->can('competition-expenses.view'),
             'canCreate' => $request->user()->can('competitions.create'),
+            'exportAvailability' => FeatureAvailability::state('calendar-exports'),
         ]);
     }
 

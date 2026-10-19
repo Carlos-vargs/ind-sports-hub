@@ -20,9 +20,16 @@ use App\Http\Controllers\NationalTeamController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SportsCategoryController;
 use App\Http\Controllers\SportsDocumentController;
+use App\Http\Middleware\EnsureFeatureAvailable;
+use App\Http\Middleware\EnsureFederationAccess;
+use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Inertia\Inertia;
+use Spatie\Permission\Middleware\PermissionMiddleware;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -195,3 +202,40 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// Availability follows authentication, federation scope and action permissions.
+foreach (Route::getRoutes() as $route) {
+    $name = $route->getName() ?? '';
+    if (! str_starts_with($name, 'competitions.') && ! str_starts_with($name, 'federations.calendar.')) {
+        continue;
+    }
+    $permission = match (true) {
+        $name === 'competitions.documents.show' => 'competitions.documents.view|competitions.update',
+        $name === 'competitions.expenses.index' => 'competition-expenses.view|competition-expenses.manage',
+        str_starts_with($name, 'competitions.expenses.') => 'competition-expenses.manage',
+        $name === 'competitions.results.reconcile' => 'athletes.update',
+        in_array($name, ['competitions.create', 'competitions.store']) => 'competitions.create',
+        $name === 'competitions.edit', ! in_array('GET', $route->methods()),
+        in_array($name, ['competitions.participation.candidates', 'competitions.participation.people']) => 'competitions.update',
+        default => 'competitions.view',
+    };
+    $route->middleware([
+        PermissionMiddleware::class.':'.$permission,
+        EnsureFeatureAvailable::class.':calendar'.(str_starts_with($name, 'federations.calendar.') ? ',calendar-exports' : ''),
+    ]);
+}
+
+Route::get('/connection-check', fn () => response()->noContent()->header('Cache-Control', 'no-store'))
+    ->withoutMiddleware([PreventRequestForgery::class, StartSession::class, ShareErrorsFromSession::class, EnsureFederationAccess::class, HandleInertiaRequests::class])
+    ->name('connection.check');
+
+if (app()->environment('local')) {
+    Route::get('/dev/status/{variant}', function (string $variant) {
+        abort_unless(in_array($variant, ['not-found', 'maintenance', 'disabled', 'forbidden', 'offline'], true), 404);
+
+        return Inertia::render('Status/Show', ['variant' => $variant, 'preview' => true, 'presentation' => request()->query('presentation') === 'block' ? 'block' : 'page']);
+    })->name('dev.status');
+}
+
+// Run web/session middleware for unknown URLs so signed-in users retain their shell.
+Route::fallback(fn () => abort(404));

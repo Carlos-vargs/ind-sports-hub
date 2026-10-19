@@ -44,10 +44,13 @@ function DialogOverlay({
 }
 
 function DialogContent({
+    showCloseButton = true,
     className,
     children,
     ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content>) {
+}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+    showCloseButton?: boolean;
+}) {
     return (
         <DialogPortal>
             <DialogOverlay />
@@ -60,10 +63,12 @@ function DialogContent({
                 {...props}
             >
                 {children}
-                <DialogPrimitive.Close className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-4 right-4 z-20 rounded-md p-1 outline-none focus-visible:ring-2">
-                    <X className="size-4" />
-                    <span className="sr-only">Cerrar</span>
-                </DialogPrimitive.Close>
+                {showCloseButton && (
+                    <DialogPrimitive.Close className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-4 right-4 z-20 rounded-md p-1 outline-none focus-visible:ring-2">
+                        <X className="size-4" />
+                        <span className="sr-only">Cerrar</span>
+                    </DialogPrimitive.Close>
+                )}
             </DialogPrimitive.Content>
         </DialogPortal>
     );

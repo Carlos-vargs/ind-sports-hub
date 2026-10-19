@@ -1,4 +1,5 @@
 import InputError from '@/Components/InputError';
+import { Availability, StatusState } from '@/components/status/status-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -34,6 +35,7 @@ export default function Index({
     pending,
     statuses,
     canViewExpenses,
+    exportAvailability,
 }: {
     competitions: {
         data: CompetitionRecord[];
@@ -61,6 +63,7 @@ export default function Index({
     };
     statuses: Record<string, string>;
     canViewExpenses: boolean;
+    exportAvailability: Availability;
 }) {
     const { errors, dateLimits } = usePage<PageProps>().props;
     const [name, setName] = useState(filters.q ?? '');
@@ -211,6 +214,14 @@ export default function Index({
                 {(filters.federation_id || federations.length === 1) && (
                     <Card className="dark:bg-card bg-white shadow-none">
                         <CardContent className="space-y-3">
+                            {exportAvailability.state !== 'available' ? (
+                                <StatusState
+                                    variant={exportAvailability.state}
+                                    title="Exportaciones no disponibles"
+                                    description={exportAvailability.message}
+                                />
+                            ) : (
+                                <>
                                     <h3 className="font-medium">
                                         Exportar calendario de{' '}
                                         {
@@ -305,6 +316,8 @@ export default function Index({
                                             </a>
                                         </Button>
                                     </div>
+                                </>
+                            )}
                         </CardContent>
                     </Card>
                 )}

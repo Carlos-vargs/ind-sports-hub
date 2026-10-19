@@ -1,3 +1,5 @@
+import { MaintenanceRedirect } from '@/components/status/maintenance-redirect';
+import { OfflineGuard } from '@/components/status/offline-guard';
 import '../css/app.css';
 import './bones/registry';
 import './bootstrap';
@@ -24,6 +26,8 @@ createInertiaApp({
             <ThemeProvider>
                 <TooltipProvider>
                     <App {...props} />
+                    <OfflineGuard />
+                    <MaintenanceRedirect />
                 </TooltipProvider>
             </ThemeProvider>,
         );
