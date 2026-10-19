@@ -1,7 +1,8 @@
-import { defineConfig } from 'vite';
-import laravel from 'laravel-vite-plugin';
-import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { boneyardPlugin } from 'boneyard-js/vite';
+import laravel from 'laravel-vite-plugin';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
     server: {
@@ -18,6 +19,9 @@ export default defineConfig({
         },
     },
     plugins: [
+        ...(process.env.BONEYARD_CDP
+            ? [boneyardPlugin({ cdp: process.env.BONEYARD_CDP })]
+            : []),
         tailwindcss(),
         laravel({
             input: 'resources/js/app.tsx',

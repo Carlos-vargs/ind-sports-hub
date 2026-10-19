@@ -5,7 +5,8 @@
     "scripts": {
         "build": "tsc && vite build",
         "dev": "vite",
-        "lint": "eslint resources/js --ext .js,.jsx,.ts,.tsx --ignore-path .gitignore --fix"
+        "lint": "eslint resources/js --ext .js,.jsx,.ts,.tsx --ignore-path .gitignore --fix",
+        "bones:build": "node scripts/capture-competition-bones.mjs"
     },
     "devDependencies": {
         "@headlessui/react": "^2.0.0",
@@ -43,6 +44,7 @@
         "@fontsource-variable/geist": "^5.3.0",
         "@iconify/react": "^6.0.2",
         "axios": "^1.20.0",
+        "boneyard-js": "^1.10.0",
         "class-variance-authority": "^0.7.1",
         "cn": "^0.3.0",
         "date-fns": "^4.4.0",

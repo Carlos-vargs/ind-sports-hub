@@ -1,4 +1,5 @@
 import '../css/app.css';
+import './bones/registry';
 import './bootstrap';
 
 import { ThemeProvider } from '@/components/theme-provider';

@@ -1,0 +1,17 @@
+{
+    "url": "http://ind-sports-hub.test",
+    "routes": [
+        "/competitions/4?tab=general",
+        "/competitions/4?tab=participants",
+        "/competitions/4?tab=results",
+        "/competitions/4?tab=expenses",
+        "/competitions/4?tab=documents"
+    ],
+    "breakpoints": [375, 768, 1280],
+    "out": "./resources/js/bones",
+    "wait": 1200,
+    "select": "viewport",
+    "animate": "pulse",
+    "color": "#e5e5e5",
+    "darkColor": "#2a2a2a"
+}
