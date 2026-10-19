@@ -26,7 +26,7 @@ class FederationCalendarExport
                 'rows' => $events->map(fn ($event) => [$event->title, $event->scheduled_on?->format('d/m/Y') ?? 'Por confirmar', $event->ends_on?->format('d/m/Y'),
                     ['exact' => 'Exacta', 'tentative' => 'Tentativa', 'unknown' => 'Por confirmar'][$event->date_precision], Competition::STATUSES[$event->status], Competition::KINDS[$event->activity_kind],
                     $event->venue, $event->location, $event->organizer, $event->categories->map(fn ($category) => $category->name)->merge($event->trials->map(fn ($trial) => trim(($trial->category?->name ?? '').' '.($trial->modality?->name ?? ''))))->filter()->unique()->implode(' · ') ?: $event->category_notes,
-                    ['municipal' => 'Municipal', 'departmental' => 'Departamental', 'regional' => 'Regional', 'national' => 'Nacional', 'international' => 'Internacional'][$event->scope] ?? null])->all()],
+                    collect($event->typeCodes())->filter(fn ($type) => isset(Competition::TERRITORIAL_TYPES[$type]))->map(fn ($type) => Competition::TERRITORIAL_TYPES[$type])->implode(' · ') ?: null])->all()],
         ];
         if (in_array('participants', $includes, true)) {
             $sections[] = ['title' => 'Participantes', 'headers' => ['Actividad', 'Nombre', 'Afiliación', 'Función', 'Participación'],

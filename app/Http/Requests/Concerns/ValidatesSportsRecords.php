@@ -41,8 +41,8 @@ trait ValidatesSportsRecords
             'status' => 'estado', 'age' => 'edad registrada', 'department' => 'departamento', 'identity_number' => 'cédula',
             'academy' => 'academia', 'has_passport' => 'disponibilidad de pasaporte', 'from_school_sport' => 'procedencia del deporte escolar',
             'is_olympic' => 'condición olímpica', 'report.year' => 'año del registro',
-            'title' => 'nombre de la competencia', 'scheduled_on' => 'fecha programada', 'federation_id' => 'federación',
-            'types' => 'tipos de competencia', 'planning_notes' => 'notas de planificación', 'change_reason' => 'motivo del cambio',
+            'title' => 'nombre de la competencia', 'scheduled_on' => 'fecha', 'federation_id' => 'federación',
+            'scope' => 'alcance territorial', 'types' => 'tipos de competencia', 'planning_notes' => 'notas', 'change_reason' => 'motivo del cambio',
             'results' => 'resultados', 'attendance' => 'público asistente', 'executed_amount' => 'monto ejecutado informado', 'referee_payment' => 'pago de árbitros informado',
         ];
         foreach ([...SportsDocument::FEDERATION_TYPES, ...SportsDocument::ATHLETE_TYPES, ...SportsDocument::COMPETITION_TYPES] as $type => $label) {
@@ -76,6 +76,7 @@ trait ValidatesSportsRecords
             'documents.photograph.extensions' => 'Selecciona una fotografía JPG, PNG o WEBP.',
             'date_format' => 'Introduce una fecha válida en :attribute.',
             'exists' => 'La selección de :attribute no existe.',
+            'missing' => 'El campo :attribute no se admite en el formulario de actividades.',
             'required' => 'El campo :attribute es obligatorio.',
             'integer' => 'El campo :attribute debe ser un número entero.',
             'boolean' => 'Selecciona sí, no o sin registrar en :attribute.',

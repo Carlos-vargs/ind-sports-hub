@@ -1,14 +1,11 @@
 import InputError from '@/Components/InputError';
 import {
-    categoryLabel,
+    typeLabel,
     type SportsCategory,
 } from '@/components/sports/category-select';
 import ChoiceField, {
     dictionaryOptions,
 } from '@/components/sports/choice-field';
-import DocumentUpload, {
-    SavedDocument,
-} from '@/components/sports/document-upload';
 import { RecordField, RecordSection } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -32,64 +29,54 @@ export default function Form({
     competition,
     federations,
     types,
-    documentTypes,
-    documents = [],
     statuses,
     kinds,
-    canManageExpenses,
     categoryOptions,
 }: {
     competition?: CompetitionRecord;
     federations: FederationOption[];
     types: Record<string, string>;
-    documentTypes: Record<string, string>;
-    documents?: SavedDocument[];
     statuses: Record<string, string>;
     kinds: Record<string, string>;
-    canManageExpenses: boolean;
     categoryOptions: (SportsCategory & { federation_id: number })[];
 }) {
     const form = useForm({
         _method: competition ? 'patch' : 'post',
-        federation_id: competition ? String(competition.federation_id) : '',
+        federation_id: competition
+            ? String(competition.federation_id)
+            : federations.length === 1
+              ? String(federations[0].id)
+              : '',
         title: competition?.title ?? '',
-        calendar_year: String(
-            competition?.calendar_year ?? new Date().getFullYear(),
-        ),
-        ends_on: competition?.ends_on ?? '',
-        date_precision: competition?.date_precision ?? 'exact',
         activity_kind: competition?.activity_kind ?? 'competition',
         status: competition?.status ?? 'planned',
-        scope: competition?.scope ?? '',
         venue: competition?.venue ?? '',
         location: competition?.location ?? '',
-        organizer:
-            competition?.organizer ||
-            federations.find((f) => f.id === competition?.federation_id)
-                ?.acronym ||
-            '',
         category_ids:
             competition?.categories.map((category) => String(category.id)) ??
             ([] as string[]),
         sync_categories: true,
-        expected_athletes: String(competition?.expected_athletes ?? ''),
-        expected_staff: String(competition?.expected_staff ?? ''),
         scheduled_on: competition?.scheduled_on ?? '',
         types: competition?.types ?? ([] as string[]),
         planning_notes: competition?.planning_notes ?? '',
-        change_reason: competition?.change_reason ?? '',
-        results: competition?.results ?? '',
-        attendance:
-            competition?.attendance == null
-                ? ''
-                : String(competition.attendance),
-        executed_amount: competition?.executed_amount ?? '',
-        referee_payment: competition?.referee_payment ?? '',
-        documents: Object.fromEntries(
-            Object.keys(documentTypes).map((key) => [key, null]),
-        ) as Record<string, File | null>,
+        change_reason:
+            competition?.status === 'cancelled'
+                ? (competition.change_reason ?? '')
+                : '',
     });
-    const [categoryBase, setCategoryBase] = useState('');
+    const [categoryBases, setCategoryBases] = useState<string[]>(() =>
+        Array.from(
+            new Set(
+                categoryOptions
+                    .filter((category) =>
+                        competition?.categories.some(
+                            (selected) => selected.id === category.id,
+                        ),
+                    )
+                    .map((category) => String(category.base_id ?? category.id)),
+            ),
+        ),
+    );
     const availableCategories = categoryOptions.filter(
         (category) =>
             String(category.federation_id) === form.data.federation_id &&
@@ -97,33 +84,38 @@ export default function Form({
                 (category.is_active !== false &&
                     category.base?.is_active !== false)),
     );
+    const bases = Array.from(
+        new Map(
+            availableCategories.map((category) => [
+                String(category.base_id ?? category.id),
+                {
+                    id: String(category.base_id ?? category.id),
+                    name: category.base?.name ?? category.name,
+                    discipline:
+                        category.base?.discipline ?? category.discipline,
+                },
+            ]),
+        ).values(),
+    );
+    const baseLabels = Object.fromEntries(
+        bases.map((base) => [
+            base.id,
+            bases.some(
+                (other) => other.id !== base.id && other.name === base.name,
+            )
+                ? `${base.name} · ${base.discipline}`
+                : base.name,
+        ]),
+    );
     const title = competition ? 'Editar actividad' : 'Nueva actividad';
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        form.transform((data) =>
-            canManageExpenses
-                ? data
-                : (Object.fromEntries(
-                      Object.entries(data).filter(
-                          ([key]) =>
-                              !['executed_amount', 'referee_payment'].includes(
-                                  key,
-                              ),
-                      ),
-                  ) as typeof data),
-        );
         form.post(
             competition
                 ? routes.update.url(competition.id)
                 : routes.store.url(),
-            { forceFormData: true },
         );
     };
-    const textFields = {
-        results: 'Resultados informados',
-        executed_amount: 'Monto ejecutado informado',
-        referee_payment: 'Pago de árbitros informado',
-    } as const;
     return (
         <AppLayout title={title}>
             <Head title={title} />
@@ -136,8 +128,14 @@ export default function Form({
                 <div>
                     <h2 className="text-2xl font-semibold">{title}</h2>
                     <p className="text-muted-foreground mt-1 text-sm">
-                        Registra solamente la información conocida de la
-                        planificación y ejecución.
+                        Registra la información de planificación de la
+                        actividad.
+                    </p>
+                    <p className="text-muted-foreground mt-2 text-sm break-words">
+                        <span className="font-medium">Organizador:</span>{' '}
+                        {federations.find(
+                            (f) => String(f.id) === form.data.federation_id,
+                        )?.acronym || 'Selecciona una federación'}
                     </p>
                 </div>
                 <form
@@ -158,37 +156,24 @@ export default function Form({
                                 disabled={form.processing}
                                 required
                             />
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <div className="space-y-2">
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                <div className="min-w-0 space-y-2">
                                     <Label htmlFor="competition-federation">
                                         Federación
                                     </Label>
                                     <Select
                                         value={form.data.federation_id}
                                         onValueChange={(value) => {
-                                            const previous = federations.find(
-                                                (f) =>
-                                                    String(f.id) ===
-                                                    form.data.federation_id,
-                                            )?.acronym;
-                                            const next =
-                                                federations.find(
-                                                    (f) =>
-                                                        String(f.id) === value,
-                                                )?.acronym ?? '';
                                             form.setData({
                                                 ...form.data,
                                                 federation_id: value,
                                                 category_ids: [],
-                                                organizer:
-                                                    !form.data.organizer.trim() ||
-                                                    form.data.organizer ===
-                                                        previous
-                                                        ? next
-                                                        : form.data.organizer,
                                             });
+                                            setCategoryBases([]);
                                         }}
-                                        disabled={form.processing}
+                                        disabled={
+                                            form.processing || !!competition
+                                        }
                                         required
                                     >
                                         <SelectTrigger
@@ -216,81 +201,33 @@ export default function Form({
                                     />
                                 </div>
                                 <RecordField
-                                    optional={
-                                        form.data.date_precision === 'unknown'
-                                    }
-                                    label="Fecha programada"
+                                    label="Fecha"
                                     type="date"
                                     value={form.data.scheduled_on}
                                     onChange={(v) =>
-                                        form.setData({
-                                            ...form.data,
-                                            scheduled_on: v,
-                                            calendar_year:
-                                                v.slice(0, 4) ||
-                                                form.data.calendar_year,
-                                            ends_on: form.data.ends_on || v,
-                                        })
+                                        form.setData('scheduled_on', v)
                                     }
                                     error={form.errors.scheduled_on}
                                     disabled={form.processing}
-                                    required={
-                                        form.data.date_precision !== 'unknown'
-                                    }
-                                />
-                            </div>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <RecordField
-                                    label="Año del calendario"
-                                    type="number"
-                                    value={form.data.calendar_year}
-                                    onChange={(v) =>
-                                        form.setData('calendar_year', v)
-                                    }
-                                    error={form.errors.calendar_year}
                                     required
                                 />
-                                <RecordField
-                                    optional={!form.data.scheduled_on}
-                                    required={!!form.data.scheduled_on}
-                                    label="Fecha final"
-                                    type="date"
-                                    value={form.data.ends_on}
-                                    onChange={(v) => form.setData('ends_on', v)}
-                                    error={form.errors.ends_on}
-                                />
-                                <ChoiceField
-                                    label="Precisión de fecha"
-                                    value={form.data.date_precision}
-                                    options={dictionaryOptions({
-                                        exact: 'Exacta',
-                                        tentative: 'Tentativa',
-                                        unknown: 'Por confirmar',
-                                    })}
-                                    onChange={(v) =>
-                                        form.setData({
-                                            ...form.data,
-                                            date_precision: v as
-                                                | 'exact'
-                                                | 'tentative'
-                                                | 'unknown',
-                                            scheduled_on:
-                                                v === 'unknown'
-                                                    ? ''
-                                                    : form.data.scheduled_on,
-                                            ends_on:
-                                                v === 'unknown'
-                                                    ? ''
-                                                    : form.data.ends_on,
-                                        })
-                                    }
-                                    error={form.errors.date_precision}
-                                />
+                            </div>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <ChoiceField
                                     label="Estado de la actividad"
                                     value={form.data.status}
                                     options={dictionaryOptions(statuses)}
-                                    onChange={(v) => form.setData('status', v)}
+                                    onChange={(v) =>
+                                        form.setData({
+                                            ...form.data,
+                                            status: v,
+                                            change_reason:
+                                                v === 'cancelled'
+                                                    ? form.data.change_reason
+                                                    : '',
+                                        })
+                                    }
+                                    disabled={form.processing}
                                     error={form.errors.status}
                                 />
                                 <ChoiceField
@@ -301,21 +238,6 @@ export default function Form({
                                         form.setData('activity_kind', v)
                                     }
                                     error={form.errors.activity_kind}
-                                />
-                                <ChoiceField
-                                    labelOptional
-                                    label="Alcance territorial"
-                                    value={form.data.scope}
-                                    options={dictionaryOptions({
-                                        municipal: 'Municipal',
-                                        departmental: 'Departamental',
-                                        regional: 'Regional',
-                                        national: 'Nacional',
-                                        international: 'Internacional',
-                                    })}
-                                    onChange={(v) => form.setData('scope', v)}
-                                    error={form.errors.scope}
-                                    optional
                                 />
                                 <RecordField
                                     optional
@@ -333,81 +255,76 @@ export default function Form({
                                     }
                                     error={form.errors.location}
                                 />
-                                <RecordField
-                                    optional
-                                    label="Organizador"
-                                    value={form.data.organizer}
-                                    onChange={(v) =>
-                                        form.setData('organizer', v)
-                                    }
-                                    error={form.errors.organizer}
-                                />
-                                <div className="space-y-2">
-                                    <Label htmlFor="competition-categories">
-                                        Categorías
-                                    </Label>
-                                    <ChoiceField
-                                        label="Categoría base"
-                                        value={categoryBase}
-                                        optional
-                                        options={Array.from(
-                                            new Map(
-                                                availableCategories.map(
-                                                    (category) => [
-                                                        String(
-                                                            category.base_id ??
-                                                                category.id,
-                                                        ),
-                                                        {
-                                                            value: String(
-                                                                category.base_id ??
-                                                                    category.id,
-                                                            ),
-                                                            label: `${category.base?.name ?? category.name} · ${category.base?.discipline ?? category.discipline}`,
-                                                        },
-                                                    ],
-                                                ),
-                                            ).values(),
-                                        )}
-                                        onChange={setCategoryBase}
-                                        disabled={form.processing}
-                                    />
-                                    <MultiSelect
-                                        id="competition-categories"
-                                        placeholder="Seleccionar tipos de categoría"
-                                        searchLabel="Buscar categoría"
-                                        emptyMessage="No se encontraron categorías."
-                                        label={fieldLabel(
-                                            'Selecciona las categorías de la actividad',
-                                            true,
-                                        )}
-                                        options={Object.fromEntries(
-                                            availableCategories
-                                                .filter(
-                                                    (category) =>
-                                                        !categoryBase ||
-                                                        String(
-                                                            category.base_id ??
-                                                                category.id,
-                                                        ) === categoryBase ||
-                                                        form.data.category_ids.includes(
+                                <div className="min-w-0 space-y-2 break-words sm:col-span-2">
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <div className="min-w-0 space-y-2">
+                                            <Label htmlFor="competition-category-filter">
+                                                Categorías
+                                            </Label>
+                                            <MultiSelect
+                                                id="competition-category-filter"
+                                                label="Categorías"
+                                                placeholder="Todas las categorías"
+                                                searchLabel="Buscar categoría"
+                                                emptyMessage="No hay categorías."
+                                                options={baseLabels}
+                                                value={categoryBases}
+                                                onChange={setCategoryBases}
+                                                disabled={
+                                                    form.processing ||
+                                                    !form.data.federation_id
+                                                }
+                                            />
+                                        </div>
+                                        <div className="min-w-0 space-y-2">
+                                            <Label htmlFor="competition-categories">
+                                                {fieldLabel('Tipos', true)}
+                                            </Label>
+                                            <MultiSelect
+                                                id="competition-categories"
+                                                placeholder="Seleccionar tipos"
+                                                searchLabel="Buscar tipo"
+                                                emptyMessage="No se encontraron tipos."
+                                                label={fieldLabel(
+                                                    'Tipos',
+                                                    true,
+                                                )}
+                                                options={Object.fromEntries(
+                                                    availableCategories
+                                                        .filter(
+                                                            (category) =>
+                                                                !categoryBases.length ||
+                                                                categoryBases.includes(
+                                                                    String(
+                                                                        category.base_id ??
+                                                                            category.id,
+                                                                    ),
+                                                                ) ||
+                                                                form.data.category_ids.includes(
+                                                                    String(
+                                                                        category.id,
+                                                                    ),
+                                                                ),
+                                                        )
+                                                        .map((category) => [
                                                             String(category.id),
-                                                        ),
-                                                )
-                                                .map((category) => [
-                                                    String(category.id),
-                                                    categoryLabel(category),
-                                                ]),
-                                        )}
-                                        value={form.data.category_ids}
-                                        onChange={(value) =>
-                                            form.setData('category_ids', value)
-                                        }
-                                        disabled={
-                                            form.processing ||
-                                            !form.data.federation_id
-                                        }
-                                    />
+                                                            `${baseLabels[String(category.base_id ?? category.id)]} · ${typeLabel(category)}`,
+                                                        ]),
+                                                )}
+                                                value={form.data.category_ids}
+                                                onChange={(value) =>
+                                                    form.setData(
+                                                        'category_ids',
+                                                        value,
+                                                    )
+                                                }
+                                                disabled={
+                                                    form.processing ||
+                                                    !form.data.federation_id
+                                                }
+                                            />
+                                        </div>
+                                    </div>
                                     <InputError
                                         message={
                                             form.errors.category_ids ||
@@ -428,35 +345,14 @@ export default function Form({
                                     )}
                                     {competition?.category_notes && (
                                         <p className="text-muted-foreground text-sm">
-                                            Categorías informadas en la fuente:{' '}
-                                            {competition.category_notes}
+                                            Fuente: {competition.category_notes}
                                         </p>
                                     )}
                                 </div>
-                                <RecordField
-                                    optional
-                                    label="Atletas previstos"
-                                    type="number"
-                                    value={form.data.expected_athletes}
-                                    onChange={(v) =>
-                                        form.setData('expected_athletes', v)
-                                    }
-                                    error={form.errors.expected_athletes}
-                                />
-                                <RecordField
-                                    optional
-                                    label="Personal previsto"
-                                    type="number"
-                                    value={form.data.expected_staff}
-                                    onChange={(v) =>
-                                        form.setData('expected_staff', v)
-                                    }
-                                    error={form.errors.expected_staff}
-                                />
                             </div>
                             <RecordField
                                 optional
-                                label="Notas de planificación"
+                                label="Notas"
                                 type="textarea"
                                 maxLength={5000}
                                 value={form.data.planning_notes}
@@ -466,84 +362,21 @@ export default function Form({
                                 error={form.errors.planning_notes}
                                 disabled={form.processing}
                             />
-                            <RecordField
-                                optional
-                                label="Motivo del cambio o mandato federativo"
-                                type="textarea"
-                                maxLength={5000}
-                                value={form.data.change_reason}
-                                onChange={(v) =>
-                                    form.setData('change_reason', v)
-                                }
-                                error={form.errors.change_reason}
-                                disabled={form.processing}
-                            />
+                            {form.data.status === 'cancelled' && (
+                                <RecordField
+                                    required
+                                    label="Motivo del cambio"
+                                    type="textarea"
+                                    maxLength={5000}
+                                    value={form.data.change_reason}
+                                    onChange={(v) =>
+                                        form.setData('change_reason', v)
+                                    }
+                                    error={form.errors.change_reason}
+                                    disabled={form.processing}
+                                />
+                            )}
                         </RecordSection>
-                        <RecordSection
-                            className="dark:bg-card bg-white"
-                            title="Seguimiento de ejecución"
-                            description="Un campo vacío significa que no hay información registrada."
-                        >
-                            <RecordField
-                                optional
-                                label="Público asistente"
-                                type="number"
-                                value={form.data.attendance}
-                                onChange={(v) => form.setData('attendance', v)}
-                                error={form.errors.attendance}
-                                disabled={form.processing}
-                            />
-                            {Object.entries(textFields)
-                                .filter(
-                                    ([key]) =>
-                                        key === 'results' || canManageExpenses,
-                                )
-                                .map(([key, label]) => {
-                                    const field =
-                                        key as keyof typeof textFields;
-                                    return (
-                                        <RecordField
-                                            optional
-                                            key={key}
-                                            label={label}
-                                            type={
-                                                key === 'results'
-                                                    ? 'textarea'
-                                                    : 'money'
-                                            }
-                                            maxLength={5000}
-                                            value={form.data[field]}
-                                            onChange={(v) =>
-                                                form.setData(field, v)
-                                            }
-                                            error={form.errors[field]}
-                                            disabled={form.processing}
-                                        />
-                                    );
-                                })}
-                        </RecordSection>
-                        {Object.entries(documentTypes).map(([type, label]) => (
-                            <DocumentUpload
-                                key={type}
-                                title={label}
-                                file={form.data.documents[type]}
-                                saved={documents.find((d) => d.type === type)}
-                                error={
-                                    (form.errors as Record<string, string>)[
-                                        `documents.${type}`
-                                    ]
-                                }
-                                disabled={form.processing}
-                                onChange={(file) =>
-                                    form.setData('documents', {
-                                        ...form.data.documents,
-                                        [type]: file,
-                                    })
-                                }
-                                imagesOnly={type === 'photograph'}
-                            />
-                        ))}
-                        <InputError message={form.errors.documents} />
                     </div>
                     <div className="space-y-6 lg:col-span-4">
                         <RecordSection
@@ -567,9 +400,8 @@ export default function Form({
                                             checked={form.data.types.includes(
                                                 key,
                                             )}
-                                            onCheckedChange={(checked) =>
-                                                form.setData(
-                                                    'types',
+                                            onCheckedChange={(checked) => {
+                                                const nextTypes =
                                                     checked === true
                                                         ? [
                                                               ...form.data
@@ -578,9 +410,12 @@ export default function Form({
                                                           ]
                                                         : form.data.types.filter(
                                                               (t) => t !== key,
-                                                          ),
-                                                )
-                                            }
+                                                          );
+                                                form.setData(
+                                                    'types',
+                                                    nextTypes,
+                                                );
+                                            }}
                                         />
                                         {label}
                                     </label>
@@ -615,7 +450,7 @@ export default function Form({
                                     ? 'Guardando…'
                                     : competition
                                       ? 'Guardar cambios'
-                                      : 'Crear competencia'}
+                                      : 'Crear actividad'}
                             </Button>
                             {!federations.length && (
                                 <p className="text-sm">

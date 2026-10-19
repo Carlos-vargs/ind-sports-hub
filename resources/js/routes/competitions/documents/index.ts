@@ -6,8 +6,126 @@ import {
     type RouteQueryOptions,
 } from './../../../wayfinder';
 /**
+ * @see \App\Http\Controllers\SportsDocumentController::store
+ * @see app/Http/Controllers/SportsDocumentController.php:42
+ * @route '/competitions/{competition}/documents'
+ */
+export const store = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
+    url: store.url(args, options),
+    method: 'post',
+});
+
+store.definition = {
+    methods: ['post'],
+    url: '/competitions/{competition}/documents',
+} satisfies RouteDefinition<['post']>;
+
+/**
+ * @see \App\Http\Controllers\SportsDocumentController::store
+ * @see app/Http/Controllers/SportsDocumentController.php:42
+ * @route '/competitions/{competition}/documents'
+ */
+store.url = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { competition: args };
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { competition: args.id };
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            competition: args[0],
+        };
+    }
+
+    args = applyUrlDefaults(args);
+
+    const parsedArgs = {
+        competition:
+            typeof args.competition === 'object'
+                ? args.competition.id
+                : args.competition,
+    };
+
+    return (
+        store.definition.url
+            .replace('{competition}', parsedArgs.competition.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+    );
+};
+
+/**
+ * @see \App\Http\Controllers\SportsDocumentController::store
+ * @see app/Http/Controllers/SportsDocumentController.php:42
+ * @route '/competitions/{competition}/documents'
+ */
+store.post = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
+    url: store.url(args, options),
+    method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\SportsDocumentController::store
+ * @see app/Http/Controllers/SportsDocumentController.php:42
+ * @route '/competitions/{competition}/documents'
+ */
+const storeForm = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: store.url(args, options),
+    method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\SportsDocumentController::store
+ * @see app/Http/Controllers/SportsDocumentController.php:42
+ * @route '/competitions/{competition}/documents'
+ */
+storeForm.post = (
+    args:
+        | { competition: number | { id: number } }
+        | [competition: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: store.url(args, options),
+    method: 'post',
+});
+
+store.form = storeForm;
+
+/**
  * @see \App\Http\Controllers\SportsDocumentController::show
- * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @see app/Http/Controllers/SportsDocumentController.php:49
  * @route '/competitions/{competition}/documents/{document}'
  */
 export const show = (
@@ -33,7 +151,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\SportsDocumentController::show
- * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @see app/Http/Controllers/SportsDocumentController.php:49
  * @route '/competitions/{competition}/documents/{document}'
  */
 show.url = (
@@ -78,7 +196,7 @@ show.url = (
 
 /**
  * @see \App\Http\Controllers\SportsDocumentController::show
- * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @see app/Http/Controllers/SportsDocumentController.php:49
  * @route '/competitions/{competition}/documents/{document}'
  */
 show.get = (
@@ -99,7 +217,7 @@ show.get = (
 
 /**
  * @see \App\Http\Controllers\SportsDocumentController::show
- * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @see app/Http/Controllers/SportsDocumentController.php:49
  * @route '/competitions/{competition}/documents/{document}'
  */
 show.head = (
@@ -120,7 +238,7 @@ show.head = (
 
 /**
  * @see \App\Http\Controllers\SportsDocumentController::show
- * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @see app/Http/Controllers/SportsDocumentController.php:49
  * @route '/competitions/{competition}/documents/{document}'
  */
 const showForm = (
@@ -141,7 +259,7 @@ const showForm = (
 
 /**
  * @see \App\Http\Controllers\SportsDocumentController::show
- * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @see app/Http/Controllers/SportsDocumentController.php:49
  * @route '/competitions/{competition}/documents/{document}'
  */
 showForm.get = (
@@ -162,7 +280,7 @@ showForm.get = (
 
 /**
  * @see \App\Http\Controllers\SportsDocumentController::show
- * @see app/Http/Controllers/SportsDocumentController.php:39
+ * @see app/Http/Controllers/SportsDocumentController.php:49
  * @route '/competitions/{competition}/documents/{document}'
  */
 showForm.head = (
@@ -189,6 +307,7 @@ showForm.head = (
 show.form = showForm;
 
 const documents = {
+    store: Object.assign(store, store),
     show: Object.assign(show, show),
 };
 

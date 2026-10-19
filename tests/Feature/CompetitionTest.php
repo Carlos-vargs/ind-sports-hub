@@ -24,20 +24,21 @@ function competitionData(Federation $federation, array $extra = []): array
     return [...['federation_id' => $federation->id, 'title' => 'Competencia ficticia de prueba', 'scheduled_on' => '2026-09-29'], ...$extra];
 }
 
-test('competitions persist planning execution and private evidence', function () {
+test('competitions persist planning and private evidence', function () {
     Storage::fake('local');
     $user = competitionUser();
     $federation = Federation::factory()->create();
     $this->actingAs($user)->post('/competitions', competitionData($federation, [
-        'types' => ['national', 'open'], 'planning_notes' => 'Plan anual', 'change_reason' => 'Mandato informado',
-        'results' => 'Resultados declarados', 'attendance' => 0, 'executed_amount' => '1000.50', 'referee_payment' => '0.00',
-        'documents' => ['photograph' => UploadedFile::fake()->image('competencia.png'), 'payment_record' => UploadedFile::fake()->create('pago.pdf', 20, 'application/pdf')],
+        'types' => ['national', 'open'], 'scope' => 'national', 'planning_notes' => 'Plan anual',
     ]))->assertSessionHasNoErrors();
     $competition = Competition::firstOrFail();
-    expect($competition->recorded_by)->toBe($user->id)->and($competition->types)->toBe(['national', 'open'])->and($competition->attendance)->toBe(0)->and($competition->documents()->count())->toBe(2);
-    $this->get(route('competitions.show', $competition))->assertInertia(fn ($page) => $page->where('competition.federation.id', $federation->id)->where('competition.scheduled_on', '2026-09-29')->where('competition.attendance', 0)->has('documents', 2)->missing('competition.documents')->missing('documents.0.path'));
-    $this->get(route('competitions.edit', $competition))->assertInertia(fn ($page) => $page->where('competition.results', 'Resultados declarados')->has('documents', 2)->missing('competition.documents')->missing('documents.0.path'));
-    $document = $competition->documents()->where('type', 'payment_record')->firstOrFail();
+    foreach ([UploadedFile::fake()->image('competencia.png'), UploadedFile::fake()->create('pago.pdf', 20, 'application/pdf')] as $file) {
+        $this->post(route('competitions.documents.store', $competition), ['document' => $file])->assertSessionHasNoErrors();
+    }
+    expect($competition->recorded_by)->toBe($user->id)->and($competition->types)->toBe(['national', 'open'])->and($competition->attendance)->toBeNull()->and($competition->documents()->count())->toBe(2);
+    $this->get(route('competitions.show', $competition))->assertInertia(fn ($page) => $page->where('competition.federation.id', $federation->id)->where('competition.scheduled_on', '2026-09-29')->where('competition.attendance', null)->has('documents', 2)->missing('competition.documents')->missing('documents.0.path'));
+    $this->get(route('competitions.edit', $competition))->assertInertia(fn ($page) => $page->where('competition.planning_notes', 'Plan anual')->missing('documents')->missing('documentTypes')->missing('competition.documents')->missing('documents.0.path'));
+    $document = $competition->documents()->where('original_name', 'pago.pdf')->firstOrFail();
     Storage::disk('local')->assertExists($document->path);
     $this->get(route('competitions.documents.show', [$competition, $document]))->assertDownload('pago.pdf')->assertHeader('X-Content-Type-Options', 'nosniff');
 });
@@ -62,23 +63,21 @@ test('unknown execution values remain null and updating does not create another 
     $this->actingAs(competitionUser())->post('/competitions', competitionData($federation))->assertSessionHasNoErrors();
     $competition = Competition::firstOrFail();
     expect($competition->attendance)->toBeNull()->and($competition->executed_amount)->toBeNull()->and($competition->referee_payment)->toBeNull()->and($competition->types)->toBeNull();
-    $this->post(route('competitions.update', $competition), competitionData($federation, ['_method' => 'patch', 'scheduled_on' => '2027-01-15', 'change_reason' => 'Reprogramación de prueba', 'results' => 'Resultado actualizado']))->assertSessionHasNoErrors();
-    expect(Competition::count())->toBe(1)->and($competition->refresh()->scheduled_on->format('Y-m-d'))->toBe('2027-01-15')->and($competition->results)->toBe('Resultado actualizado');
+    $this->post(route('competitions.update', $competition), competitionData($federation, ['_method' => 'patch', 'scheduled_on' => '2027-01-15', 'change_reason' => 'Reprogramación de prueba']))->assertSessionHasNoErrors();
+    expect(Competition::count())->toBe(1)->and($competition->refresh()->scheduled_on->format('Y-m-d'))->toBe('2027-01-15')->and($competition->ends_on->format('Y-m-d'))->toBe('2027-01-15');
 });
 
-test('competition files replace atomically and reject invalid photographs and metadata', function () {
+test('main activity forms reject attachments and invalid metadata', function () {
     Storage::fake('local');
     $federation = Federation::factory()->create();
-    $this->actingAs(competitionUser())->post('/competitions', competitionData($federation, ['documents' => ['payment_record' => UploadedFile::fake()->create('pago.pdf', 20, 'application/pdf')]]))->assertSessionHasNoErrors();
-    $competition = Competition::firstOrFail();
-    $oldPath = $competition->documents()->first()->path;
-    $this->post(route('competitions.update', $competition), competitionData($federation, ['_method' => 'patch', 'documents' => ['payment_record' => UploadedFile::fake()->image('nuevo.png')]]))->assertSessionHasNoErrors();
-    Storage::disk('local')->assertMissing($oldPath);
-    expect($competition->documents()->count())->toBe(1);
-    $this->post('/competitions', competitionData($federation, ['documents' => ['photograph' => UploadedFile::fake()->create('foto.pdf', 20, 'application/pdf')]]))->assertSessionHasErrors('documents.photograph');
+    $this->actingAs(competitionUser())->post('/competitions', competitionData($federation, [
+        'documents' => ['payment_record' => UploadedFile::fake()->create('pago.pdf', 20, 'application/pdf')],
+    ]))->assertSessionHasErrors('documents');
+    expect(Competition::count())->toBe(0);
+    $competition = Competition::create(competitionData($federation));
+    $this->patch(route('competitions.update', $competition), competitionData($federation, ['documents' => null]))->assertSessionHasErrors('documents');
     $this->post('/competitions', competitionData($federation, ['attendance' => -1, 'types' => ['invented'], 'scheduled_on' => '2026-02-30', 'federation_id' => 99999]))->assertSessionHasErrors(['attendance', 'types.0', 'scheduled_on', 'federation_id']);
-    $this->post('/competitions', competitionData($federation, ['documents' => ['approval' => UploadedFile::fake()->image('no.png')]]))->assertSessionHasErrors('documents');
-    expect(Competition::count())->toBe(1);
+    expect($competition->documents()->count())->toBe(0);
 });
 
 test('competitions enforce authentication and separate view create update permissions', function () {

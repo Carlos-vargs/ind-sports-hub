@@ -6,6 +6,7 @@ import {
 import ChoiceField from '@/components/sports/choice-field';
 import { Button } from '@/components/ui/button';
 
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { usePage } from '@inertiajs/react';
@@ -38,7 +39,7 @@ export function useRemote<T>(
     revision = 0,
 ) {
     const [data, setData] = useState<T>();
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(Boolean(url));
     const [error, setError] = useState('');
     const [retry, setRetry] = useState(0);
     const { props } = usePage();
@@ -141,6 +142,14 @@ export function Pager({
         </div>
     );
 }
+export function FiltersCard({ children }: { children: ReactNode }) {
+    return (
+        <Card className="dark:bg-card rounded-lg border bg-white shadow-none">
+            <CardContent className="space-y-3">{children}</CardContent>
+        </Card>
+    );
+}
+
 export function Filters({
     q,
     setQ,
@@ -217,8 +226,10 @@ export function PersonCard({
     status,
     children,
     className = '',
+    compact = false,
 }: {
     className?: string;
+    compact?: boolean;
     name: string;
     category?: string | null;
     status: string;
@@ -226,9 +237,9 @@ export function PersonCard({
 }) {
     return (
         <div
-            className={`dark:bg-card flex min-h-44 flex-col rounded-lg border bg-white p-4 ${className || 'h-full'}`}
+            className={`dark:bg-card flex flex-col rounded-lg border bg-white ${compact ? 'gap-2 p-3' : 'min-h-44 p-4'} ${className || 'h-full'}`}
         >
-            <div className="flex items-start gap-3">
+            <div className={`flex items-start ${compact ? 'gap-2' : 'gap-3'}`}>
                 <span
                     aria-hidden="true"
                     className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-full font-medium"
@@ -242,24 +253,28 @@ export function PersonCard({
                 </span>
                 <div className="min-w-0">
                     <p
-                        className="line-clamp-2 h-10 leading-5 font-medium break-words"
+                        className={`line-clamp-2 leading-5 font-medium break-words ${compact ? '' : 'h-10'}`}
                         title={name}
                     >
                         {name || 'Nombre por confirmar'}
                     </p>
                     <p
-                        className="text-muted-foreground line-clamp-2 h-10 text-sm leading-5"
+                        className={`text-muted-foreground line-clamp-2 text-sm leading-5 ${compact ? '' : 'h-10'}`}
                         title={category ?? undefined}
                     >
                         {category || 'Sin categoría registrada'}
                     </p>
-                    <p className="line-clamp-1 h-5 text-sm">
+                    <p
+                        className={`line-clamp-1 text-sm ${compact ? '' : 'h-5'}`}
+                    >
                         {statusNames[status] ??
                             (status || 'Estado por confirmar')}
                     </p>
                 </div>
             </div>
-            {children && <div className="mt-3">{children}</div>}
+            {children && (
+                <div className={compact ? undefined : 'mt-3'}>{children}</div>
+            )}
         </div>
     );
 }

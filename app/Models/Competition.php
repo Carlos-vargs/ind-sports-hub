@@ -13,14 +13,21 @@ use Illuminate\Support\Carbon;
 #[Fillable(['is_simulated', 'federation_id', 'title', 'scheduled_on', 'types', 'planning_notes', 'change_reason', 'results', 'attendance', 'executed_amount', 'referee_payment', 'recorded_by', 'calendar_year', 'ends_on', 'date_precision', 'activity_kind', 'status', 'scope', 'venue', 'location', 'organizer', 'category_notes', 'expected_athletes', 'expected_staff'])]
 class Competition extends Model
 {
-    public const TYPES = ['national' => 'Nacional', 'open' => 'Abierto', 'qualifier' => 'Clasificatorio', 'official' => 'Oficial'];
+    public const TERRITORIAL_TYPES = ['municipal' => 'Municipal', 'departmental' => 'Departamental', 'regional' => 'Regional', 'national' => 'Nacional', 'international' => 'Internacional'];
+
+    public const TYPES = [...self::TERRITORIAL_TYPES, 'open' => 'Abierto', 'qualifier' => 'Clasificatorio', 'official' => 'Oficial'];
+
+    public function typeCodes(): array
+    {
+        return array_values(array_unique([...($this->types ?? []), ...(isset(self::TERRITORIAL_TYPES[$this->scope]) ? [$this->scope] : [])]));
+    }
 
     protected function casts(): array
     {
         return ['is_simulated' => 'boolean', 'scheduled_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d', 'calendar_year' => 'integer', 'types' => 'array', 'attendance' => 'integer'];
     }
 
-    public const STATUSES = ['planned' => 'Planificado', 'completed' => 'Realizado', 'suspended' => 'Suspendido', 'cancelled' => 'Cancelado'];
+    public const STATUSES = ['pending' => 'Pendiente', 'planned' => 'Planificado', 'completed' => 'Realizado', 'suspended' => 'Suspendido', 'cancelled' => 'Cancelado'];
 
     public const KINDS = ['competition' => 'Competencia', 'meeting' => 'Reunión', 'training' => 'Entrenamiento', 'exam' => 'Examen', 'other' => 'Otra actividad'];
 

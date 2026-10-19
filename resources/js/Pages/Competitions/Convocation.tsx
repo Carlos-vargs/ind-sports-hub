@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import routes from '@/routes/competitions/participation';
 import { useState } from 'react';
 import { ParticipantForm, PersonForm } from './RecordForms';
+import { usePanelReady } from './panel-loading';
 import {
     Filters,
     LoadState,
@@ -49,6 +50,7 @@ export default function Convocation({
         routes.participants.url(competition),
         { q: useSearch(q), category_id: category, status, page },
     );
+    usePanelReady(Boolean(list.data || list.error));
     const staff = useRemote<PageData<Person>>(
         canUpdate && staffOpen ? routes.people.url(competition) : null,
         { q: useSearch(staffQ), page: staffPage },
@@ -90,8 +92,7 @@ export default function Convocation({
                 />
                 <LoadState {...list} />
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {!list.loading &&
-                        !list.error &&
+                    {!list.error &&
                         list.data?.data.map((p) => (
                             <PersonCard
                                 key={p.id}
@@ -115,7 +116,7 @@ export default function Convocation({
                             </PersonCard>
                         ))}
                 </div>
-                {!list.loading && list.data?.total === 0 && (
+                {!list.loading && !list.error && list.data?.total === 0 && (
                     <p className="text-muted-foreground">
                         No hay participantes para estos filtros.
                     </p>
@@ -151,8 +152,7 @@ export default function Convocation({
                             </Button>
                             <LoadState {...staff} />
                             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                {!staff.loading &&
-                                    !staff.error &&
+                                {!staff.error &&
                                     staff.data?.data.map((p) => (
                                         <PersonCard
                                             key={p.id}

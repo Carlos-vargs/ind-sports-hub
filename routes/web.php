@@ -108,6 +108,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/competitions/{competition}', [CompetitionController::class, 'show'])->middleware('can:competitions.view')->name('competitions.show');
     Route::get('/competitions/{competition}/edit', [CompetitionController::class, 'edit'])->middleware('can:competitions.update')->name('competitions.edit');
     Route::patch('/competitions/{competition}', [CompetitionController::class, 'update'])->middleware('can:competitions.update')->name('competitions.update');
+    Route::post('/competitions/{competition}/documents', [SportsDocumentController::class, 'storeCompetition'])->name('competitions.documents.store');
     Route::get('/competitions/{competition}/documents/{document}', [SportsDocumentController::class, 'competition'])->name('competitions.documents.show');
     Route::get('/federations/{federation}/documents/{document}', [SportsDocumentController::class, 'federation'])
         ->middleware('can:federations.update')

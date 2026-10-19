@@ -7,7 +7,6 @@ use App\Models\Competition;
 use App\Models\Federation;
 use App\Models\NationalTeam;
 use App\Models\SportsCategory;
-use App\Models\SportsDocument;
 use App\Models\SportsModality;
 use App\Models\User;
 use App\Services\CompetitionRecords;
@@ -16,6 +15,7 @@ use App\Support\FederationAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -58,17 +58,14 @@ class CompetitionController extends Controller
 
     public function store(CompetitionRequest $request): RedirectResponse
     {
-        $data = $this->editableData($request);
-        $competition = app(SportsDocuments::class)->save(
-            function () use ($data, $request) {
-                $competition = Competition::create([...Arr::except($data, ['documents', 'category_ids']), 'recorded_by' => $request->user()->id]);
-                $competition->categories()->sync($data['category_ids'] ?? []);
-                app(CompetitionRecords::class)->audit($competition, $request->user()->id, 'activity-created', null, $competition->toArray());
+        $data = $request->validated();
+        $competition = DB::transaction(function () use ($data, $request) {
+            $competition = Competition::create([...Arr::except($data, ['category_ids']), 'recorded_by' => $request->user()->id]);
+            $competition->categories()->sync($data['category_ids'] ?? []);
+            app(CompetitionRecords::class)->audit($competition, $request->user()->id, 'activity-created', null, $competition->toArray());
 
-                return $competition;
-            },
-            $request->file('documents', []), $request->user()->id,
-        );
+            return $competition;
+        });
 
         return to_route('competitions.show', $competition)->with('status', 'competition-created');
     }
@@ -78,12 +75,23 @@ class CompetitionController extends Controller
         $competition->load('federation:id,name,acronym');
         $canUpdate = $request->user()->can('competitions.update');
         $canViewDocuments = $canUpdate || $request->user()->can('competitions.documents.view');
+        $tab = $request->query('tab', 'general');
+        $tabs = ['general', 'participants', 'results'];
+        if ($request->user()->can('competition-expenses.view')) {
+            $tabs[] = 'expenses';
+        }
+        if ($canViewDocuments) {
+            $tabs[] = 'documents';
+        }
+        if (! in_array($tab, $tabs, true)) {
+            $tab = 'general';
+        }
 
         return Inertia::render('Competitions/Show', [
+            'activeTab' => $tab,
             'competition' => [...$this->visibleCompetition($competition), 'federation' => $competition->federation->only(['id', 'name', 'acronym'])],
             'types' => Competition::TYPES,
             'documents' => $canViewDocuments ? app(SportsDocuments::class)->payload($competition->load('documents')) : [],
-            'documentTypes' => SportsDocument::COMPETITION_TYPES,
             ...$this->domainProps($request, $competition),
             'canUpdate' => $canUpdate,
             'canViewDocuments' => $canViewDocuments,
@@ -95,16 +103,15 @@ class CompetitionController extends Controller
         return Inertia::render('Competitions/Form', [
             ...$this->formProps(),
             'competition' => $this->visibleCompetition($competition),
-            'documents' => app(SportsDocuments::class)->payload($competition->load('documents')),
         ]);
     }
 
     public function update(CompetitionRequest $request, Competition $competition): RedirectResponse
     {
-        $data = $this->editableData($request);
-        app(SportsDocuments::class)->save(function () use ($data, $request, $competition) {
+        $data = $request->validated();
+        DB::transaction(function () use ($data, $request, $competition) {
             $before = [...$competition->withoutRelations()->toArray(), 'category_ids' => $competition->categories()->pluck('sports_categories.id')->all()];
-            $competition->update([...Arr::except($data, ['documents', 'category_ids']), 'recorded_by' => $request->user()->id]);
+            $competition->update([...Arr::except($data, ['category_ids']), 'recorded_by' => $request->user()->id]);
 
             if (array_key_exists('category_ids', $data)) {
                 $competition->categories()->sync($data['category_ids']);
@@ -112,20 +119,14 @@ class CompetitionController extends Controller
             app(CompetitionRecords::class)->audit($competition, $request->user()->id, 'activity-updated', $before, [...$competition->withoutRelations()->toArray(), 'category_ids' => $competition->categories()->pluck('sports_categories.id')->all()], $competition->change_reason);
 
             return $competition;
-        }, $request->file('documents', []), $request->user()->id);
+        });
 
         return to_route('competitions.show', $competition)->with('status', 'competition-updated');
     }
 
-    private function editableData(CompetitionRequest $request): array
-    {
-        return $request->user()->can('competition-expenses.manage') ? $request->validated()
-            : Arr::except($request->validated(), ['executed_amount', 'referee_payment']);
-    }
-
     private function visibleCompetition(Competition $competition): array
     {
-        $data = [...$competition->withoutRelations()->toArray(), 'categories' => $competition->categories->map(fn ($category) => $category->only(['id', 'name', 'discipline', 'branch', 'sex', 'min_age', 'max_age']))->values()];
+        $data = [...$competition->withoutRelations()->toArray(), 'types' => $competition->typeCodes(), 'categories' => $competition->categories->map(fn ($category) => $category->only(['id', 'name', 'discipline', 'branch', 'sex', 'min_age', 'max_age']))->values()];
 
         return request()->user()->can('competition-expenses.view') ? $data : Arr::except($data, ['executed_amount', 'referee_payment']);
     }
@@ -133,6 +134,7 @@ class CompetitionController extends Controller
     private function domainProps(Request $request, Competition $competition): array
     {
         $canManage = $request->user()->can('competitions.update');
+        $canViewDocuments = $canManage || $request->user()->can('competitions.documents.view');
         $canViewExpenses = $request->user()->can('competition-expenses.view');
 
         return [
@@ -153,7 +155,7 @@ class CompetitionController extends Controller
             'expenseSummary' => $canViewExpenses ? $request->session()->get('expenseSummary') : null,
             'expenseTotals' => $canViewExpenses ? app(CompetitionRecords::class)->expenseTotals($competition) : [],
             'canViewExpenses' => $canViewExpenses, 'canManageExpenses' => $request->user()->can('competition-expenses.manage'),
-            'changes' => $competition->changes()->with('recorder:id,name')->latest('id')->get()->filter(fn ($change) => $canViewExpenses || ! str_starts_with($change->action, 'expense'))->map(function ($change) use ($canViewExpenses) {
+            'changes' => $competition->changes()->with('recorder:id,name')->latest('id')->get()->filter(fn ($change) => ($canViewExpenses || ! str_starts_with($change->action, 'expense')) && ($canViewDocuments || $change->action !== 'document-uploaded'))->map(function ($change) use ($canViewExpenses) {
                 return [...$change->only('id', 'action', 'recorded_by', 'reason', 'created_at'),
                     'author' => $change->recorder?->name,
                     'before' => $canViewExpenses ? $change->before : Arr::except($change->before ?? [], ['executed_amount', 'referee_payment']),
@@ -168,9 +170,7 @@ class CompetitionController extends Controller
             'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
             'categoryOptions' => FederationAccess::constrain(SportsCategory::query()->with('base:id,name,discipline,is_active'), request()->user())->orderBy('name')->get(['id', 'federation_id', 'name', 'discipline', 'branch', 'sex', 'min_age', 'max_age', 'base_id', 'type_label', 'is_active']),
             'types' => Competition::TYPES,
-            'documentTypes' => SportsDocument::COMPETITION_TYPES,
             'statuses' => Competition::STATUSES, 'kinds' => Competition::KINDS,
-            'canManageExpenses' => request()->user()->can('competition-expenses.manage'),
         ];
     }
 }

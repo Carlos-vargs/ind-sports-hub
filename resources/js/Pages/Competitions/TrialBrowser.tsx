@@ -12,8 +12,10 @@ import routes from '@/routes/competitions/participation';
 import { useForm } from '@inertiajs/react';
 import { useId, useState } from 'react';
 import { ReconcileForm, ResultForm, TrialForm } from './RecordForms';
+import { usePanelReady } from './panel-loading';
 import {
     Filters,
+    FiltersCard,
     LoadState,
     Modal,
     ModalActions,
@@ -182,17 +184,18 @@ function RosterEditor({
                     </Button>
                 ))}
             </div>
-            <Filters
-                q={q}
-                setQ={(value) => {
-                    setQ(value);
-                    setPage(1);
-                }}
-            />
+            <FiltersCard>
+                <Filters
+                    q={q}
+                    setQ={(value) => {
+                        setQ(value);
+                        setPage(1);
+                    }}
+                />
+            </FiltersCard>
             <LoadState {...list} />
             <div className="grid gap-2 sm:grid-cols-2">
-                {!list.loading &&
-                    !list.error &&
+                {!list.error &&
                     list.data?.data
                         .filter((p) => p.athlete_id)
                         .map((p) => (
@@ -262,6 +265,7 @@ export default function TrialBrowser({
         routes.trials.url(competition),
         { page, q: useSearch(q), category_id: category, kind },
     );
+    usePanelReady(Boolean(list.data || list.error));
     const detail = useRemote<{
         trial: Trial;
         entries: PageData<Entry & { results_count: number }>;
@@ -316,29 +320,30 @@ export default function TrialBrowser({
                     </>
                 )}
             </div>
-            <Filters
-                q={q}
-                setQ={(v) => filter(setQ, v)}
-                category={category}
-                setCategory={(v) => filter(setCategory, v)}
-                categories={categories}
-            >
-                <ChoiceField
-                    label="Tipo de participación"
-                    emptyLabel="Todos los tipos"
-                    value={kind}
-                    options={dictionaryOptions({
-                        individual: 'Individual',
-                        team: 'Equipo',
-                    })}
-                    optional
-                    onChange={(v) => filter(setKind, v)}
-                />
-            </Filters>
+            <FiltersCard>
+                <Filters
+                    q={q}
+                    setQ={(v) => filter(setQ, v)}
+                    category={category}
+                    setCategory={(v) => filter(setCategory, v)}
+                    categories={categories}
+                >
+                    <ChoiceField
+                        label="Tipo de participación"
+                        emptyLabel="Todos los tipos"
+                        value={kind}
+                        options={dictionaryOptions({
+                            individual: 'Individual',
+                            team: 'Equipo',
+                        })}
+                        optional
+                        onChange={(v) => filter(setKind, v)}
+                    />
+                </Filters>
+            </FiltersCard>
             <LoadState {...list} />
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {!list.loading &&
-                    !list.error &&
+                {!list.error &&
                     list.data?.data.map((t) => (
                         <RecordSection
                             key={t.id}
@@ -359,7 +364,7 @@ export default function TrialBrowser({
                         </RecordSection>
                     ))}
             </div>
-            {!list.loading && list.data?.total === 0 && (
+            {!list.loading && !list.error && list.data?.total === 0 && (
                 <p className="text-muted-foreground">
                     No hay pruebas para estos filtros.
                 </p>

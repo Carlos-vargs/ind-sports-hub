@@ -34,7 +34,7 @@ export function Modal({
     title: string;
     description?: string;
     open?: boolean;
-    size?: 'default' | 'compact';
+    size?: 'default' | 'compact' | 'wide';
     onClose: () => void;
     children: ReactNode;
 }) {
@@ -48,8 +48,12 @@ export function Modal({
         >
             <DialogContent
                 className={cn(
-                    'dark:bg-card flex h-dvh max-h-dvh! w-full! max-w-none! flex-col gap-4 overflow-hidden rounded-none! bg-white p-4! max-sm:top-0! max-sm:left-0! max-sm:translate-x-0! max-sm:translate-y-0! sm:h-auto sm:max-h-[90dvh]! sm:w-[calc(100%-2rem)]! sm:rounded-lg! sm:p-6!',
-                    size === 'compact' ? 'sm:max-w-2xl!' : 'sm:max-w-5xl!',
+                    'dark:bg-card flex h-dvh max-h-dvh! w-full! max-w-none! flex-col gap-4 overflow-hidden rounded-none! bg-white p-4! max-sm:top-0! max-sm:left-0! max-sm:translate-x-0! max-sm:translate-y-0! sm:h-auto sm:w-[calc(100%-2rem)]! sm:rounded-lg! sm:p-6!',
+                    size === 'wide'
+                        ? 'sm:max-h-[95dvh]! sm:max-w-7xl!'
+                        : size === 'compact'
+                          ? 'sm:max-h-[90dvh]! sm:max-w-2xl!'
+                          : 'sm:max-h-[90dvh]! sm:max-w-5xl!',
                 )}
             >
                 <DialogHeader className="shrink-0 pr-8">

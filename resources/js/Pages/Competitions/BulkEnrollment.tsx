@@ -11,6 +11,7 @@ import {
     Candidate,
     Disclosure,
     Filters,
+    FiltersCard,
     LoadState,
     Modal,
     ModalActions,
@@ -59,29 +60,30 @@ function TrialPicker({
     );
     return (
         <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-                <Filters
-                    q={q}
-                    setQ={(v) => {
-                        setQ(v);
-                        setPage(1);
-                    }}
-                />
-                <label className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                        checked={allCategories}
-                        onCheckedChange={(checked) => {
-                            setAllCategories(checked === true);
+            <FiltersCard>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Filters
+                        q={q}
+                        setQ={(v) => {
+                            setQ(v);
                             setPage(1);
                         }}
                     />
-                    Ver otras categorías
-                </label>
-            </div>
+                    <label className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                            checked={allCategories}
+                            onCheckedChange={(checked) => {
+                                setAllCategories(checked === true);
+                                setPage(1);
+                            }}
+                        />
+                        Ver otras categorías
+                    </label>
+                </div>
+            </FiltersCard>
             <LoadState {...list} />
             <div className="grid gap-2 sm:grid-cols-2">
-                {!list.loading &&
-                    !list.error &&
+                {!list.error &&
                     list.data?.data.map((t) => (
                         <label
                             key={t.id}
@@ -156,6 +158,13 @@ export default function BulkEnrollment({
         { page, q: useSearch(q), category_id: category, team_id: team, status },
     );
     const values = Object.values(selected);
+    const visible = (list.data?.data ?? []).filter(
+        (a) => a.status !== 'withdrawn',
+    );
+    const selectedVisible = visible.filter((a) => !!selected[a.id]).length;
+    const allVisibleSelected =
+        visible.length > 0 && selectedVisible === visible.length;
+
     const groups = values.reduce<Record<string, Candidate[]>>((groups, a) => {
         const key = String(a.category_id ?? 'none');
         (groups[key] ??= []).push(a);
@@ -235,6 +244,7 @@ export default function BulkEnrollment({
     return (
         <Modal
             title="Convocar e inscribir atletas"
+            size="wide"
             description="Selecciona hasta 100 atletas, asigna sus pruebas por categoría y guarda una vez."
             onClose={close}
         >
@@ -278,60 +288,67 @@ export default function BulkEnrollment({
                 )}
                 {stage === 0 && (
                     <>
-                        <Filters
-                            includeAvailable
-                            q={q}
-                            setQ={(v) => updateFilter(setQ, v)}
-                            category={category}
-                            setCategory={(v) => updateFilter(setCategory, v)}
-                            categories={categories}
-                            status={status}
-                            setStatus={(v) => updateFilter(setStatus, v)}
-                        />
-                        <ChoiceField
-                            label="Selección o preselección"
-                            value={team}
-                            options={teams.map((team) => ({
-                                value: String(team.id),
-                                label: `${team.name} · ${team.kind === 'preselection' ? 'Preselección' : 'Selección'}`,
-                            }))}
-                            onChange={(v) => updateFilter(setTeam, v)}
-                            optional
-                        />
+                        <FiltersCard>
+                            <Filters
+                                includeAvailable
+                                q={q}
+                                setQ={(v) => updateFilter(setQ, v)}
+                                category={category}
+                                setCategory={(v) =>
+                                    updateFilter(setCategory, v)
+                                }
+                                categories={categories}
+                                status={status}
+                                setStatus={(v) => updateFilter(setStatus, v)}
+                            />
+                            <ChoiceField
+                                label="Selección o preselección"
+                                value={team}
+                                options={teams.map((team) => ({
+                                    value: String(team.id),
+                                    label: `${team.name} · ${team.kind === 'preselection' ? 'Preselección' : 'Selección'}`,
+                                }))}
+                                onChange={(v) => updateFilter(setTeam, v)}
+                                optional
+                            />
+                        </FiltersCard>
                         <LoadState {...list} />
-                        <div className="flex flex-wrap gap-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                disabled={list.loading || !!list.error}
-                                onClick={() =>
-                                    setSelected((current) => {
-                                        const next = { ...current };
-                                        list.data?.data
-                                            .filter(
-                                                (a) => a.status !== 'withdrawn',
-                                            )
-                                            .forEach((a) => {
-                                                if (
-                                                    next[a.id] ||
+                        <div className="flex justify-end">
+                            <label className="flex items-center gap-2 text-sm">
+                                <Checkbox
+                                    checked={
+                                        allVisibleSelected
+                                            ? true
+                                            : selectedVisible
+                                              ? 'indeterminate'
+                                              : false
+                                    }
+                                    disabled={
+                                        list.loading ||
+                                        !!list.error ||
+                                        !visible.length ||
+                                        (!allVisibleSelected &&
+                                            values.length >= 100)
+                                    }
+                                    onCheckedChange={(checked) =>
+                                        setSelected((current) => {
+                                            const next = { ...current };
+                                            for (const athlete of visible) {
+                                                if (checked !== true)
+                                                    delete next[athlete.id];
+                                                else if (
+                                                    !next[athlete.id] &&
                                                     Object.keys(next).length <
                                                         100
                                                 )
-                                                    next[a.id] = a;
-                                            });
-                                        return next;
-                                    })
-                                }
-                            >
-                                Seleccionar visibles
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={() => setSelected({})}
-                            >
-                                Quitar seleccionados
-                            </Button>
+                                                    next[athlete.id] = athlete;
+                                            }
+                                            return next;
+                                        })
+                                    }
+                                />
+                                Seleccionar todos
+                            </label>
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             {!list.data &&
@@ -339,51 +356,57 @@ export default function BulkEnrollment({
                                     <div
                                         key={index}
                                         aria-hidden="true"
-                                        className="h-60 space-y-3 rounded-lg border p-4"
+                                        className="space-y-2 rounded-lg border p-3"
                                     >
-                                        <Skeleton className="size-10 rounded-full" />
-                                        <Skeleton className="h-10 w-3/4" />
-                                        <Skeleton className="h-10 w-full" />
+                                        <div className="flex items-start gap-2">
+                                            <Skeleton className="size-10 shrink-0 rounded-full" />
+                                            <div className="flex-1 space-y-1">
+                                                <Skeleton className="h-5 w-3/4" />
+                                                <Skeleton className="h-5 w-full" />
+                                                <Skeleton className="h-5 w-1/2" />
+                                            </div>
+                                        </div>
                                         <Skeleton className="h-8 w-full" />
                                     </div>
                                 ))}
                             {!list.error &&
                                 list.data?.data.map((a) => (
-                                    <div
+                                    <PersonCard
                                         key={a.id}
-                                        className={`h-60 rounded-lg border-2 ${selected[a.id] ? 'border-primary' : 'border-transparent'}`}
+                                        compact
+                                        name={a.name}
+                                        category={a.category}
+                                        status={a.status}
                                     >
-                                        <PersonCard
-                                            name={a.name}
-                                            category={a.category}
-                                            status={a.status}
+                                        <Button
+                                            type="button"
+                                            className="w-full"
+                                            variant={
+                                                selected[a.id]
+                                                    ? 'default'
+                                                    : 'outline'
+                                            }
+                                            aria-pressed={!!selected[a.id]}
+                                            aria-label={`${selected[a.id] ? 'Quitar de selección a' : 'Seleccionar a'} ${a.name}`}
+                                            disabled={
+                                                list.loading ||
+                                                a.status === 'withdrawn' ||
+                                                (!selected[a.id] &&
+                                                    values.length >= 100)
+                                            }
+                                            onClick={() => toggle(a)}
                                         >
-                                            <label className="flex h-10 items-center gap-2">
-                                                <Checkbox
-                                                    checked={!!selected[a.id]}
-                                                    disabled={
-                                                        list.loading ||
-                                                        a.status ===
-                                                            'withdrawn' ||
-                                                        (!selected[a.id] &&
-                                                            values.length >=
-                                                                100)
-                                                    }
-                                                    onCheckedChange={() =>
-                                                        toggle(a)
-                                                    }
-                                                />
-                                                <span className="line-clamp-2">
-                                                    Seleccionar {a.name}
-                                                </span>
-                                            </label>
-                                            <p className="text-muted-foreground line-clamp-2 h-8 text-xs">
-                                                {a.status === 'withdrawn'
-                                                    ? 'Reactiva su participación desde la convocatoria.'
-                                                    : 'Disponible para selección'}
+                                            {selected[a.id]
+                                                ? 'Seleccionado'
+                                                : 'Seleccionar'}
+                                        </Button>
+                                        {a.status === 'withdrawn' && (
+                                            <p className="text-muted-foreground mt-2 text-xs">
+                                                Reactiva su participación desde
+                                                la convocatoria.
                                             </p>
-                                        </PersonCard>
-                                    </div>
+                                        )}
+                                    </PersonCard>
                                 ))}
                         </div>
                         <Pager
@@ -391,24 +414,6 @@ export default function BulkEnrollment({
                             onPage={setPage}
                             disabled={list.loading}
                         />
-                        <details className="rounded-lg border p-3">
-                            <summary className="cursor-pointer">
-                                Ver y quitar seleccionados ({values.length})
-                            </summary>
-                            <div className="mt-3 flex flex-wrap gap-2">
-                                {values.map((a) => (
-                                    <Button
-                                        type="button"
-                                        key={a.id}
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => toggle(a)}
-                                    >
-                                        Quitar {a.name}
-                                    </Button>
-                                ))}
-                            </div>
-                        </details>
                     </>
                 )}
                 {stage === 1 && (

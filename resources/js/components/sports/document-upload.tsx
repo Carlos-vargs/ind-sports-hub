@@ -22,6 +22,7 @@ export default function DocumentUpload({
     disabled,
     onChange,
     imagesOnly = false,
+    optional = true,
 }: {
     title: string;
     file: File | null;
@@ -30,6 +31,7 @@ export default function DocumentUpload({
     disabled: boolean;
     onChange: (file: File | null) => void;
     imagesOnly?: boolean;
+    optional?: boolean;
 }) {
     const id = useId();
     const input = useRef<HTMLInputElement>(null);
@@ -74,7 +76,7 @@ export default function DocumentUpload({
     return (
         <Card className="rounded-lg shadow-none">
             <CardHeader>
-                <CardTitle>{fieldLabel(title, true)}</CardTitle>
+                <CardTitle>{fieldLabel(title, optional)}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
                 <div

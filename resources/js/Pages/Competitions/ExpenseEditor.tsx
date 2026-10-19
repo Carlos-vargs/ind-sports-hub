@@ -8,6 +8,7 @@ import routes from '@/routes/competitions/expenses';
 import { router, useForm } from '@inertiajs/react';
 import { Plus, Save, Trash2, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { usePanelReady } from './panel-loading';
 import { LoadState, PageData, Pager, useRemote } from './participation-ui';
 import { Expense } from './types';
 
@@ -106,6 +107,7 @@ export default function ExpenseEditor({
         page,
         refresh,
     });
+    usePanelReady(Boolean(list.data || list.error));
     const form = useForm({ request_key: key.current, rows: [] as Draft[] });
     const dirty = Object.values(drafts);
     const errors = form.errors as Record<string, string>;
@@ -496,12 +498,15 @@ export default function ExpenseEditor({
                         </div>
                     );
                 })}
-                {list.data && !visible.length && (
-                    <p className="text-muted-foreground text-sm">
-                        No hay gastos. Añade las filas que necesites y guarda
-                        una sola vez.
-                    </p>
-                )}
+                {!list.loading &&
+                    !list.error &&
+                    list.data &&
+                    !visible.length && (
+                        <p className="text-muted-foreground text-sm">
+                            No hay gastos. Añade las filas que necesites y
+                            guarda una sola vez.
+                        </p>
+                    )}
             </div>
             {dirty.length > 0 && (
                 <div className="space-y-1 text-sm" role="alert">

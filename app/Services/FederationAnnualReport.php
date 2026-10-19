@@ -65,7 +65,7 @@ class FederationAnnualReport
             'national_teams_count' => $year === now()->year ? NationalTeam::where('federation_id', $federation->id)->where('is_active', true)->count() : $legacy?->national_teams_count,
             'national_events_count' => $year < now()->year ? $legacy?->national_events_count
                 : $federation->competitions()->where('calendar_year', $year)->where('activity_kind', 'competition')->where(fn ($q) => $q->where('scope', 'national')->orWhereJsonContains('types', 'national'))->count(),
-            'international_events_count' => $federation->competitions()->where('calendar_year', $year)->where('scope', 'international')->exists() ? $federation->competitions()->where('calendar_year', $year)->where('activity_kind', 'competition')->where('scope', 'international')->count() : ($year < now()->year ? $legacy?->international_events_count : null),
+            'international_events_count' => $federation->competitions()->where('calendar_year', $year)->where(fn ($q) => $q->where('scope', 'international')->orWhereJsonContains('types', 'international'))->exists() ? $federation->competitions()->where('calendar_year', $year)->where('activity_kind', 'competition')->where(fn ($q) => $q->where('scope', 'international')->orWhereJsonContains('types', 'international'))->count() : ($year < now()->year ? $legacy?->international_events_count : null),
             'national_ranking' => $legacy?->national_ranking, 'international_ranking' => $legacy?->international_ranking,
             'expense_funding' => app(EventExpenseFunding::class)->annualSummary($federation->id, $year),
             'accepted_budget' => BudgetAllocation::acceptedTotal($federation->id, $year), 'currency' => 'NIO',

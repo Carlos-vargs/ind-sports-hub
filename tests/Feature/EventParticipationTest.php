@@ -145,9 +145,9 @@ test('calendar includes overlapping intervals and separately paginates unknown d
     $event->update(['scheduled_on' => '2026-04-27', 'ends_on' => '2026-05-01']);
     $unknown = Competition::create(['federation_id' => $federation->id, 'title' => 'Fecha pendiente', 'calendar_year' => 2026, 'date_precision' => 'unknown']);
     $this->actingAs(eventUser('Encargado de federación', $federation))->get(route('competitions.index', ['year' => 2026, 'month' => 5]))->assertInertia(fn ($page) => $page->has('competitions.data', 1)->has('pending.data', 1)->where('pending.data.0.id', $unknown->id));
-    $this->patch(route('competitions.update', $event), ['federation_id' => $federation->id, 'title' => $event->title, 'scheduled_on' => '2026-06-01', 'ends_on' => '2026-06-02', 'status' => 'suspended'])->assertSessionHasErrors('change_reason');
-    $this->patch(route('competitions.update', $event), ['federation_id' => $federation->id, 'title' => $event->title, 'scheduled_on' => '2026-06-01', 'ends_on' => '2026-06-02', 'status' => 'suspended', 'change_reason' => 'Motivo ficticio'])->assertSessionHasNoErrors();
-    expect($event->changes()->first()->reason)->toBe('Motivo ficticio');
+    $this->patch(route('competitions.update', $event), ['federation_id' => $federation->id, 'title' => $event->title, 'scheduled_on' => '2026-06-01', 'ends_on' => '2026-06-02', 'status' => 'suspended'])->assertSessionHasNoErrors();
+    expect($event->fresh()->ends_on->format('Y-m-d'))->toBe('2026-06-01')
+        ->and($event->changes()->first()->reason)->toBeNull();
 });
 
 test('birth dates determine age without altering source identity', function () {
@@ -168,7 +168,7 @@ test('membership with unknown admission date can be closed without fabricating i
     expect($membership->fresh()->joined_on)->toBeNull()->and($membership->fresh()->left_on->format('Y-m-d'))->toBe('2026-07-01');
 });
 
-test('activity categories use the federation catalog and blank organizer defaults to its acronym', function () {
+test('activity categories use the federation catalog and organizer is derived from its federation', function () {
     [$federation, $event] = eventFixture();
     $category = SportsCategory::create(['federation_id' => $federation->id, 'name' => 'Senior -67 kg', 'discipline' => 'Karate', 'category_key' => 'senior-ficticio']);
     $foreign = SportsCategory::create(['federation_id' => Federation::factory()->create()->id, 'name' => 'Ajena', 'discipline' => 'Karate', 'category_key' => 'ajena-ficticia']);
@@ -178,7 +178,7 @@ test('activity categories use the federation catalog and blank organizer default
     $this->patch(route('competitions.update', $event), [...$base, 'category_ids' => [$category->id]])->assertSessionHasNoErrors();
     expect($event->fresh()->organizer)->toBe($federation->acronym)->and($event->categories()->pluck('sports_categories.id')->all())->toBe([$category->id]);
     $this->patch(route('competitions.update', $event), [...$base, 'organizer' => 'Organizador invitado'])->assertSessionHasNoErrors();
-    expect($event->fresh()->organizer)->toBe('Organizador invitado')->and($event->categories()->count())->toBe(0);
+    expect($event->fresh()->organizer)->toBe($federation->acronym)->and($event->categories()->count())->toBe(0);
     $this->get(route('competitions.edit', $event))->assertInertia(fn ($page) => $page->has('categoryOptions', 1));
     $event->update(['organizer' => null]);
     expect($event->fresh()->organizer)->toBe($federation->acronym);
