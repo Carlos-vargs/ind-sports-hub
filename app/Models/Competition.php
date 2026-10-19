@@ -46,9 +46,14 @@ class Competition extends Model
         $start = $month ? sprintf('%04d-%02d-01', $year, $month) : sprintf('%04d-01-01', $year);
         $end = $month ? Carbon::parse($start)->endOfMonth()->toDateString() : sprintf('%04d-12-31', $year);
 
+        return $query->inDateRange($start, $end);
+    }
+
+    public function scopeInDateRange($query, string $from, string $to)
+    {
         return $query->where(fn ($q) => $q
-            ->where(fn ($dated) => $dated->where('scheduled_on', '<=', $end)->whereRaw('COALESCE(ends_on, scheduled_on) >= ?', [$start]))
-            ->orWhere(fn ($pending) => $pending->whereNull('scheduled_on')->where('calendar_year', $year)));
+            ->where(fn ($dated) => $dated->where('scheduled_on', '<=', $to)->whereRaw('COALESCE(ends_on, scheduled_on) >= ?', [$from]))
+            ->orWhere(fn ($pending) => $pending->whereNull('scheduled_on')->whereBetween('calendar_year', [(int) substr($from, 0, 4), (int) substr($to, 0, 4)])));
     }
 
     public function scopeTitleContains($query, ?string $name)

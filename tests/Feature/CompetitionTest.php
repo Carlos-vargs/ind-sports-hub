@@ -53,7 +53,7 @@ test('calendar filters by year month and federation with server pagination', fun
         Competition::create(competitionData($federation));
     }
     $url = route('competitions.index', ['year' => 2026, 'month' => 9, 'federation_id' => $federation->id]);
-    $this->actingAs(competitionUser(['competitions.view']))->get($url)->assertInertia(fn ($page) => $page->where('competitions.total', 21)->has('competitions.data', 20)->where('filters.year', 2026)->where('filters.month', 9)->where('competitions.data.0.federation_id', $federation->id));
+    $this->actingAs(competitionUser(['competitions.view']))->get($url)->assertInertia(fn ($page) => $page->where('competitions.total', 21)->has('competitions.data', 20)->where('filters.from', '2026-09-01')->where('filters.to', '2026-09-30')->where('competitions.data.0.federation_id', $federation->id));
     $this->get($url.'&page=2')->assertInertia(fn ($page) => $page->has('competitions.data', 1)->where('competitions.current_page', 2));
     $this->get('/competitions?year=bad&month=13')->assertSessionHasErrors(['year', 'month']);
 });
@@ -113,11 +113,11 @@ test('calendar year filters allow ten past and two future years', function () {
     $this->travelTo(Carbon::parse('2031-10-04 12:00:00'));
     $this->actingAs(competitionUser(['competitions.view']))
         ->get(route('competitions.index'))
-        ->assertInertia(fn ($page) => $page->where('currentYear', 2031)->where('filters.year', 2031));
+        ->assertInertia(fn ($page) => $page->where('currentYear', 2031)->where('filters.from', '2031-01-01')->where('filters.to', '2031-12-31'));
     foreach ([2021, 2030, 2031, 2033] as $year) {
         $this->get(route('competitions.index', ['year' => $year]))
             ->assertSessionHasNoErrors()
-            ->assertInertia(fn ($page) => $page->where('filters.year', $year));
+            ->assertInertia(fn ($page) => $page->where('filters.from', $year.'-01-01')->where('filters.to', $year.'-12-31'));
     }
     foreach ([2020, 2034] as $year) {
         $this->from(route('competitions.index'))->get(route('competitions.index', ['year' => $year]))
@@ -140,7 +140,7 @@ test('calendar name search filters dated pending and exported events with pagina
     $url = route('competitions.index', ['year' => 2026, 'month' => 9, 'federation_id' => $federation->id, 'q' => '  kIME  ']);
     $this->actingAs(competitionUser(['competitions.view']))->get($url)->assertInertia(fn ($page) => $page->where('filters.q', 'kIME')->where('competitions.total', 21)->has('competitions.data', 20)->where('pending.total', 1)->where('pending.data.0.title', 'Copa Kime sin fecha')->where('competitions.next_page_url', fn ($url) => str_contains($url, 'q=')));
     $this->get($url.'&page=2')->assertInertia(fn ($page) => $page->has('competitions.data', 1));
-    $report = app(FederationCalendarExport::class)->build($federation, 2026, 9, [], 'kime');
+    $report = app(FederationCalendarExport::class)->build($federation, '2026-09-01', '2026-09-30', [], 'kime');
     expect($report['sections'][0]['rows'])->toHaveCount(22);
     $this->get(route('competitions.index', ['q' => str_repeat('a', 256)]))->assertSessionHasErrors('q');
     Competition::create(competitionData($federation, ['title' => 'Copa 100%_real!']));

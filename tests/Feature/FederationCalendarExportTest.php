@@ -54,7 +54,7 @@ test('calendar federation logos appear in excel and pdf and absence is supported
     Storage::fake('public');
     $logo = UploadedFile::fake()->image('logo.png')->store('federations/logos', 'public');
     $federation = Federation::factory()->create(['logo_path' => $logo]);
-    $report = app(FederationCalendarExport::class)->build($federation, 2026, null, []);
+    $report = app(FederationCalendarExport::class)->build($federation, '2026-01-01', '2026-12-31', []);
     $book = app(FederationCalendarExport::class)->excel($federation, $report);
     expect($book->getActiveSheet()->getDrawingCollection())->toHaveCount(2);
     $html = view('federations.calendar', ['federation' => $federation, 'report' => $report, 'brandImages' => app(ReportBranding::class)->images($federation)])->render();

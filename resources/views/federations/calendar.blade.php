@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Calendario {{ $federation->acronym }} {{ $report['year'] }}</title>
+<title>Calendario {{ $federation->acronym }} {{ $report['period_label'] }}</title>
 <style>
 @page {margin:12mm;}
 body {font-family:"DejaVu Sans",sans-serif;font-size:7pt;color:#171717;}
@@ -20,11 +20,11 @@ footer {position:fixed;bottom:-7mm;text-align:right;font-size:7pt;}
 </style>
 </head>
 <body>
-<footer>{{ $federation->acronym }} · Calendario {{ $report['year'] }} · Página <span class="page"></span></footer>
+<footer>{{ $federation->acronym }} · Calendario {{ $report['period_label'] }} · Página <span class="page"></span></footer>
 <header>
 @include('reports.branding')
-<h1>Calendario federativo {{ $report['year'] }}</h1>
-<p>{{ $federation->name }} · {{ $report['month'] ? 'Mes '.$report['month'] : 'Todo el año' }}</p>
+<h1>Calendario federativo</h1>
+<p>{{ $federation->name }} · {{ $report['period_label'] }}</p>
 </header>
 <p class="note">Las fechas tentativas y pendientes se indican expresamente. Los anexos incluyen información registrada; un espacio vacío no certifica ausencia de resultados. Los gastos se presentan por naturaleza y moneda, sin sumar transferencias del IND.</p>
 @foreach ($report['sections'] as $section)

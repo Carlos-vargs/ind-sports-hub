@@ -11,7 +11,7 @@ use App\Models\SportsModality;
 use App\Models\User;
 use App\Services\CompetitionRecords;
 use App\Services\SportsDocuments;
-use App\Support\DateLimits;
+use App\Support\CalendarPeriod;
 use App\Support\FederationAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,23 +26,22 @@ class CompetitionController extends Controller
     public function index(Request $request): Response
     {
         $currentYear = now()->year;
+        $period = CalendarPeriod::fromRequest($request);
         $filters = $request->validate([
-            'year' => ['nullable', 'integer', DateLimits::yearRange('planning')],
-            'month' => ['nullable', 'integer', 'between:1,12'],
             'q' => ['nullable', 'string', 'max:255'],
             'federation_id' => ['nullable', 'integer', 'exists:federations,id'],
         ]);
-        $year = (int) ($filters['year'] ?? $currentYear);
-        $month = isset($filters['month']) ? (int) $filters['month'] : null;
+        $appliedFilters = ['q' => trim($filters['q'] ?? ''), ...$period, 'federation_id' => $filters['federation_id'] ?? null];
+        $pagination = [...$appliedFilters, ...$request->only(['page', 'pending_page'])];
         $query = FederationAccess::constrain(Competition::query(), $request->user())->with(['federation:id,name,acronym', 'categories'])
-            ->inPeriod($year, $month)->titleContains($filters['q'] ?? null)
+            ->inDateRange($period['from'], $period['to'])->titleContains($filters['q'] ?? null)
             ->when($filters['federation_id'] ?? null, fn ($q, $id) => $q->where('federation_id', $id));
 
         return Inertia::render('Competitions/Index', [
-            'competitions' => (clone $query)->whereNotNull('scheduled_on')->orderBy('scheduled_on')->orderBy('id')->paginate(20)->withQueryString()->through(fn ($c) => [...$this->visibleCompetition($c), 'federation' => $c->federation]),
-            'pending' => (clone $query)->whereNull('scheduled_on')->orderBy('title')->paginate(20, ['*'], 'pending_page')->withQueryString()->through(fn ($c) => [...$this->visibleCompetition($c), 'federation' => $c->federation]),
+            'competitions' => (clone $query)->whereNotNull('scheduled_on')->orderBy('scheduled_on')->orderBy('id')->paginate(20)->appends($pagination)->through(fn ($c) => [...$this->visibleCompetition($c), 'federation' => $c->federation]),
+            'pending' => (clone $query)->whereNull('scheduled_on')->orderBy('title')->paginate(20, ['*'], 'pending_page')->appends($pagination)->through(fn ($c) => [...$this->visibleCompetition($c), 'federation' => $c->federation]),
             'currentYear' => $currentYear,
-            'filters' => ['q' => trim($filters['q'] ?? ''), 'year' => $year, 'month' => $month, 'federation_id' => $filters['federation_id'] ?? null],
+            'filters' => $appliedFilters,
             'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
             'types' => Competition::TYPES,
             'statuses' => Competition::STATUSES,

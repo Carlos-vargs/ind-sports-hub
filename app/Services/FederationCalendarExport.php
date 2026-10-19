@@ -4,14 +4,15 @@ namespace App\Services;
 
 use App\Models\Competition;
 use App\Models\Federation;
+use Illuminate\Support\Carbon;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 class FederationCalendarExport
 {
-    public function build(Federation $federation, int $year, ?int $month, array $includes, ?string $name = null): array
+    public function build(Federation $federation, string $from, string $to, array $includes, ?string $name = null): array
     {
-        $events = $federation->competitions()->inPeriod($year, $month)->titleContains($name)->with(['federation', 'categories', 'trials.category', 'trials.modality'])->orderByRaw('CASE WHEN scheduled_on IS NULL THEN 1 ELSE 0 END')->orderBy('scheduled_on')->orderBy('id')->get();
+        $events = $federation->competitions()->inDateRange($from, $to)->titleContains($name)->with(['federation', 'categories', 'trials.category', 'trials.modality'])->orderByRaw('CASE WHEN scheduled_on IS NULL THEN 1 ELSE 0 END')->orderBy('scheduled_on')->orderBy('id')->get();
         if (in_array('participants', $includes, true)) {
             $events->load('participants');
         }
@@ -59,7 +60,7 @@ class FederationCalendarExport
                 'rows' => $events->flatMap(fn ($event) => collect(app(CompetitionRecords::class)->expenseTotals($event))->map(fn ($amount, $kind) => [$event->title, (str_starts_with($kind, 'executed_') ? 'Ejecutado' : 'Presupuestado').' · '.substr($kind, -3), $amount]))->all()];
         }
 
-        return ['year' => $year, 'month' => $month, 'sections' => $sections];
+        return ['from' => $from, 'to' => $to, 'period_label' => Carbon::parse($from)->format('d/m/Y').' – '.Carbon::parse($to)->format('d/m/Y'), 'sections' => $sections];
     }
 
     public function excel(Federation $federation, array $report): Spreadsheet
@@ -68,7 +69,7 @@ class FederationCalendarExport
         foreach ($report['sections'] as $index => $section) {
             $sheet = $index === 0 ? $book->getActiveSheet() : $book->createSheet();
             $sheet->setTitle($section['title']);
-            $rows = [['Calendario federativo', $report['year']], [$federation->name], ['Mes', $report['month'] ?? 'Todo el año'], ['Incluye actividades sin fecha en la sección Por confirmar.'], [], $section['headers'], ...array_values($section['rows'])];
+            $rows = [['Calendario federativo'], [$federation->name], ['Período', $report['period_label']], ['Incluye actividades sin fecha en la sección Por confirmar.'], [], $section['headers'], ...array_values($section['rows'])];
             foreach ($rows as $r => $values) {
                 foreach ($values as $c => $value) {
                     $sheet->setCellValueExplicit([$c + 1, $r + 1], $value ?? 'Sin registrar', is_int($value) ? DataType::TYPE_NUMERIC : DataType::TYPE_STRING);

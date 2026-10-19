@@ -2,6 +2,10 @@ import InputError from '@/Components/InputError';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+    DateRangePicker,
+    type DateRangeValue,
+} from '@/components/ui/date-range-picker';
 import { FilterActions } from '@/components/ui/filter-actions';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,35 +16,21 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { YearPicker } from '@/components/ui/year-picker';
 import AppLayout from '@/layouts/app-layout';
 import routes from '@/routes/competitions';
 import calendarRoutes from '@/routes/federations/calendar';
+import { type PageProps } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { parseISO } from 'date-fns';
 import { FormEvent, useState } from 'react';
 import { CompetitionRecord, FederationOption, formatDate } from './types';
 
-const months = [
-    'Enero',
-    'Febrero',
-    'Marzo',
-    'Abril',
-    'Mayo',
-    'Junio',
-    'Julio',
-    'Agosto',
-    'Septiembre',
-    'Octubre',
-    'Noviembre',
-    'Diciembre',
-];
 export default function Index({
     competitions,
     filters,
     federations,
     types,
     canCreate,
-    currentYear,
     pending,
     statuses,
     canViewExpenses,
@@ -55,8 +45,8 @@ export default function Index({
     };
     filters: {
         q: string;
-        year: number;
-        month: number | null;
+        from: string;
+        to: string;
         federation_id: number | null;
     };
     federations: FederationOption[];
@@ -72,12 +62,12 @@ export default function Index({
     statuses: Record<string, string>;
     canViewExpenses: boolean;
 }) {
-    const { errors } = usePage().props;
+    const { errors, dateLimits } = usePage<PageProps>().props;
     const [name, setName] = useState(filters.q ?? '');
-    const [year, setYear] = useState(String(filters.year));
-    const [month, setMonth] = useState(
-        filters.month ? String(filters.month) : '',
-    );
+    const [period, setPeriod] = useState<DateRangeValue>({
+        from: filters.from,
+        to: filters.to,
+    });
     const [federation, setFederation] = useState(
         filters.federation_id ? String(filters.federation_id) : '',
     );
@@ -88,12 +78,13 @@ export default function Index({
         router.get(
             routes.index.url(),
             {
-                year,
+                from: period.from,
+                to: period.to,
                 ...(name.trim() ? { q: name.trim() } : {}),
-                ...(month ? { month } : {}),
                 ...(federation ? { federation_id: federation } : {}),
             },
             {
+                preserveState: true,
                 onStart: () => setLoading(true),
                 onFinish: () => setLoading(false),
             },
@@ -109,8 +100,8 @@ export default function Index({
                             Calendario y competencias
                         </h2>
                         <p className="text-muted-foreground mt-1 text-sm">
-                            Planificación anual y consulta mensual de
-                            competencias registradas.
+                            Planificación y consulta de competencias por
+                            período.
                         </p>
                     </div>
                     {canCreate && (
@@ -153,56 +144,25 @@ export default function Index({
                                     message={errors.q}
                                 />
                             </div>
-                            <div className="flex flex-col gap-2">
-                                <Label htmlFor="calendar-year">Año</Label>
-                                <YearPicker
-                                    id="calendar-year"
-                                    label="Año"
-                                    maxYear={currentYear}
-                                    error={Boolean(errors.year)}
-                                    describedBy={
-                                        errors.year
-                                            ? 'calendar-year-error'
-                                            : undefined
-                                    }
-                                    value={year}
-                                    onChange={setYear}
+                            <div className="sm:col-span-2">
+                                <DateRangePicker
+                                    id="calendar-period"
+                                    label="Período"
+                                    compact
+                                    value={period}
+                                    onChange={setPeriod}
+                                    minDate={parseISO(
+                                        dateLimits.planning.minDate,
+                                    )}
+                                    maxDate={parseISO(
+                                        dateLimits.planning.maxDate,
+                                    )}
+                                    errors={{
+                                        from: errors.from,
+                                        to: errors.to,
+                                    }}
                                     disabled={loading}
                                 />
-                                <InputError
-                                    id="calendar-year-error"
-                                    message={errors.year}
-                                />
-                            </div>
-                            <div className="flex flex-col gap-2">
-                                <Label htmlFor="calendar-month">Mes</Label>
-                                <Select
-                                    value={month || 'all'}
-                                    onValueChange={(value) =>
-                                        setMonth(value === 'all' ? '' : value)
-                                    }
-                                    disabled={loading}
-                                >
-                                    <SelectTrigger
-                                        id="calendar-month"
-                                        className="w-full"
-                                    >
-                                        <SelectValue placeholder="Todo el año" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="all">
-                                            Todo el año
-                                        </SelectItem>
-                                        {months.map((m, i) => (
-                                            <SelectItem
-                                                key={m}
-                                                value={String(i + 1)}
-                                            >
-                                                {m}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
                             </div>
                             <div className="flex flex-col gap-2">
                                 <Label htmlFor="calendar-federation">
@@ -251,102 +211,106 @@ export default function Index({
                 {(filters.federation_id || federations.length === 1) && (
                     <Card className="dark:bg-card bg-white shadow-none">
                         <CardContent className="space-y-3">
-                            <h3 className="font-medium">
-                                Exportar calendario de{' '}
-                                {
-                                    federations.find(
-                                        (f) =>
-                                            f.id ===
-                                            (filters.federation_id ??
-                                                federations[0]?.id),
-                                    )?.acronym
-                                }
-                            </h3>
-                            <div className="flex flex-wrap gap-4">
-                                {[
-                                    ['participants', 'Participantes'],
-                                    ['results', 'Resultados'],
-                                    ...(canViewExpenses
-                                        ? [['expenses', 'Gastos']]
-                                        : []),
-                                ].map(([key, label]) => (
-                                    <label
-                                        key={key}
-                                        className="flex items-center gap-2 text-sm"
-                                    >
-                                        <Checkbox
-                                            checked={includes.includes(key)}
-                                            onCheckedChange={(checked) =>
-                                                setIncludes(
-                                                    checked === true
-                                                        ? [...includes, key]
-                                                        : includes.filter(
-                                                              (v) => v !== key,
-                                                          ),
-                                                )
-                                            }
-                                        />
-                                        {label}
-                                    </label>
-                                ))}
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                                <Button variant="outline" asChild>
-                                    <a
-                                        href={calendarRoutes.excel.url(
-                                            filters.federation_id ??
-                                                federations[0].id,
-                                            {
-                                                query: {
-                                                    year: filters.year,
-                                                    ...(filters.q
-                                                        ? { q: filters.q }
-                                                        : {}),
-                                                    ...(filters.month
-                                                        ? {
-                                                              month: filters.month,
-                                                          }
-                                                        : {}),
-                                                    include: includes,
-                                                },
-                                            },
-                                        )}
-                                    >
-                                        Descargar Excel
-                                    </a>
-                                </Button>
-                                <Button variant="outline" asChild>
-                                    <a
-                                        href={calendarRoutes.pdf.url(
-                                            filters.federation_id ??
-                                                federations[0].id,
-                                            {
-                                                query: {
-                                                    year: filters.year,
-                                                    ...(filters.q
-                                                        ? { q: filters.q }
-                                                        : {}),
-                                                    ...(filters.month
-                                                        ? {
-                                                              month: filters.month,
-                                                          }
-                                                        : {}),
-                                                    include: includes,
-                                                },
-                                            },
-                                        )}
-                                    >
-                                        Descargar PDF
-                                    </a>
-                                </Button>
-                            </div>
+                                    <h3 className="font-medium">
+                                        Exportar calendario de{' '}
+                                        {
+                                            federations.find(
+                                                (f) =>
+                                                    f.id ===
+                                                    (filters.federation_id ??
+                                                        federations[0]?.id),
+                                            )?.acronym
+                                        }
+                                    </h3>
+                                    <div className="flex flex-wrap gap-4">
+                                        {[
+                                            ['participants', 'Participantes'],
+                                            ['results', 'Resultados'],
+                                            ...(canViewExpenses
+                                                ? [['expenses', 'Gastos']]
+                                                : []),
+                                        ].map(([key, label]) => (
+                                            <label
+                                                key={key}
+                                                className="flex items-center gap-2 text-sm"
+                                            >
+                                                <Checkbox
+                                                    checked={includes.includes(
+                                                        key,
+                                                    )}
+                                                    onCheckedChange={(
+                                                        checked,
+                                                    ) =>
+                                                        setIncludes(
+                                                            checked === true
+                                                                ? [
+                                                                      ...includes,
+                                                                      key,
+                                                                  ]
+                                                                : includes.filter(
+                                                                      (v) =>
+                                                                          v !==
+                                                                          key,
+                                                                  ),
+                                                        )
+                                                    }
+                                                />
+                                                {label}
+                                            </label>
+                                        ))}
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        <Button variant="outline" asChild>
+                                            <a
+                                                href={calendarRoutes.excel.url(
+                                                    filters.federation_id ??
+                                                        federations[0].id,
+                                                    {
+                                                        query: {
+                                                            from: filters.from,
+                                                            to: filters.to,
+                                                            ...(filters.q
+                                                                ? {
+                                                                      q: filters.q,
+                                                                  }
+                                                                : {}),
+                                                            include: includes,
+                                                        },
+                                                    },
+                                                )}
+                                            >
+                                                Descargar Excel
+                                            </a>
+                                        </Button>
+                                        <Button variant="outline" asChild>
+                                            <a
+                                                href={calendarRoutes.pdf.url(
+                                                    filters.federation_id ??
+                                                        federations[0].id,
+                                                    {
+                                                        query: {
+                                                            from: filters.from,
+                                                            to: filters.to,
+                                                            ...(filters.q
+                                                                ? {
+                                                                      q: filters.q,
+                                                                  }
+                                                                : {}),
+                                                            include: includes,
+                                                        },
+                                                    },
+                                                )}
+                                            >
+                                                Descargar PDF
+                                            </a>
+                                        </Button>
+                                    </div>
                         </CardContent>
                     </Card>
                 )}
                 <p className="text-muted-foreground text-sm" role="status">
                     {competitions.total} competencias registradas ·{' '}
-                    {filters.month ? months[filters.month - 1] : 'Todo el año'}{' '}
-                    {filters.year}
+                    {formatDate(filters.from)} – {formatDate(filters.to)}
                 </p>
                 {competitions.data.length ? (
                     <div className="grid gap-4 md:grid-cols-2">
@@ -403,14 +367,20 @@ export default function Index({
                     <div className="flex gap-2">
                         {competitions.prev_page_url && (
                             <Button variant="outline" asChild>
-                                <Link href={competitions.prev_page_url}>
+                                <Link
+                                    preserveState
+                                    href={competitions.prev_page_url}
+                                >
                                     Anterior
                                 </Link>
                             </Button>
                         )}
                         {competitions.next_page_url && (
                             <Button variant="outline" asChild>
-                                <Link href={competitions.next_page_url}>
+                                <Link
+                                    preserveState
+                                    href={competitions.next_page_url}
+                                >
                                     Siguiente
                                 </Link>
                             </Button>
@@ -448,12 +418,18 @@ export default function Index({
                         </div>
                         <div className="flex gap-3">
                             {pending.prev_page_url && (
-                                <Link href={pending.prev_page_url}>
+                                <Link
+                                    preserveState
+                                    href={pending.prev_page_url}
+                                >
                                     Anteriores pendientes
                                 </Link>
                             )}
                             {pending.next_page_url && (
-                                <Link href={pending.next_page_url}>
+                                <Link
+                                    preserveState
+                                    href={pending.next_page_url}
+                                >
                                     Siguientes pendientes
                                 </Link>
                             )}

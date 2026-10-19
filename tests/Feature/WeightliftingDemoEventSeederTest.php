@@ -66,7 +66,7 @@ test('weightlifting demo populates structured results athlete histories categori
     }
     $report = app(FederationAnnualReport::class)->build($federation, 2026);
     expect($report['event_results'])->toHaveCount(45)->and($report['medals']['gold_medals'])->toBe(12)->and($report['medals']['silver_medals'])->toBe(3);
-    $calendar = app(FederationCalendarExport::class)->build($federation, 2026, 9, ['participants', 'results', 'expenses']);
+    $calendar = app(FederationCalendarExport::class)->build($federation, '2026-09-01', '2026-09-30', ['participants', 'results', 'expenses']);
     expect(collect($calendar['sections'])->firstWhere('title', 'Resultados')['rows'])->toHaveCount(45)
         ->and(collect($calendar['sections'])->firstWhere('title', 'Participantes')['rows'])->toHaveCount(8)
         ->and(collect($calendar['sections'])->firstWhere('title', 'Gastos')['rows'])->toHaveCount(12);
