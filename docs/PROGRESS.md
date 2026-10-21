@@ -1511,3 +1511,16 @@ estado controlado, edad derivada sin efectos, componentes estables y permisos
 en Laravel. Servidor de fixtures detenido y build de producción disponible.
 
 Documentación y diagrama actualizados. Sin dependencias nuevas, commits ni push.
+
+## 2026-10-20 — Guía de mantenimiento de Graphify
+
+Se añadió `docs/GRAPHIFY.md` con preparación de WSL, comandos locales sin modelo,
+actualización incremental mediante el agente, consultas, comprobaciones de vigencia
+y revisión de exclusiones. Se distingue la extracción del código de la interpretación
+semántica de documentos e imágenes; reagrupar o exportar no actualiza esa interpretación.
+
+La carpeta `graphify-out/` se conserva localmente y queda excluida de Git por contener
+artefactos regenerables, cachés y rutas del entorno. La guía se enlaza desde
+`BUILD_AND_VALIDATION.md`. No se instalaron herramientas ni se ejecutó otra extracción
+semántica para preparar esta documentación; la nueva guía queda pendiente de esa
+actualización. No se instalaron hooks ni se modificó la configuración global.

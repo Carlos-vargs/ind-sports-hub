@@ -4,6 +4,10 @@ Esta guía describe los comandos que se ejecutan después de modificar el sistem
 Se utiliza pnpm para el frontend. Los comandos PHP se ejecutan siempre dentro del
 workspace de Laradock, nunca directamente desde el host.
 
+Para consultar y mantener el mapa local del código y la documentación, ver
+[Memoria del proyecto con Graphify](GRAPHIFY.md). Su actualización no reemplaza
+las validaciones de esta guía.
+
 ## Entrar al entorno
 
 Desde WSL:
