@@ -39,7 +39,7 @@ trait ValidatesSportsRecords
         $labels = [
             'name' => 'nombre oficial', 'acronym' => 'siglas', 'headquarters' => 'sede', 'description' => 'descripción',
             'first_name' => 'nombres', 'last_name' => 'apellidos', 'discipline' => 'disciplina', 'category' => 'categoría',
-            'status' => 'estado', 'age' => 'edad registrada', 'department' => 'departamento', 'identity_number' => 'cédula',
+            'status' => 'estado', 'age' => 'edad registrada', 'department' => 'departamento', 'identity_number' => 'número de cédula', 'identification_type' => 'tipo de identificación',
             'academy' => 'academia', 'has_passport' => 'disponibilidad de pasaporte', 'from_school_sport' => 'procedencia del deporte escolar',
             'is_olympic' => 'condición olímpica', 'report.year' => 'año del registro',
             'title' => 'nombre de la competencia', 'scheduled_on' => 'fecha', 'federation_id' => 'federación',

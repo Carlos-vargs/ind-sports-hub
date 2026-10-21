@@ -50,7 +50,7 @@ test('an authorized user can create an athlete for a federation', function () {
         'federation_id' => $federation->id,
         'first_name' => 'Andrea',
         'last_name' => 'López',
-        'discipline' => 'Natación',
+        'discipline' => $federation->name,
         'category' => 'Élite',
         'status' => 'active',
     ]);
@@ -61,7 +61,7 @@ test('an authorized user can update an athlete in its federation', function () {
     $user->givePermissionTo(Permission::findOrCreate('athletes.update'));
     $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
     $federation = Federation::factory()->create();
-    $athlete = Athlete::factory()->for($federation)->create();
+    $athlete = Athlete::factory()->for($federation)->create(['discipline' => 'Natación']);
 
     $this->actingAs($user)
         ->from("/federations/{$federation->id}")
@@ -78,7 +78,7 @@ test('an authorized user can update an athlete in its federation', function () {
     expect($athlete->refresh())
         ->first_name->toBe('María')
         ->last_name->toBe('Gómez')
-        ->discipline->toBe('Atletismo')
+        ->discipline->toBe('Natación')
         ->category->toBeNull()
         ->status->toBe('inactive');
 });
@@ -125,7 +125,7 @@ test('athlete writes require their corresponding permissions', function () {
         ->assertForbidden();
 });
 
-test('athlete names discipline and status are required', function () {
+test('athlete names and status are required while discipline is derived', function () {
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate('athletes.create'));
     $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
@@ -143,7 +143,6 @@ test('athlete names discipline and status are required', function () {
         ->assertSessionHasErrors([
             'first_name',
             'last_name',
-            'discipline',
             'status',
         ])
         ->assertRedirect("/federations/{$federation->id}");

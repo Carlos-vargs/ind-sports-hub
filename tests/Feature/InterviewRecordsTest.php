@@ -71,12 +71,12 @@ test('athlete identification annual performance and endorsement persist with mul
     $user = interviewUser(['athletes.create', 'athletes.update']);
     $federation = Federation::factory()->create();
     $this->actingAs($user)->post("/federations/{$federation->id}/athletes", [
-        ...interviewAthleteData(), 'age' => 20, 'department' => 'Managua', 'identity_number' => 'Documento ficticio', 'from_school_sport' => true, 'academy' => 'Academia ficticia', 'has_passport' => false,
+        ...interviewAthleteData(), 'age' => 20, 'department' => 'Managua', 'identification_type' => 'identity', 'identity_number' => 'Documento ficticio', 'from_school_sport' => true, 'academy' => 'Academia ficticia', 'has_passport' => false,
         'report' => ['year' => 2026, 'national_ranking' => '1', 'international_ranking' => 'Finalista', 'achievements' => 'Medalla de prueba'],
         'documents' => ['identity' => UploadedFile::fake()->image('cedula.jpg'), 'federation_endorsement' => UploadedFile::fake()->create('aval.pdf', 20, 'application/pdf')],
     ])->assertSessionHasNoErrors();
     $athlete = $federation->athletes()->firstOrFail();
-    expect($athlete->age)->toBe(20)->and($athlete->has_passport)->toBeFalse()->and($athlete->from_school_sport)->toBeTrue()->and($athlete->documents()->count())->toBe(2);
+    expect($athlete->age)->toBe(20)->and($athlete->has_passport)->toBeNull()->and($athlete->from_school_sport)->toBeTrue()->and($athlete->documents()->count())->toBe(2);
     $old = $athlete->documents()->where('type', 'federation_endorsement')->firstOrFail()->path;
     $this->post("/federations/{$federation->id}/athletes/{$athlete->id}", [
         ...interviewAthleteData(), '_method' => 'patch', 'documents' => ['federation_endorsement' => UploadedFile::fake()->create('aval-nuevo.pdf', 20, 'application/pdf')],
@@ -91,9 +91,9 @@ test('interview fields validate without manufacturing mandatory data', function 
     $user = interviewUser(['athletes.create', 'federations.create']);
     $federation = Federation::factory()->create();
     $this->actingAs($user)->post("/federations/{$federation->id}/athletes", [
-        ...interviewAthleteData(), 'age' => -1, 'department' => 'No existe', 'has_passport' => 'perhaps', 'report' => ['national_ranking' => '2'],
+        ...interviewAthleteData(), 'age' => -1, 'department' => 'No existe', 'identification_type' => 'inventado', 'report' => ['national_ranking' => '2'],
         'documents' => ['medical_record' => UploadedFile::fake()->create('clinico.pdf', 20, 'application/pdf')],
-    ])->assertSessionHasErrors(['age', 'department', 'has_passport', 'report.year', 'documents']);
+    ])->assertSessionHasErrors(['age', 'department', 'identification_type', 'report.year', 'documents']);
     $this->post('/federations', [...interviewFederationData(), 'report' => ['year' => 2026, 'national_events_count' => -2]])->assertSessionHasErrors('report');
     $this->post("/federations/{$federation->id}/athletes", [...interviewAthleteData(), 'report' => ['year' => null, 'national_ranking' => null, 'international_ranking' => null, 'achievements' => null]])->assertSessionHasNoErrors();
     expect($federation->athletes()->first()->performances()->count())->toBe(0);

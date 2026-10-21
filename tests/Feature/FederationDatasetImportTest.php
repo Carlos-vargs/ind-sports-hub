@@ -107,3 +107,10 @@ test('documentary imports keep their year restriction and validate birth and mem
     }
     $this->travelBack();
 });
+
+test('documentary imports recognize identity numbers without changing the source contract', function () {
+    $data = fictionalFederationDataset();
+    $data['athletes'][0]['data']['identity_number'] = 'IMPORTADA-FICTICIA';
+    app(FederationDatasetImport::class)->run($data);
+    expect(Athlete::where('identity_number', 'IMPORTADA-FICTICIA')->firstOrFail()->identification_type)->toBe('identity');
+});

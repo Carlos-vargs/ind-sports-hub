@@ -151,6 +151,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/federations/{federation}/athletes', [AthleteController::class, 'store'])
         ->middleware('can:athletes.create')
         ->name('federations.athletes.store');
+    Route::post('/federations/{federation}/athletes/{athlete}/transfer', [AthleteController::class, 'transfer'])
+        ->scopeBindings()->middleware(['can:athletes.update', 'can:federations.access-all'])->name('federations.athletes.transfer');
     Route::get('/federations/{federation}/athletes/{athlete}/edit', [AthleteController::class, 'edit'])
         ->scopeBindings()
         ->middleware('can:athletes.update')

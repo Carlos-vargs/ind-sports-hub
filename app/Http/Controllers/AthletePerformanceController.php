@@ -20,6 +20,7 @@ class AthletePerformanceController extends Controller
 
     public function update(AthletePerformanceRequest $request, Federation $federation, Athlete $athlete, AthletePerformance $performance): RedirectResponse
     {
+        abort_unless($performance->federation_id === null || $performance->federation_id === $federation->id, 403);
         $performance->update([...app(AthleteHistory::class)->performanceData($athlete, $request->validated()), 'recorded_by' => $request->user()->id]);
 
         return to_route('federations.athletes.edit', [$federation, $athlete])->with('status', 'athlete-achievement-updated');

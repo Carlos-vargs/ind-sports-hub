@@ -14,7 +14,7 @@ test('athlete viewers can consult annual history without identity data or privat
     $user = User::factory()->create();
     $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
-    $athlete = Athlete::factory()->create(['identity_number' => 'IDENTIDAD-FICTICIA', 'age' => null, 'has_passport' => false, 'from_school_sport' => null, 'status' => 'inactive']);
+    $athlete = Athlete::factory()->create(['identification_type' => 'identity', 'identity_number' => 'IDENTIDAD-FICTICIA', 'age' => null, 'has_passport' => false, 'from_school_sport' => null, 'status' => 'inactive']);
     $athlete->performances()->create(['year' => 2024, 'national_ranking' => 'Finalista']);
     $athlete->performances()->create(['year' => 2026, 'national_ranking' => '3', 'achievements' => 'Logro ficticio']);
     app(SportsDocuments::class)->save(fn () => $athlete, ['identity' => UploadedFile::fake()->image('identidad.jpg')], $user->id);
@@ -36,7 +36,7 @@ test('athlete profile identification remains behind update permission and downlo
     $user = User::factory()->create();
     $user->givePermissionTo([Permission::findOrCreate('athletes.view'), Permission::findOrCreate('athletes.update')]);
     $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
-    $athlete = Athlete::factory()->create(['identity_number' => 'IDENTIDAD-FICTICIA']);
+    $athlete = Athlete::factory()->create(['identification_type' => 'identity', 'identity_number' => 'IDENTIDAD-FICTICIA']);
     app(SportsDocuments::class)->save(fn () => $athlete, ['federation_endorsement' => UploadedFile::fake()->image('aval.jpg')], $user->id);
     $document = $athlete->documents()->firstOrFail();
     $this->actingAs($user)->get(route('federations.athletes.show', [$athlete->federation_id, $athlete->id]))
@@ -65,7 +65,7 @@ test('athlete directory finds inactive records with server pagination and no ide
     $user->givePermissionTo(Permission::findOrCreate('athletes.view'));
     $user->givePermissionTo(Permission::findOrCreate('federations.access-all'));
     $federation = Federation::factory()->create();
-    Athlete::factory()->count(21)->for($federation)->create(['first_name' => 'Andrea', 'last_name' => 'Prueba', 'status' => 'inactive', 'identity_number' => 'IDENTIDAD-FICTICIA']);
+    Athlete::factory()->count(21)->for($federation)->create(['first_name' => 'Andrea', 'last_name' => 'Prueba', 'status' => 'inactive', 'identification_type' => 'identity', 'identity_number' => 'IDENTIDAD-FICTICIA']);
     Athlete::factory()->for($federation)->create(['first_name' => 'Andrea', 'last_name' => 'Prueba', 'status' => 'active']);
     Athlete::factory()->create(['first_name' => 'Andrea', 'last_name' => 'Prueba', 'status' => 'inactive']);
     $url = route('athletes.index', ['search' => 'ANDREA PRUEBA', 'status' => 'inactive', 'federation_id' => $federation->id]);
@@ -94,7 +94,7 @@ test('athlete pdf includes full visible history and respects identification acce
     if ($canUpdate) {
         $user->givePermissionTo(Permission::findOrCreate('athletes.update'));
     }
-    $athlete = Athlete::factory()->create(['identity_number' => 'IDENTIDAD-PDF-FICTICIA', 'has_passport' => false]);
+    $athlete = Athlete::factory()->create(['identification_type' => 'identity', 'identity_number' => 'IDENTIDAD-PDF-FICTICIA', 'has_passport' => false]);
     $user->federations()->attach($athlete->federation_id);
     $athlete->performances()->create(['year' => 2024, 'achievements' => 'Logro PDF ficticio']);
     $athlete->seasons()->create(['federation_id' => $athlete->federation_id, 'year' => 2024, 'status' => 'active']);

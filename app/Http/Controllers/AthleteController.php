@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Enums\NicaraguaDepartment;
 use App\Http\Requests\AthleteRequest;
+use App\Http\Requests\AthleteTransferRequest;
 use App\Models\Athlete;
 use App\Models\Federation;
 use App\Models\SportsCategory;
 use App\Models\SportsDocument;
 use App\Services\AthleteHistory;
 use App\Services\AthletePoints;
+use App\Services\AthleteTransfer;
 use App\Services\CompetitionRecords;
 use App\Services\ReportBranding;
 use App\Services\SportsDocuments;
@@ -94,7 +96,7 @@ class AthleteController extends Controller
                 'id', 'first_name', 'last_name', 'discipline', 'category', 'status',
                 'age', 'birth_date', 'sex', 'department', 'from_school_sport', 'academy', 'has_passport', 'category_id', 'is_high_performance',
             ]),
-            'history' => $athlete->performances()->orderByDesc('year')->orderByDesc('id')->get(['id', 'year', 'scope', 'national_ranking', 'international_ranking', 'achievements', 'results', 'gold_medals', 'silver_medals', 'bronze_medals', 'category_id']),
+            'history' => $athlete->performances()->orderByDesc('year')->orderByDesc('id')->get(['id', 'federation_id', 'year', 'scope', 'national_ranking', 'international_ranking', 'achievements', 'results', 'gold_medals', 'silver_medals', 'bronze_medals', 'category_id']),
             'eventResults' => app(CompetitionRecords::class)->resultsFor($athlete),
             'memberships' => $athlete->memberships()->with(['team.category', 'team.modality'])->get(),
             'seasons' => $athlete->seasons()->with('category')->orderByDesc('year')->get(),
@@ -102,7 +104,10 @@ class AthleteController extends Controller
             'canUpdate' => $canUpdate,
             'canViewFederation' => request()->user()->can('federations.view'),
             'identification' => $canUpdate ? [
-                'identity_number' => $athlete->identity_number,
+                'identification_type' => $athlete->identification_type,
+                'type_label' => SportsDocument::IDENTIFICATION_TYPES[$athlete->identification_type] ?? 'Sin registrar',
+                'document_types' => SportsDocument::ATHLETE_TYPES,
+                'identity_number' => $athlete->identification_type === 'identity' ? $athlete->identity_number : null,
                 'documents' => app(SportsDocuments::class)->payload($athlete->load('documents')),
             ] : null,
         ];
@@ -114,6 +119,7 @@ class AthleteController extends Controller
             'departments' => NicaraguaDepartment::options(),
             'categories' => SportsCategory::options($federation),
             'documentTypes' => SportsDocument::ATHLETE_TYPES,
+            'identificationTypes' => SportsDocument::IDENTIFICATION_TYPES,
             'federation' => $federation->only(['id', 'name', 'acronym']),
         ]);
     }
@@ -163,7 +169,10 @@ class AthleteController extends Controller
             'departments' => NicaraguaDepartment::options(),
             'categories' => SportsCategory::options($federation),
             'documentTypes' => SportsDocument::ATHLETE_TYPES,
+            'identificationTypes' => SportsDocument::IDENTIFICATION_TYPES,
             'federation' => $federation->only(['id', 'name', 'acronym']),
+            'transferFederations' => request()->user()->can('federations.access-all')
+                ? Federation::whereKeyNot($federation->id)->orderBy('name')->get(['id', 'name', 'acronym']) : [],
             'athlete' => $athlete->only([
                 'id',
                 'first_name',
@@ -171,14 +180,23 @@ class AthleteController extends Controller
                 'discipline',
                 'category',
                 'status', 'age', 'birth_date', 'sex', 'department', 'identity_number', 'category_id', 'is_high_performance',
-                'from_school_sport', 'academy', 'has_passport',
+                'from_school_sport', 'academy', 'has_passport', 'identification_type',
             ]) + [
+                'registered_age' => $athlete->getRawOriginal('age'),
                 'documents' => app(SportsDocuments::class)->payload($athlete),
                 'report' => $athlete->performances->first(),
                 'history' => $athlete->performances,
                 'seasons' => $athlete->seasons()->with('category')->orderByDesc('year')->get(),
             ],
         ]);
+    }
+
+    public function transfer(AthleteTransferRequest $request, Federation $federation, Athlete $athlete): RedirectResponse
+    {
+        $data = $request->validated();
+        $athlete = app(AthleteTransfer::class)->transfer($athlete->id, $federation->id, (int) $data['destination_federation_id'], $request->user()->id, $data['notes'] ?? null);
+
+        return to_route('federations.athletes.show', [$athlete->federation_id, $athlete])->with('status', 'athlete-transferred');
     }
 
     private function savePerformance(Athlete $athlete, array $report, int $userId): void

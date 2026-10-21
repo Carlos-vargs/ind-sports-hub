@@ -109,6 +109,7 @@ class FederationDatasetImport
                         $data['category_key'] = SportsCategory::key($data);
                     }
                     if ($section === 'athletes') {
+                        $data['identification_type'] = filled($data['identity_number'] ?? null) ? 'identity' : null;
                         $data['category'] = ($refs['category'] ?? null)?->name;
                         $data['historical_key'] = $source.':'.$key;
                     }
