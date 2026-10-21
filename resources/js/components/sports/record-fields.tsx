@@ -55,6 +55,7 @@ export function RecordField({
     required = false,
     optional = false,
     disabled = false,
+    readOnly = false,
     maxLength = 255,
     dateProfile = 'history',
     minDate,
@@ -68,6 +69,7 @@ export function RecordField({
     required?: boolean;
     optional?: boolean;
     disabled?: boolean;
+    readOnly?: boolean;
     maxLength?: number;
     dateProfile?: DateProfile;
     minDate?: Date;
@@ -79,6 +81,7 @@ export function RecordField({
         value,
         required,
         disabled,
+        readOnly,
         'aria-invalid': Boolean(error),
         'aria-describedby': error ? `${id}-error` : undefined,
         onChange: (

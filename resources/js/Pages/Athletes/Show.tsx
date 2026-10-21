@@ -60,6 +60,9 @@ export default function Show({
     canUpdate: boolean;
     canViewFederation: boolean;
     identification: {
+        identification_type: string | null;
+        type_label: string;
+        document_types: Record<string, string>;
         identity_number: string | null;
         documents: SavedDocument[];
     } | null;
@@ -189,10 +192,6 @@ export default function Show({
                                         'Proviene del deporte escolar',
                                         knownBoolean(athlete.from_school_sport),
                                     ],
-                                    [
-                                        'Dispone de pasaporte',
-                                        knownBoolean(athlete.has_passport),
-                                    ],
                                 ].map(([label, value]) => (
                                     <div key={label}>
                                         <dt className="text-muted-foreground text-sm">
@@ -290,11 +289,18 @@ export default function Show({
                             <RecordSection title="Identificación y documentos">
                                 <dl>
                                     <dt className="text-muted-foreground text-sm">
-                                        Cédula
+                                        Tipo de identificación
                                     </dt>
                                     <dd className="mt-1 break-words">
-                                        {identification.identity_number ??
-                                            'Sin registrar'}
+                                        {identification.type_label}
+                                        {identification.identification_type ===
+                                            'identity' && (
+                                            <span className="block">
+                                                Número de cédula:{' '}
+                                                {identification.identity_number ??
+                                                    'Sin registrar'}
+                                            </span>
+                                        )}
                                     </dd>
                                 </dl>
                                 {identification.documents.length ? (
@@ -304,9 +310,9 @@ export default function Show({
                                             href={doc.url}
                                             className="text-primary block break-words underline underline-offset-4"
                                         >
-                                            {doc.type === 'identity'
-                                                ? 'Cédula'
-                                                : 'Aval federativo'}
+                                            {identification.document_types[
+                                                doc.type
+                                            ] ?? 'Documento'}
                                             : descargar {doc.name}
                                         </a>
                                     ))

@@ -30,12 +30,14 @@ export function Modal({
     size = 'default',
     onClose,
     children,
+    onCloseAutoFocus,
 }: {
     title: string;
     description?: string;
     open?: boolean;
     size?: 'default' | 'compact' | 'wide';
     onClose: () => void;
+    onCloseAutoFocus?: (event: Event) => void;
     children: ReactNode;
 }) {
     const [footer, setFooter] = useState<HTMLDivElement | null>(null);
@@ -47,6 +49,7 @@ export function Modal({
             }}
         >
             <DialogContent
+                onCloseAutoFocus={onCloseAutoFocus}
                 className={cn(
                     'dark:bg-card flex h-dvh max-h-dvh! w-full! max-w-none! flex-col gap-4 overflow-hidden rounded-none! bg-white p-4! max-sm:top-0! max-sm:left-0! max-sm:translate-x-0! max-sm:translate-y-0! sm:h-auto sm:w-[calc(100%-2rem)]! sm:rounded-lg! sm:p-6!',
                     size === 'wide'

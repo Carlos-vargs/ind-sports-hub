@@ -13,11 +13,13 @@ export default function Create({
     departments,
     categories,
     documentTypes,
+    identificationTypes,
 }: {
     federation: Federation;
     departments: { value: string; label: string }[];
     categories: SportsCategory[];
     documentTypes: Record<string, string>;
+    identificationTypes: Record<string, string>;
 }) {
     return (
         <AppLayout title="Nuevo atleta">
@@ -39,7 +41,8 @@ export default function Create({
                     departments={departments}
                     categories={categories}
                     documentTypes={documentTypes}
-                    federationId={federation.id}
+                    federation={federation}
+                    identificationTypes={identificationTypes}
                 />
             </div>
         </AppLayout>

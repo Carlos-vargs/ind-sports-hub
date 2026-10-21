@@ -16,6 +16,7 @@ import { useId, useState, type FormEvent } from 'react';
 
 export type AthleteAchievement = AnnualReport & {
     id: number;
+    federation_id?: number | null;
     scope: string | null;
     category_id: number | null;
     results: string | null;
@@ -139,15 +140,19 @@ export default function AthleteAchievements({
                                     <h3 className="font-semibold">
                                         {entry.year}
                                     </h3>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        aria-label={`Editar registro ${entry.id} del año ${entry.year}`}
-                                        onClick={() => show(entry)}
-                                    >
-                                        Editar registro
-                                    </Button>
+                                    {(entry.federation_id == null ||
+                                        entry.federation_id ===
+                                            federationId) && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            aria-label={`Editar registro ${entry.id} del año ${entry.year}`}
+                                            onClick={() => show(entry)}
+                                        >
+                                            Editar registro
+                                        </Button>
+                                    )}
                                 </div>
                                 <p className="text-muted-foreground text-sm break-words">
                                     Nacional:{' '}

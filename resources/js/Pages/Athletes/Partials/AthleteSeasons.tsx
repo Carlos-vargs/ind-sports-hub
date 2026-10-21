@@ -25,6 +25,7 @@ import { useId, useState } from 'react';
 
 export type AthleteSeason = {
     id: number;
+    federation_id?: number;
     year: number;
     status: 'active' | 'inactive' | null;
     is_high_performance: boolean | null;
@@ -77,18 +78,27 @@ export default function AthleteSeasons({
                 <ul className="space-y-3">
                     {seasons.map((season) => (
                         <li key={season.id} className="rounded-md border p-4">
+                            {season.federation_id !== undefined &&
+                                season.federation_id !== federationId && (
+                                    <p className="text-muted-foreground text-sm">
+                                        Estado de la federación anterior
+                                    </p>
+                                )}
                             <div className="flex items-center justify-between gap-3">
                                 <strong>{season.year}</strong>
-                                {!readonly && (
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => show(season)}
-                                    >
-                                        Editar estado {season.year}
-                                    </Button>
-                                )}
+                                {!readonly &&
+                                    (season.federation_id === undefined ||
+                                        season.federation_id ===
+                                            federationId) && (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => show(season)}
+                                        >
+                                            Editar estado {season.year}
+                                        </Button>
+                                    )}
                             </div>
                             <p className="text-muted-foreground mt-2 text-sm">
                                 {season.status === 'active'

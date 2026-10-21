@@ -5,6 +5,7 @@ import federationRoutes from '@/routes/federations';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import AthleteForm, { type EditableAthlete } from './Partials/AthleteForm';
+import { type TransferFederation } from './Partials/AthleteTransferDialog';
 
 type Federation = { id: number; name: string; acronym: string };
 
@@ -13,13 +14,17 @@ export default function Edit({
     departments,
     categories,
     documentTypes,
+    identificationTypes,
     athlete,
+    transferFederations,
 }: {
     federation: Federation;
     athlete: EditableAthlete;
+    transferFederations: TransferFederation[];
     departments: { value: string; label: string }[];
     categories: SportsCategory[];
     documentTypes: Record<string, string>;
+    identificationTypes: Record<string, string>;
 }) {
     const athleteName = `${athlete.first_name} ${athlete.last_name}`;
 
@@ -46,8 +51,10 @@ export default function Edit({
                     departments={departments}
                     categories={categories}
                     documentTypes={documentTypes}
-                    federationId={federation.id}
+                    federation={federation}
+                    identificationTypes={identificationTypes}
                     athlete={athlete}
+                    transferFederations={transferFederations}
                 />
             </div>
         </AppLayout>
