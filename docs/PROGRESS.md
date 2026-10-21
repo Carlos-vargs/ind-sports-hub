@@ -1463,3 +1463,51 @@ mientras el controlador redirige a `/login`; no se alteraron esos archivos.
 `git diff --check` correcto. Las pruebas de interacción de calendarios y del
 filtro, ejecutadas en el ajuste previo sobre el mismo código final, pasaron
 en escritorio claro y móvil oscuro.
+
+
+## 2026-10-19 — Formulario de atletas e identificación
+
+Implementado el cálculo inmediato de edad desde nacimiento con fecha Laravel,
+campo derivado de solo lectura y conservación independiente de edad manual.
+El servidor ignora edades enviadas con nacimiento. Las acciones Cancelar y
+Crear/Guardar quedan a la derecha. Federación sustituye a disciplina editable;
+las categorías siguen su catálogo y la disciplina técnica se deriva en servidor.
+
+El select de identificación admite Cédula, Pasaporte y Partida de nacimiento,
+además de Sin registrar. Tipo/archivo opcionales, número exigido solo en Cédula,
+carga condicional y aval independiente. Cambiar el tipo limpia archivos nuevos
+pendientes, conserva adjuntos guardados y el número anterior, y no cambia
+`has_passport`. Ficha y PDF respetan los tipos y permisos privados existentes.
+Los imports identifican cédulas con número sin alterar el contrato de origen.
+
+Traslado disponible en edición para edición de atletas + acceso global. Modal
+con destino, observación y explicación de efectos; requiere guardar/descartar
+el borrador y restaura foco al cerrar. El servidor bloquea el atleta y realiza
+un movimiento transaccional con cierre de membresías, estados anuales por
+federación y registro de auditoría. Se conservan documentos, ID, estado, alto
+rendimiento y procedencia de resultados/logros; la categoría se limpia.
+Historial de otra federación se presenta sin edición. Se rechazan origen
+obsoleto, destino idéntico, conflictos históricos e ingresos futuros.
+
+Migración aditiva `2026_10_19_010000_add_athlete_identification_and_transfers`
+aplicada dentro de Laradock a la base local; reconoce cédulas preexistentes sin
+borrar archivos ni inferir pasaporte desde el booleano antiguo. No se ejecutaron
+seeders ni se crearon registros ficticios en la base de la aplicación.
+
+Validación: Pint limitado al PHP modificado/nuevo, ESLint sin corrección,
+TypeScript y build correctos dentro de Laradock. Suite completa: 322 pruebas
+correctas, 1 falla preexistente, 3813 aserciones. La falla continúa siendo logout
+(`AuthenticationTest:49`, espera `/`, recibe `/login`); esos archivos no se tocaron.
+Las pruebas nuevas cubren cumpleaños/bisiestos, edad manual, identificación,
+archivos, migración, permisos, procedencia y rollback de transferencias.
+
+Chrome/Playwright sobre las páginas reales Create/Edit con props ficticias:
+escritorio claro 1280×900 en Guatemala y móvil oscuro 390×844 en Auckland.
+Verificados edad inmediata/limpieza, número condicional, cambio de archivo,
+acciones derechas, bloqueo/descarte de borrador, foco inicial/Escape/retorno,
+payload de traslado y ausencia de desbordamiento y errores JS. Capturas fuera
+del repositorio. El navegador no escribe registros reales. Revisión React:
+estado controlado, edad derivada sin efectos, componentes estables y permisos
+en Laravel. Servidor de fixtures detenido y build de producción disponible.
+
+Documentación y diagrama actualizados. Sin dependencias nuevas, commits ni push.

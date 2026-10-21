@@ -790,3 +790,43 @@ Los enlaces de descarga usan los filtros aplicados, no un borrador sin consultar
 el resultado contiene `from`, `to`, `period_label` y secciones. Excel y PDF muestran
 el período completo y lo incluyen en sus nombres de descarga. Las exportaciones
 conservan todos los registros coincidentes y sus anexos autorizados.
+
+
+## Formulario e identificación de atletas — 2026-10-19
+
+El formulario recibe la federación y la muestra sin edición de disciplina.
+Laravel deriva `discipline` desde la categoría; sin categoría conserva la
+disciplina anterior o utiliza el nombre federativo en altas. Se admiten todas
+las categorías autorizadas de esa federación, sin filtro de texto manual.
+
+La edad visible se deriva de `birth_date` y `dateLimits.birth.maxDate`, sin
+conversiones UTC. `registered_age` expone exclusivamente en edición el valor
+manual persistido. El formulario lo conserva al elegir/limpiar nacimiento;
+Laravel excluye la edad enviada cuando hay nacimiento y el accessor calcula
+los años completos usando `today()`. `RecordField.readOnly` permite consultar
+y enfocar la edad derivada. Las acciones se alinean a la derecha.
+
+`identification_type` usa las mismas claves del catálogo documental: `identity`,
+`passport`, `birth_certificate`. Tipo y adjunto son opcionales; Cédula requiere
+número. Solo se acepta subir el tipo seleccionado, además del aval independiente.
+Cambiar de tipo descarta archivos nuevos pendientes, nunca los guardados; el
+número anterior se conserva pero no admite escrituras ni se presenta en ficha
+o PDF cuando no se selecciona Cédula. `has_passport` permanece como dato legado
+sin nuevas escrituras desde el formulario. Los imports conservan su contrato
+y reconocen `identity_number` como Cédula. Se mantienen almacenamiento privado,
+permisos y validación de extensión/MIME/tamaño.
+
+`AthleteTransferRequest` exige `athletes.update` y `federations.access-all`;
+el POST federativo usa bindings acotados y Wayfinder. `AthleteTransfer` bloquea
+al atleta y realiza una transacción con cierre de membresías de origen, estado
+anual inactivo en origen, cambio de federación y apertura de estado en destino.
+Conserva ID, estado deportivo, alto rendimiento, documentos y procedencia de
+logros/resultados; limpia categoría y registra el movimiento en `athlete_transfers`.
+Rechaza origen obsoleto, mismo destino, claves históricas en conflicto y membresías
+abiertas con ingreso futuro. Un error revierte todos los cambios.
+
+El modal exige guardar o descartar el borrador principal; permite observación
+opcional y devuelve foco al activador. Estados anuales y logros de otra federación
+son históricos de consulta; no se presentan sus acciones de edición y el servidor
+impide reubicar logros históricos mediante su endpoint de actualización. Las
+descargas pasan inmediatamente a las rutas y permisos de destino.

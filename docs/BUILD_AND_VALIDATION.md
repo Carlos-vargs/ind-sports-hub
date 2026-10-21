@@ -221,3 +221,47 @@ logout espera `/` y recibe `/login`. El controlador y esa prueba permanecen
 sin cambios. La división de commits modifica únicamente el índice Git, sin
 modificar el código validado. No se ejecutaron migraciones ni seeders en esta
 revisión.
+
+
+## Formulario de atletas y traslados — 2026-10-19
+
+En el workspace Laradock y dentro de `/var/www/ind-sports-hub`:
+
+- `php artisan test`: 322 correctas, 1 falla preexistente, 3813 aserciones.
+- `php artisan test tests/Feature/AthleteTransferTest.php`: 6 correctas,
+  54 aserciones, tras ajustar las etiquetas de validación del modal.
+- `vendor/bin/pint --format agent` limitado a los archivos PHP del cambio: correcto.
+- ESLint de `resources/js` sin `--fix`: correcto.
+- `pnpm build` (`tsc && vite build`): correcto.
+- Migración de identificación y transferencias aplicada localmente mediante su
+  `--path`, sin ejecutar otras migraciones pendientes ni seeders.
+
+La falla de logout espera `/` y recibe `/login`, sin cambios en autenticación.
+
+Prueba de interacción reproducible: levantar `tests/Browser/calendars-server.mjs`
+y ejecutar `tests/Browser/athlete-form.cjs` con el Chrome y Playwright disponibles
+en el entorno. `IND_TEST_ORIGIN` permite configurar el servidor (por defecto
+`http://localhost:3001`), `CHROMIUM_EXECUTABLE_PATH` selecciona Chrome y
+`IND_SCREENSHOT_DIR` cambia la ubicación de capturas, fuera del repositorio.
+La fixture reutiliza las páginas Create/Edit con datos ficticios; intercepta
+el POST de traslado y no modifica la base de datos. Se comprobaron dos tamaños,
+temas claro/oscuro, dos zonas horarias, edad, documentos, borrador y teclado.
+
+## Revisión para commits firmados — 2026-10-20
+
+Se repitieron las comprobaciones sobre el árbol completo antes de organizar los
+commits de esquema, backend, interfaz y documentación:
+
+- `vendor/bin/pint --dirty --format agent`: correcto en Laradock, con
+  `safe.directory` limitado al comando por el montaje del repositorio.
+- `php artisan test`: 322 correctas, 1 falla preexistente, 3813 aserciones.
+- `pnpm lint` y `pnpm build`: correctos dentro del workspace.
+- `tests/Browser/athlete-form.cjs`: correcto con Chrome y Playwright ya disponibles,
+  en escritorio claro/Guatemala y móvil oscuro/Auckland. Las capturas quedan en
+  la carpeta temporal; la fixture no modifica registros de la aplicación.
+- `git diff --check`: correcto desde WSL.
+
+La falla conocida sigue en `AuthenticationTest.php:49`: espera `/` al cerrar sesión
+y recibe `/login`. No se modificó autenticación ni se ejecutaron migraciones o
+seeders sobre la base de la aplicación durante esta revisión. El servidor de
+fixtures se detuvo después de las pruebas.

@@ -594,3 +594,19 @@ conserva `inPeriod` para consumidores anteriores.
 Motivo: permitir períodos arbitrarios sin dos controles temporales separados y
 mantener coherencia entre pantalla, paginación y descargas. Se conserva la
 selección de anexos al navegar; las descargas reflejan el rango consultado.
+
+
+## 2026-10-19 — Identificación explícita y transferencia conservando procedencia
+
+Se reemplazan disciplina manual y disponibilidad de pasaporte en el formulario
+por federación automática y un tipo de identificación opcional. El documento
+y su número son conceptos diferentes: el número se exige solo para Cédula,
+y los archivos guardados no se eliminan al elegir otro tipo. La edad depende
+de nacimiento y fecha Laravel; el valor manual previo conserva su significado.
+
+La transferencia es una operación administrativa separada y efectiva hoy.
+Reutiliza edición de atletas más acceso global, sin permisos o dependencias
+nuevos. No duplica al atleta ni mueve resultados históricos: cierra membresías
+en origen, conserva las referencias federativas y registra cada movimiento.
+Una tabla específica permite auditar múltiples traslados en un mismo año, algo
+que la ficha anual única por atleta/federación/año no puede representar.

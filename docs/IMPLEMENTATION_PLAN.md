@@ -671,3 +671,16 @@ Sin cambios de esquema, rutas, autorización ni contratos del backend.
 - [x] Ejecutar Pint, TypeScript, lint sin corrección automática, build y suite Laravel.
   Resultado: 301 pruebas correctas y la falla previa de logout. Sin migraciones,
   dependencias nuevas ni commits.
+
+
+## 2026-10-19 — Formulario e identificación de atletas
+
+- [x] Edad inmediata según fecha Laravel, conservación del valor manual y acciones a la derecha.
+- [x] Federación automática y categorías limitadas a su catálogo.
+- [x] Tipo de identificación opcional, cédula con número y cargador condicional.
+- [x] Conservación de documentos, columnas legadas, privacidad de ficha y PDF.
+- [x] Transferencia administrativa transaccional con cierre de membresías e historial.
+- [x] Migración aditiva aplicada localmente; protección de registros históricos en edición.
+- [x] Pruebas backend y navegador en escritorio claro y móvil oscuro.
+
+Sin nuevas dependencias. Los commits y el push quedan fuera de esta implementación.
