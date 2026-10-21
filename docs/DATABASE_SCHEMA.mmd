@@ -79,6 +79,7 @@ erDiagram
         smallint age "smallint; NULL"
         varchar department "character varying(255); NULL"
         varchar identity_number "character varying(100); NULL"
+        varchar identification_type "character varying(30); NULL"
         boolean from_school_sport "boolean; NULL"
         varchar academy "character varying(255); NULL"
         boolean has_passport "boolean; NULL"
@@ -87,6 +88,17 @@ erDiagram
         varchar historical_key "character varying(100); NULL"
         date birth_date "date; NULL"
         varchar sex "character varying(10); NULL"
+    }
+    athlete_transfers {
+        bigint id PK "bigint; NOT NULL; autoincrement"
+        bigint athlete_id FK "bigint; NOT NULL"
+        bigint origin_federation_id FK "bigint; NOT NULL"
+        bigint destination_federation_id FK "bigint; NOT NULL"
+        bigint recorded_by FK "bigint; NOT NULL"
+        date transferred_on "date; NOT NULL"
+        text notes "text; NULL"
+        timestamp created_at "timestamp without time zone; NULL"
+        timestamp updated_at "timestamp without time zone; NULL"
     }
     athlete_seasons {
         bigint id PK "bigint; NOT NULL; autoincrement"
@@ -517,6 +529,10 @@ erDiagram
     federations ||--o{ sports_modalities : "federation_id"
     sports_categories |o--o{ athletes : "category_id"
     federations ||--o{ athletes : "federation_id"
+    athletes ||--o{ athlete_transfers : "athlete_id"
+    federations ||--o{ athlete_transfers : "origin_federation_id"
+    federations ||--o{ athlete_transfers : "destination_federation_id"
+    users ||--o{ athlete_transfers : "recorded_by"
     athletes ||--o{ athlete_seasons : "athlete_id"
     sports_categories |o--o{ athlete_seasons : "category_id"
     federations ||--o{ athlete_seasons : "federation_id"

@@ -1,10 +1,10 @@
 # Base de datos de IND Sports Hub
 
 Revisión actualizada el 18 de octubre de 2026. Fuente: metadatos de la base local PostgreSQL,
-las 20 migraciones versionadas y los modelos/servicios del proyecto. Se inspeccionó
+las 21 migraciones versionadas y los modelos/servicios del proyecto. Se inspeccionó
 solo estructura, sin consultar ni publicar registros personales.
 
-**44 tablas · 420 columnas · 68 claves foráneas físicas.** Esta revisión describe
+**45 tablas · 430 columnas · 72 claves foráneas físicas.** Esta revisión describe
 el esquema definido por las migraciones y modelos del repositorio; no certifica
 que todas las migraciones estén aplicadas en cada entorno.
 
@@ -151,6 +151,7 @@ erDiagram
         smallint age "smallint; NULL"
         varchar department "character varying(255); NULL"
         varchar identity_number "character varying(100); NULL"
+        varchar identification_type "character varying(30); NULL"
         boolean from_school_sport "boolean; NULL"
         varchar academy "character varying(255); NULL"
         boolean has_passport "boolean; NULL"
@@ -159,6 +160,17 @@ erDiagram
         varchar historical_key "character varying(100); NULL"
         date birth_date "date; NULL"
         varchar sex "character varying(10); NULL"
+    }
+    athlete_transfers {
+        bigint id PK "bigint; NOT NULL; autoincrement"
+        bigint athlete_id FK "bigint; NOT NULL"
+        bigint origin_federation_id FK "bigint; NOT NULL"
+        bigint destination_federation_id FK "bigint; NOT NULL"
+        bigint recorded_by FK "bigint; NOT NULL"
+        date transferred_on "date; NOT NULL"
+        text notes "text; NULL"
+        timestamp created_at "timestamp without time zone; NULL"
+        timestamp updated_at "timestamp without time zone; NULL"
     }
     athlete_seasons {
         bigint id PK "bigint; NOT NULL; autoincrement"
@@ -241,6 +253,10 @@ erDiagram
     }
     sports_categories |o--o{ athletes : "category_id"
     federations ||--o{ athletes : "federation_id"
+    athletes ||--o{ athlete_transfers : "athlete_id"
+    federations ||--o{ athlete_transfers : "origin_federation_id"
+    federations ||--o{ athlete_transfers : "destination_federation_id"
+    users ||--o{ athlete_transfers : "recorded_by"
     athletes ||--o{ athlete_seasons : "athlete_id"
     sports_categories |o--o{ athlete_seasons : "category_id"
     federations ||--o{ athlete_seasons : "federation_id"
@@ -918,3 +934,14 @@ rendimiento, huérfanos, duplicados existentes o de permisos efectivos.
 El puntaje interno añade únicamente `athlete_performances.scope`, nullable.
 Los puntajes y la condición de élite son derivados al consultar: no hay tablas
 ni columnas persistidas para ellos. Véase [el criterio](ATHLETE_POINTS.md).
+
+
+## Identificación y transferencias de atletas — 2026-10-19
+
+`athletes.identification_type` admite `identity`, `passport`, `birth_certificate`
+o null. La migración reconoce cédulas preexistentes mediante número o archivo,
+sin inferir pasaporte desde `has_passport`. Esa columna y la edad manual se
+conservan. `athlete_transfers` registra cada traslado con origen, destino,
+responsable, fecha y observación; sus referencias usan eliminación restringida.
+La migración no borra documentos ni reubica logros/resultados. El rollback
+rechaza eliminar la tabla si existen transferencias registradas.

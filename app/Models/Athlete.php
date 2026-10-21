@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'age', 'birth_date', 'sex',
     'department',
     'identity_number',
+    'identification_type',
     'from_school_sport',
     'academy',
     'has_passport',
@@ -43,7 +44,7 @@ class Athlete extends Model
      */
     public function getAgeAttribute($value): ?int
     {
-        return $this->birth_date ? (int) $this->birth_date->diffInYears(now()) : ($value === null ? null : (int) $value);
+        return $this->birth_date ? (int) $this->birth_date->diffInYears(today()) : ($value === null ? null : (int) $value);
     }
 
     public function categoryRecord(): BelongsTo

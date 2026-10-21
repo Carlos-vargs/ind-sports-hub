@@ -17,8 +17,14 @@ class SportsDocument extends Model
         'administrative_records' => 'Documentación administrativa',
     ];
 
+    public const IDENTIFICATION_TYPES = [
+        'identity' => 'Cédula',
+        'passport' => 'Pasaporte',
+        'birth_certificate' => 'Partida de nacimiento',
+    ];
+
     public const ATHLETE_TYPES = [
-        'identity' => 'Cédula de identidad',
+        ...self::IDENTIFICATION_TYPES,
         'federation_endorsement' => 'Aval de la federación',
     ];
 
