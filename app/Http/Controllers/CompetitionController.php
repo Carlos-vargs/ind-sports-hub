@@ -14,11 +14,14 @@ use App\Services\SportsDocuments;
 use App\Support\CalendarPeriod;
 use App\Support\FeatureAvailability;
 use App\Support\FederationAccess;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,17 +31,29 @@ class CompetitionController extends Controller
     {
         $currentYear = now()->year;
         $period = CalendarPeriod::fromRequest($request);
+        $canAccessAll = $request->user()->can('federations.access-all');
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:255'],
-            'federation_id' => ['nullable', 'integer', 'exists:federations,id'],
+            'status' => ['nullable', 'string', Rule::in(array_keys(Competition::STATUSES))],
+            ...($canAccessAll ? ['federation_id' => ['nullable', 'integer', 'exists:federations,id']] : []),
         ]);
-        $appliedFilters = ['q' => trim($filters['q'] ?? ''), ...$period, 'federation_id' => $filters['federation_id'] ?? null];
+        $appliedFilters = ['q' => trim($filters['q'] ?? ''), 'status' => $filters['status'] ?? null, ...$period, 'federation_id' => isset($filters['federation_id']) ? (int) $filters['federation_id'] : null];
         $pagination = [...$appliedFilters, ...$request->only(['page', 'pending_page'])];
-        $query = FederationAccess::constrain(Competition::query(), $request->user())->with(['federation:id,name,acronym', 'categories'])
-            ->inDateRange($period['from'], $period['to'])->titleContains($filters['q'] ?? null)
+        $baseQuery = FederationAccess::constrain(Competition::query(), $request->user())
+            ->titleContains($appliedFilters['q'])
+            ->when($appliedFilters['status'], fn ($q, $status) => $q->where('status', $status))
             ->when($filters['federation_id'] ?? null, fn ($q, $id) => $q->where('federation_id', $id));
+        $query = (clone $baseQuery)->with(['federation:id,name,acronym', 'categories'])
+            ->inDateRange($period['from'], $period['to']);
+        $comparisonPeriod = array_map(fn ($date) => Carbon::parse($date)->subYearNoOverflow()->toDateString(), $period);
+        $activityCounts = $this->activityCounts($query);
+        $activityComparison = [...$comparisonPeriod, 'counts' => $this->activityCounts(
+            (clone $baseQuery)->inDateRange($comparisonPeriod['from'], $comparisonPeriod['to'])
+        )];
 
         return Inertia::render('Competitions/Index', [
+            'activityCounts' => $activityCounts,
+            'activityComparison' => $activityComparison,
             'competitions' => (clone $query)->whereNotNull('scheduled_on')->orderBy('scheduled_on')->orderBy('id')->paginate(20)->appends($pagination)->through(fn ($c) => [...$this->visibleCompetition($c), 'federation' => $c->federation]),
             'pending' => (clone $query)->whereNull('scheduled_on')->orderBy('title')->paginate(20, ['*'], 'pending_page')->appends($pagination)->through(fn ($c) => [...$this->visibleCompetition($c), 'federation' => $c->federation]),
             'currentYear' => $currentYear,
@@ -51,6 +66,15 @@ class CompetitionController extends Controller
             'canCreate' => $request->user()->can('competitions.create'),
             'exportAvailability' => FeatureAvailability::state('calendar-exports'),
         ]);
+    }
+
+    private function activityCounts(Builder $query): array
+    {
+        $counts = array_replace(array_fill_keys(array_keys(Competition::STATUSES), 0),
+            (clone $query)->toBase()->select('status')->selectRaw('COUNT(*) AS aggregate')->groupBy('status')
+                ->pluck('aggregate', 'status')->map(fn ($count) => (int) $count)->all());
+
+        return [...$counts, 'total' => array_sum($counts)];
     }
 
     public function create(): Response

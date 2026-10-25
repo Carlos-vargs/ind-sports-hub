@@ -54,7 +54,8 @@ test('federation users see only assigned federations athletes calendars and dash
     $this->get('/dashboard')->assertInertia(fn ($page) => $page->where('summary.federations', 1)
         ->where('summary.activeAthletes', 1)->has('recentAthletes', 1)->where('recentAthletes.0.federation.id', $own->id));
     $this->get('/athletes?federation_id='.$other->id)->assertInertia(fn ($page) => $page->where('athletes.total', 0));
-    $this->get('/competitions?federation_id='.$other->id)->assertInertia(fn ($page) => $page->where('competitions.total', 0));
+    $this->get('/competitions?federation_id='.$other->id)->assertInertia(fn ($page) => $page
+        ->where('competitions.total', 1)->where('filters.federation_id', null)->where('competitions.data.0.federation_id', $own->id));
 })->with(['Encargado de federación', 'Moderador de federación']);
 
 test('federation boundaries protect read write import and private download routes', function () {
