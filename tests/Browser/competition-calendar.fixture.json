@@ -20,12 +20,23 @@
         }
     },
     "dateLimits": {
-        "history": { "minDate": "2016-01-01", "maxDate": "2026-12-31" },
-        "birth": { "minDate": "1946-01-01", "maxDate": "2026-10-18" },
-        "planning": { "minDate": "2016-01-01", "maxDate": "2028-12-31" }
+        "history": {
+            "minDate": "2016-01-01",
+            "maxDate": "2026-12-31"
+        },
+        "birth": {
+            "minDate": "1946-01-01",
+            "maxDate": "2026-10-18"
+        },
+        "planning": {
+            "minDate": "2016-01-01",
+            "maxDate": "2028-12-31"
+        }
     },
     "budgetUnreadCount": 0,
-    "navigation": { "federations": [] },
+    "navigation": {
+        "federations": []
+    },
     "competitions": {
         "data": [
             {
@@ -70,15 +81,46 @@
         "q": "",
         "from": "2026-01-01",
         "to": "2026-12-31",
-        "federation_id": null
+        "federation_id": null,
+        "status": null
     },
     "federations": [
-        { "id": 1, "name": "Federación ficticia", "acronym": "FFF" }
+        {
+            "id": 1,
+            "name": "Federación ficticia",
+            "acronym": "FFF"
+        }
     ],
     "types": {},
-    "statuses": { "planned": "Planificado", "pending": "Pendiente" },
+    "statuses": {
+        "planned": "Planificado",
+        "pending": "Pendiente"
+    },
     "canCreate": false,
     "currentYear": 2026,
     "canViewExpenses": true,
-    "exportAvailability": { "state": "available", "message": null }
+    "exportAvailability": {
+        "state": "available",
+        "message": null
+    },
+    "activityCounts": {
+        "total": 42,
+        "pending": 8,
+        "planned": 12,
+        "completed": 15,
+        "suspended": 3,
+        "cancelled": 4
+    },
+    "activityComparison": {
+        "from": "2025-01-01",
+        "to": "2025-12-31",
+        "counts": {
+            "total": 40,
+            "pending": 10,
+            "planned": 10,
+            "completed": 10,
+            "suspended": 5,
+            "cancelled": 5
+        }
+    }
 }

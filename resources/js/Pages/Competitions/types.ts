@@ -1,3 +1,25 @@
+export type ActivityCounts = Record<
+    'total' | 'pending' | 'planned' | 'completed' | 'suspended' | 'cancelled',
+    number
+>;
+
+export function activityStatusTone(
+    status: string,
+): 'warning' | 'danger' | 'success' | 'outline' {
+    switch (status) {
+        case 'pending':
+        case 'planned':
+            return 'warning';
+        case 'completed':
+            return 'success';
+        case 'suspended':
+        case 'cancelled':
+            return 'danger';
+        default:
+            return 'outline';
+    }
+}
+
 export type FederationOption = { id: number; name: string; acronym: string };
 export type NamedOption = {
     id: number;

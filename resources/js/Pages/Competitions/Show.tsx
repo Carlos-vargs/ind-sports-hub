@@ -14,7 +14,12 @@ import Documents, { type ActivityDocument } from './Documents';
 import ExpenseEditor from './ExpenseEditor';
 import { ActivityPanel, ActivitySkeleton } from './panel-loading';
 import TrialBrowser from './TrialBrowser';
-import { CompetitionRecord, NamedOption, formatDate } from './types';
+import {
+    CompetitionRecord,
+    NamedOption,
+    activityStatusTone,
+    formatDate,
+} from './types';
 
 type Change = {
     id: number;
@@ -146,7 +151,9 @@ export default function Show({
                             : ''}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                        <Badge variant="outline">{statuses[c.status]}</Badge>
+                        <Badge variant={activityStatusTone(c.status)}>
+                            {statuses[c.status]}
+                        </Badge>
                         <Badge variant="outline">
                             {kinds[c.activity_kind]}
                         </Badge>
