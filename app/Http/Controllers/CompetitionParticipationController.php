@@ -7,6 +7,7 @@ use App\Models\Athlete;
 use App\Models\AthletePerformance;
 use App\Models\Competition;
 use App\Models\CompetitionEntry;
+use App\Models\CompetitionParticipant;
 use App\Models\CompetitionTrial;
 use App\Models\FederationPerson;
 use App\Services\CompetitionRecords;
@@ -63,7 +64,67 @@ class CompetitionParticipationController extends Controller
             ->when($f['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
             ->when($f['category_id'] ?? null, fn ($q, $id) => $q->whereHas('athlete', fn ($a) => $a->where('category_id', $id)));
 
-        return response()->json($query->orderBy('name')->orderBy('id')->paginate(12)->through(fn ($p) => [...$p->only('id', 'name', 'affiliation', 'role', 'status', 'athlete_id', 'person_id'), 'category' => $p->athlete?->categoryRecord?->name]));
+        $page = $query->orderBy('name')->orderBy('id')->paginate(12);
+        $entries = CompetitionEntry::whereHas('trial', fn ($q) => $q->where('competition_id', $competition->id))
+            ->whereHas('members', fn ($q) => $q->whereIn('competition_participant_id', $page->pluck('id')))
+            ->with(['trial.category:id,name', 'trial.modality:id,name', 'members'])->withExists('results')->get();
+
+        return response()->json($page->through(fn ($p) => [
+            ...$p->only('id', 'name', 'affiliation', 'role', 'status', 'athlete_id', 'person_id'),
+            'category' => $p->athlete?->categoryRecord?->name,
+            'entries' => $entries->filter(fn ($entry) => $entry->members->contains('competition_participant_id', $p->id))->map(fn ($entry) => [
+                'id' => $entry->id, 'trial_id' => $entry->competition_trial_id, 'name' => $entry->trial->name,
+                'category' => $entry->trial->category?->name, 'modality' => $entry->trial->modality?->name,
+                'participation_kind' => $entry->trial->participation_kind, 'has_results' => (bool) $entry->results_exists,
+            ])->values(),
+        ]));
+    }
+
+    public function updateTrials(Request $request, Competition $competition, CompetitionParticipant $participant)
+    {
+        abort_unless($participant->competition_id === $competition->id && $participant->athlete_id, 404);
+        $trialRule = Rule::exists('competition_trials', 'id')->where('competition_id', $competition->id)->where('participation_kind', 'individual');
+        $rules = [
+            'add_trial_ids' => ['present', 'array', 'max:100'],
+            'add_trial_ids.*' => ['required', 'integer', 'distinct', $trialRule],
+            'remove_trial_ids' => ['present', 'array', 'max:100'],
+            'remove_trial_ids.*' => ['required', 'integer', 'distinct', $trialRule],
+        ];
+        $data = $request->validate($rules);
+        if (array_intersect($data['add_trial_ids'], $data['remove_trial_ids'])) {
+            throw ValidationException::withMessages(['add_trial_ids' => 'Una prueba no puede agregarse y quitarse en el mismo envío.']);
+        }
+        DB::transaction(function () use ($request, $competition, $participant, $data, $rules) {
+            Competition::whereKey($competition->id)->lockForUpdate()->firstOrFail();
+            $request->validate($rules);
+            $participant->refresh();
+            if ($participant->status === 'withdrawn' && count($data['add_trial_ids'])) {
+                throw ValidationException::withMessages(['add_trial_ids' => 'Reactiva al atleta retirado antes de inscribirlo.']);
+            }
+            $entries = CompetitionEntry::whereHas('trial', fn ($q) => $q->where('competition_id', $competition->id)->where('participation_kind', 'individual'))
+                ->whereHas('members', fn ($q) => $q->where('competition_participant_id', $participant->id))->with('members')->withExists('results')->get();
+            $removing = $entries->whereIn('competition_trial_id', $data['remove_trial_ids']);
+            if ($removing->contains('results_exists', true)) {
+                throw ValidationException::withMessages(['remove_trial_ids' => 'No se puede quitar una inscripción que ya tiene resultados.']);
+            }
+            $before = $entries->toArray();
+            foreach ($removing as $entry) {
+                $entry->members()->delete();
+                $entry->delete();
+            }
+            foreach ($data['add_trial_ids'] as $trialId) {
+                if ($entries->contains('competition_trial_id', $trialId)) {
+                    continue;
+                }
+                $entry = CompetitionEntry::create(['competition_trial_id' => $trialId, 'name' => $participant->name]);
+                $entry->members()->create(['competition_participant_id' => $participant->id, 'name' => $participant->name]);
+            }
+            app(CompetitionRecords::class)->audit($competition, $request->user()->id, 'participant-trials', $before, [
+                'participant_id' => $participant->id, ...$data,
+            ], 'Pruebas del atleta actualizadas');
+        });
+
+        return back()->with('status', 'participant-trials-saved');
     }
 
     public function people(Request $request, Competition $competition)

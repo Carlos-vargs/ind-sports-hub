@@ -5,9 +5,10 @@ import {
     type RouteFormDefinition,
     type RouteQueryOptions,
 } from './../../../wayfinder';
+import trials from './trials';
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::store
- * @see app/Http/Controllers/CompetitionRecordController.php:30
+ * @see app/Http/Controllers/CompetitionRecordController.php:32
  * @route '/competitions/{competition}/participants'
  */
 export const store = (
@@ -29,7 +30,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::store
- * @see app/Http/Controllers/CompetitionRecordController.php:30
+ * @see app/Http/Controllers/CompetitionRecordController.php:32
  * @route '/competitions/{competition}/participants'
  */
 store.url = (
@@ -72,7 +73,7 @@ store.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::store
- * @see app/Http/Controllers/CompetitionRecordController.php:30
+ * @see app/Http/Controllers/CompetitionRecordController.php:32
  * @route '/competitions/{competition}/participants'
  */
 store.post = (
@@ -89,7 +90,7 @@ store.post = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::store
- * @see app/Http/Controllers/CompetitionRecordController.php:30
+ * @see app/Http/Controllers/CompetitionRecordController.php:32
  * @route '/competitions/{competition}/participants'
  */
 const storeForm = (
@@ -106,7 +107,7 @@ const storeForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::store
- * @see app/Http/Controllers/CompetitionRecordController.php:30
+ * @see app/Http/Controllers/CompetitionRecordController.php:32
  * @route '/competitions/{competition}/participants'
  */
 storeForm.post = (
@@ -125,7 +126,7 @@ store.form = storeForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::update
- * @see app/Http/Controllers/CompetitionRecordController.php:30
+ * @see app/Http/Controllers/CompetitionRecordController.php:32
  * @route '/competitions/{competition}/participants/{participant}'
  */
 export const update = (
@@ -151,7 +152,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::update
- * @see app/Http/Controllers/CompetitionRecordController.php:30
+ * @see app/Http/Controllers/CompetitionRecordController.php:32
  * @route '/competitions/{competition}/participants/{participant}'
  */
 update.url = (
@@ -196,7 +197,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::update
- * @see app/Http/Controllers/CompetitionRecordController.php:30
+ * @see app/Http/Controllers/CompetitionRecordController.php:32
  * @route '/competitions/{competition}/participants/{participant}'
  */
 update.patch = (
@@ -217,7 +218,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::update
- * @see app/Http/Controllers/CompetitionRecordController.php:30
+ * @see app/Http/Controllers/CompetitionRecordController.php:32
  * @route '/competitions/{competition}/participants/{participant}'
  */
 const updateForm = (
@@ -243,7 +244,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::update
- * @see app/Http/Controllers/CompetitionRecordController.php:30
+ * @see app/Http/Controllers/CompetitionRecordController.php:32
  * @route '/competitions/{competition}/participants/{participant}'
  */
 updateForm.patch = (
@@ -270,6 +271,7 @@ updateForm.patch = (
 update.form = updateForm;
 
 const participants = {
+    trials: Object.assign(trials, trials),
     store: Object.assign(store, store),
     update: Object.assign(update, update),
 };

@@ -71,6 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/federations/{federation}/calendar/pdf', [CalendarExportController::class, 'pdf'])->middleware('can:competitions.view')->name('federations.calendar.pdf');
     Route::post('/competitions/{competition}/people', [CompetitionRecordController::class, 'person'])->name('competitions.people.store');
     Route::patch('/competitions/{competition}/people/{person}', [CompetitionRecordController::class, 'person'])->name('competitions.people.update');
+    Route::patch('/competitions/{competition}/participants/{participant}/trials', [CompetitionParticipationController::class, 'updateTrials'])->name('competitions.participants.trials.update');
     Route::post('/competitions/{competition}/participants', [CompetitionRecordController::class, 'participant'])->name('competitions.participants.store');
     Route::patch('/competitions/{competition}/participants/{participant}', [CompetitionRecordController::class, 'participant'])->name('competitions.participants.update');
     Route::post('/competitions/{competition}/trials', [CompetitionRecordController::class, 'trial'])->name('competitions.trials.store');

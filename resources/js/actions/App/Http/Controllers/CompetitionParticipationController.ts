@@ -7,7 +7,7 @@ import {
 } from './../../../../wayfinder';
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::candidates
- * @see app/Http/Controllers/CompetitionParticipationController.php:32
+ * @see app/Http/Controllers/CompetitionParticipationController.php:33
  * @route '/competitions/{competition}/participation/candidates'
  */
 export const candidates = (
@@ -29,7 +29,7 @@ candidates.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::candidates
- * @see app/Http/Controllers/CompetitionParticipationController.php:32
+ * @see app/Http/Controllers/CompetitionParticipationController.php:33
  * @route '/competitions/{competition}/participation/candidates'
  */
 candidates.url = (
@@ -72,7 +72,7 @@ candidates.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::candidates
- * @see app/Http/Controllers/CompetitionParticipationController.php:32
+ * @see app/Http/Controllers/CompetitionParticipationController.php:33
  * @route '/competitions/{competition}/participation/candidates'
  */
 candidates.get = (
@@ -89,7 +89,7 @@ candidates.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::candidates
- * @see app/Http/Controllers/CompetitionParticipationController.php:32
+ * @see app/Http/Controllers/CompetitionParticipationController.php:33
  * @route '/competitions/{competition}/participation/candidates'
  */
 candidates.head = (
@@ -106,7 +106,7 @@ candidates.head = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::candidates
- * @see app/Http/Controllers/CompetitionParticipationController.php:32
+ * @see app/Http/Controllers/CompetitionParticipationController.php:33
  * @route '/competitions/{competition}/participation/candidates'
  */
 const candidatesForm = (
@@ -123,7 +123,7 @@ const candidatesForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::candidates
- * @see app/Http/Controllers/CompetitionParticipationController.php:32
+ * @see app/Http/Controllers/CompetitionParticipationController.php:33
  * @route '/competitions/{competition}/participation/candidates'
  */
 candidatesForm.get = (
@@ -140,7 +140,7 @@ candidatesForm.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::candidates
- * @see app/Http/Controllers/CompetitionParticipationController.php:32
+ * @see app/Http/Controllers/CompetitionParticipationController.php:33
  * @route '/competitions/{competition}/participation/candidates'
  */
 candidatesForm.head = (
@@ -164,7 +164,7 @@ candidates.form = candidatesForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::participants
- * @see app/Http/Controllers/CompetitionParticipationController.php:58
+ * @see app/Http/Controllers/CompetitionParticipationController.php:59
  * @route '/competitions/{competition}/participation/participants'
  */
 export const participants = (
@@ -186,7 +186,7 @@ participants.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::participants
- * @see app/Http/Controllers/CompetitionParticipationController.php:58
+ * @see app/Http/Controllers/CompetitionParticipationController.php:59
  * @route '/competitions/{competition}/participation/participants'
  */
 participants.url = (
@@ -229,7 +229,7 @@ participants.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::participants
- * @see app/Http/Controllers/CompetitionParticipationController.php:58
+ * @see app/Http/Controllers/CompetitionParticipationController.php:59
  * @route '/competitions/{competition}/participation/participants'
  */
 participants.get = (
@@ -246,7 +246,7 @@ participants.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::participants
- * @see app/Http/Controllers/CompetitionParticipationController.php:58
+ * @see app/Http/Controllers/CompetitionParticipationController.php:59
  * @route '/competitions/{competition}/participation/participants'
  */
 participants.head = (
@@ -263,7 +263,7 @@ participants.head = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::participants
- * @see app/Http/Controllers/CompetitionParticipationController.php:58
+ * @see app/Http/Controllers/CompetitionParticipationController.php:59
  * @route '/competitions/{competition}/participation/participants'
  */
 const participantsForm = (
@@ -280,7 +280,7 @@ const participantsForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::participants
- * @see app/Http/Controllers/CompetitionParticipationController.php:58
+ * @see app/Http/Controllers/CompetitionParticipationController.php:59
  * @route '/competitions/{competition}/participation/participants'
  */
 participantsForm.get = (
@@ -297,7 +297,7 @@ participantsForm.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::participants
- * @see app/Http/Controllers/CompetitionParticipationController.php:58
+ * @see app/Http/Controllers/CompetitionParticipationController.php:59
  * @route '/competitions/{competition}/participation/participants'
  */
 participantsForm.head = (
@@ -321,7 +321,7 @@ participants.form = participantsForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::people
- * @see app/Http/Controllers/CompetitionParticipationController.php:69
+ * @see app/Http/Controllers/CompetitionParticipationController.php:128
  * @route '/competitions/{competition}/participation/people'
  */
 export const people = (
@@ -343,7 +343,7 @@ people.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::people
- * @see app/Http/Controllers/CompetitionParticipationController.php:69
+ * @see app/Http/Controllers/CompetitionParticipationController.php:128
  * @route '/competitions/{competition}/participation/people'
  */
 people.url = (
@@ -386,7 +386,7 @@ people.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::people
- * @see app/Http/Controllers/CompetitionParticipationController.php:69
+ * @see app/Http/Controllers/CompetitionParticipationController.php:128
  * @route '/competitions/{competition}/participation/people'
  */
 people.get = (
@@ -403,7 +403,7 @@ people.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::people
- * @see app/Http/Controllers/CompetitionParticipationController.php:69
+ * @see app/Http/Controllers/CompetitionParticipationController.php:128
  * @route '/competitions/{competition}/participation/people'
  */
 people.head = (
@@ -420,7 +420,7 @@ people.head = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::people
- * @see app/Http/Controllers/CompetitionParticipationController.php:69
+ * @see app/Http/Controllers/CompetitionParticipationController.php:128
  * @route '/competitions/{competition}/participation/people'
  */
 const peopleForm = (
@@ -437,7 +437,7 @@ const peopleForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::people
- * @see app/Http/Controllers/CompetitionParticipationController.php:69
+ * @see app/Http/Controllers/CompetitionParticipationController.php:128
  * @route '/competitions/{competition}/participation/people'
  */
 peopleForm.get = (
@@ -454,7 +454,7 @@ peopleForm.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::people
- * @see app/Http/Controllers/CompetitionParticipationController.php:69
+ * @see app/Http/Controllers/CompetitionParticipationController.php:128
  * @route '/competitions/{competition}/participation/people'
  */
 peopleForm.head = (
@@ -478,7 +478,7 @@ people.form = peopleForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trials
- * @see app/Http/Controllers/CompetitionParticipationController.php:76
+ * @see app/Http/Controllers/CompetitionParticipationController.php:135
  * @route '/competitions/{competition}/participation/trials'
  */
 export const trials = (
@@ -500,7 +500,7 @@ trials.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trials
- * @see app/Http/Controllers/CompetitionParticipationController.php:76
+ * @see app/Http/Controllers/CompetitionParticipationController.php:135
  * @route '/competitions/{competition}/participation/trials'
  */
 trials.url = (
@@ -543,7 +543,7 @@ trials.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trials
- * @see app/Http/Controllers/CompetitionParticipationController.php:76
+ * @see app/Http/Controllers/CompetitionParticipationController.php:135
  * @route '/competitions/{competition}/participation/trials'
  */
 trials.get = (
@@ -560,7 +560,7 @@ trials.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trials
- * @see app/Http/Controllers/CompetitionParticipationController.php:76
+ * @see app/Http/Controllers/CompetitionParticipationController.php:135
  * @route '/competitions/{competition}/participation/trials'
  */
 trials.head = (
@@ -577,7 +577,7 @@ trials.head = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trials
- * @see app/Http/Controllers/CompetitionParticipationController.php:76
+ * @see app/Http/Controllers/CompetitionParticipationController.php:135
  * @route '/competitions/{competition}/participation/trials'
  */
 const trialsForm = (
@@ -594,7 +594,7 @@ const trialsForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trials
- * @see app/Http/Controllers/CompetitionParticipationController.php:76
+ * @see app/Http/Controllers/CompetitionParticipationController.php:135
  * @route '/competitions/{competition}/participation/trials'
  */
 trialsForm.get = (
@@ -611,7 +611,7 @@ trialsForm.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trials
- * @see app/Http/Controllers/CompetitionParticipationController.php:76
+ * @see app/Http/Controllers/CompetitionParticipationController.php:135
  * @route '/competitions/{competition}/participation/trials'
  */
 trialsForm.head = (
@@ -635,7 +635,7 @@ trials.form = trialsForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trial
- * @see app/Http/Controllers/CompetitionParticipationController.php:87
+ * @see app/Http/Controllers/CompetitionParticipationController.php:146
  * @route '/competitions/{competition}/participation/trials/{trial}'
  */
 export const trial = (
@@ -661,7 +661,7 @@ trial.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trial
- * @see app/Http/Controllers/CompetitionParticipationController.php:87
+ * @see app/Http/Controllers/CompetitionParticipationController.php:146
  * @route '/competitions/{competition}/participation/trials/{trial}'
  */
 trial.url = (
@@ -703,7 +703,7 @@ trial.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trial
- * @see app/Http/Controllers/CompetitionParticipationController.php:87
+ * @see app/Http/Controllers/CompetitionParticipationController.php:146
  * @route '/competitions/{competition}/participation/trials/{trial}'
  */
 trial.get = (
@@ -724,7 +724,7 @@ trial.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trial
- * @see app/Http/Controllers/CompetitionParticipationController.php:87
+ * @see app/Http/Controllers/CompetitionParticipationController.php:146
  * @route '/competitions/{competition}/participation/trials/{trial}'
  */
 trial.head = (
@@ -745,7 +745,7 @@ trial.head = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trial
- * @see app/Http/Controllers/CompetitionParticipationController.php:87
+ * @see app/Http/Controllers/CompetitionParticipationController.php:146
  * @route '/competitions/{competition}/participation/trials/{trial}'
  */
 const trialForm = (
@@ -766,7 +766,7 @@ const trialForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trial
- * @see app/Http/Controllers/CompetitionParticipationController.php:87
+ * @see app/Http/Controllers/CompetitionParticipationController.php:146
  * @route '/competitions/{competition}/participation/trials/{trial}'
  */
 trialForm.get = (
@@ -787,7 +787,7 @@ trialForm.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::trial
- * @see app/Http/Controllers/CompetitionParticipationController.php:87
+ * @see app/Http/Controllers/CompetitionParticipationController.php:146
  * @route '/competitions/{competition}/participation/trials/{trial}'
  */
 trialForm.head = (
@@ -815,7 +815,7 @@ trial.form = trialForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::entry
- * @see app/Http/Controllers/CompetitionParticipationController.php:96
+ * @see app/Http/Controllers/CompetitionParticipationController.php:155
  * @route '/competitions/{competition}/participation/entries/{entry}'
  */
 export const entry = (
@@ -841,7 +841,7 @@ entry.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::entry
- * @see app/Http/Controllers/CompetitionParticipationController.php:96
+ * @see app/Http/Controllers/CompetitionParticipationController.php:155
  * @route '/competitions/{competition}/participation/entries/{entry}'
  */
 entry.url = (
@@ -883,7 +883,7 @@ entry.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::entry
- * @see app/Http/Controllers/CompetitionParticipationController.php:96
+ * @see app/Http/Controllers/CompetitionParticipationController.php:155
  * @route '/competitions/{competition}/participation/entries/{entry}'
  */
 entry.get = (
@@ -904,7 +904,7 @@ entry.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::entry
- * @see app/Http/Controllers/CompetitionParticipationController.php:96
+ * @see app/Http/Controllers/CompetitionParticipationController.php:155
  * @route '/competitions/{competition}/participation/entries/{entry}'
  */
 entry.head = (
@@ -925,7 +925,7 @@ entry.head = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::entry
- * @see app/Http/Controllers/CompetitionParticipationController.php:96
+ * @see app/Http/Controllers/CompetitionParticipationController.php:155
  * @route '/competitions/{competition}/participation/entries/{entry}'
  */
 const entryForm = (
@@ -946,7 +946,7 @@ const entryForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::entry
- * @see app/Http/Controllers/CompetitionParticipationController.php:96
+ * @see app/Http/Controllers/CompetitionParticipationController.php:155
  * @route '/competitions/{competition}/participation/entries/{entry}'
  */
 entryForm.get = (
@@ -967,7 +967,7 @@ entryForm.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::entry
- * @see app/Http/Controllers/CompetitionParticipationController.php:96
+ * @see app/Http/Controllers/CompetitionParticipationController.php:155
  * @route '/competitions/{competition}/participation/entries/{entry}'
  */
 entryForm.head = (
@@ -995,7 +995,7 @@ entry.form = entryForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::bulk
- * @see app/Http/Controllers/CompetitionParticipationController.php:107
+ * @see app/Http/Controllers/CompetitionParticipationController.php:166
  * @route '/competitions/{competition}/participation'
  */
 export const bulk = (
@@ -1017,7 +1017,7 @@ bulk.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::bulk
- * @see app/Http/Controllers/CompetitionParticipationController.php:107
+ * @see app/Http/Controllers/CompetitionParticipationController.php:166
  * @route '/competitions/{competition}/participation'
  */
 bulk.url = (
@@ -1060,7 +1060,7 @@ bulk.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::bulk
- * @see app/Http/Controllers/CompetitionParticipationController.php:107
+ * @see app/Http/Controllers/CompetitionParticipationController.php:166
  * @route '/competitions/{competition}/participation'
  */
 bulk.post = (
@@ -1077,7 +1077,7 @@ bulk.post = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::bulk
- * @see app/Http/Controllers/CompetitionParticipationController.php:107
+ * @see app/Http/Controllers/CompetitionParticipationController.php:166
  * @route '/competitions/{competition}/participation'
  */
 const bulkForm = (
@@ -1094,7 +1094,7 @@ const bulkForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionParticipationController::bulk
- * @see app/Http/Controllers/CompetitionParticipationController.php:107
+ * @see app/Http/Controllers/CompetitionParticipationController.php:166
  * @route '/competitions/{competition}/participation'
  */
 bulkForm.post = (
@@ -1111,6 +1111,152 @@ bulkForm.post = (
 
 bulk.form = bulkForm;
 
+/**
+ * @see \App\Http\Controllers\CompetitionParticipationController::updateTrials
+ * @see app/Http/Controllers/CompetitionParticipationController.php:83
+ * @route '/competitions/{competition}/participants/{participant}/trials'
+ */
+export const updateTrials = (
+    args:
+        | {
+              competition: number | { id: number };
+              participant: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              participant: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'patch'> => ({
+    url: updateTrials.url(args, options),
+    method: 'patch',
+});
+
+updateTrials.definition = {
+    methods: ['patch'],
+    url: '/competitions/{competition}/participants/{participant}/trials',
+} satisfies RouteDefinition<['patch']>;
+
+/**
+ * @see \App\Http\Controllers\CompetitionParticipationController::updateTrials
+ * @see app/Http/Controllers/CompetitionParticipationController.php:83
+ * @route '/competitions/{competition}/participants/{participant}/trials'
+ */
+updateTrials.url = (
+    args:
+        | {
+              competition: number | { id: number };
+              participant: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              participant: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+) => {
+    if (Array.isArray(args)) {
+        args = {
+            competition: args[0],
+            participant: args[1],
+        };
+    }
+
+    args = applyUrlDefaults(args);
+
+    const parsedArgs = {
+        competition:
+            typeof args.competition === 'object'
+                ? args.competition.id
+                : args.competition,
+        participant:
+            typeof args.participant === 'object'
+                ? args.participant.id
+                : args.participant,
+    };
+
+    return (
+        updateTrials.definition.url
+            .replace('{competition}', parsedArgs.competition.toString())
+            .replace('{participant}', parsedArgs.participant.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+    );
+};
+
+/**
+ * @see \App\Http\Controllers\CompetitionParticipationController::updateTrials
+ * @see app/Http/Controllers/CompetitionParticipationController.php:83
+ * @route '/competitions/{competition}/participants/{participant}/trials'
+ */
+updateTrials.patch = (
+    args:
+        | {
+              competition: number | { id: number };
+              participant: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              participant: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteDefinition<'patch'> => ({
+    url: updateTrials.url(args, options),
+    method: 'patch',
+});
+
+/**
+ * @see \App\Http\Controllers\CompetitionParticipationController::updateTrials
+ * @see app/Http/Controllers/CompetitionParticipationController.php:83
+ * @route '/competitions/{competition}/participants/{participant}/trials'
+ */
+const updateTrialsForm = (
+    args:
+        | {
+              competition: number | { id: number };
+              participant: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              participant: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: updateTrials.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'PATCH',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\CompetitionParticipationController::updateTrials
+ * @see app/Http/Controllers/CompetitionParticipationController.php:83
+ * @route '/competitions/{competition}/participants/{participant}/trials'
+ */
+updateTrialsForm.patch = (
+    args:
+        | {
+              competition: number | { id: number };
+              participant: number | { id: number };
+          }
+        | [
+              competition: number | { id: number },
+              participant: number | { id: number },
+          ],
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: updateTrials.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'PATCH',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'post',
+});
+
+updateTrials.form = updateTrialsForm;
+
 const CompetitionParticipationController = {
     candidates,
     participants,
@@ -1119,6 +1265,7 @@ const CompetitionParticipationController = {
     trial,
     entry,
     bulk,
+    updateTrials,
 };
 
 export default CompetitionParticipationController;
