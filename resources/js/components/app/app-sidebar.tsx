@@ -58,7 +58,7 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon">
-            <SidebarHeader className="h-16 justify-center border-b px-3">
+            <SidebarHeader className="h-16 justify-center border-b px-3 group-data-[collapsible=icon]:px-2">
                 <Link
                     href={
                         ownFederation

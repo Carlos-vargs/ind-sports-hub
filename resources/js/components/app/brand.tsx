@@ -10,7 +10,7 @@ export function Brand({
             <span
                 className={
                     compact
-                        ? 'flex h-9 w-10 shrink-0 items-center rounded-md p-1'
+                        ? 'flex h-9 w-8 shrink-0 items-center rounded-md p-1'
                         : 'flex h-11 w-20 shrink-0 items-center rounded-md p-1'
                 }
             >
@@ -21,14 +21,14 @@ export function Brand({
                 />
             </span>
             {!compact && (
-                <span className="min-w-0 leading-tight">
+                <span className="min-w-0 flex-1">
                     <span
-                        className="line-clamp-2 block text-sm font-semibold"
+                        className="line-clamp-2 text-sm leading-4 font-semibold [overflow-wrap:anywhere]"
                         title={federationName}
                     >
                         {federationName ?? 'Sistema Deportivo'}
                     </span>
-                    <span className="text-muted-foreground block truncate text-xs">
+                    <span className="text-muted-foreground block truncate text-xs leading-4">
                         {federationName
                             ? 'Sistema Deportivo · IND'
                             : 'Gestión institucional'}
