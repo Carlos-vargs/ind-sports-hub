@@ -2,7 +2,7 @@
 
 ## Current Status
 
-Reviewed on 2026-10-07: the Laravel/Inertia foundation, shadcn/ui shell and authorization foundation are working, including six operational profiles and federation access boundaries. Federation and athlete creation/editing include interview fields, yearly records and private attachments. Calendar/competition consultation, annual history import, consolidated reports, Excel/PDF exports, federation bank accounts and audited NIO/USD allocations are implemented. The athlete directory and individual sports/history profile are also implemented. The dashboard combines persisted queries with explicitly demonstrative indicators; Phase 7 remains incomplete. Boneyard, federation directory server pagination, additional profile tabs and institutional approval rules remain pending. Current validation: 144 tests pass and one pre-existing logout redirect assertion fails; Pint, lint and TypeScript/Vite build pass.
+Reviewed on 2026-10-25: the Laravel/Inertia foundation, shadcn/ui shell and authorization foundation are working, including six operational profiles and federation access boundaries. Federation and athlete creation/editing include interview fields, yearly records and private attachments. Calendar/competition consultation, annual history import, consolidated reports, Excel/PDF exports, federation bank accounts and audited NIO/USD allocations are implemented. The athlete directory and individual sports/history profile are also implemented. The dashboard combines persisted queries with explicitly demonstrative indicators; Phase 7 remains incomplete. Boneyard, federation directory server pagination, additional profile tabs and institutional approval rules remain pending. The activity workflow now includes athlete trial tags, event funding requests with currency conversion, calendar status filters, yearly comparisons and aligned exports. Current validation: 361 tests pass and one pre-existing logout redirect assertion fails; Pint, lint and TypeScript/Vite build pass.
 
 Environment inspection started on 2026-09-22. Native WSL `docker` and `docker-compose` commands are unavailable, but Docker Desktop is reachable through `docker.exe` and `docker-compose.exe`. PHP and Composer commands are being run inside the Laradock workspace container as required.
 
@@ -684,3 +684,112 @@ Sin cambios de esquema, rutas, autorización ni contratos del backend.
 - [x] Pruebas backend y navegador en escritorio claro y móvil oscuro.
 
 Sin nuevas dependencias. Los commits y el push quedan fuera de esta implementación.
+
+
+## Convocatoria con etiquetas — 2026-10-24
+
+Implementado: convocatoria múltiple en un único modal y asignación de pruebas
+individuales junto a cada atleta, con guardado por atleta. Equipos se inscriben
+desde el detalle de su prueba en Pruebas y resultados. Sustituye el asistente
+de selección, asignación por categorías y resumen.
+
+
+## Solicitud de presupuesto desde actividades — 2026-10-24
+
+Implementado el recorrido: guardar gastos presupuestados sin asignación →
+solicitar por moneda → revisión IND → emisión de asignación → aceptación de
+la federación. Se reutiliza la creación y recepción de asignaciones existentes.
+Las solicitudes se consultan desde Gastos y desde Asignaciones presupuestarias.
+
+Aprobación con cuenta NIO o USD independientemente de la moneda solicitada:
+equivalencia automática a 36.6243, tasa persistida y cargos/anulaciones
+conciliados en la moneda de la asignación.
+
+## Tarjetas y estados financieros — 2026-10-24
+
+Agrupar Gastos en cuatro tarjetas por concepto, con NIO/USD separados.
+Uniformar etiquetas de gastos, solicitudes, asignaciones e historial mediante
+amarillo pendiente, rojo insuficiencia/cierre negativo y verde confirmado.
+Conservar el estado guardado durante la edición y permitir descartar borradores.
+La guía UI_STATUS_COLORS.md establece la paleta y su aplicación futura.
+
+Estados de actividades — 2026-10-24: etiquetas pastel compartidas en calendario,
+Por confirmar y detalle. Pendiente/Planificado amarillo, Realizado verde y
+Suspendido/Cancelado rojo. La tabla se incorpora a UI_STATUS_COLORS.md.
+
+## Descargas del calendario sin checks — 2026-10-24
+
+Botones de contenido Calendario/Participantes/Resultados/Gastos con diálogo
+para elegir PDF rojo o Excel verde e iconos. Se conserva calendario más una
+sección elegida, filtros aplicados, permisos y disponibilidad, usando enlaces
+a las rutas existentes. Se retira la selección acumulada por checks.
+
+Ajuste de descargas: opciones dentro de un dropdown de elipsis junto a los
+filtros y corrección del identificador numérico de federación que impedía abrir
+el diálogo al seleccionar una federación mediante parámetros de URL.
+
+## Encabezado federativo y exportación con pruebas — 2026-10-24
+
+Nombre federativo limitado a dos líneas con elipsis y nombre completo en title;
+interlineado ajustado al encabezado y logo adaptado a barra contraída. El
+exportador combina nombres de categorías y pruebas como valores, evitando que
+una colección Eloquent vacía interprete los textos de las pruebas como modelos.
+Sin cambios de esquema, rutas o permisos.
+
+## Columnas actuales del calendario — 2026-10-24
+
+PDF y Excel alineados: Nombre de la actividad, Fecha, Estado de la actividad,
+Tipo de actividad, Sede, Lugar, Categorías y tipos, Tipos de competencia, Notas
+y Motivo del cambio. Una fecha o intervalo histórico en la misma celda; sin
+columna de precisión. Categorías con base y descripción de tipo; respaldo
+histórico de pruebas/notas cuando no hay selección. Se conservan todos los
+tipos de competencia, incluidos no territoriales y alcance histórico.
+
+### Conteos del calendario — 2026-10-25
+
+Implementadas cuatro tarjetas informativas sobre los filtros, con fondo neutro,
+borde lateral e iconos de color, dos columnas en móvil y cuatro en pantallas
+amplias. Conteos agrupados en Laravel
+sobre todos los resultados autorizados y filtrados, independientes de las páginas.
+El listado distingue actividades con fecha y por confirmar. Sin migraciones,
+dependencias nuevas ni cambios en los estados o permisos.
+
+### Tarjetas compactas de actividades — 2026-10-25
+
+Calendario y «Por confirmar» comparten presentación: fecha/federación y estado
+arriba a la derecha, nombre enlazado y tipos en etiquetas azules informativas.
+Separación de 8 px entre filas, con ajuste de títulos y tipos en móvil. Las notas
+de actividades sin fecha se conservan. Sin cambios en datos ni backend.
+
+### Resumen comparativo del calendario — 2026-10-25
+
+Panel neutro con cuatro métricas siguiendo Logistics, sin gráficos. Los conteos
+se comparan con el mismo rango un año atrás, usando idénticos filtros y permisos.
+Porcentajes calculados sobre totales de cada grupo, con referencia visible al
+período y conteo anteriores. Sin porcentaje ficticio cuando la base es cero.
+Dos consultas agrupadas, independientes de la paginación. Sin migraciones,
+dependencias nuevas ni commits.
+
+### Acentos sutiles y tipos neutros — 2026-10-25
+
+Tipos de competencia grises con Badge secondary en calendario y «Por confirmar».
+El panel comparativo conserva su diseño neutro y colorea solo los iconos de sus
+encabezados (azul, verde, amarillo y rojo), tonos 600/400 según el tema.
+La base anterior cero con actual positivo muestra `0` sin porcentaje; ambos cero
+mantienen `0%`. Cálculos, filtros y colores de los estados se conservan.
+
+### Métricas compactas con recuadros — 2026-10-25
+
+Iconos del resumen en recuadros pastel de 28 px con texto oscuro contrastante.
+Encabezados sin altura mínima, padding vertical de 8 px y separación superior
+del bloque numérico de 12 px. Base cero o conteos iguales se presentan como
+`0%` gris con ArrowRight; con base cero es una convención visual, no un cálculo.
+Se mantienen las variaciones válidas, el panel neutro y los tipos grises.
+
+### Filtros de estado y federación por permiso — 2026-10-25
+
+Filtro Estado con cinco opciones y Todos, aplicado a listado, métricas,
+comparación y PDF/Excel. Selector federativo solo con acceso global; usuarios
+limitados consultan todas sus federaciones asignadas sin filtros ocultos de URL.
+Con varias asignadas eligen la federación dentro del diálogo de descarga; con
+una se usa automáticamente. Sin cambios de roles, permisos ni base de datos.

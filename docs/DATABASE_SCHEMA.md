@@ -471,6 +471,7 @@ erDiagram
         bigint federation_id FK "bigint; NOT NULL"
         varchar reference UK "character varying(100); NOT NULL"
         numeric amount "numeric(14,2); NOT NULL"
+        numeric exchange_rate "numeric(10,4); NULL; tasa NIO por USD"
         varchar currency "character varying(3); NOT NULL; default 'NIO'::character varying"
         date issued_on "date; NOT NULL"
         smallint period_year "smallint; NOT NULL"
@@ -945,3 +946,22 @@ conservan. `athlete_transfers` registra cada traslado con origen, destino,
 responsable, fecha y observación; sus referencias usan eliminación restringida.
 La migración no borra documentos ni reubica logros/resultados. El rollback
 rechaza eliminar la tabla si existen transferencias registradas.
+
+
+## Solicitudes de presupuesto de actividades — 2026-10-24
+
+`competition_budget_requests`: FK competition_id, requested_by, reviewed_by y
+budget_allocation_id; este último es opcional y único. UUID request_key único,
+currency NIO/USD, amount decimal(14,2), expenses JSON con copia del detalle,
+notes, status (pending/approved/rejected), reviewed_at, review_notes y timestamps.
+Se indexan competition_id y status. Sus FK restringen eliminación. Una petición
+no consume saldo: la asignación y budget_expense_movements mantienen el control
+financiero. El rollback impide borrar solicitudes existentes.
+
+## Conversión de asignaciones — 2026-10-24
+
+`budget_allocations.exchange_rate` es decimal(10,4) nullable. Registra 36.6243
+cuando una solicitud se aprueba con cuenta de otra moneda. Los movimientos
+conservan en snapshot el importe y moneda originales, allocation_amount,
+allocation_currency y exchange_rate; amount usa la moneda de la asignación.
+La migración de reversión impide eliminar tasas que ya tengan registros.

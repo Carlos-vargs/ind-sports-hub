@@ -1524,3 +1524,363 @@ artefactos regenerables, cachés y rutas del entorno. La guía se enlaza desde
 `BUILD_AND_VALIDATION.md`. No se instalaron herramientas ni se ejecutó otra extracción
 semántica para preparar esta documentación; la nueva guía queda pendiente de esa
 actualización. No se instalaron hooks ni se modificó la configuración global.
+
+
+## Convocatoria con etiquetas — 2026-10-24
+
+Reemplazado el asistente de tres pasos por Convocar atletas, con selección
+persistente entre páginas y límite de 100. Los convocados aparecen en filas
+con pruebas individuales editables como etiquetas, selector remoto buscable
+y Guardar/Cancelar por atleta. Borradores persisten al filtrar o paginar;
+se avisa al salir. Las pruebas con resultados quedan protegidas. Equipos se
+crean desde su prueba utilizando el editor de nómina paginado existente.
+
+Nuevo endpoint de diferencias con transacción, bloqueo de competencia,
+validación dentro del bloqueo y auditoría. Reintentos no duplican inscripciones;
+quitar pruebas no retira al atleta ni afecta equipos o resultados. Tipos y
+rutas Wayfinder actualizados. Fixtures y prueba de carga del panel adaptados.
+
+Validación: lint, TypeScript y build correctos. Chrome/Playwright verificó
+componentes reales con datos ficticios: altas/bajas, recarga, cancelación, error
+con borrador conservado, navegación, paginación, convocatoria simple, creación
+de equipos, solo lectura, teclado y anchos 375/768/1280. La suite Laravel
+completa dio 326 aprobadas y un fallo preexistente: AuthenticationTest espera
+logout a `/`, mientras el controlador existente redirige a `/login`.
+
+Boneyard recapturado desde el DOM del panel real con `snapshotBones` oficial
+a 375, 768 y 1280 px. El harness `tests/Browser/convocation-tags.cjs` puede
+generar capturas con `IND_CAPTURE_BONES=1` en `IND_SCREENSHOT_DIR` (por defecto,
+el directorio temporal del sistema); no necesita credenciales ni modifica datos.
+El navegador integrado no pudo conectarse por la ruta WSL; se utilizó Chrome
+local aislado. Pint pasó con rutas explícitas porque `--dirty` no detecta Git
+dentro del contenedor.
+
+Tras la revisión final, las pruebas del módulo pasaron: 25 pruebas y 294
+aserciones (convocatoria por lote, pruebas por atleta y participaciones).
+
+Ajuste visual de convocatoria: Editar participación usa el botón principal
+oscuro y Agregar prueba se alinea debajo, en la columna de acciones de cada
+atleta en escritorio. Se redujo el relleno y la separación vertical de las
+filas; en móvil los controles se apilan sin desbordamiento.
+
+Lint, TypeScript y build correctos; Chrome verificó los flujos existentes y
+la distribución a 375/768/1280 px. Boneyard recapturado en esos tres tamaños.
+
+
+## Solicitudes presupuestarias de actividades — 2026-10-24
+
+Gastos incorpora Solicitar presupuesto: requiere guardar borradores e incluye
+las previsiones pendientes de financiación por moneda, en todas las páginas.
+El detalle queda guardado y el IND lo revisa desde Solicitudes de actividades
+en Asignaciones presupuestarias. Aprobar abre el formulario existente con
+federación y monto fijos, filtrando cuentas por moneda; rechazar exige motivo.
+La asignación conserva recepción federativa y vincula previsiones al aceptarse,
+sin cargos. Nuevas filas de gastos empiezan como Presupuestado.
+
+Añadidos auditoría, notificación interna, control de reenvíos, exclusión de
+gastos ya solicitados, verificación del total y permisos por federación. Los
+eventos financieros no se muestran a lectores deportivos sin acceso a gastos.
+Migración aditiva 2026_10_24_000000 aplicada en Laradock; conserva registros
+existentes. No se generaron solicitudes ni asignaciones reales al verificar.
+
+Validación final: 30 pruebas y 458 aserciones de solicitudes, asignaciones,
+financiación y pestañas presupuestarias aprobadas. Incluye detalle de todas
+las páginas, precisión decimal, rechazo, reenvíos, ámbito, simulaciones,
+privacidad, aceptación sin consumo y ejecución posterior con cargo explícito.
+La suite completa aprobó 332 pruebas y conservó el fallo previo de logout
+(AuthenticationTest espera `/`, mientras el controlador redirige a `/login`).
+Chrome comprobó componentes reales con respuestas ficticias: envío, separación
+de monedas, lectura de detalle, aprobación, rechazo, bloqueo de borradores y
+cuentas por moneda; tamaños 375/768/1280. Pint, lint, TypeScript y build
+correctos. Captura Boneyard de Gastos actualizada mediante snapshotBones oficial.
+
+Ajuste visual: Solicitar presupuesto se integra junto a Aplicar a filas
+compatibles. Se retira la tarjeta introductoria y el resumen duplicado; las
+solicitudes existentes y su consulta se mantienen debajo de los controles.
+
+Ajuste visual de presupuestos: acciones Solicitudes de actividades/Nueva
+asignación agrupadas, listado y detalle de solicitudes ampliados al ancho
+del módulo y botones de volver con flecha en solicitudes y asignaciones.
+
+El formulario de creación y aprobación de asignaciones también utiliza el
+ancho max-w-7xl del módulo para reducir sus márgenes laterales.
+
+Conversión de solicitudes implementada en ambos sentidos NIO/USD a
+1 USD = C$ 36.6243. El formulario ofrece ambas monedas y muestra equivalencias;
+el servidor valida el monto convertido y persiste la tasa. La aceptación
+vincula las previsiones originales y su ejecución carga la moneda de la
+asignación, distribuyendo el redondeo; las anulaciones revierten el cargo exacto.
+Migración de tasa aplicada en el entorno local.
+
+Validación de conversión: 38 pruebas específicas y 410 aserciones correctas;
+Chrome comprobó selección NIO/USD y actualización de 150.00 NIO a 4.10 USD
+antes de aprobar. Pint, lint, TypeScript y build correctos. Suite completa:
+345 aprobadas, 4031 aserciones y el mismo fallo previo de logout (espera `/`,
+recibe `/login`), ajeno al cambio financiero.
+
+Tarjetas de Gastos agrupadas por concepto con ambas monedas, ceros por moneda
+presente y totales globales. Estados financieros compartidos mediante Badge
+pastel amarillo/rojo/verde en solicitudes, asignaciones e historial. Gastos
+sin asignación e insuficiencia se distinguen; un borrador muestra sus cambios
+pendientes sin reemplazar el estado guardado y permite descartarlos.
+Guía de colores en docs/UI_STATUS_COLORS.md.
+
+Validación de tarjetas y estados: Chrome con respuestas ficticias comprobó las
+cuatro tarjetas, NIO/USD separados, ceros, evento vacío, totales independientes
+de paginación, borradores y descarte, colores de solicitudes/asignaciones y
+transiciones del historial. Sin desbordamiento en 375/768/1280; contraste de
+etiquetas >= 4.5:1 en claro y oscuro. Captura Boneyard de Gastos regenerada
+con snapshotBones oficial en esos tres tamaños. Lint, TypeScript y build
+correctos. Esta entrega no cambia PHP ni reglas de cálculo financiero.
+
+Estados de actividades — 2026-10-24: etiquetas pastel compartidas en calendario,
+Por confirmar y detalle. Pendiente/Planificado amarillo, Realizado verde y
+Suspendido/Cancelado rojo. La tabla se incorpora a UI_STATUS_COLORS.md.
+
+Validación de estados de actividades: lint, TypeScript y build correctos.
+Chrome verificó los cinco estados en calendario, Por confirmar y detalle con
+respuestas ficticias, escritorio claro y móvil oscuro; colores conservados al
+filtrar y paginar, fechas tentativas neutrales y sin desbordamiento. También
+pasaron las comprobaciones existentes de período, exportaciones, errores y teclado.
+
+Descargas del calendario simplificadas: cuatro botones de contenido y diálogo
+PDF/Excel con iconos y colores pastel. Gastos respeta permisos; las descargas
+conservan federación y filtros aplicados, sin incluir borradores de filtros ni
+mezclar secciones. Escape, Cancelar y elección de formato devuelven el foco al
+botón de contenido de origen. No cambia el contenido ni el backend de exportación.
+
+Validación de descargas: lint, TypeScript y build correctos. Chrome comprobó
+las cuatro opciones en PDF y Excel mediante descargas nativas interceptadas
+con archivos ficticios; URLs con filtros aplicados y una sola sección,
+permisos de Gastos, disponibilidad y selección de federación. Pasaron Cancelar,
+Escape, activación por teclado, retorno del foco y ausencia de desbordamiento
+en escritorio claro y móvil oscuro. El diálogo usa el Dialog local compacto.
+
+Descargas integradas en el filtro: menú de tres puntos junto a Consultar
+calendario, sin tarjeta ni botones de contenido separados. Conserva la elección
+PDF/Excel. Corregida la normalización de federation_id en la respuesta del
+calendario: un parámetro de URL de texto impedía encontrar la federación
+numérica y abrir el diálogo. Nueva regresión Laravel para ese contrato.
+
+Validación del ajuste: Pint correcto; 16 pruebas Laravel de calendario y
+exportaciones aprobadas, 350 aserciones, incluida normalización del filtro.
+Lint, TypeScript y build correctos. Chrome verificó el menú de elipsis dentro
+del filtro, apertura del diálogo, las ocho descargas por contenido/formato,
+permisos, disponibilidad y teclado/foco en escritorio claro y móvil oscuro.
+
+Corrección de encabezado y reporte del calendario: Brand elimina el display
+block que interfería con line-clamp-2, ajusta el texto a dos líneas y conserva
+title completo. Texto y logo caben en el encabezado de 64 px, incluida la barra
+contraída. FederationCalendarExport convierte las categorías a colección base
+antes de combinar textos de pruebas. La nueva regresión reprodujo getKey() on
+string antes de corregirlo; cubre categorías directas vacías con pruebas,
+respaldo por notas y nombres duplicados.
+
+Validación backend: 20 pruebas y 402 aserciones aprobadas; PDF con cabecera/EOF,
+Excel leído con PhpSpreadsheet, contenido y permisos de encargado federativo.
+Verificación adicional de solo lectura del calendario 2026 de la federación
+de la captura: PDF y Excel generados correctamente con 47 actividades, sin
+modificar registros de la aplicación. Pint, lint, TypeScript y build correctos.
+
+Chrome verificó nombres federativos cortos, largos y sin espacios: dos líneas,
+atributo title íntegro, subtítulo y logo dentro del encabezado, versión móvil
+y barra contraída. Revisión visual detectó además que la columna de acciones
+del filtro podía recortar la elipsis; su ancho ahora se ajusta al contenido,
+con comprobación de límites del botón en el formulario.
+
+Calendario actualizado a las diez columnas del formulario: fecha unificada,
+estado/tipo de actividad, sede/lugar, categorías y tipos, tipos de competencia
+completos, notas y motivo del cambio. Retiradas columnas de precisión, inicio,
+fin, organizador y alcance; los intervalos y datos históricos se conservan.
+Descripciones de categorías con base, sexo, rama y edades; compatibilidad de
+pruebas/notas históricas y alcance territorial anterior.
+
+La prueba visual con textos largos detectó recorte de filas del PDF; se añadió
+un detalle numerado para valores extensos. Extracción del PDF confirmó el final
+de notas y motivos largos y la actividad siguiente, sin pérdida de contenido.
+Excel mantiene texto literal, múltiples líneas y anchos ajustados.
+
+Validación de columnas: 52 pruebas y 874 aserciones aprobadas de formulario,
+calendario, exportaciones, participación y demo de halterofilia. Pint, lint,
+TypeScript y build correctos. PDF de revisión sintético de dos páginas verificado
+por renderizado y extracción: diez columnas dentro de márgenes, final de notas
+y motivos extensos presente y siguiente actividad íntegra. Excel leído con
+PhpSpreadsheet y encabezados/valores comparados con el formulario; texto y
+anexos preservados. No se modifican registros históricos.
+
+### Tarjetas de conteo del calendario — 2026-10-25
+
+Cuatro tarjetas informativas sobre los filtros: total azul, realizadas verde,
+pendientes y planificadas amarillo, suspendidas y canceladas rojo. Dos columnas
+en móvil y cuatro en pantallas amplias, títulos multilínea, iconos y números
+formateados, también para ceros. La guía visual documenta el azul informativo.
+
+`activityCounts` agrupa todos los resultados autorizados por estado en una
+consulta, con período, búsqueda y federación aplicados, antes de paginar.
+Incluye actividades sin fecha del período. Los borradores de filtro conservan
+los conteos previos. El resumen distingue actividades con fecha y por confirmar.
+
+Validación Laravel: 32 pruebas y 728 aserciones correctas de calendario y
+formularios, incluidos filtros combinados, intervalos históricos, actividades
+sin fecha, ceros, paginación y aislamiento federativo. Pint, lint, TypeScript y
+build correctos mediante Laradock. Prueba de navegador con respuestas Inertia
+sintéticas para contrastar los números, filtros aplicados/borradores, paginación,
+ceros, contraste y distribución adaptable, conservando los flujos existentes.
+Navegador aprobado en escritorio claro (1280 px) y móvil oscuro (390 px):
+cuatro tarjetas informativas, suma consistente, filtros sin consultar, cambio de
+página, ceros, contraste mínimo 4.5:1 y ausencia de desbordamiento. Capturas
+revisadas; sin errores de ejecución. La limpieza del harness no espera solicitudes
+de recursos canceladas durante la última recarga.
+
+### Tarjetas neutras del calendario — 2026-10-25
+
+Las cuatro tarjetas usan ahora fondo neutro `bg-card` y texto normal del tema.
+El color se limita a un borde izquierdo de 3 px y al icono: azul para el total,
+verde para realizadas, amarillo para pendientes/planificadas y rojo para
+suspendidas/canceladas. Tonos 600 en claro y 400 en oscuro, sin fondo de color
+en el contenedor del icono. Se conservan tamaños, conteos, filtros y distribución.
+Las etiquetas de estado mantienen su paleta pastel. Guía visual actualizada.
+
+Validación: lint y TypeScript/build correctos con pnpm mediante Laradock.
+Pruebas de navegador aprobadas en escritorio y móvil, ambos en claro y oscuro:
+fondos y texto neutros, borde izquierdo de 3 px coincidente con el icono,
+contenedor del icono transparente, contraste de texto mínimo 4.5:1 y sin
+desbordamientos. Conservadas las comprobaciones de conteos, filtros, ceros,
+paginación y descargas. Capturas de escritorio y móvil revisadas visualmente.
+Sin cambios de backend ni commits.
+
+### Tarjetas compactas de actividades — 2026-10-25
+
+Calendario y «Por confirmar» reutilizan la misma tarjeta: fecha/federación a la
+izquierda y estado en la esquina superior derecha, nombre enlazado debajo y
+cada tipo de competencia en una etiqueta azul `info`. Se mantienen los colores
+semánticos del estado y el texto neutro «Tipo sin registrar» cuando corresponda.
+Las notas de actividades sin fecha siguen visibles. Espaciado vertical de 8 px,
+con ajuste de textos y etiquetas para pantallas estrechas. La guía visual explica
+que azul identifica información, sin representar aprobación.
+
+Validación: lint y TypeScript/build correctos con pnpm mediante Laradock.
+Pruebas de navegador aprobadas en escritorio y móvil, ambos en claro y oscuro:
+estado alineado arriba a la derecha, separación de 8 px, tipos azules en ambas
+listas, múltiples tipos, nombres extensos, intervalos y ausencia de tipos;
+notas preservadas y sin desbordamiento. Capturas revisadas visualmente.
+El harness reintenta hasta dos veces conexiones reiniciadas al cargar recursos.
+Sin cambios de backend, dependencias nuevas ni commits.
+
+### Resumen interanual de actividades — 2026-10-25
+
+Las cuatro métricas usan un panel neutro con divisores, iconos en encabezados,
+números destacados y variación debajo, siguiendo la referencia Logistics sin
+gráficos. La comparación desplaza ambos extremos del filtro aplicado un año
+atrás (2026 frente a 2025 para años completos), ajustando días bisiestos.
+Muestra el conteo anterior junto a sus fechas, con porcentajes sobre la suma
+de cada grupo, no sobre porcentajes individuales. Aumento verde, disminución
+roja y cero neutro indican dirección numérica, no aprobación ni mejoría.
+Con base cero se distingue «Sin base de comparación» de ambos conteos cero.
+
+Backend: `activityComparison` añade rango y conteos por estado, usando la misma
+consulta autorizada, búsqueda y federación que `activityCounts`. Dos consultas
+agrupadas incluyen todas las páginas, intervalos históricos y actividades sin
+fecha del rango. Los borradores y la paginación no alteran la comparación.
+No se extrapolan períodos incompletos ni se reconstruyen estados históricos.
+
+Validación Laravel: 34 pruebas y 852 aserciones aprobadas de calendario y
+formularios; cubren aislamiento, filtros combinados, intervalos, actividades sin
+fecha, cambio de año, bisiestos y período anterior al mínimo del selector.
+Pint, lint y TypeScript/build correctos mediante Laradock.
+
+Navegador aprobado en escritorio y móvil, ambos en claro y oscuro, con datos
+Inertia sintéticos: porcentajes positivos/negativos, igualdad, caída a cero,
+ambos períodos en cero y base anterior cero; conteos/filtros/paginación estables,
+encabezados neutros con divisores, sin gráficos ni desbordamientos. Capturas de
+escritorio y móvil revisadas visualmente. Se conservan las verificaciones de
+estados, tipos y descargas. Sin migraciones, dependencias nuevas ni commits.
+
+### Colores sutiles y etiquetas neutras — 2026-10-25
+
+Nacional, Internacional y demás tipos usan Badge secondary gris, en ambas listas.
+Los estados conservan amarillo, verde y rojo como foco visual de la actividad.
+El resumen mantiene fondos, divisores, títulos y números neutros; sus iconos de
+encabezado usan azul, verde, amarillo y rojo, tonos 600 en claro y 400 en oscuro.
+Cuando el período anterior tiene cero y el actual es positivo se muestra `0`
+neutro sin `%`, manteniendo período/conteo anterior. Ambos cero siguen como `0%`.
+Los cálculos y los colores de variación con base válida permanecen iguales.
+Guía visual y documentación de avance actualizadas. Lint y TypeScript/build
+correctos con pnpm mediante Laradock. Sin cambios de backend ni commits.
+
+Pruebas de navegador aprobadas en escritorio y móvil, en claro y oscuro:
+etiquetas secondary grises, cuatro iconos con sus tonos 600/400, fondos y textos
+neutros, estados conservados, cero literal sin porcentaje con base ausente y
+`0%` con ambos períodos vacíos. Se conservan las comprobaciones de porcentajes
+válidos, filtros, paginación y descargas. Sin errores de ejecución ni
+desbordamientos; captura de escritorio revisada visualmente.
+
+### Métricas compactas con iconos en recuadros — 2026-10-25
+
+El resumen conserva el panel neutro y los tipos grises. Cada icono de encabezado
+usa un recuadro pastel redondeado de 28 × 28 px, con color azul/verde/amarillo/rojo
+y texto oscuro contrastante según el tema. Se elimina la altura mínima de 64 px,
+con padding vertical de 8 px y 12 px arriba del número, admitiendo títulos largos.
+Base anterior cero o conteos iguales se muestran como `0%` gris con ArrowRight.
+La base cero usa una convención visual, manteniendo los conteos reales y el
+período anterior. Las variaciones con base válida conservan cálculo y flechas.
+Guía visual actualizada; lint y TypeScript/build correctos mediante Laradock.
+Sin cambios de backend, dependencias nuevas ni commits.
+
+La revisión móvil detectó desnivel entre métricas por títulos de varias líneas;
+se usan filas compartidas de CSS Grid para alinear encabezados, divisores y
+números sin fijar alturas. El harness comprueba esa alineación y permite ejecutar
+por separado escritorio o móvil mediante `IND_TEST_LAYOUT`.
+
+Pruebas de navegador aprobadas en escritorio y móvil, ambos en claro y oscuro:
+recuadros pastel de 28 px, padding de 8/12 px, alineación con títulos multilínea,
+`0%` con flecha horizontal gris para base cero o igualdad y variaciones válidas
+con flechas diagonales. Se conservan las verificaciones de etiquetas grises,
+estados, filtros, paginación y descargas; sin errores de ejecución ni desbordes.
+Capturas de escritorio y móvil revisadas visualmente.
+
+### Filtro de estado y federación según permisos — 2026-10-25
+
+Se añadió Estado con Todos y los cinco estados existentes. Al consultar afecta
+actividades fechadas, Por confirmar, conteos y comparación anterior; se conserva
+en ambas paginaciones y PDF/Excel, incluidos sus anexos. Editar el selector no
+cambia resultados ni descargas hasta aplicar. Se valida en ambos endpoints.
+
+El filtro federativo solo aparece con el permiso efectivo federations.access-all.
+Sin él, federation_id se ignora y se devuelve null: consultas limitadas a todas
+las federaciones asignadas. Una federación se elige automáticamente al descargar;
+con varias y sin acceso global el diálogo exige elegir una autorizada antes de
+mostrar formatos. Globales conservan la selección mediante filtro aplicado.
+La autorización del backend y el permiso de Gastos permanecen vigentes.
+
+Validación Laravel: 50 pruebas y 1347 aserciones correctas de calendario,
+formularios y exportaciones: cinco estados, todos, filtros combinados, ambas
+paginaciones, comparación, múltiples federaciones, URL manipulada, estados
+inválidos, PDF válido, Excel legible y anexos filtrados. Pint, lint y build
+correctos mediante Laradock. Sin migraciones, dependencias nuevas ni commits.
+
+Navegador aprobado en escritorio y móvil, claro y oscuro: cinco opciones de estado
+y Todos, borradores sin efecto hasta consultar, métricas y descargas filtradas,
+conservación al paginar y limpieza al volver a Todos. Filtro federativo ausente
+para usuarios limitados, descarga automática con una federación y elección
+obligatoria entre las autorizadas con varias; enlaces nativos y permisos de
+Gastos conservados. Se amplió el ancho mínimo de Estado para mostrar «Todos los
+estados» completo en escritorio; capturas revisadas y sin desbordamientos.
+
+### Revisión para commits firmados — 2026-10-25
+
+Se organizaron los cambios por funcionalidad y dependencias, separando contratos
+backend, interfaces, conversión monetaria, privacidad, reportes y documentación.
+Las pruebas de UseCaseAccess se ajustaron al filtro federativo ignorado para
+encargados y moderadores, comprobando que los registros siguen siendo propios.
+Se corrigió el diagrama para ubicar exchange_rate en budget_allocations.
+
+Validación final mediante Laradock: suite completa con 361 pruebas aprobadas y
+4708 aserciones; queda un único fallo preexistente en AuthenticationTest,
+«users can logout», que espera / mientras la aplicación redirige a /login.
+No se modificó ese flujo. UseCaseAccess: 15 pruebas y 384 aserciones correctas.
+Pint de todos los archivos PHP modificados, ESLint sin correcciones automáticas,
+TypeScript y Vite build correctos. JSON de fixtures/capturas válido y revisión
+de archivos sin credenciales ni material de claves privadas detectado.
+Los commits se crean con firma GPG; no se realiza push ni se incluyen artefactos
+de compilación, dependencias instaladas, logs o archivos temporales.

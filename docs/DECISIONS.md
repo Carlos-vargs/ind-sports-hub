@@ -610,3 +610,49 @@ nuevos. No duplica al atleta ni mueve resultados históricos: cierra membresías
 en origen, conserva las referencias federativas y registra cada movimiento.
 Una tabla específica permite auditar múltiples traslados en un mismo año, algo
 que la ficha anual única por atleta/federación/año no puede representar.
+
+
+## 2026-10-24 — Pruebas como etiquetas en la convocatoria
+
+Se separa convocar de asignar pruebas para eliminar el asistente de tres pasos.
+Cada atleta tiene etiquetas y un guardado propio. Las categorías se muestran
+como contexto, sin imponer restricciones de elegibilidad inexistentes. Las
+pruebas por equipos conservan nombre y nómina compartidos y se gestionan
+desde Pruebas y resultados.
+
+El backend recibe diferencias de altas/bajas en lugar de reemplazar toda la
+selección: una pantalla antigua no elimina inscripciones concurrentes que no
+conocía. Solo se retiran inscripciones individuales sin resultados y se conserva
+la convocatoria y su estado. Los resultados y las nóminas colectivas mantienen
+su protección y trazabilidad.
+
+
+## 2026-10-24 — Solicitar fondos antes de emitir una asignación
+
+Por confirmación del usuario, el evento origina una solicitud que el IND revisa
+antes de generar la asignación. Se conserva la aceptación federativa existente:
+aprobar la petición no acredita recepción ni ejecuta gastos. Los gastos nuevos
+inician como Presupuestado; los ejecutados no se incluyen en esta solicitud
+de fondos futuros.
+
+Se guarda una copia del detalle al enviarlo y se solicita el total exacto por
+moneda, sin mezclar NIO/USD. La revisión admite aprobación íntegra o rechazo
+con motivo. Ajustes parciales requieren corregir gastos y enviar una petición
+nueva tras el rechazo; no se inventa aprobación parcial. Gastos ya cubiertos
+por peticiones vigentes no vuelven a solicitarse. Una asignación cancelada
+libera las previsiones para otra petición.
+
+Se reutilizan permisos, notificaciones internas, documentos y movimientos
+existentes. No se incorporan firmas, transferencias bancarias automáticas ni
+un nuevo circuito de roles. La relación con la solicitud queda consultable
+desde la asignación y la actividad.
+
+## 2026-10-24 — Aprobar solicitudes con cuentas en otra moneda
+
+Por indicación del usuario se permiten NIO→USD y USD→NIO al emitir la
+asignación. Se mantiene la separación por moneda de las solicitudes y su
+detalle original. La equivalencia usa la tasa fija 1 USD = C$ 36.6243,
+persistida en la asignación para conservar su trazabilidad. Esta decisión
+sustituye la exigencia anterior de que cuenta y solicitud tengan igual moneda.
+Los cargos y saldos se expresan en la moneda asignada; las anulaciones
+restituyen exactamente el cargo registrado. No se consulta una tasa externa.

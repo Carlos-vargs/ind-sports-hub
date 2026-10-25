@@ -830,3 +830,123 @@ opcional y devuelve foco al activador. Estados anuales y logros de otra federaci
 son históricos de consulta; no se presentan sus acciones de edición y el servidor
 impide reubicar logros históricos mediante su endpoint de actualización. Las
 descargas pasan inmediatamente a las rutas y permisos de destino.
+
+
+## Inscripciones por atleta — 2026-10-24
+
+Convocatoria devuelve las inscripciones de los participantes de cada página
+con prueba, categoría, modalidad, tipo y existencia de resultados, mediante
+consultas agrupadas. `PATCH competitions/{competition}/participants/{participant}/trials`
+recibe `add_trial_ids` y `remove_trial_ids`: aplica diferencias explícitas,
+conserva otras asignaciones concurrentes y no modifica estados ni equipos.
+Valida ámbito y tipo, bloquea la competencia y vuelve a validar dentro de la
+transacción. Las eliminaciones sin resultados borran integrantes antes de la
+inscripción; cualquier resultado bloquea el lote completo. Se audita como
+`participant-trials`. No requiere migraciones.
+
+Los borradores se mantienen en Convocation por participante, separados de la
+página consultada. Guardar o Cancelar afecta solo a ese atleta. La salida por
+navegación Inertia y la descarga de página avisan si existen cambios pendientes.
+Equipos reutiliza el editor paginado de nómina para creación y edición.
+
+
+## Solicitudes presupuestarias de actividades — 2026-10-24
+
+`competition_budget_requests` registra actividad, solicitante, moneda, monto
+exacto, copia JSON del detalle enviado, observaciones, estado, revisión y una
+asignación generada opcional. Los estados son pending, approved y rejected.
+No representa dinero disponible: solo la asignación aceptada conserva ese papel.
+
+`EventBudgetRequests` agrega gastos planned guardados, no anulados y sin
+asignación, en todas las páginas. Excluye gastos cubiertos por solicitudes
+pendientes o aprobadas cuya asignación siga vigente. Envía una solicitud por
+moneda y compara el monto mostrado con el total recalculado.
+Bloquea la competencia y usa UUID único para evitar duplicados y reenvíos.
+Las correcciones posteriores no alteran el detalle histórico de la petición.
+
+La revisión requiere budget.create + budget.view-all; la creación de petición
+requiere competition-expenses.manage y ámbito federativo. La consulta permite
+permisos financieros o de gastos con alcance federativo. El IND recibe una
+notificación interna de base de datos. No se envían correos.
+
+Aprobar reutiliza BudgetAllocationController: valida solicitud pendiente,
+federación, monto equivalente exacto y cuenta activa NIO o USD; crea una
+asignación pending y registra su relación y revisor en la misma transacción.
+Aceptar la asignación bloquea primero su competencia y después la asignación,
+como el servicio de gastos. Vincula los gastos originales que sigan planned,
+sin asignación y activos, con moneda compatible o conversión registrada; aumenta lock_version y no crea cargos.
+Anular sin consumo libera esas previsiones. Los gastos realizados conservan
+la conciliación explícita existente. Las operaciones se auditan y los eventos
+presupuestarios del calendario se ocultan a usuarios sin acceso a gastos.
+
+La solicitud conserva su moneda original. Al aprobar con otra moneda se aplica
+1 USD = C$ 36.6243 y se guarda exchange_rate en la asignación. El servidor
+calcula y valida la equivalencia en centavos. Saldo y movimientos usan la moneda
+de la cuenta; el gasto conserva la suya. Los cargos del detalle original
+distribuyen el redondeo para coincidir con el total convertido. Una anulación
+revierte el importe del cargo histórico, sin volver a convertirlo.
+
+## Estados visuales financieros
+
+La regla compartida de colores, paleta pastel y estados confirmados/borradores
+se documenta en [UI_STATUS_COLORS.md](UI_STATUS_COLORS.md). Badge ofrece
+warning/danger/success y financial-status centraliza su correspondencia.
+Los totales de Gastos se agrupan por concepto con monedas separadas y conservan
+los importes globales del backend. No se infiere cobertura desde presupuestos
+previstos ni desde cambios locales sin guardar.
+
+## Columnas de exportación del calendario
+
+FederationCalendarExport proporciona el mismo esquema de diez columnas para
+PDF y Excel, alineado con el formulario de actividades. Fecha combina intervalos
+históricos sin exponer date_precision. Las categorías cargan su base en lote y
+muestran el mismo descriptor de tipo que el selector; las pruebas/notas legadas
+son respaldo solo cuando no existen categorías seleccionadas. Tipos de
+competencia usa TYPES completo y typeCodes para conservar alcance histórico.
+Los anexos y sus permisos mantienen su contrato.
+
+En PDF, campos del calendario con más de 600 caracteres u ocho saltos de línea
+se incluyen completos como detalle numerado después de la tabla, con referencia
+en su celda. Esto evita que Dompdf recorte una fila más alta que la página.
+Excel conserva los valores completos en sus celdas con ajuste de texto. Ambos
+formatos mantienen contenido literal y escape de datos.
+
+### Conteos del calendario
+
+`CompetitionController::index` expone `activityCounts`: `total`, `pending`,
+`planned`, `completed`, `suspended` y `cancelled`, siempre numéricos.
+Una consulta agrupada por estado sobre una copia de la consulta autorizada y
+filtrada calcula el resumen antes de paginar. Incluye actividades sin fecha
+según las reglas de período existentes. React suma los estados para las tarjetas;
+los filtros locales sin aplicar no recalculan los valores del servidor.
+
+### Comparación interanual del calendario
+
+El resumen conserva `activityCounts` y añade `activityComparison` con `from`,
+`to` y `counts` (la misma estructura numérica por estado y total). Los extremos
+se desplazan un año sin desbordar días bisiestos. Dos consultas agrupadas parten
+de la misma consulta autorizada, búsqueda y federación; cada una aplica su rango
+antes de contar, sin paginación ni consultas por tarjeta. Los intervalos y las
+actividades sin fecha conservan las reglas de `inDateRange`.
+
+React suma los estados de cada grupo antes de calcular la variación porcentual.
+La comparación usa conteos persistidos por estado actual, sin reconstruir estados
+históricos a una fecha de corte ni extrapolar períodos aún incompletos. El período
+anterior se puede consultar para el cálculo aunque quede antes del mínimo del
+selector; no se altera el rango solicitado ni la validación de filtros.
+
+### Estado y alcance federativo del calendario
+
+`filters.status` admite los cinco estados de Competition o null (todos). Se
+valida en listado y exportaciones, y se aplica antes de listas, conteos y
+comparación interanual; paginación y descargas conservan solo filtros aplicados.
+El generador compartido admite un estado opcional al final de su firma para
+mantener llamadas existentes y filtrar también los anexos de los eventos.
+
+El permiso efectivo `federations.access-all` controla el selector y si se acepta
+`federation_id` en el calendario. Sin él se ignora el parámetro y se devuelve null;
+la consulta siempre se limita a las federaciones asignadas. No se usan nombres
+de roles. Con una federación la descarga la selecciona automáticamente; con
+varias asignadas y sin acceso global, el diálogo exige elegir una autorizada.
+La ruta de descarga mantiene la autorización federativa del backend. Con acceso
+global se conserva la exigencia de aplicar una federación para descargar.
