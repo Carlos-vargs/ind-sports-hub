@@ -157,7 +157,7 @@ class CompetitionController extends Controller
             'expenseSummary' => $canViewExpenses ? $request->session()->get('expenseSummary') : null,
             'expenseTotals' => $canViewExpenses ? app(CompetitionRecords::class)->expenseTotals($competition) : [],
             'canViewExpenses' => $canViewExpenses, 'canManageExpenses' => $request->user()->can('competition-expenses.manage'),
-            'changes' => $competition->changes()->with('recorder:id,name')->latest('id')->get()->filter(fn ($change) => ($canViewExpenses || ! str_starts_with($change->action, 'expense')) && ($canViewDocuments || $change->action !== 'document-uploaded'))->map(function ($change) use ($canViewExpenses) {
+            'changes' => $competition->changes()->with('recorder:id,name')->latest('id')->get()->filter(fn ($change) => ($canViewExpenses || (! str_starts_with($change->action, 'expense') && ! str_starts_with($change->action, 'budget-request'))) && ($canViewDocuments || $change->action !== 'document-uploaded'))->map(function ($change) use ($canViewExpenses) {
                 return [...$change->only('id', 'action', 'recorded_by', 'reason', 'created_at'),
                     'author' => $change->recorder?->name,
                     'before' => $canViewExpenses ? $change->before : Arr::except($change->before ?? [], ['executed_amount', 'referee_payment']),
