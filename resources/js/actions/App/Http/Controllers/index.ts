@@ -5,7 +5,9 @@ import AthleteSeasonController from './AthleteSeasonController';
 import Auth from './Auth';
 import BudgetAllocationController from './BudgetAllocationController';
 import CalendarExportController from './CalendarExportController';
+import CompetitionBudgetRequestController from './CompetitionBudgetRequestController';
 import CompetitionController from './CompetitionController';
+import CompetitionExpenseController from './CompetitionExpenseController';
 import CompetitionParticipationController from './CompetitionParticipationController';
 import CompetitionRecordController from './CompetitionRecordController';
 import DashboardController from './DashboardController';
@@ -43,6 +45,10 @@ const Controllers = {
         CompetitionRecordController,
         CompetitionRecordController,
     ),
+    CompetitionExpenseController: Object.assign(
+        CompetitionExpenseController,
+        CompetitionExpenseController,
+    ),
     FederationReportController: Object.assign(
         FederationReportController,
         FederationReportController,
@@ -54,6 +60,10 @@ const Controllers = {
     BudgetAllocationController: Object.assign(
         BudgetAllocationController,
         BudgetAllocationController,
+    ),
+    CompetitionBudgetRequestController: Object.assign(
+        CompetitionBudgetRequestController,
+        CompetitionBudgetRequestController,
     ),
     SportsCategoryController: Object.assign(
         SportsCategoryController,

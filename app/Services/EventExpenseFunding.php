@@ -6,6 +6,7 @@ use App\Models\BudgetAllocation;
 use App\Models\BudgetExpenseMovement;
 use App\Models\Competition;
 use App\Models\CompetitionExpense;
+use App\Support\BudgetExchange;
 use App\Support\MoneyRules;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,7 @@ class EventExpenseFunding
     {
         return BudgetAllocation::where('federation_id', $competition->federation_id)->where('is_simulated', $competition->is_simulated)
             ->where('status', 'accepted')->orderByDesc('period_year')->orderByDesc('id')->get()
-            ->map(fn ($allocation) => [...$allocation->only('id', 'reference', 'amount', 'currency', 'period_year', 'period_month', 'is_simulated'), ...$this->balance($allocation)]);
+            ->map(fn ($allocation) => [...$allocation->only('id', 'reference', 'amount', 'currency', 'period_year', 'period_month', 'is_simulated', 'exchange_rate'), ...$this->balance($allocation)]);
     }
 
     public function run(Competition $competition, int $actor, string $requestKey, array $rows): array
@@ -97,7 +98,7 @@ class EventExpenseFunding
             }
             $existing = $event->expenses()->whereIn('id', array_filter(array_column($rows, 'id')))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $allocationIds = collect($rows)->pluck('budget_allocation_id')->merge($existing->pluck('budget_allocation_id'))->filter()->unique()->sort()->values();
-            $allocations = BudgetAllocation::whereIn('id', $allocationIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $allocations = BudgetAllocation::with('fundingRequest')->whereIn('id', $allocationIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $before = [];
             // Validate the complete batch before any reversal or write.
             foreach ($rows as $index => $row) {
@@ -118,8 +119,8 @@ class EventExpenseFunding
                 }
                 if ($allocationId = $row['budget_allocation_id'] ?? null) {
                     $allocation = $allocations->get($allocationId);
-                    if (! $allocation || $allocation->status !== 'accepted' || $allocation->federation_id !== $event->federation_id || $allocation->currency !== $row['currency'] || $allocation->is_simulated !== $event->is_simulated) {
-                        throw ValidationException::withMessages(["rows.$index.budget_allocation_id" => 'Elige una asignación aceptada de esta federación, moneda y tipo real/simulado.']);
+                    if (! $allocation || $allocation->status !== 'accepted' || $allocation->federation_id !== $event->federation_id || ($allocation->currency !== $row['currency'] && ! $allocation->exchange_rate) || $allocation->is_simulated !== $event->is_simulated) {
+                        throw ValidationException::withMessages(["rows.$index.budget_allocation_id" => 'Elige una asignación aceptada de esta federación y tipo real/simulado, con moneda compatible o tasa de conversión registrada.']);
                     }
                 }
             }
@@ -128,8 +129,9 @@ class EventExpenseFunding
             foreach ($rows as $row) {
                 $expense = $existing->get($row['id'] ?? null);
                 if ($expense?->funding_status === 'linked') {
-                    $this->movement($expense, $actor, $requestKey, $sequence++, 'reversal', $row['reason'], $expense->toArray());
-                    $available[$expense->budget_allocation_id] += self::cents($expense->amount);
+                    $charge = BudgetExpenseMovement::where('competition_expense_id', $expense->id)->where('budget_allocation_id', $expense->budget_allocation_id)->where('kind', 'charge')->latest('id')->firstOrFail();
+                    $this->movement($expense, $actor, $requestKey, $sequence++, 'reversal', $row['reason'], $expense->toArray(), self::cents($charge->amount), $allocations[$expense->budget_allocation_id]);
+                    $available[$expense->budget_allocation_id] += self::cents($charge->amount);
                 }
             }
             $summary = ['created' => 0, 'updated' => 0, 'voided' => 0, 'pending' => 0, 'warnings' => []];
@@ -146,6 +148,9 @@ class EventExpenseFunding
                     $data['funding_status'] = $row['kind'] === 'planned' ? 'not_applicable' : 'pending';
                     $amount = self::cents((string) $row['amount']);
                     $allocationId = $data['budget_allocation_id'];
+                    if ($allocationId) {
+                        $amount = $this->chargeCents($row, $allocations[$allocationId]);
+                    }
                     if ($row['kind'] === 'executed' && $allocationId && $available[$allocationId] >= $amount) {
                         $data['funding_status'] = 'linked';
                         $available[$allocationId] -= $amount;
@@ -153,7 +158,7 @@ class EventExpenseFunding
                     $expense->fill([...$data, 'competition_id' => $event->id, 'recorded_by' => $actor, 'lock_version' => ($expense->lock_version ?? 0) + 1])->save();
                     $summary[$wasExisting ? 'updated' : 'created']++;
                     if ($expense->funding_status === 'linked') {
-                        $this->movement($expense, $actor, $requestKey, $sequence++, 'charge', filled($row['reason'] ?? null) ? $row['reason'] : 'Registro de gasto ejecutado', $expense->toArray());
+                        $this->movement($expense, $actor, $requestKey, $sequence++, 'charge', filled($row['reason'] ?? null) ? $row['reason'] : 'Registro de gasto ejecutado', $expense->toArray(), $amount, $allocations[$allocationId]);
                     } elseif ($expense->funding_status === 'pending') {
                         $summary['pending']++;
                         $summary['warnings'][] = ['row' => $index, 'expense_id' => $expense->id, 'message' => $allocationId ? 'Saldo insuficiente; guardado pendiente de vinculación.' : 'Guardado sin asignación; pendiente de vinculación.'];
@@ -167,10 +172,33 @@ class EventExpenseFunding
         });
     }
 
-    private function movement(CompetitionExpense $expense, int $actor, string $key, int $sequence, string $kind, string $reason, array $snapshot): void
+    private function chargeCents(array $row, BudgetAllocation $allocation): int
+    {
+        $amount = self::cents((string) $row['amount']);
+        if ($row['currency'] === $allocation->currency) {
+            return $amount;
+        }
+        $convert = fn ($cents) => BudgetExchange::convert($cents, $row['currency'], $allocation->currency, $allocation->exchange_rate);
+        $total = 0;
+        // Distribute the last cent across the submitted detail so its charges equal the converted total.
+        foreach ($allocation->fundingRequest?->expenses ?? [] as $expense) {
+            if ($expense['currency'] !== $row['currency']) {
+                continue;
+            }
+            $previous = $total;
+            $total += self::cents($expense['amount']);
+            if ($expense['id'] === (int) ($row['id'] ?? 0) && self::cents($expense['amount']) === $amount) {
+                return $convert($total) - $convert($previous);
+            }
+        }
+
+        return $convert($amount);
+    }
+
+    private function movement(CompetitionExpense $expense, int $actor, string $key, int $sequence, string $kind, string $reason, array $snapshot, int $amount, BudgetAllocation $allocation): void
     {
         BudgetExpenseMovement::create(['budget_allocation_id' => $expense->budget_allocation_id, 'competition_expense_id' => $expense->id,
-            'recorded_by' => $actor, 'kind' => $kind, 'amount' => $expense->amount, 'operation_key' => $key, 'sequence' => $sequence,
-            'reason' => $reason, 'snapshot' => $snapshot, 'created_at' => now()]);
+            'recorded_by' => $actor, 'kind' => $kind, 'amount' => self::money($amount), 'operation_key' => $key, 'sequence' => $sequence,
+            'reason' => $reason, 'snapshot' => [...$snapshot, 'allocation_currency' => $allocation->currency, 'allocation_amount' => self::money($amount), 'exchange_rate' => $allocation->exchange_rate], 'created_at' => now()]);
     }
 }

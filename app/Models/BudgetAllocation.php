@@ -7,13 +7,19 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['is_simulated', 'federation_id', 'bank_account_id', 'account_holder', 'reference', 'amount', 'rendered_amount', 'bank_name', 'destination_account', 'currency', 'issued_on', 'period_year', 'period_month', 'rendered_year', 'rendered_month', 'concept', 'check_number', 'transfer_number', 'observations', 'daf_responsible', 'planning_responsible', 'federation_followup_responsible', 'accounting_analyst', 'status', 'created_by', 'accepted_by', 'accepted_at'])]
+#[Fillable(['exchange_rate', 'is_simulated', 'federation_id', 'bank_account_id', 'account_holder', 'reference', 'amount', 'rendered_amount', 'bank_name', 'destination_account', 'currency', 'issued_on', 'period_year', 'period_month', 'rendered_year', 'rendered_month', 'concept', 'check_number', 'transfer_number', 'observations', 'daf_responsible', 'planning_responsible', 'federation_followup_responsible', 'accounting_analyst', 'status', 'created_by', 'accepted_by', 'accepted_at'])]
 class BudgetAllocation extends Model
 {
     protected function casts(): array
     {
-        return ['is_simulated' => 'boolean', 'amount' => 'decimal:2', 'rendered_amount' => 'decimal:2', 'issued_on' => 'date:Y-m-d', 'accepted_at' => 'datetime'];
+        return ['exchange_rate' => 'decimal:4', 'is_simulated' => 'boolean', 'amount' => 'decimal:2', 'rendered_amount' => 'decimal:2', 'issued_on' => 'date:Y-m-d', 'accepted_at' => 'datetime'];
+    }
+
+    public function fundingRequest(): HasOne
+    {
+        return $this->hasOne(CompetitionBudgetRequest::class, 'budget_allocation_id');
     }
 
     public function federation(): BelongsTo

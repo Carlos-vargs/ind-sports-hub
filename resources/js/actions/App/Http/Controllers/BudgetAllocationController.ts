@@ -7,7 +7,7 @@ import {
 } from './../../../../wayfinder';
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::index
- * @see app/Http/Controllers/BudgetAllocationController.php:22
+ * @see app/Http/Controllers/BudgetAllocationController.php:27
  * @route '/budget'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -22,7 +22,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::index
- * @see app/Http/Controllers/BudgetAllocationController.php:22
+ * @see app/Http/Controllers/BudgetAllocationController.php:27
  * @route '/budget'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -31,7 +31,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::index
- * @see app/Http/Controllers/BudgetAllocationController.php:22
+ * @see app/Http/Controllers/BudgetAllocationController.php:27
  * @route '/budget'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -41,7 +41,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::index
- * @see app/Http/Controllers/BudgetAllocationController.php:22
+ * @see app/Http/Controllers/BudgetAllocationController.php:27
  * @route '/budget'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -51,7 +51,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::index
- * @see app/Http/Controllers/BudgetAllocationController.php:22
+ * @see app/Http/Controllers/BudgetAllocationController.php:27
  * @route '/budget'
  */
 const indexForm = (
@@ -63,7 +63,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::index
- * @see app/Http/Controllers/BudgetAllocationController.php:22
+ * @see app/Http/Controllers/BudgetAllocationController.php:27
  * @route '/budget'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::index
- * @see app/Http/Controllers/BudgetAllocationController.php:22
+ * @see app/Http/Controllers/BudgetAllocationController.php:27
  * @route '/budget'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -90,7 +90,7 @@ index.form = indexForm;
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::create
- * @see app/Http/Controllers/BudgetAllocationController.php:37
+ * @see app/Http/Controllers/BudgetAllocationController.php:43
  * @route '/budget/create'
  */
 export const create = (
@@ -107,7 +107,7 @@ create.definition = {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::create
- * @see app/Http/Controllers/BudgetAllocationController.php:37
+ * @see app/Http/Controllers/BudgetAllocationController.php:43
  * @route '/budget/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -116,7 +116,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::create
- * @see app/Http/Controllers/BudgetAllocationController.php:37
+ * @see app/Http/Controllers/BudgetAllocationController.php:43
  * @route '/budget/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -126,7 +126,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::create
- * @see app/Http/Controllers/BudgetAllocationController.php:37
+ * @see app/Http/Controllers/BudgetAllocationController.php:43
  * @route '/budget/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -136,7 +136,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::create
- * @see app/Http/Controllers/BudgetAllocationController.php:37
+ * @see app/Http/Controllers/BudgetAllocationController.php:43
  * @route '/budget/create'
  */
 const createForm = (
@@ -148,7 +148,7 @@ const createForm = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::create
- * @see app/Http/Controllers/BudgetAllocationController.php:37
+ * @see app/Http/Controllers/BudgetAllocationController.php:43
  * @route '/budget/create'
  */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -158,7 +158,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::create
- * @see app/Http/Controllers/BudgetAllocationController.php:37
+ * @see app/Http/Controllers/BudgetAllocationController.php:43
  * @route '/budget/create'
  */
 createForm.head = (
@@ -177,7 +177,7 @@ create.form = createForm;
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::store
- * @see app/Http/Controllers/BudgetAllocationController.php:57
+ * @see app/Http/Controllers/BudgetAllocationController.php:68
  * @route '/budget'
  */
 export const store = (
@@ -194,7 +194,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::store
- * @see app/Http/Controllers/BudgetAllocationController.php:57
+ * @see app/Http/Controllers/BudgetAllocationController.php:68
  * @route '/budget'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -203,7 +203,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::store
- * @see app/Http/Controllers/BudgetAllocationController.php:57
+ * @see app/Http/Controllers/BudgetAllocationController.php:68
  * @route '/budget'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -213,7 +213,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::store
- * @see app/Http/Controllers/BudgetAllocationController.php:57
+ * @see app/Http/Controllers/BudgetAllocationController.php:68
  * @route '/budget'
  */
 const storeForm = (
@@ -225,7 +225,7 @@ const storeForm = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::store
- * @see app/Http/Controllers/BudgetAllocationController.php:57
+ * @see app/Http/Controllers/BudgetAllocationController.php:68
  * @route '/budget'
  */
 storeForm.post = (
@@ -239,7 +239,7 @@ store.form = storeForm;
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::pdf
- * @see app/Http/Controllers/BudgetAllocationController.php:99
+ * @see app/Http/Controllers/BudgetAllocationController.php:139
  * @route '/budget/{allocation}/pdf'
  */
 export const pdf = (
@@ -261,7 +261,7 @@ pdf.definition = {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::pdf
- * @see app/Http/Controllers/BudgetAllocationController.php:99
+ * @see app/Http/Controllers/BudgetAllocationController.php:139
  * @route '/budget/{allocation}/pdf'
  */
 pdf.url = (
@@ -304,7 +304,7 @@ pdf.url = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::pdf
- * @see app/Http/Controllers/BudgetAllocationController.php:99
+ * @see app/Http/Controllers/BudgetAllocationController.php:139
  * @route '/budget/{allocation}/pdf'
  */
 pdf.get = (
@@ -321,7 +321,7 @@ pdf.get = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::pdf
- * @see app/Http/Controllers/BudgetAllocationController.php:99
+ * @see app/Http/Controllers/BudgetAllocationController.php:139
  * @route '/budget/{allocation}/pdf'
  */
 pdf.head = (
@@ -338,7 +338,7 @@ pdf.head = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::pdf
- * @see app/Http/Controllers/BudgetAllocationController.php:99
+ * @see app/Http/Controllers/BudgetAllocationController.php:139
  * @route '/budget/{allocation}/pdf'
  */
 const pdfForm = (
@@ -355,7 +355,7 @@ const pdfForm = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::pdf
- * @see app/Http/Controllers/BudgetAllocationController.php:99
+ * @see app/Http/Controllers/BudgetAllocationController.php:139
  * @route '/budget/{allocation}/pdf'
  */
 pdfForm.get = (
@@ -372,7 +372,7 @@ pdfForm.get = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::pdf
- * @see app/Http/Controllers/BudgetAllocationController.php:99
+ * @see app/Http/Controllers/BudgetAllocationController.php:139
  * @route '/budget/{allocation}/pdf'
  */
 pdfForm.head = (
@@ -396,7 +396,7 @@ pdf.form = pdfForm;
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::printDocument
- * @see app/Http/Controllers/BudgetAllocationController.php:120
+ * @see app/Http/Controllers/BudgetAllocationController.php:160
  * @route '/budget/{allocation}/print'
  */
 export const printDocument = (
@@ -418,7 +418,7 @@ printDocument.definition = {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::printDocument
- * @see app/Http/Controllers/BudgetAllocationController.php:120
+ * @see app/Http/Controllers/BudgetAllocationController.php:160
  * @route '/budget/{allocation}/print'
  */
 printDocument.url = (
@@ -461,7 +461,7 @@ printDocument.url = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::printDocument
- * @see app/Http/Controllers/BudgetAllocationController.php:120
+ * @see app/Http/Controllers/BudgetAllocationController.php:160
  * @route '/budget/{allocation}/print'
  */
 printDocument.get = (
@@ -478,7 +478,7 @@ printDocument.get = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::printDocument
- * @see app/Http/Controllers/BudgetAllocationController.php:120
+ * @see app/Http/Controllers/BudgetAllocationController.php:160
  * @route '/budget/{allocation}/print'
  */
 printDocument.head = (
@@ -495,7 +495,7 @@ printDocument.head = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::printDocument
- * @see app/Http/Controllers/BudgetAllocationController.php:120
+ * @see app/Http/Controllers/BudgetAllocationController.php:160
  * @route '/budget/{allocation}/print'
  */
 const printDocumentForm = (
@@ -512,7 +512,7 @@ const printDocumentForm = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::printDocument
- * @see app/Http/Controllers/BudgetAllocationController.php:120
+ * @see app/Http/Controllers/BudgetAllocationController.php:160
  * @route '/budget/{allocation}/print'
  */
 printDocumentForm.get = (
@@ -529,7 +529,7 @@ printDocumentForm.get = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::printDocument
- * @see app/Http/Controllers/BudgetAllocationController.php:120
+ * @see app/Http/Controllers/BudgetAllocationController.php:160
  * @route '/budget/{allocation}/print'
  */
 printDocumentForm.head = (
@@ -553,7 +553,7 @@ printDocument.form = printDocumentForm;
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::show
- * @see app/Http/Controllers/BudgetAllocationController.php:85
+ * @see app/Http/Controllers/BudgetAllocationController.php:114
  * @route '/budget/{allocation}'
  */
 export const show = (
@@ -575,7 +575,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::show
- * @see app/Http/Controllers/BudgetAllocationController.php:85
+ * @see app/Http/Controllers/BudgetAllocationController.php:114
  * @route '/budget/{allocation}'
  */
 show.url = (
@@ -618,7 +618,7 @@ show.url = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::show
- * @see app/Http/Controllers/BudgetAllocationController.php:85
+ * @see app/Http/Controllers/BudgetAllocationController.php:114
  * @route '/budget/{allocation}'
  */
 show.get = (
@@ -635,7 +635,7 @@ show.get = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::show
- * @see app/Http/Controllers/BudgetAllocationController.php:85
+ * @see app/Http/Controllers/BudgetAllocationController.php:114
  * @route '/budget/{allocation}'
  */
 show.head = (
@@ -652,7 +652,7 @@ show.head = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::show
- * @see app/Http/Controllers/BudgetAllocationController.php:85
+ * @see app/Http/Controllers/BudgetAllocationController.php:114
  * @route '/budget/{allocation}'
  */
 const showForm = (
@@ -669,7 +669,7 @@ const showForm = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::show
- * @see app/Http/Controllers/BudgetAllocationController.php:85
+ * @see app/Http/Controllers/BudgetAllocationController.php:114
  * @route '/budget/{allocation}'
  */
 showForm.get = (
@@ -686,7 +686,7 @@ showForm.get = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::show
- * @see app/Http/Controllers/BudgetAllocationController.php:85
+ * @see app/Http/Controllers/BudgetAllocationController.php:114
  * @route '/budget/{allocation}'
  */
 showForm.head = (
@@ -710,7 +710,7 @@ show.form = showForm;
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::accept
- * @see app/Http/Controllers/BudgetAllocationController.php:140
+ * @see app/Http/Controllers/BudgetAllocationController.php:181
  * @route '/budget/{allocation}/accept'
  */
 export const accept = (
@@ -732,7 +732,7 @@ accept.definition = {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::accept
- * @see app/Http/Controllers/BudgetAllocationController.php:140
+ * @see app/Http/Controllers/BudgetAllocationController.php:181
  * @route '/budget/{allocation}/accept'
  */
 accept.url = (
@@ -775,7 +775,7 @@ accept.url = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::accept
- * @see app/Http/Controllers/BudgetAllocationController.php:140
+ * @see app/Http/Controllers/BudgetAllocationController.php:181
  * @route '/budget/{allocation}/accept'
  */
 accept.post = (
@@ -792,7 +792,7 @@ accept.post = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::accept
- * @see app/Http/Controllers/BudgetAllocationController.php:140
+ * @see app/Http/Controllers/BudgetAllocationController.php:181
  * @route '/budget/{allocation}/accept'
  */
 const acceptForm = (
@@ -809,7 +809,7 @@ const acceptForm = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::accept
- * @see app/Http/Controllers/BudgetAllocationController.php:140
+ * @see app/Http/Controllers/BudgetAllocationController.php:181
  * @route '/budget/{allocation}/accept'
  */
 acceptForm.post = (
@@ -828,7 +828,7 @@ accept.form = acceptForm;
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::cancel
- * @see app/Http/Controllers/BudgetAllocationController.php:148
+ * @see app/Http/Controllers/BudgetAllocationController.php:189
  * @route '/budget/{allocation}/cancel'
  */
 export const cancel = (
@@ -850,7 +850,7 @@ cancel.definition = {
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::cancel
- * @see app/Http/Controllers/BudgetAllocationController.php:148
+ * @see app/Http/Controllers/BudgetAllocationController.php:189
  * @route '/budget/{allocation}/cancel'
  */
 cancel.url = (
@@ -893,7 +893,7 @@ cancel.url = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::cancel
- * @see app/Http/Controllers/BudgetAllocationController.php:148
+ * @see app/Http/Controllers/BudgetAllocationController.php:189
  * @route '/budget/{allocation}/cancel'
  */
 cancel.post = (
@@ -910,7 +910,7 @@ cancel.post = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::cancel
- * @see app/Http/Controllers/BudgetAllocationController.php:148
+ * @see app/Http/Controllers/BudgetAllocationController.php:189
  * @route '/budget/{allocation}/cancel'
  */
 const cancelForm = (
@@ -927,7 +927,7 @@ const cancelForm = (
 
 /**
  * @see \App\Http\Controllers\BudgetAllocationController::cancel
- * @see app/Http/Controllers/BudgetAllocationController.php:148
+ * @see app/Http/Controllers/BudgetAllocationController.php:189
  * @route '/budget/{allocation}/cancel'
  */
 cancelForm.post = (

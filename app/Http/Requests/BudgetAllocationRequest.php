@@ -17,6 +17,7 @@ class BudgetAllocationRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
+            'funding_request_id' => ['nullable', 'integer', 'exists:competition_budget_requests,id'],
             'federation_id' => ['required', 'integer', 'exists:federations,id'],
             'reference' => ['nullable', 'string', 'max:100', Rule::unique('budget_allocations')],
             'amount' => MoneyRules::amount(true),

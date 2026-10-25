@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Federation;
 use App\Notifications\BudgetAssigned;
+use App\Notifications\EventBudgetRequested;
 use App\Support\DateLimits;
 use App\Support\FederationAccess;
 use Illuminate\Http\Request;
@@ -51,7 +52,7 @@ class HandleInertiaRequests extends Middleware
                     'manageRoles' => $request->user()?->can('roles.manage') ?? false,
                 ],
             ],
-            'budgetUnreadCount' => fn () => $request->user()?->unreadNotifications()->where('type', BudgetAssigned::class)->count() ?? 0,
+            'budgetUnreadCount' => fn () => $request->user()?->unreadNotifications()->whereIn('type', [BudgetAssigned::class, EventBudgetRequested::class])->count() ?? 0,
             'navigation' => [
                 'federations' => $request->user()?->can('federations.view')
                     ? FederationAccess::constrain(Federation::query(), $request->user(), 'id')

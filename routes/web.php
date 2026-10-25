@@ -7,6 +7,7 @@ use App\Http\Controllers\AthletePerformanceController;
 use App\Http\Controllers\AthleteSeasonController;
 use App\Http\Controllers\BudgetAllocationController;
 use App\Http\Controllers\CalendarExportController;
+use App\Http\Controllers\CompetitionBudgetRequestController;
 use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\CompetitionExpenseController;
 use App\Http\Controllers\CompetitionParticipationController;
@@ -92,6 +93,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/budget', [BudgetAllocationController::class, 'index'])->name('budget.index');
     Route::get('/budget/create', [BudgetAllocationController::class, 'create'])->name('budget.create');
     Route::post('/budget', [BudgetAllocationController::class, 'store'])->name('budget.store');
+    Route::get('/budget/requests', [CompetitionBudgetRequestController::class, 'index'])->name('budget.requests.index');
+    Route::get('/budget/requests/{budgetRequest}', [CompetitionBudgetRequestController::class, 'show'])->name('budget.requests.show');
+    Route::post('/budget/requests/{budgetRequest}/reject', [CompetitionBudgetRequestController::class, 'reject'])->name('budget.requests.reject');
+    Route::post('/competitions/{competition}/expenses/budget-requests', [CompetitionBudgetRequestController::class, 'store'])->name('competitions.expenses.budget-requests.store');
     Route::get('/budget/{allocation}/pdf', [BudgetAllocationController::class, 'pdf'])->name('budget.pdf');
     Route::get('/budget/{allocation}/print', [BudgetAllocationController::class, 'printDocument'])->name('budget.print');
     Route::get('/budget/{allocation}', [BudgetAllocationController::class, 'show'])->name('budget.show');

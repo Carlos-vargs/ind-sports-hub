@@ -4,11 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BudgetAllocationRequest;
 use App\Models\BudgetAllocation;
+use App\Models\Competition;
+use App\Models\CompetitionBudgetRequest;
 use App\Models\CompetitionExpense;
 use App\Models\Federation;
 use App\Notifications\BudgetAssigned;
+use App\Services\CompetitionRecords;
 use App\Services\EventExpenseFunding;
 use App\Services\ReportBranding;
+use App\Support\BudgetExchange;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -31,6 +35,7 @@ class BudgetAllocationController extends Controller
                 ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
                 ->when($filters['federation_id'] ?? null, fn ($q, $id) => $q->where('federation_id', $id))
                 ->latest('id')->paginate(20)->withQueryString(),
+            'pendingRequestsCount' => CompetitionBudgetRequest::visibleTo($request->user())->where('status', 'pending')->count(),
             'canCreate' => $request->user()->can('budget.create') && $request->user()->can('budget.view-all'),
             'filters' => $filters,
         ]);
@@ -40,7 +45,11 @@ class BudgetAllocationController extends Controller
     {
         abort_unless($request->user()->can('budget.create') && $request->user()->can('budget.view-all'), 403);
 
-        $selected = $request->validate(['federation_id' => ['nullable', 'integer', 'exists:federations,id']]);
+        $selected = $request->validate(['federation_id' => ['nullable', 'integer', 'exists:federations,id'], 'funding_request_id' => ['nullable', 'integer', 'exists:competition_budget_requests,id']]);
+        $fundingRequest = isset($selected['funding_request_id']) ? CompetitionBudgetRequest::with('competition')->findOrFail($selected['funding_request_id']) : null;
+        if ($fundingRequest && $fundingRequest->status !== 'pending') {
+            throw ValidationException::withMessages(['funding_request_id' => 'La solicitud ya fue revisada.']);
+        }
         $federations = Federation::with(['bankAccounts' => fn ($query) => $query->where('is_active', true)->whereIn('currency', ['NIO', 'USD'])->orderBy('id')])
             ->orderBy('name')->get(['id', 'name', 'acronym', 'bank_codes']);
 
@@ -51,7 +60,8 @@ class BudgetAllocationController extends Controller
                 'bank_accounts' => $federation->bankAccounts->whereIn('bank_code', $federation->bank_codes ?? [])->values()
                     ->map(fn ($account) => $account->only(['id', 'bank_code', 'account_number', 'holder', 'label', 'currency'])),
             ]),
-            'selectedFederationId' => isset($selected['federation_id']) ? (int) $selected['federation_id'] : null,
+            'selectedFederationId' => $fundingRequest?->competition->federation_id ?? (isset($selected['federation_id']) ? (int) $selected['federation_id'] : null),
+            'fundingRequest' => $fundingRequest ? [...$fundingRequest->only('id', 'amount', 'currency'), 'title' => $fundingRequest->competition->title, 'concept' => 'Presupuesto para '.$fundingRequest->competition->title, 'exchange_rate' => BudgetExchange::RATE, 'equivalents' => collect(['NIO', 'USD'])->mapWithKeys(fn ($currency) => [$currency => EventExpenseFunding::money(BudgetExchange::convert(EventExpenseFunding::cents($fundingRequest->amount), $fundingRequest->currency, $currency))])->all()] : null,
             'today' => now()->toDateString(), 'year' => now()->year, 'month' => now()->month,
         ]);
     }
@@ -61,9 +71,28 @@ class BudgetAllocationController extends Controller
         $allocation = DB::transaction(function () use ($request) {
             $data = $request->validated();
             $federation = Federation::whereKey($data['federation_id'])->lockForUpdate()->firstOrFail();
+            $source = null;
+            if ($id = $data['funding_request_id'] ?? null) {
+                $source = CompetitionBudgetRequest::findOrFail($id);
+                Competition::whereKey($source->competition_id)->lockForUpdate()->firstOrFail();
+                $source = CompetitionBudgetRequest::whereKey($id)->lockForUpdate()->firstOrFail();
+                if ($source->status !== 'pending' || $source->competition->federation_id !== $federation->id) {
+                    throw ValidationException::withMessages(['funding_request_id' => 'La solicitud cambió o la federación no corresponde al detalle solicitado.']);
+                }
+                $data['is_simulated'] = $source->competition->is_simulated;
+            }
+            unset($data['funding_request_id']);
             $account = $federation->bankAccounts()->whereKey($data['bank_account_id'])->where('is_active', true)->whereIn('currency', ['NIO', 'USD'])->lockForUpdate()->first();
             if (! $account || ! in_array($account->bank_code, $federation->bank_codes ?? [], true)) {
                 throw ValidationException::withMessages(['bank_account_id' => 'Selecciona una cuenta bancaria activa de la federación receptora.']);
+            }
+            if ($source) {
+                $converted = BudgetExchange::convert(EventExpenseFunding::cents($source->amount), $source->currency, $account->currency);
+                if ($converted < 1 || $converted > 99999999999999 || EventExpenseFunding::cents($data['amount']) !== $converted) {
+                    throw ValidationException::withMessages(['amount' => 'El monto debe coincidir con la equivalencia solicitada en la moneda de la cuenta, con dos decimales y dentro del límite permitido.']);
+                }
+                $data['amount'] = EventExpenseFunding::money($converted);
+                $data['exchange_rate'] = $source->currency !== $account->currency ? BudgetExchange::RATE : null;
             }
             $data['currency'] = $account->currency;
             $data['bank_name'] = config('banks.'.$account->bank_code);
@@ -71,6 +100,10 @@ class BudgetAllocationController extends Controller
             $data['account_holder'] = $account->holder;
             $allocation = BudgetAllocation::create([...$data, 'reference' => $data['reference'] ?? 'IND-'.Str::upper((string) Str::ulid()), 'created_by' => $request->user()->id]);
             $allocation->events()->create(['user_id' => $request->user()->id, 'to_status' => 'pending', 'observations' => $allocation->observations]);
+            if ($source) {
+                $source->update(['status' => 'approved', 'budget_allocation_id' => $allocation->id, 'reviewed_by' => $request->user()->id, 'reviewed_at' => now()]);
+                app(CompetitionRecords::class)->audit($source->competition, $request->user()->id, 'budget-request-approved', null, ['budget_request_id' => $source->id, 'budget_allocation_id' => $allocation->id], 'Solicitud aprobada y asignación emitida');
+            }
             // Internal requests are delivered to assigned recipients, never emailed.
             foreach ($allocation->federation->users()->get() as $recipient) {
                 if ($recipient->can('budget.view') || $recipient->can('budget.accept')) {
@@ -100,6 +133,7 @@ class BudgetAllocationController extends Controller
 
         return Inertia::render('Budget/Show', [
             'activeTab' => $tab,
+            'fundingRequestId' => CompetitionBudgetRequest::where('budget_allocation_id', $allocation->id)->value('id'),
             'allocation' => $allocation->load(['federation:id,name,acronym,logo_path', 'creator:id,name', 'recipient:id,name', 'events.user:id,name']),
             'expenseFunding' => [...app(EventExpenseFunding::class)->balance($allocation),
                 'movements' => $canViewExpenses ? $allocation->movements()->with(['expense.competition:id,title', 'recorder:id,name'])->latest('id')->paginate(12, ['*'], 'movements_page')->appends([...$request->query(), 'tab' => $tab]) : null,
@@ -172,6 +206,10 @@ class BudgetAllocationController extends Controller
     {
         $observations = $request->validate(['observations' => ['nullable', 'string', 'max:5000']])['observations'] ?? null;
         DB::transaction(function () use ($request, $allocation, $target, $observations) {
+            $source = CompetitionBudgetRequest::where('budget_allocation_id', $allocation->id)->first();
+            if ($source) {
+                Competition::whereKey($source->competition_id)->lockForUpdate()->firstOrFail();
+            }
             $record = BudgetAllocation::whereKey($allocation->id)->lockForUpdate()->firstOrFail();
             Gate::authorize($target === 'accepted' ? 'accept' : 'cancel', $record);
             if ($record->status === 'cancelled' || ($target === 'accepted' && $record->status !== 'pending')) {
@@ -183,6 +221,15 @@ class BudgetAllocationController extends Controller
             $from = $record->status;
             $record->update(['status' => $target, ...($target === 'accepted' ? ['accepted_by' => $request->user()->id, 'accepted_at' => now()] : [])]);
             $record->events()->create(['user_id' => $request->user()->id, 'from_status' => $from, 'to_status' => $target, 'observations' => $observations]);
+            if ($source) {
+                $query = CompetitionExpense::where('competition_id', $source->competition_id)->whereIn('id', array_column($source->expenses, 'id'))->where('kind', 'planned')->whereNull('voided_at');
+                if ($target === 'accepted') {
+                    $query->whereNull('budget_allocation_id')->when(! $record->exchange_rate, fn ($q) => $q->where('currency', $record->currency))->update(['budget_allocation_id' => $record->id, 'lock_version' => DB::raw('lock_version + 1')]);
+                } else {
+                    $query->where('budget_allocation_id', $record->id)->update(['budget_allocation_id' => null, 'lock_version' => DB::raw('lock_version + 1')]);
+                }
+                app(CompetitionRecords::class)->audit($source->competition, $request->user()->id, 'budget-request-allocation-'.$target, null, ['budget_request_id' => $source->id, 'budget_allocation_id' => $record->id], 'Estado de financiación de la actividad actualizado');
+            }
         });
     }
 }

@@ -5,9 +5,10 @@ import {
     type RouteFormDefinition,
     type RouteQueryOptions,
 } from './../../../wayfinder';
+import budgetRequests from './budget-requests';
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::index
- * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @see app/Http/Controllers/CompetitionExpenseController.php:15
  * @route '/competitions/{competition}/expenses'
  */
 export const index = (
@@ -29,7 +30,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::index
- * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @see app/Http/Controllers/CompetitionExpenseController.php:15
  * @route '/competitions/{competition}/expenses'
  */
 index.url = (
@@ -72,7 +73,7 @@ index.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::index
- * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @see app/Http/Controllers/CompetitionExpenseController.php:15
  * @route '/competitions/{competition}/expenses'
  */
 index.get = (
@@ -89,7 +90,7 @@ index.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::index
- * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @see app/Http/Controllers/CompetitionExpenseController.php:15
  * @route '/competitions/{competition}/expenses'
  */
 index.head = (
@@ -106,7 +107,7 @@ index.head = (
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::index
- * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @see app/Http/Controllers/CompetitionExpenseController.php:15
  * @route '/competitions/{competition}/expenses'
  */
 const indexForm = (
@@ -123,7 +124,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::index
- * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @see app/Http/Controllers/CompetitionExpenseController.php:15
  * @route '/competitions/{competition}/expenses'
  */
 indexForm.get = (
@@ -140,7 +141,7 @@ indexForm.get = (
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::index
- * @see app/Http/Controllers/CompetitionExpenseController.php:12
+ * @see app/Http/Controllers/CompetitionExpenseController.php:15
  * @route '/competitions/{competition}/expenses'
  */
 indexForm.head = (
@@ -164,7 +165,7 @@ index.form = indexForm;
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::batch
- * @see app/Http/Controllers/CompetitionExpenseController.php:26
+ * @see app/Http/Controllers/CompetitionExpenseController.php:35
  * @route '/competitions/{competition}/expenses/batch'
  */
 export const batch = (
@@ -186,7 +187,7 @@ batch.definition = {
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::batch
- * @see app/Http/Controllers/CompetitionExpenseController.php:26
+ * @see app/Http/Controllers/CompetitionExpenseController.php:35
  * @route '/competitions/{competition}/expenses/batch'
  */
 batch.url = (
@@ -229,7 +230,7 @@ batch.url = (
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::batch
- * @see app/Http/Controllers/CompetitionExpenseController.php:26
+ * @see app/Http/Controllers/CompetitionExpenseController.php:35
  * @route '/competitions/{competition}/expenses/batch'
  */
 batch.post = (
@@ -246,7 +247,7 @@ batch.post = (
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::batch
- * @see app/Http/Controllers/CompetitionExpenseController.php:26
+ * @see app/Http/Controllers/CompetitionExpenseController.php:35
  * @route '/competitions/{competition}/expenses/batch'
  */
 const batchForm = (
@@ -263,7 +264,7 @@ const batchForm = (
 
 /**
  * @see \App\Http\Controllers\CompetitionExpenseController::batch
- * @see app/Http/Controllers/CompetitionExpenseController.php:26
+ * @see app/Http/Controllers/CompetitionExpenseController.php:35
  * @route '/competitions/{competition}/expenses/batch'
  */
 batchForm.post = (
@@ -547,6 +548,7 @@ const expenses = {
     batch: Object.assign(batch, batch),
     store: Object.assign(store, store),
     update: Object.assign(update, update),
+    budgetRequests: Object.assign(budgetRequests, budgetRequests),
 };
 
 export default expenses;

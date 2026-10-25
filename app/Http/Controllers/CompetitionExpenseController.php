@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Competition;
+use App\Models\CompetitionBudgetRequest;
 use App\Services\CompetitionRecords;
+use App\Services\EventBudgetRequests;
 use App\Services\EventExpenseFunding;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CompetitionExpenseController extends Controller
 {
@@ -20,6 +23,12 @@ class CompetitionExpenseController extends Controller
             'totals' => app(CompetitionRecords::class)->expenseTotals($competition),
             'fundingTotals' => $funding->eventTotals($competition),
             'summary' => $request->session()->get('expenseSummary'),
+            'budgetRequests' => CompetitionBudgetRequest::where('competition_id', $competition->id)->with('allocation:id,reference,status')->latest('id')->limit(10)->get(['id', 'competition_id', 'amount', 'currency', 'status', 'budget_allocation_id', 'created_at']),
+            'budgetRequestKey' => (string) Str::uuid(),
+            'requestable' => app(EventBudgetRequests::class)->eligible($competition)->groupBy('currency')->map(fn ($rows, $currency) => [
+                'currency' => $currency, 'count' => $rows->count(),
+                'amount' => EventExpenseFunding::money($rows->sum(fn ($e) => EventExpenseFunding::cents($e->amount))),
+            ])->values(),
         ]);
     }
 
