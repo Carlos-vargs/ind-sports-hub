@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Competition;
 use App\Models\Federation;
 use App\Services\FederationCalendarExport;
 use App\Services\ReportBranding;
@@ -20,13 +21,14 @@ class CalendarExportController extends Controller
         $period = CalendarPeriod::fromRequest($request);
         $data = $request->validate([
             'q' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'string', Rule::in(array_keys(Competition::STATUSES))],
             'include' => ['nullable', 'array', 'max:3'],
             'include.*' => ['string', 'distinct', Rule::in(['participants', 'results', 'expenses'])],
         ]);
         $includes = $data['include'] ?? [];
         abort_if(in_array('expenses', $includes, true) && ! $request->user()->can('competition-expenses.view'), 403);
 
-        return $export->build($federation, $period['from'], $period['to'], $includes, $data['q'] ?? null);
+        return $export->build($federation, $period['from'], $period['to'], $includes, $data['q'] ?? null, $data['status'] ?? null);
     }
 
     public function excel(Request $request, Federation $federation, FederationCalendarExport $export, SportsHistoryExcel $writer)

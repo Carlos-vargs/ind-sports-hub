@@ -38,7 +38,7 @@ test('competition types include territorial choices without a conditional scope 
     $event = Competition::firstOrFail();
     expect($event->types)->toBe($types)->and($event->scope)->toBe('international');
     $calendar = app(FederationCalendarExport::class)->build($federation, '2026-01-01', '2026-12-31', []);
-    expect($calendar['sections'][0]['rows'][0][10])->toBe('Municipal · Departamental · Regional · Nacional · Internacional');
+    expect($calendar['sections'][0]['rows'][0][7])->toBe('Municipal · Departamental · Regional · Nacional · Internacional · Abierto · Clasificatorio · Oficial');
     expect(app(FederationAnnualReport::class)->build($federation, 2026)['international_events_count'])->toBe(1);
     $this->patch(route('competitions.update', $event), competitionData($federation, ['types' => ['national']]))->assertSessionHasNoErrors();
     expect($event->refresh()->types)->toBe(['national'])->and($event->scope)->toBe('national');

@@ -10,9 +10,9 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 class FederationCalendarExport
 {
-    public function build(Federation $federation, string $from, string $to, array $includes, ?string $name = null): array
+    public function build(Federation $federation, string $from, string $to, array $includes, ?string $name = null, ?string $status = null): array
     {
-        $events = $federation->competitions()->inDateRange($from, $to)->titleContains($name)->with(['federation', 'categories', 'trials.category', 'trials.modality'])->orderByRaw('CASE WHEN scheduled_on IS NULL THEN 1 ELSE 0 END')->orderBy('scheduled_on')->orderBy('id')->get();
+        $events = $federation->competitions()->inDateRange($from, $to)->titleContains($name)->when($status, fn ($q, $status) => $q->where('status', $status))->with(['federation', 'categories.base', 'trials.category', 'trials.modality'])->orderByRaw('CASE WHEN scheduled_on IS NULL THEN 1 ELSE 0 END')->orderBy('scheduled_on')->orderBy('id')->get();
         if (in_array('participants', $includes, true)) {
             $events->load('participants');
         }
@@ -23,11 +23,13 @@ class FederationCalendarExport
             $events->load('expenses.allocation');
         }
         $sections = [
-            ['title' => 'Calendario', 'headers' => ['Actividad', 'Inicio', 'Fin', 'Fecha', 'Estado', 'Tipo', 'Sede', 'Lugar', 'Organizador', 'Categorías y modalidades', 'Alcance'],
-                'rows' => $events->map(fn ($event) => [$event->title, $event->scheduled_on?->format('d/m/Y') ?? 'Por confirmar', $event->ends_on?->format('d/m/Y'),
-                    ['exact' => 'Exacta', 'tentative' => 'Tentativa', 'unknown' => 'Por confirmar'][$event->date_precision], Competition::STATUSES[$event->status], Competition::KINDS[$event->activity_kind],
-                    $event->venue, $event->location, $event->organizer, $event->categories->map(fn ($category) => $category->name)->merge($event->trials->map(fn ($trial) => trim(($trial->category?->name ?? '').' '.($trial->modality?->name ?? ''))))->filter()->unique()->implode(' · ') ?: $event->category_notes,
-                    collect($event->typeCodes())->filter(fn ($type) => isset(Competition::TERRITORIAL_TYPES[$type]))->map(fn ($type) => Competition::TERRITORIAL_TYPES[$type])->implode(' · ') ?: null])->all()],
+            ['title' => 'Calendario', 'headers' => ['Nombre de la actividad', 'Fecha', 'Estado de la actividad', 'Tipo de actividad', 'Sede', 'Lugar', 'Categorías y tipos', 'Tipos de competencia', 'Notas', 'Motivo del cambio'],
+                'rows' => $events->map(fn ($event) => [
+                    $event->title, $this->activityDate($event), Competition::STATUSES[$event->status], Competition::KINDS[$event->activity_kind],
+                    $event->venue, $event->location, $this->categories($event),
+                    collect($event->typeCodes())->filter(fn ($type) => isset(Competition::TYPES[$type]))->map(fn ($type) => Competition::TYPES[$type])->implode(' · ') ?: null,
+                    $event->planning_notes, $event->change_reason,
+                ])->all()],
         ];
         if (in_array('participants', $includes, true)) {
             $sections[] = ['title' => 'Participantes', 'headers' => ['Actividad', 'Nombre', 'Afiliación', 'Función', 'Participación'],
@@ -63,13 +65,44 @@ class FederationCalendarExport
         return ['from' => $from, 'to' => $to, 'period_label' => Carbon::parse($from)->format('d/m/Y').' – '.Carbon::parse($to)->format('d/m/Y'), 'sections' => $sections];
     }
 
+    private function activityDate(Competition $event): string
+    {
+        if (! $event->scheduled_on) {
+            return 'Por confirmar';
+        }
+
+        return $event->scheduled_on->format('d/m/Y').($event->ends_on && ! $event->ends_on->isSameDay($event->scheduled_on) ? ' – '.$event->ends_on->format('d/m/Y') : '');
+    }
+
+    private function categories(Competition $event): ?string
+    {
+        if ($event->categories->isNotEmpty()) {
+            return $event->categories->toBase()->map(function ($category) {
+                $details = array_filter([
+                    $category->type_label,
+                    ['female' => 'Femenino', 'male' => 'Masculino', 'mixed' => 'Mixto'][$category->sex] ?? null,
+                    $category->branch,
+                    $category->min_age !== null || $category->max_age !== null ? ($category->min_age ?? '—').'–'.($category->max_age ?? '—').' años' : null,
+                ], fn ($value) => filled($value));
+
+                return implode(' · ', array_filter([
+                    $category->base?->name ?? $category->name,
+                    $category->base?->discipline ?? $category->discipline,
+                    implode(' · ', $details) ?: 'Sin especificar',
+                ], fn ($value) => filled($value)));
+            })->unique()->implode("\n");
+        }
+
+        return $event->trials->toBase()->map(fn ($trial) => trim(($trial->category?->name ?? '').' '.($trial->modality?->name ?? '')))->filter()->unique()->implode(' · ') ?: $event->category_notes;
+    }
+
     public function excel(Federation $federation, array $report): Spreadsheet
     {
         $book = new Spreadsheet;
         foreach ($report['sections'] as $index => $section) {
             $sheet = $index === 0 ? $book->getActiveSheet() : $book->createSheet();
             $sheet->setTitle($section['title']);
-            $rows = [['Calendario federativo'], [$federation->name], ['Período', $report['period_label']], ['Incluye actividades sin fecha en la sección Por confirmar.'], [], $section['headers'], ...array_values($section['rows'])];
+            $rows = [['Calendario federativo'], [$federation->name], ['Período', $report['period_label']], ['Fecha: día o intervalo registrado; sin fecha: Por confirmar.'], [], $section['headers'], ...array_values($section['rows'])];
             foreach ($rows as $r => $values) {
                 foreach ($values as $c => $value) {
                     $sheet->setCellValueExplicit([$c + 1, $r + 1], $value ?? 'Sin registrar', is_int($value) ? DataType::TYPE_NUMERIC : DataType::TYPE_STRING);
@@ -84,6 +117,12 @@ class FederationCalendarExport
                 $sheet->getColumnDimension($column->getColumnIndex())->setWidth(24);
             }
             $sheet->getColumnDimension('A')->setWidth(55);
+            if ($section['title'] === 'Calendario') {
+                foreach (['A' => 55, 'B' => 28, 'C' => 24, 'D' => 24, 'E' => 24, 'F' => 28, 'G' => 52, 'H' => 36, 'I' => 70, 'J' => 48] as $column => $width) {
+                    $sheet->getColumnDimension($column)->setWidth($width);
+                }
+                $sheet->getRowDimension(6)->setRowHeight(32);
+            }
         }
         $book->setActiveSheetIndex(0);
 

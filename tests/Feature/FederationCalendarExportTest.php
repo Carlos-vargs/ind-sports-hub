@@ -3,6 +3,8 @@
 use App\Models\Athlete;
 use App\Models\Competition;
 use App\Models\Federation;
+use App\Models\SportsCategory;
+use App\Models\SportsModality;
 use App\Services\FederationCalendarExport;
 use App\Services\ReportBranding;
 use Database\Seeders\UseCaseRoleSeeder;
@@ -75,3 +77,140 @@ test('calendar export permissions reject expenses and foreign federations', func
     $this->get(route($route, [$federation, 'year' => now()->year + 3]))->assertSessionHasErrors('year');
     $this->get(route($route, [$federation, 'include' => ['invalid']]))->assertSessionHasErrors('include.0');
 })->with(['excel', 'pdf']);
+
+test('calendar category descriptions support trial text without direct categories in both downloads', function (bool $direct, bool $trial, bool $withModality, string $expected) {
+    $federation = Federation::factory()->create();
+    $other = Federation::factory()->create();
+    $event = Competition::create(['federation_id' => $federation->id, 'title' => 'Actividad ficticia', 'scheduled_on' => '2026-10-01', 'category_notes' => 'Detalle de respaldo']);
+    $category = SportsCategory::create(['federation_id' => $federation->id, 'name' => 'Senior', 'discipline' => 'Karate', 'category_key' => 'senior']);
+    $modality = SportsModality::create(['federation_id' => $federation->id, 'name' => 'Kumite']);
+    if ($direct) {
+        $event->categories()->attach($category);
+    }
+    if ($trial) {
+        foreach (['Prueba A', 'Prueba B'] as $name) {
+            $event->trials()->create(['name' => $name, 'participation_kind' => 'individual', 'category_id' => $category->id, 'modality_id' => $withModality ? $modality->id : null]);
+        }
+    }
+    $this->actingAs(eventUser('Encargado de federación', $federation));
+    $query = ['from' => '2026-01-01', 'to' => '2026-12-31'];
+    $report = app(FederationCalendarExport::class)->build($federation, $query['from'], $query['to'], []);
+    expect($report['sections'][0]['rows'][0][6])->toBe($expected);
+    $html = view('federations.calendar', ['federation' => $federation, 'report' => $report, 'brandImages' => app(ReportBranding::class)->images($federation)])->render();
+    expect($html)->toContain($expected);
+    $pdf = $this->get(route('federations.calendar.pdf', [$federation, ...$query]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    expect($pdf->getContent())->toStartWith('%PDF-')->toContain('%%EOF');
+    $excel = $this->get(route('federations.calendar.excel', [$federation, ...$query]))->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    $path = tempnam(sys_get_temp_dir(), 'category-export-');
+    try {
+        file_put_contents($path, $excel->streamedContent());
+        $book = IOFactory::load($path);
+        expect($book->getSheetByName('Calendario')->getCell('G7')->getValue())->toBe($expected);
+        $book->disconnectWorksheets();
+    } finally {
+        unlink($path);
+    }
+    foreach (['pdf', 'excel'] as $format) {
+        $this->get(route('federations.calendar.'.$format, [$other, ...$query]))->assertForbidden();
+    }
+})->with([
+    'only trial categories and modalities' => [false, true, true, 'Senior Kumite'],
+    'no categories or trials' => [false, false, false, 'Detalle de respaldo'],
+    'direct and repeated trial categories' => [true, true, false, 'Senior · Karate · Sin especificar'],
+    'only direct categories' => [true, false, false, 'Senior · Karate · Sin especificar'],
+]);
+
+test('calendar columns match current activity fields in excel and pdf', function () {
+    $federation = Federation::factory()->create();
+    $notes = "=SUM(1,2)\n<b>Nota literal</b>\n".str_repeat('Notas extensas de planificación. ', 20);
+    $event = Competition::create([
+        'federation_id' => $federation->id, 'title' => 'Actividad actual', 'scheduled_on' => '2026-10-10',
+        'status' => 'cancelled', 'activity_kind' => 'training', 'venue' => 'Polideportivo', 'location' => 'Managua',
+        'types' => ['open', 'qualifier', 'official'], 'scope' => 'national', 'organizer' => 'Organizador legado',
+        'planning_notes' => $notes, 'change_reason' => 'Cancelación registrada', 'category_notes' => 'Respaldo sin utilizar',
+    ]);
+    foreach ([['female', 'senior-f'], ['male', 'senior-m'], ['female', 'senior-f-duplicate']] as [$sex, $key]) {
+        $category = SportsCategory::create(['federation_id' => $federation->id, 'category_key' => $key, 'name' => 'Senior', 'discipline' => 'Karate', 'type_label' => 'Principal', 'sex' => $sex, 'branch' => 'A', 'min_age' => 18, 'max_age' => 35]);
+        $event->categories()->attach($category);
+    }
+    $this->actingAs(eventUser('Encargado de federación', $federation));
+    $query = ['from' => '2026-01-01', 'to' => '2026-12-31'];
+    $service = app(FederationCalendarExport::class);
+    $report = $service->build($federation, $query['from'], $query['to'], []);
+    $headers = ['Nombre de la actividad', 'Fecha', 'Estado de la actividad', 'Tipo de actividad', 'Sede', 'Lugar', 'Categorías y tipos', 'Tipos de competencia', 'Notas', 'Motivo del cambio'];
+    $expected = ['Actividad actual', '10/10/2026', 'Cancelado', 'Entrenamiento', 'Polideportivo', 'Managua', "Senior · Karate · Principal · Femenino · A · 18–35 años\nSenior · Karate · Principal · Masculino · A · 18–35 años", 'Abierto · Clasificatorio · Oficial · Nacional', $notes, 'Cancelación registrada'];
+    expect($report['sections'][0]['headers'])->toBe($headers)->and($report['sections'][0]['rows'][0])->toBe($expected);
+    $html = view('federations.calendar', ['federation' => $federation, 'report' => $report, 'brandImages' => app(ReportBranding::class)->images($federation)])->render();
+    preg_match_all('/<th(?:\s[^>]*)?>(.*?)<\/th>/s', $html, $matches);
+    expect($matches[1])->toBe($headers);
+    expect($html)->toContain('&lt;b&gt;Nota literal&lt;/b&gt;')->toContain('Cancelación registrada')->toContain('Ver detalle 1.')
+        ->not->toContain('<b>Nota literal</b>')->not->toContain('Organizador legado')->not->toContain('Exacta')->not->toContain('Tentativa');
+    $pdf = $this->get(route('federations.calendar.pdf', [$federation, ...$query]))->assertOk();
+    expect($pdf->getContent())->toStartWith('%PDF-')->toContain('%%EOF');
+    $excel = $this->get(route('federations.calendar.excel', [$federation, ...$query]))->assertOk();
+    $path = tempnam(sys_get_temp_dir(), 'current-calendar-');
+    try {
+        file_put_contents($path, $excel->streamedContent());
+        $book = IOFactory::load($path);
+        $sheet = $book->getSheetByName('Calendario');
+        expect($sheet->rangeToArray('A6:J6')[0])->toBe($headers)->and($sheet->rangeToArray('A7:J7')[0])->toBe($expected)
+            ->and($sheet->getHighestColumn())->toBe('J')->and($sheet->getCell('I7')->getDataType())->toBe(DataType::TYPE_STRING)
+            ->and($sheet->getStyle('I7')->getAlignment()->getWrapText())->toBeTrue()
+            ->and($sheet->getColumnDimension('I')->getWidth())->toBeGreaterThan($sheet->getColumnDimension('C')->getWidth());
+        $book->disconnectWorksheets();
+    } finally {
+        unlink($path);
+    }
+});
+
+test('calendar has one date column without obsolete precision labels and preserves recorded ranges', function (string $precision, ?string $from, ?string $to, string $expected) {
+    $federation = Federation::factory()->create();
+    $event = Competition::create(['federation_id' => $federation->id, 'title' => 'Fechas históricas', 'calendar_year' => 2026, 'scheduled_on' => $from, 'ends_on' => $to, 'date_precision' => $precision]);
+    $report = app(FederationCalendarExport::class)->build($federation, '2026-01-01', '2026-12-31', []);
+    $row = array_combine($report['sections'][0]['headers'], $report['sections'][0]['rows'][0]);
+    expect($row['Fecha'])->toBe($expected)->and($row['Notas'])->toBeNull()->and($row['Motivo del cambio'])->toBeNull()
+        ->and($row['Categorías y tipos'])->toBeNull()->and($row['Tipos de competencia'])->toBeNull();
+    expect($event->fresh()->date_precision)->toBe($precision);
+})->with([
+    ['exact', '2026-10-10', '2026-10-10', '10/10/2026'],
+    ['tentative', '2026-10-10', '2026-10-12', '10/10/2026 – 12/10/2026'],
+    ['exact', '2026-10-10', null, '10/10/2026'],
+    ['unknown', null, null, 'Por confirmar'],
+]);
+
+test('calendar status filters pdf excel and all annexes for authorized federation staff', function () {
+    $federation = Federation::factory()->create();
+    $other = Federation::factory()->create();
+    foreach (array_keys(Competition::STATUSES) as $status) {
+        $event = Competition::create(['federation_id' => $federation->id, 'title' => 'Copa '.$status, 'scheduled_on' => '2026-06-15', 'status' => $status]);
+        $event->participants()->create(['name' => 'Participante '.$status, 'role' => 'Atleta', 'status' => 'called']);
+        Competition::create(['federation_id' => $federation->id, 'title' => 'Por confirmar '.$status, 'calendar_year' => 2026, 'status' => $status]);
+    }
+    Competition::create(['federation_id' => $other->id, 'title' => 'Ajena', 'scheduled_on' => '2026-06-15', 'status' => 'completed']);
+    $this->actingAs(eventUser('Encargado de federación', $federation));
+    foreach (array_keys(Competition::STATUSES) as $status) {
+        $report = app(FederationCalendarExport::class)->build($federation, '2026-06-01', '2026-06-30', ['participants', 'results', 'expenses'], null, $status);
+        expect($report['sections'][0]['rows'])->toHaveCount(2)
+            ->and(array_unique(array_column($report['sections'][0]['rows'], 2)))->toBe([Competition::STATUSES[$status]])
+            ->and($report['sections'][1]['rows'])->toHaveCount(1)
+            ->and($report['sections'][1]['rows'][0][0])->toBe('Copa '.$status);
+    }
+    $query = ['from' => '2026-06-01', 'to' => '2026-06-30', 'status' => 'completed', 'q' => 'Copa', 'include' => ['participants']];
+    $pdf = $this->get(route('federations.calendar.pdf', [$federation, ...$query]))->assertOk();
+    expect($pdf->getContent())->toStartWith('%PDF-')->toContain('%%EOF');
+    $excel = $this->get(route('federations.calendar.excel', [$federation, ...$query]))->assertOk();
+    $path = tempnam(sys_get_temp_dir(), 'status-calendar-');
+    try {
+        file_put_contents($path, $excel->streamedContent());
+        $book = IOFactory::load($path);
+        expect($book->getSheetByName('Calendario')->getCell('A7')->getValue())->toBe('Copa completed')
+            ->and($book->getSheetByName('Calendario')->getHighestDataRow())->toBe(7)
+            ->and($book->getSheetByName('Participantes')->getCell('A7')->getValue())->toBe('Copa completed');
+    } finally {
+        unlink($path);
+    }
+    foreach (['pdf', 'excel'] as $format) {
+        $this->get(route('federations.calendar.'.$format, [$federation, ...$query, 'status' => 'invented']))->assertSessionHasErrors('status');
+        $this->get(route('federations.calendar.'.$format, [$other, ...$query]))->assertForbidden();
+    }
+});
