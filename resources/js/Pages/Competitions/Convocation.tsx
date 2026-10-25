@@ -1,7 +1,9 @@
 import { RecordSection } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
 import routes from '@/routes/competitions/participation';
-import { useState } from 'react';
+import { router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import ParticipantTrials, { TrialDraft } from './ParticipantTrials';
 import { ParticipantForm, PersonForm } from './RecordForms';
 import { usePanelReady } from './panel-loading';
 import {
@@ -15,6 +17,7 @@ import {
     useSearch,
 } from './participation-ui';
 import {
+    ConvokedParticipant,
     NamedOption,
     Participant,
     Person,
@@ -28,6 +31,7 @@ export default function Convocation({
     counts,
     canUpdate,
     openEnrollment,
+    openResults,
 }: {
     competition: number;
     categories: NamedOption[];
@@ -35,7 +39,31 @@ export default function Convocation({
     counts: Record<string, number>;
     canUpdate: boolean;
     openEnrollment: () => void;
+    openResults: () => void;
 }) {
+    const [drafts, setDrafts] = useState<Record<number, TrialDraft>>({});
+    const dirty = Object.keys(drafts).length > 0;
+    useEffect(() => {
+        if (!dirty) return;
+        const unload = (event: BeforeUnloadEvent) => {
+            event.preventDefault();
+            event.returnValue = '';
+        };
+        window.addEventListener('beforeunload', unload);
+        const stop = router.on('before', (event) => {
+            if (
+                event.detail.visit.method === 'get' &&
+                !window.confirm(
+                    'Hay pruebas sin guardar. ¿Descartar los cambios y salir?',
+                )
+            )
+                event.preventDefault();
+        });
+        return () => {
+            window.removeEventListener('beforeunload', unload);
+            stop();
+        };
+    }, [dirty]);
     const [q, setQ] = useState('');
     const [category, setCategory] = useState('');
     const [status, setStatus] = useState('');
@@ -46,7 +74,7 @@ export default function Convocation({
     const [editing, setEditing] = useState<Participant>();
     const [person, setPerson] = useState<Person | 'new'>();
     const [calling, setCalling] = useState<Person>();
-    const list = useRemote<PageData<Participant & { category: string | null }>>(
+    const list = useRemote<PageData<ConvokedParticipant>>(
         routes.participants.url(competition),
         { q: useSearch(q), category_id: category, status, page },
     );
@@ -72,9 +100,7 @@ export default function Convocation({
                     )}
                 </div>
                 {canUpdate && (
-                    <Button onClick={openEnrollment}>
-                        Convocar e inscribir atletas
-                    </Button>
+                    <Button onClick={openEnrollment}>Convocar atletas</Button>
                 )}
             </div>
             <RecordSection
@@ -91,29 +117,65 @@ export default function Convocation({
                     setStatus={(v) => filter(setStatus, v)}
                 />
                 <LoadState {...list} />
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {dirty && (
+                    <p role="status" className="text-muted-foreground text-sm">
+                        Hay cambios pendientes en {Object.keys(drafts).length}{' '}
+                        atletas. Se conservan al buscar o cambiar de página.
+                    </p>
+                )}
+                <div className="space-y-3">
                     {!list.error &&
                         list.data?.data.map((p) => (
-                            <PersonCard
+                            <article
                                 key={p.id}
-                                name={p.name}
-                                category={
-                                    p.athlete_id
-                                        ? p.category
-                                        : `${p.affiliation} · ${p.role}`
-                                }
-                                status={p.status}
+                                aria-label={p.name}
+                                className="grid gap-x-4 gap-y-2 rounded-lg border p-3 sm:grid-cols-[minmax(0,1fr)_auto]"
                             >
-                                {canUpdate && (
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => setEditing(p)}
-                                    >
-                                        Editar participación
-                                    </Button>
+                                <div className="contents">
+                                    <div className="min-w-0">
+                                        <h3 className="font-medium">
+                                            {p.name}
+                                        </h3>
+                                        <p className="text-muted-foreground text-sm">
+                                            {p.athlete_id
+                                                ? (p.category ??
+                                                  'Sin categoría')
+                                                : `${p.affiliation} · ${p.role}`}{' '}
+                                            ·{' '}
+                                            {participationStatuses[
+                                                p.status as keyof typeof participationStatuses
+                                            ] ?? p.status}
+                                        </p>
+                                    </div>
+                                    {canUpdate && (
+                                        <Button
+                                            size="sm"
+                                            className="w-full sm:col-start-2 sm:row-start-1"
+                                            onClick={() => setEditing(p)}
+                                        >
+                                            Editar participación
+                                        </Button>
+                                    )}
+                                </div>
+                                {!!p.athlete_id && (
+                                    <ParticipantTrials
+                                        competition={competition}
+                                        participant={p}
+                                        draft={drafts[p.id]}
+                                        canUpdate={canUpdate}
+                                        openResults={openResults}
+                                        onSaved={list.retry}
+                                        onChange={(draft) =>
+                                            setDrafts((current) => {
+                                                const next = { ...current };
+                                                if (draft) next[p.id] = draft;
+                                                else delete next[p.id];
+                                                return next;
+                                            })
+                                        }
+                                    />
                                 )}
-                            </PersonCard>
+                            </article>
                         ))}
                 </div>
                 {!list.loading && !list.error && list.data?.total === 0 && (

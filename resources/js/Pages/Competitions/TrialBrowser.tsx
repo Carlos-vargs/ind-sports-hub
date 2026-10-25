@@ -98,7 +98,7 @@ function RosterEditor({
 }: {
     competition: number;
     trial: Trial;
-    entry: Entry;
+    entry?: Entry;
     teams: NamedOption[];
     onSaved: () => void;
 }) {
@@ -106,15 +106,20 @@ function RosterEditor({
     const [q, setQ] = useState('');
     const [selected, setSelected] = useState<Record<number, string>>(() =>
         Object.fromEntries(
-            entry.members.map((m) => [m.competition_participant_id, m.name]),
+            (entry?.members ?? []).map((m) => [
+                m.competition_participant_id,
+                m.name,
+            ]),
         ),
     );
     const formId = useId();
     const form = useForm({
         competition_trial_id: trial.id,
-        name: entry.name,
-        national_team_id: entry.national_team_id?.toString() ?? '',
-        participant_ids: entry.members.map((m) => m.competition_participant_id),
+        name: entry?.name ?? '',
+        national_team_id: entry?.national_team_id?.toString() ?? '',
+        participant_ids: (entry?.members ?? []).map(
+            (m) => m.competition_participant_id,
+        ),
     });
     const list = useRemote<PageData<Participant>>(
         routes.participants.url(competition),
@@ -141,13 +146,20 @@ function RosterEditor({
                     ...data,
                     participant_ids: Object.keys(selected).map(Number),
                 }));
-                form.patch(
-                    competitionRoutes.entries.update.url({
-                        competition,
-                        entry: entry.id,
-                    }),
-                    { preserveScroll: true, onSuccess: onSaved },
-                );
+                const options = { preserveScroll: true, onSuccess: onSaved };
+                if (entry)
+                    form.patch(
+                        competitionRoutes.entries.update.url({
+                            competition,
+                            entry: entry.id,
+                        }),
+                        options,
+                    );
+                else
+                    form.post(
+                        competitionRoutes.entries.store.url(competition),
+                        options,
+                    );
             }}
         >
             <RecordField
@@ -223,7 +235,7 @@ function RosterEditor({
                         form.processing || Object.keys(selected).length === 0
                     }
                 >
-                    Guardar nómina
+                    {entry ? 'Guardar nómina' : 'Inscribir equipo'}
                 </Button>
             </ModalActions>
         </form>
@@ -258,6 +270,7 @@ export default function TrialBrowser({
         | 'result-new'
         | 'result-edit'
         | 'roster'
+        | 'team-new'
         | 'reconcile'
     >();
     const [editingResult, setEditingResult] = useState<EventResult>();
@@ -309,7 +322,7 @@ export default function TrialBrowser({
                 {canUpdate && (
                     <>
                         <Button onClick={openEnrollment}>
-                            Convocar e inscribir atletas
+                            Convocar atletas
                         </Button>
                         <Button
                             variant="outline"
@@ -380,6 +393,7 @@ export default function TrialBrowser({
                                   'result-new': 'Registrar resultado',
                                   'result-edit': 'Corregir resultado',
                                   roster: 'Editar nómina',
+                                  'team-new': 'Inscribir equipo',
                                   reconcile: 'Vincular declaración previa',
                               }[editor]
                             : entryId
@@ -401,7 +415,16 @@ export default function TrialBrowser({
                                 <LoadState {...detail} />
                                 {!detail.loading && !detail.error && trial && (
                                     <>
-                                        {editor === 'trial-edit' ? (
+                                        {editor === 'team-new' ? (
+                                            <RosterEditor
+                                                competition={competition}
+                                                trial={trial}
+                                                teams={teams}
+                                                onSaved={() =>
+                                                    setEditor(undefined)
+                                                }
+                                            />
+                                        ) : editor === 'trial-edit' ? (
                                             <TrialForm
                                                 competition={competition}
                                                 categories={categories}
@@ -677,6 +700,19 @@ export default function TrialBrowser({
                                                         Editar prueba
                                                     </Button>
                                                 )}
+                                                {canUpdate &&
+                                                    trial.participation_kind ===
+                                                        'team' && (
+                                                        <Button
+                                                            onClick={() =>
+                                                                setEditor(
+                                                                    'team-new',
+                                                                )
+                                                            }
+                                                        >
+                                                            Inscribir equipo
+                                                        </Button>
+                                                    )}
                                                 {detail.data?.entries.data.map(
                                                     (e) => (
                                                         <div

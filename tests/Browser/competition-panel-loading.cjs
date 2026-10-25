@@ -355,7 +355,7 @@ fs.mkdirSync(output, { recursive: true });
         await settled();
         await page
             .getByRole('button', {
-                name: 'Convocar e inscribir atletas',
+                name: 'Convocar atletas',
                 exact: true,
             })
             .click();

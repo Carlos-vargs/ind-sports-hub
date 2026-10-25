@@ -329,6 +329,8 @@ export default function Show({
                                                                     'Gasto actualizado',
                                                                 'bulk-participation':
                                                                     'Convocatoria e inscripción por lote',
+                                                                'participant-trials':
+                                                                    'Pruebas del atleta actualizadas',
                                                                 reconcile:
                                                                     'Declaración vinculada',
                                                             } as Record<
@@ -375,6 +377,7 @@ export default function Show({
                                         openEnrollment={() =>
                                             setEnrolling(true)
                                         }
+                                        openResults={() => selectTab('results')}
                                     />
                                 </ActivityPanel>
                             </TabsContent>

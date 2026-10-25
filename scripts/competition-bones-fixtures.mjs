@@ -42,6 +42,17 @@ export async function installCaptureFixtures(context, origin) {
                     affiliation: null,
                     role: 'athlete',
                     status: 'called',
+                    entries: [
+                        {
+                            id: 9400 + i,
+                            trial_id: 9100,
+                            name: 'Prueba ficticia 1',
+                            category: 'Categoría ficticia',
+                            modality: null,
+                            participation_kind: 'individual',
+                            has_results: i === 0,
+                        },
+                    ],
                 })),
                 total: 6,
                 current_page: 1,

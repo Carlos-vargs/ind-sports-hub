@@ -37,6 +37,19 @@ export type CompetitionRecord = {
     executed_amount?: string | null;
     referee_payment?: string | null;
 };
+export type ParticipantTrial = {
+    id: number;
+    trial_id: number;
+    name: string;
+    category: string | null;
+    modality: string | null;
+    participation_kind: 'individual' | 'team';
+    has_results: boolean;
+};
+export type ConvokedParticipant = Participant & {
+    category: string | null;
+    entries: ParticipantTrial[];
+};
 export type Participant = {
     id: number;
     name: string;
