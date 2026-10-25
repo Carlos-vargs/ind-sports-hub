@@ -10,7 +10,9 @@ import {
 } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { formatAmount } from '@/lib/display-number';
+import { financialStatusTone } from '@/lib/financial-status';
 import routes from '@/routes/budget';
+import requests from '@/routes/budget/requests';
 import { Head, Link, router } from '@inertiajs/react';
 import { statusLabels, type BudgetAllocation } from './types';
 
@@ -18,6 +20,7 @@ export default function Index({
     allocations,
     canCreate,
     filters,
+    pendingRequestsCount = 0,
 }: {
     allocations: {
         data: BudgetAllocation[];
@@ -27,6 +30,7 @@ export default function Index({
         next_page_url: string | null;
     };
     canCreate: boolean;
+    pendingRequestsCount?: number;
     filters: { status?: string; federation_id?: number };
 }) {
     return (
@@ -43,19 +47,28 @@ export default function Index({
                             federación.
                         </p>
                     </div>
-                    {canCreate && (
-                        <Button asChild>
-                            <Link
-                                href={routes.create.url({
-                                    query: {
-                                        federation_id: filters.federation_id,
-                                    },
-                                })}
-                            >
-                                Nueva asignación
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={requests.index.url()}>
+                                Solicitudes de actividades (
+                                {pendingRequestsCount})
                             </Link>
                         </Button>
-                    )}
+                        {canCreate && (
+                            <Button asChild>
+                                <Link
+                                    href={routes.create.url({
+                                        query: {
+                                            federation_id:
+                                                filters.federation_id,
+                                        },
+                                    })}
+                                >
+                                    Nueva asignación
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
                 <div className="flex max-w-sm flex-col gap-2">
                     <Label htmlFor="budget-status">Estado del movimiento</Label>
@@ -119,7 +132,11 @@ export default function Index({
                                         {item.currency === 'USD' ? 'US$' : 'C$'}{' '}
                                         {formatAmount(item.amount)}
                                     </p>
-                                    <Badge variant="secondary">
+                                    <Badge
+                                        variant={financialStatusTone(
+                                            item.status,
+                                        )}
+                                    >
                                         {statusLabels[item.status]}
                                     </Badge>
                                 </div>

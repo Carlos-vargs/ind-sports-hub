@@ -4,10 +4,13 @@ import { RecordField } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatAmount } from '@/lib/display-number';
+import { expenseStatus } from '@/lib/financial-status';
 import routes from '@/routes/competitions/expenses';
 import { router, useForm } from '@inertiajs/react';
 import { Plus, Save, Trash2, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { FundingRequest } from '../Budget/Requests/types';
+import ExpenseBudgetRequests, { Requestable } from './ExpenseBudgetRequests';
 import { usePanelReady } from './panel-loading';
 import { LoadState, PageData, Pager, useRemote } from './participation-ui';
 import { Expense } from './types';
@@ -22,6 +25,7 @@ type Allocation = {
     period_year: number;
     period_month: number;
     is_simulated: boolean;
+    exchange_rate?: string | null;
 };
 type Draft = {
     key: string;
@@ -51,11 +55,9 @@ type Payload = {
     allocations: Allocation[];
     totals: Record<string, string>;
     fundingTotals: Record<string, string>;
-};
-const labels: Record<string, string> = {
-    linked: 'Vinculado',
-    pending: 'Pendiente de vinculación',
-    not_applicable: 'Sin consumo de presupuesto',
+    budgetRequestKey?: string;
+    requestable?: Requestable[];
+    budgetRequests?: FundingRequest[];
 };
 function operationKey(): string {
     if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
@@ -147,12 +149,12 @@ export default function ExpenseEditor({
             concept: '',
             amount: '',
             currency: 'NIO',
-            kind: 'executed',
+            kind: 'planned',
             budget_allocation_id: '',
             notes: '',
             reason: '',
             void: false,
-            funding_status: 'pending',
+            funding_status: 'not_applicable',
         };
         change(row, {});
     }
@@ -162,6 +164,10 @@ export default function ExpenseEditor({
         ),
         ...dirty.filter((row) => row.id === null),
     ];
+    const totals = { ...list.data?.totals, ...list.data?.fundingTotals };
+    const currencies = ['NIO', 'USD'].filter((currency) =>
+        Object.keys(totals).some((key) => key.endsWith(`_${currency}`)),
+    );
     function save() {
         saving.current = true;
         form.transform(() => ({ request_key: key.current, rows: dirty }));
@@ -210,28 +216,72 @@ export default function ExpenseEditor({
                     </div>
                 )}
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {Object.entries({
-                    ...list.data?.totals,
-                    ...list.data?.fundingTotals,
-                }).map(([name, amount]) => (
-                    <div key={name} className="bg-card rounded-lg border p-3">
-                        <p className="text-muted-foreground text-sm">
-                            {name.startsWith('planned')
-                                ? 'Presupuestado'
-                                : name.startsWith('linked')
-                                  ? 'Ejecutado vinculado'
-                                  : name.startsWith('pending')
-                                    ? 'Ejecutado pendiente'
-                                    : 'Ejecutado total'}{' '}
-                            · {name.endsWith('USD') ? 'USD' : 'NIO'}
-                        </p>
-                        <p className="font-semibold tabular-nums">
-                            {formatAmount(amount)}
-                        </p>
-                    </div>
-                ))}
-            </div>
+            {currencies.length > 0 && (
+                <div
+                    className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+                    role="group"
+                    aria-label="Resumen de gastos"
+                >
+                    {[
+                        {
+                            key: 'planned',
+                            title: 'Presupuestado',
+                            description:
+                                'Gastos previstos; no es saldo aprobado.',
+                        },
+                        {
+                            key: 'executed',
+                            title: 'Ejecutado total',
+                            description: 'Todos los gastos realizados.',
+                        },
+                        {
+                            key: 'linked',
+                            title: 'Ejecutado vinculado',
+                            description:
+                                'Gastos realizados con cobertura confirmada.',
+                        },
+                        {
+                            key: 'pending',
+                            title: 'Ejecutado pendiente',
+                            description:
+                                'Gastos realizados aún sin cobertura confirmada.',
+                        },
+                    ].map((metric) => (
+                        <div
+                            key={metric.key}
+                            role="group"
+                            aria-label={metric.title}
+                            className="bg-card min-w-0 rounded-lg border p-3"
+                        >
+                            <p className="text-sm font-medium">
+                                {metric.title}
+                            </p>
+                            <dl className="my-3 space-y-2">
+                                {currencies.map((currency) => (
+                                    <div
+                                        key={currency}
+                                        className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"
+                                    >
+                                        <dt className="text-muted-foreground text-sm">
+                                            {currency}
+                                        </dt>
+                                        <dd className="font-semibold break-all tabular-nums">
+                                            {formatAmount(
+                                                totals[
+                                                    `${metric.key}_${currency}`
+                                                ] ?? '0.00',
+                                            )}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                            <p className="text-muted-foreground text-xs">
+                                {metric.description}
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            )}
             {summary && (
                 <div role="status" className="bg-muted rounded-lg p-3 text-sm">
                     <p>
@@ -247,53 +297,74 @@ export default function ExpenseEditor({
                 </div>
             )}
             <InputError message={errors.request_key || errors.rows} />
-            {canManage && (
-                <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
-                    <ChoiceField
-                        label="Asignación común para filas modificadas"
-                        value={common}
-                        optional
-                        emptyLabel="Selecciona una asignación"
-                        options={(list.data?.allocations ?? []).map((a) => ({
-                            value: String(a.id),
-                            label: `${a.reference} · ${a.period_year} · ${a.available} ${a.currency} disponibles`,
-                        }))}
-                        onChange={setCommon}
-                    />
-                    <Button
-                        variant="outline"
-                        disabled={!common || !dirty.length || form.processing}
-                        onClick={() => {
-                            const allocation = list.data?.allocations.find(
-                                (a) => String(a.id) === common,
-                            );
-                            if (allocation) {
-                                key.current = operationKey();
-                                setDrafts((current) =>
-                                    Object.fromEntries(
-                                        Object.entries(current).map(
-                                            ([k, row]) => [
-                                                k,
-                                                row.currency ===
-                                                    allocation.currency &&
-                                                !row.void
-                                                    ? {
-                                                          ...row,
-                                                          budget_allocation_id:
-                                                              common,
-                                                      }
-                                                    : row,
-                                            ],
-                                        ),
-                                    ),
-                                );
+            <div className="flex flex-wrap items-end gap-3">
+                {canManage && (
+                    <>
+                        <div className="min-w-0 basis-full xl:flex-1 xl:basis-0">
+                            <ChoiceField
+                                label="Asignación común para filas modificadas"
+                                value={common}
+                                optional
+                                emptyLabel="Selecciona una asignación"
+                                options={(list.data?.allocations ?? []).map(
+                                    (a) => ({
+                                        value: String(a.id),
+                                        label: `${a.reference} · ${a.period_year} · ${a.available} ${a.currency} disponibles`,
+                                    }),
+                                )}
+                                onChange={setCommon}
+                            />
+                        </div>
+                        <Button
+                            variant="outline"
+                            disabled={
+                                !common || !dirty.length || form.processing
                             }
-                        }}
-                    >
-                        Aplicar a filas compatibles
-                    </Button>
-                </div>
-            )}
+                            onClick={() => {
+                                const allocation = list.data?.allocations.find(
+                                    (a) => String(a.id) === common,
+                                );
+                                if (allocation) {
+                                    key.current = operationKey();
+                                    setDrafts((current) =>
+                                        Object.fromEntries(
+                                            Object.entries(current).map(
+                                                ([k, row]) => [
+                                                    k,
+                                                    (row.currency ===
+                                                        allocation.currency ||
+                                                        !!allocation.exchange_rate) &&
+                                                    !row.void
+                                                        ? {
+                                                              ...row,
+                                                              budget_allocation_id:
+                                                                  common,
+                                                          }
+                                                        : row,
+                                                ],
+                                            ),
+                                        ),
+                                    );
+                                }
+                            }}
+                        >
+                            Aplicar a filas compatibles
+                        </Button>
+                    </>
+                )}
+                {list.data?.budgetRequestKey && (
+                    <ExpenseBudgetRequests
+                        key={list.data.budgetRequestKey}
+                        requestKey={list.data.budgetRequestKey}
+                        competition={competition}
+                        requestable={list.data.requestable ?? []}
+                        records={list.data.budgetRequests ?? []}
+                        canManage={canManage}
+                        dirty={dirty.length > 0 || form.processing}
+                        onSaved={() => setRefresh((value) => value + 1)}
+                    />
+                )}
+            </div>
             <LoadState {...list} />
             <div className="space-y-3">
                 {visible.map((row) => {
@@ -306,7 +377,9 @@ export default function ExpenseEditor({
                         (!drafts[row.key] && dirty.length >= 100);
                     const allocations =
                         list.data?.allocations.filter(
-                            (a) => a.currency === row.currency,
+                            (a) =>
+                                a.currency === row.currency ||
+                                !!a.exchange_rate,
                         ) ?? [];
                     const options = allocations.map((a) => ({
                         value: String(a.id),
@@ -324,17 +397,44 @@ export default function ExpenseEditor({
                                 row.allocation?.reference ??
                                 'Asignación no disponible',
                         });
+                    const saved = list.data?.expenses.data.find(
+                        (expense) => expense.id === row.id,
+                    );
+                    const status = saved ? expenseStatus(saved) : null;
                     return (
                         <div
                             key={row.key}
                             className="bg-card min-w-0 space-y-3 rounded-lg border p-3"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <Badge variant="outline">
-                                    {row.voided_at || row.void
-                                        ? 'Anulado'
-                                        : labels[row.funding_status]}
-                                </Badge>
+                                <div className="flex flex-wrap gap-2">
+                                    {status && (
+                                        <Badge variant={status.variant}>
+                                            {status.label}
+                                        </Badge>
+                                    )}
+                                    {drafts[row.key] && (
+                                        <Badge variant="warning">
+                                            Cambios sin guardar
+                                        </Badge>
+                                    )}
+                                </div>
+                                {drafts[row.key] && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        disabled={form.processing}
+                                        onClick={() =>
+                                            setDrafts((current) => {
+                                                const next = { ...current };
+                                                delete next[row.key];
+                                                return next;
+                                            })
+                                        }
+                                    >
+                                        <Undo2 /> Descartar cambios
+                                    </Button>
+                                )}
                                 {row.id && (
                                     <span className="text-muted-foreground text-xs">
                                         Gasto #{row.id}

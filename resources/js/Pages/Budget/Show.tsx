@@ -6,10 +6,19 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/app-layout';
 import { formatAmount } from '@/lib/display-number';
+import { expenseStatus, financialStatusTone } from '@/lib/financial-status';
 import routes from '@/routes/budget';
+import budgetRequests from '@/routes/budget/requests';
 import competitionRoutes from '@/routes/competitions';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { Download, FileText, History, ListTree, Printer } from 'lucide-react';
+import {
+    ArrowLeft,
+    Download,
+    FileText,
+    History,
+    ListTree,
+    Printer,
+} from 'lucide-react';
 import { useId, useState } from 'react';
 import { months, statusLabels, type BudgetAllocation } from './types';
 
@@ -19,6 +28,7 @@ export default function Show({
     expenseFunding,
     canAccept,
     canCancel,
+    fundingRequestId,
 }: {
     allocation: BudgetAllocation;
     activeTab: 'document' | 'history' | 'breakdown';
@@ -33,6 +43,7 @@ export default function Show({
                 currency: string;
                 kind: string;
                 funding_status: string;
+                budget_allocation_id: number | null;
                 voided_at: string | null;
                 competition: { id: number; title: string };
             }[];
@@ -57,6 +68,7 @@ export default function Show({
     };
     canAccept: boolean;
     canCancel: boolean;
+    fundingRequestId?: number | null;
 }) {
     const dialogFormId = useId();
     const { url } = usePage();
@@ -85,6 +97,7 @@ export default function Show({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <Button variant="ghost" asChild>
                         <Link href={routes.index.url()}>
+                            <ArrowLeft className="size-4" aria-hidden="true" />
                             Volver a asignaciones
                         </Link>
                     </Button>
@@ -137,7 +150,7 @@ export default function Show({
                     <p className="text-muted-foreground">
                         {allocation.federation.name}
                     </p>
-                    <Badge variant="secondary">
+                    <Badge variant={financialStatusTone(allocation.status)}>
                         {statusLabels[allocation.status]}
                     </Badge>
                 </div>
@@ -166,6 +179,20 @@ export default function Show({
                     </div>
                 </RecordSection>
                 <InputError message={errors.state} />
+                {fundingRequestId && (
+                    <Button variant="outline" asChild>
+                        <Link href={budgetRequests.show.url(fundingRequestId)}>
+                            Ver solicitud de la actividad #{fundingRequestId}
+                        </Link>
+                    </Button>
+                )}
+                {allocation.exchange_rate && (
+                    <p className="text-muted-foreground text-sm">
+                        Tipo de cambio aplicado: 1 USD = C${' '}
+                        {allocation.exchange_rate}. Los cargos y el saldo se
+                        expresan en {allocation.currency}.
+                    </p>
+                )}
                 <Tabs value={activeTab} onValueChange={selectTab}>
                     <TabsList
                         className={`grid h-auto w-full ${expenseFunding.expenses ? 'grid-cols-3' : 'grid-cols-2'}`}
@@ -205,7 +232,11 @@ export default function Show({
                                     <span className="font-mono text-sm">
                                         {allocation.reference}
                                     </span>
-                                    <Badge variant="secondary">
+                                    <Badge
+                                        variant={financialStatusTone(
+                                            allocation.status,
+                                        )}
+                                    >
                                         {statusLabels[allocation.status]}
                                     </Badge>
                                 </div>
@@ -421,12 +452,34 @@ export default function Show({
                                         key={event.id}
                                         className="border-l-2 pl-4"
                                     >
-                                        <p className="font-medium">
-                                            {event.from_status
-                                                ? `${statusLabels[event.from_status]} → `
-                                                : ''}
-                                            {statusLabels[event.to_status]}
-                                        </p>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {event.from_status && (
+                                                <>
+                                                    <Badge
+                                                        variant={financialStatusTone(
+                                                            event.from_status,
+                                                        )}
+                                                    >
+                                                        {
+                                                            statusLabels[
+                                                                event
+                                                                    .from_status
+                                                            ]
+                                                        }
+                                                    </Badge>
+                                                    <span aria-label="cambió a">
+                                                        →
+                                                    </span>
+                                                </>
+                                            )}
+                                            <Badge
+                                                variant={financialStatusTone(
+                                                    event.to_status,
+                                                )}
+                                            >
+                                                {statusLabels[event.to_status]}
+                                            </Badge>
+                                        </div>
                                         <p className="text-muted-foreground text-sm">
                                             {event.user.name} ·{' '}
                                             {new Date(
@@ -564,15 +617,13 @@ export default function Show({
                                             {expense.currency}
                                         </p>
                                         <div className="space-y-1">
-                                            <Badge variant="outline">
-                                                {expense.voided_at
-                                                    ? 'Anulado'
-                                                    : expense.kind === 'planned'
-                                                      ? 'Presupuestado'
-                                                      : expense.funding_status ===
-                                                          'linked'
-                                                        ? 'Vinculado'
-                                                        : 'Pendiente de vinculación'}
+                                            <Badge
+                                                variant={
+                                                    expenseStatus(expense)
+                                                        .variant
+                                                }
+                                            >
+                                                {expenseStatus(expense).label}
                                             </Badge>
                                         </div>
                                     </div>

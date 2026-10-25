@@ -54,6 +54,9 @@
     <p>Consumo vinculado: {{ $expenseFunding['consumed'] }} {{ $allocation->currency }} · Saldo disponible: {{ $expenseFunding['available'] }} {{ $allocation->currency }}</p>
     <h2>Concepto</h2>
     <p class="text">{{ $allocation->concept }}</p>
+    @if($allocation->exchange_rate)
+        <p>Tipo de cambio aplicado: 1 USD = C$ {{ $allocation->exchange_rate }}. Monto, cargos y saldo en {{ $allocation->currency }}.</p>
+    @endif
     <div class="amount">
         <p>Nueva asignación de fondos · {{ $months[$allocation->period_month] }} {{ $allocation->period_year }}</p>
         <strong>{{ $allocation->currency === 'USD' ? 'US$' : 'C$' }} {{ $allocation->amount }}</strong>

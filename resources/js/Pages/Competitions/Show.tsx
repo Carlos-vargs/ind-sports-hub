@@ -329,6 +329,16 @@ export default function Show({
                                                                     'Gasto actualizado',
                                                                 'bulk-participation':
                                                                     'Convocatoria e inscripción por lote',
+                                                                'budget-requested':
+                                                                    'Presupuesto solicitado al IND',
+                                                                'budget-request-approved':
+                                                                    'Solicitud presupuestaria aprobada',
+                                                                'budget-request-rejected':
+                                                                    'Solicitud presupuestaria rechazada',
+                                                                'budget-request-allocation-accepted':
+                                                                    'Presupuesto recibido',
+                                                                'budget-request-allocation-cancelled':
+                                                                    'Asignación de la actividad cancelada',
                                                                 'participant-trials':
                                                                     'Pruebas del atleta actualizadas',
                                                                 reconcile:

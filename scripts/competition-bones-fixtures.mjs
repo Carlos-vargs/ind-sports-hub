@@ -104,6 +104,9 @@ export async function installCaptureFixtures(context, origin) {
                 allocations: [],
                 totals: { executed_NIO: '100.00', planned_NIO: '150.00' },
                 fundingTotals: { pending_NIO: '100.00' },
+                budgetRequestKey: '00000000-0000-4000-8000-000000000001',
+                requestable: [{ currency: 'NIO', amount: '150.00', count: 2 }],
+                budgetRequests: [],
             },
         }),
     );

@@ -10,8 +10,10 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
+import { formatAmount } from '@/lib/display-number';
 import routes from '@/routes/budget';
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { months } from './types';
 
@@ -22,6 +24,7 @@ export default function Create({
     month,
     banks,
     selectedFederationId,
+    fundingRequest,
 }: {
     federations: {
         id: number;
@@ -37,6 +40,15 @@ export default function Create({
         }[];
     }[];
     selectedFederationId: number | null;
+    fundingRequest?: {
+        id: number;
+        amount: string;
+        currency: string;
+        title: string;
+        concept: string;
+        exchange_rate: string;
+        equivalents: Record<string, string>;
+    } | null;
     banks: Record<string, string>;
     today: string;
     year: number;
@@ -44,8 +56,9 @@ export default function Create({
 }) {
     const form = useForm({
         federation_id: selectedFederationId ? String(selectedFederationId) : '',
+        funding_request_id: fundingRequest ? String(fundingRequest.id) : '',
         reference: '',
-        amount: '',
+        amount: fundingRequest?.amount ?? '',
         issued_on: today,
         period_year: String(year),
         period_month: String(month),
@@ -53,7 +66,7 @@ export default function Create({
         bank_account_id: '',
         rendered_year: '',
         rendered_month: '',
-        concept: '',
+        concept: fundingRequest?.concept ?? '',
         check_number: '',
         transfer_number: '',
         observations: '',
@@ -133,15 +146,18 @@ export default function Create({
             value={form.data[key]}
             onChange={(v) => form.setData(key, v)}
             error={form.errors[key]}
-            disabled={form.processing}
+            disabled={form.processing || (!!fundingRequest && key === 'amount')}
         />
     );
     return (
         <AppLayout title="Nueva asignación">
             <Head title="Nueva asignación presupuestaria" />
-            <div className="mx-auto w-full max-w-5xl space-y-6">
+            <div className="mx-auto w-full max-w-7xl space-y-6">
                 <Button variant="ghost" asChild>
-                    <Link href={routes.index.url()}>Volver a asignaciones</Link>
+                    <Link href={routes.index.url()}>
+                        <ArrowLeft className="size-4" aria-hidden="true" />
+                        Volver a asignaciones
+                    </Link>
                 </Button>
                 <div>
                     <h2 className="text-2xl font-semibold">
@@ -152,6 +168,32 @@ export default function Create({
                         pendiente.
                     </p>
                 </div>
+                {fundingRequest && (
+                    <div className="bg-muted space-y-2 rounded-lg p-4">
+                        <p className="font-medium">
+                            Solicitud #{fundingRequest.id} ·{' '}
+                            {fundingRequest.title}
+                        </p>
+                        <p>
+                            Solicitado: {formatAmount(fundingRequest.amount)}{' '}
+                            {fundingRequest.currency}. Equivale a{' '}
+                            {formatAmount(
+                                fundingRequest.equivalents[
+                                    fundingRequest.currency === 'NIO'
+                                        ? 'USD'
+                                        : 'NIO'
+                                ],
+                            )}{' '}
+                            {fundingRequest.currency === 'NIO' ? 'USD' : 'NIO'}.
+                        </p>
+                        <p className="text-muted-foreground text-sm">
+                            Tipo de cambio: 1 USD = C${' '}
+                            {fundingRequest.exchange_rate}. El monto asignado se
+                            ajusta a la moneda de la cuenta seleccionada.
+                        </p>
+                    </div>
+                )}
+                <InputError message={form.errors.funding_request_id} />
                 <form
                     noValidate
                     className="space-y-6"
@@ -166,7 +208,11 @@ export default function Create({
                                 Federación receptora
                             </Label>
                             <Select
-                                disabled={form.processing || refreshingAccounts}
+                                disabled={
+                                    form.processing ||
+                                    refreshingAccounts ||
+                                    !!fundingRequest
+                                }
                                 value={form.data.federation_id}
                                 onValueChange={(v) => {
                                     if (!v || v === form.data.federation_id)
@@ -225,7 +271,21 @@ export default function Create({
                                 }}
                                 onValueChange={(value) => {
                                     if (value) {
-                                        form.setData('bank_account_id', value);
+                                        const account = accounts.find(
+                                            (account) =>
+                                                String(account.id) === value,
+                                        );
+                                        form.setData({
+                                            ...form.data,
+                                            bank_account_id: value,
+                                            amount:
+                                                fundingRequest && account
+                                                    ? fundingRequest
+                                                          .equivalents[
+                                                          account.currency
+                                                      ]
+                                                    : form.data.amount,
+                                        });
                                     }
                                 }}
                             >
@@ -398,12 +458,15 @@ export default function Create({
                         disabled={
                             form.processing ||
                             refreshingAccounts ||
-                            !selectedAccount
+                            !selectedAccount ||
+                            (!!fundingRequest && form.data.amount === '0.00')
                         }
                     >
                         {form.processing
                             ? 'Enviando…'
-                            : 'Crear y enviar asignación'}
+                            : fundingRequest
+                              ? 'Aprobar y generar asignación'
+                              : 'Crear y enviar asignación'}
                     </Button>
                 </form>
             </div>
