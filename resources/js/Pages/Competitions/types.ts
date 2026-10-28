@@ -69,6 +69,7 @@ export type ParticipantTrial = {
     has_results: boolean;
 };
 export type ConvokedParticipant = Participant & {
+    discipline: string | null;
     category: string | null;
     entries: ParticipantTrial[];
 };

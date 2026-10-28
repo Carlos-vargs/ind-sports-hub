@@ -1,304 +1,951 @@
-import InputError from '@/Components/InputError';
-import { Badge } from '@/components/ui/badge';
+import ResultNotification from '@/components/sports/result-notification';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
-import routes from '@/routes/competitions/participants/trials';
+import {
+    selectContentClassName,
+    selectItemClassName,
+    selectTriggerClassName,
+} from '@/components/ui/select-styles';
+import { operationKey } from '@/lib/operation-key';
+import worksheet from '@/routes/competitions/participants/worksheet';
 import participation from '@/routes/competitions/participation';
-import { useForm } from '@inertiajs/react';
-import { Plus, X } from 'lucide-react';
-import { useId, useState } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import { cn } from 'cn';
+import { Check, ChevronDown } from 'lucide-react';
+import {
+    useCallback,
+    useEffect,
+    useId,
+    useRef,
+    useState,
+    type KeyboardEvent,
+} from 'react';
 import {
     LoadState,
+    Modal,
+    ModalActions,
     PageData,
     Pager,
     useRemote,
     useSearch,
 } from './participation-ui';
 import { ConvokedParticipant, ParticipantTrial, Trial } from './types';
-
-export type TrialDraft = {
-    original: ParticipantTrial[];
-    selected: ParticipantTrial[];
-};
-export function trialsChanged(draft: TrialDraft) {
-    return (
-        draft.original.length !== draft.selected.length ||
-        draft.original.some(
-            (t) => !draft.selected.some((s) => s.trial_id === t.trial_id),
-        )
-    );
-}
+import {
+    ResultValues,
+    rowChanged,
+    rowHasInput,
+    trialLabel,
+    validateWorksheetRow,
+    WorksheetEntry,
+    WorksheetRecord,
+    WorksheetRow,
+    worksheetRow,
+} from './worksheet';
+import WorksheetRowView from './WorksheetRow';
 
 export default function ParticipantTrials({
     competition,
     participant,
-    draft,
     canUpdate,
-    onChange,
     onSaved,
     openResults,
+    onClose,
+    onCloseAutoFocus,
 }: {
     competition: number;
     participant: ConvokedParticipant;
-    draft?: TrialDraft;
     canUpdate: boolean;
-    onChange: (draft?: TrialDraft) => void;
     onSaved: () => void;
     openResults: () => void;
+    onClose: () => void;
+    onCloseAutoFocus?: (event: Event) => void;
 }) {
-    const [open, setOpen] = useState(false);
+    const [selectOpen, setSelectOpen] = useState(false);
     const [q, setQ] = useState('');
     const [page, setPage] = useState(1);
+    const [resultPage, setResultPage] = useState(1);
     const searchId = useId();
+    const searchRef = useRef<HTMLInputElement>(null);
+    const sheet = useRemote<
+        PageData<WorksheetRecord> & { entries: WorksheetEntry[] }
+    >(worksheet.index.url({ competition, participant: participant.id }), {
+        page: resultPage,
+    });
+    const [baseline, setBaseline] = useState<WorksheetEntry[]>();
+    const [selected, setSelected] = useState<WorksheetEntry[]>([]);
+    const [drafts, setDrafts] = useState<Record<string, WorksheetRow>>({});
+    const [resultToDelete, setResultToDelete] = useState<WorksheetRow | null>(
+        null,
+    );
+    const [deletedResults, setDeletedResults] = useState<number[]>([]);
+    const [hidden, setHidden] = useState<string[]>([]);
+    useEffect(() => {
+        if (baseline === undefined && sheet.data) {
+            setBaseline(sheet.data.entries);
+            setSelected(
+                sheet.data.entries.filter(
+                    (entry) => entry.participation_kind === 'individual',
+                ),
+            );
+        }
+    }, [baseline, sheet.data]);
     const list = useRemote<PageData<Trial>>(
-        open ? participation.trials.url(competition) : null,
+        selectOpen && canUpdate && participant.status !== 'withdrawn'
+            ? participation.trials.url(competition)
+            : null,
         { q: useSearch(q), page, kind: 'individual' },
     );
+    const teams = (baseline ?? []).filter(
+        (entry) => entry.participation_kind === 'team',
+    );
+    const choices = [...selected, ...teams];
+    const original = (baseline ?? []).filter(
+        (entry) => entry.participation_kind === 'individual',
+    );
+    const added = selected.filter(
+        (entry) => !original.some((old) => old.trial_id === entry.trial_id),
+    );
+    const removed = original.filter(
+        (entry) =>
+            !selected.some((current) => current.trial_id === entry.trial_id),
+    );
+    const visible = (row: WorksheetRow) =>
+        !hidden.includes(row.key) &&
+        (!row.entry ||
+            row.entry.participation_kind === 'team' ||
+            selected.some((entry) => entry.trial_id === row.entry!.trial_id));
+    const currentRows = (sheet.data?.data ?? []).map((record) =>
+        worksheetRow(record.key, record.entry, record.result, record),
+    );
+    const newTrials = added.map((entry) =>
+        worksheetRow(`trial_${entry.trial_id}`, entry),
+    );
+    const rows = Array.from(
+        new Map(
+            [...currentRows, ...Object.values(drafts), ...newTrials].map(
+                (row) => [row.key, drafts[row.key] ?? row],
+            ),
+        ).values(),
+    ).filter(visible);
+    const changedRows = Object.values(drafts).filter(
+        (row) =>
+            visible(row) &&
+            !deletedResults.includes(row.resultId ?? 0) &&
+            (row.resultId ? rowChanged(row) : rowHasInput(row)),
+    );
+    const dirty =
+        added.length > 0 ||
+        removed.length > 0 ||
+        changedRows.length > 0 ||
+        deletedResults.length > 0;
     const form = useForm({
+        request_key: '',
         add_trial_ids: [] as number[],
         remove_trial_ids: [] as number[],
+        delete_result_ids: [] as number[],
+        rows: {} as Record<
+            string,
+            ResultValues & {
+                id: number | null;
+                entry_id: number | null;
+                trial_id: number | null;
+            }
+        >,
     });
-    const original =
-        draft?.original ??
-        participant.entries.filter(
-            (t) => t.participation_kind === 'individual',
-        );
-    const selected = draft?.selected ?? original;
-    const teams = participant.entries.filter(
-        (t) => t.participation_kind === 'team',
+    const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
+    const [notification, setNotification] = useState<{
+        id: number;
+        message: string;
+    } | null>(null);
+    const notificationSequence = useRef(0);
+    const notify = useCallback(
+        (
+            message = 'Revisa los campos señalados. Tus cambios siguen en el borrador.',
+        ) => {
+            setNotification({ id: ++notificationSequence.current, message });
+        },
+        [],
     );
-    const dirty = !!draft && trialsChanged(draft);
-    const label = (t: ParticipantTrial) =>
-        [t.name, t.category, t.modality].filter(Boolean).join(' · ');
-    const locked = (t: ParticipantTrial) =>
-        t.has_results ||
-        participant.entries.some(
-            (entry) => entry.trial_id === t.trial_id && entry.has_results,
+    const submitting = useRef(false);
+    const activeKeys = new Set(
+        rows
+            .filter((row) => !deletedResults.includes(row.resultId ?? 0))
+            .map((row) => row.key),
+    );
+    const errors = Object.fromEntries(
+        Object.entries({ ...form.errors, ...localErrors }).filter(([key]) => {
+            const match = key.match(/^rows\.([^.]+)\./);
+            return !match || activeKeys.has(match[1]);
+        }),
+    ) as Record<string, string>;
+    const validateRow = (row: WorksheetRow) => {
+        const prefix = `rows.${row.key}.`;
+        setLocalErrors((current) => ({
+            ...Object.fromEntries(
+                Object.entries(current).filter(
+                    ([key]) => !key.startsWith(prefix),
+                ),
+            ),
+            ...validateWorksheetRow(row),
+        }));
+    };
+    const clearRowErrors = (key: string) => {
+        const prefix = `rows.${key}.`;
+        setLocalErrors((current) =>
+            Object.fromEntries(
+                Object.entries(current).filter(
+                    ([field]) => !field.startsWith(prefix),
+                ),
+            ),
         );
-    const toggle = (trial: ParticipantTrial) => {
-        if (locked(trial)) return;
-        form.clearErrors();
-        const next = {
-            original,
-            selected: selected.some((t) => t.trial_id === trial.trial_id)
-                ? selected.filter((t) => t.trial_id !== trial.trial_id)
-                : [...selected, trial],
+        Object.keys(form.errors)
+            .filter((field) => field.startsWith(prefix))
+            .forEach((field) =>
+                form.clearErrors(field as keyof typeof form.data),
+            );
+    };
+    useEffect(() => {
+        const fail = (event: Event) => {
+            if (!submitting.current) return;
+            event.preventDefault();
+            notify(
+                'No se pudo confirmar el guardado. Tus cambios siguen en el borrador; vuelve a intentarlo.',
+            );
         };
-        onChange(trialsChanged(next) ? next : undefined);
+        const invalid = router.on('invalid', fail);
+        const exception = router.on('exception', fail);
+        return () => {
+            invalid();
+            exception();
+        };
+    }, [notify]);
+    const busy = form.processing;
+    const request = useRef({ fingerprint: '', key: '' });
+    const leaving = useRef(false);
+    const locked = (entry: ParticipantTrial) =>
+        entry.has_results ||
+        !!sheet.data?.entries.some(
+            (current) =>
+                current.trial_id === entry.trial_id && current.has_results,
+        );
+    const confirmLeave = () =>
+        !busy &&
+        (!dirty ||
+            window.confirm('Hay cambios sin guardar. ¿Descartarlos y salir?'));
+    const close = () => {
+        if (confirmLeave()) onClose();
+    };
+    useEffect(() => {
+        if (!dirty) return;
+        const unload = (event: BeforeUnloadEvent) => {
+            event.preventDefault();
+            event.returnValue = '';
+        };
+        const stop = router.on('before', (event) => {
+            if (
+                !leaving.current &&
+                event.detail.visit.method === 'get' &&
+                !window.confirm(
+                    'Hay cambios sin guardar. ¿Descartarlos y salir?',
+                )
+            )
+                event.preventDefault();
+        });
+        window.addEventListener('beforeunload', unload);
+        return () => {
+            window.removeEventListener('beforeunload', unload);
+            stop();
+        };
+    }, [dirty]);
+    const toggle = (entry: WorksheetEntry) => {
+        if (busy || locked(entry)) return;
+        const exists = selected.some(
+            (item) => item.trial_id === entry.trial_id,
+        );
+        if (
+            !exists &&
+            (participant.status === 'withdrawn' || selected.length >= 100)
+        )
+            return;
+        setSelected(
+            exists
+                ? selected.filter((item) => item.trial_id !== entry.trial_id)
+                : [...selected, entry],
+        );
     };
     const save = () => {
-        form.transform(() => ({
-            add_trial_ids: selected
-                .filter((t) => !original.some((s) => s.trial_id === t.trial_id))
-                .map((t) => t.trial_id),
-            remove_trial_ids: original
-                .filter((t) => !selected.some((s) => s.trial_id === t.trial_id))
-                .map((t) => t.trial_id),
-        }));
+        if (form.processing || submitting.current) return;
+        setNotification(null);
+        const validation = Object.assign(
+            {},
+            ...changedRows.map(validateWorksheetRow),
+        );
+        setLocalErrors(validation);
+        if (Object.keys(validation).length) {
+            notify();
+            return;
+        }
+        const data = {
+            add_trial_ids: added.map((entry) => entry.trial_id),
+            remove_trial_ids: removed.map((entry) => entry.trial_id),
+            delete_result_ids: deletedResults,
+            rows: Object.fromEntries(
+                changedRows.map((row) => [
+                    row.key,
+                    {
+                        id: row.resultId,
+                        entry_id: row.entry?.id || null,
+                        trial_id: row.entry?.trial_id ?? null,
+                        ...row.values,
+                    },
+                ]),
+            ),
+        };
+        const fingerprint = JSON.stringify(data);
+        if (request.current.fingerprint !== fingerprint)
+            request.current = { fingerprint, key: operationKey() };
+        form.transform(() => ({ ...data, request_key: request.current.key }));
+        submitting.current = true;
         form.patch(
-            routes.update.url({ competition, participant: participant.id }),
+            worksheet.update.url({ competition, participant: participant.id }),
             {
                 preserveScroll: true,
+                onError: (errors) =>
+                    notify(
+                        Object.entries(errors).find(
+                            ([key]) => !key.startsWith('rows.'),
+                        )?.[1],
+                    ),
+                onFinish: () => {
+                    submitting.current = false;
+                },
                 onSuccess: () => {
-                    onChange(undefined);
+                    leaving.current = true;
                     onSaved();
+                    onClose();
                 },
             },
         );
     };
+    const navigateOptions = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Tab') {
+            setSelectOpen(false);
+            return;
+        }
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
+            return;
+        if (
+            event.target instanceof HTMLInputElement &&
+            ['Home', 'End'].includes(event.key)
+        )
+            return;
+        const items = Array.from(
+            event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                '[role="option"]:not([disabled])',
+            ),
+        );
+        if (!items.length) return;
+        event.preventDefault();
+        const current = items.indexOf(
+            document.activeElement as HTMLButtonElement,
+        );
+        const next =
+            event.key === 'Home'
+                ? 0
+                : event.key === 'End'
+                  ? items.length - 1
+                  : event.key === 'ArrowDown'
+                    ? (current + 1) % items.length
+                    : current < 0
+                      ? items.length - 1
+                      : (current - 1 + items.length) % items.length;
+        items[next].focus();
+    };
     return (
-        <div className="contents">
-            <div
-                className="flex min-w-0 flex-wrap items-center gap-2 sm:col-start-1 sm:row-start-2"
-                aria-label={`Pruebas de ${participant.name}`}
-            >
-                {selected.map((trial) => (
-                    <Badge
-                        key={trial.trial_id}
-                        variant="secondary"
-                        className="h-auto max-w-full gap-1 py-1 whitespace-normal"
-                    >
-                        <span>{label(trial)}</span>
-                        {canUpdate && !locked(trial) && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="size-6 shrink-0"
-                                disabled={form.processing}
-                                aria-label={`Quitar ${trial.name} de ${participant.name}`}
-                                onClick={() => toggle(trial)}
-                            >
-                                <X className="size-3" />
-                            </Button>
-                        )}
-                    </Badge>
-                ))}
-                {teams.map((trial) => (
-                    <Badge
-                        key={trial.id}
-                        variant="outline"
-                        className="h-auto max-w-full py-1 whitespace-normal"
-                    >
-                        {label(trial)} · Equipo
-                    </Badge>
-                ))}
-                {!selected.length && !teams.length && (
-                    <span className="text-muted-foreground text-sm">
-                        Sin pruebas asignadas
-                    </span>
-                )}
-            </div>
-            {canUpdate && participant.status !== 'withdrawn' && (
-                <Popover open={open} onOpenChange={setOpen}>
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="w-full sm:col-start-2 sm:row-start-2"
-                            disabled={form.processing}
-                            aria-label={`Agregar prueba a ${participant.name}`}
-                        >
-                            <Plus className="size-4" /> Agregar prueba
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                        className="w-[min(26rem,calc(100vw-2rem))] space-y-3"
-                        aria-label={`Elegir pruebas para ${participant.name}`}
-                    >
-                        <label
-                            htmlFor={searchId}
-                            className="text-sm font-medium"
-                        >
-                            Buscar prueba
-                        </label>
-                        <Input
-                            id={searchId}
-                            value={q}
-                            onChange={(e) => {
-                                setQ(e.target.value);
-                                setPage(1);
-                            }}
-                            placeholder="Nombre de la prueba"
-                        />
-                        <LoadState {...list} />
-                        <div className="max-h-64 space-y-1 overflow-y-auto">
-                            {!list.error &&
-                                list.data?.data.map((t) => {
-                                    const tag: ParticipantTrial = {
-                                        id: 0,
-                                        trial_id: t.id,
-                                        name: t.name,
-                                        category: t.category?.name ?? null,
-                                        modality: t.modality?.name ?? null,
-                                        participation_kind: 'individual',
-                                        has_results: false,
-                                    };
-                                    return (
-                                        <label
-                                            key={t.id}
-                                            className="hover:bg-muted flex cursor-pointer items-start gap-2 rounded-md p-2 text-sm"
+        <Modal
+            notifications={
+                notification && (
+                    <ResultNotification
+                        key={notification.id}
+                        message={notification.message}
+                    />
+                )
+            }
+            title={`Pruebas de ${participant.name}`}
+            description="Selecciona las pruebas y completa los resultados en la tabla. Guarda todos los cambios al terminar."
+            size="wide"
+            onClose={close}
+            onCloseAutoFocus={onCloseAutoFocus}
+        >
+            {resultToDelete && (
+                <ResultDeleteConfirmation
+                    row={resultToDelete}
+                    onCancel={() => setResultToDelete(null)}
+                    onConfirm={() => {
+                        const row = resultToDelete;
+                        if (busy || !row.resultId || !row.canDeleteResult)
+                            return;
+                        clearRowErrors(row.key);
+                        setDrafts((current) => ({
+                            ...current,
+                            [row.key]: row,
+                        }));
+                        setDeletedResults((current) => [
+                            ...current,
+                            row.resultId!,
+                        ]);
+                        setResultToDelete(null);
+                    }}
+                />
+            )}
+            <div className="space-y-4">
+                <LoadState {...sheet} />
+                {baseline !== undefined && (
+                    <>
+                        {canUpdate && participant.status !== 'withdrawn' && (
+                            <div className="space-y-2">
+                                <label
+                                    htmlFor={searchId}
+                                    className="text-sm font-medium"
+                                >
+                                    Inscribir en pruebas
+                                </label>
+                                <Popover
+                                    open={selectOpen}
+                                    onOpenChange={setSelectOpen}
+                                >
+                                    <PopoverTrigger asChild>
+                                        <button
+                                            id={searchId}
+                                            type="button"
+                                            role="combobox"
+                                            aria-haspopup="listbox"
+                                            aria-expanded={selectOpen}
+                                            aria-controls={`${searchId}-options`}
+                                            aria-label="Inscribir en pruebas"
+                                            className={selectTriggerClassName}
+                                            disabled={busy}
                                         >
-                                            <Checkbox
-                                                className="mt-0.5"
-                                                checked={selected.some(
-                                                    (s) => s.trial_id === t.id,
-                                                )}
-                                                disabled={
-                                                    list.loading ||
-                                                    form.processing ||
-                                                    locked(tag) ||
-                                                    (selected.length >= 100 &&
-                                                        !selected.some(
+                                            <span className="min-w-0 truncate">
+                                                {selected.length
+                                                    ? `${selected.length} ${selected.length === 1 ? 'prueba seleccionada' : 'pruebas seleccionadas'}`
+                                                    : 'Seleccionar pruebas'}
+                                            </span>
+                                            <ChevronDown className="text-muted-foreground size-4" />
+                                        </button>
+                                    </PopoverTrigger>
+                                    <PopoverContent
+                                        align="start"
+                                        role="region"
+                                        aria-label="Selector de pruebas"
+                                        className={cn(
+                                            selectContentClassName,
+                                            'max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) max-w-[calc(100vw-2rem)] overflow-y-auto p-2',
+                                        )}
+                                        onKeyDown={navigateOptions}
+                                        onFocusOutside={(event) =>
+                                            event.preventDefault()
+                                        }
+                                        onOpenAutoFocus={(event) => {
+                                            event.preventDefault();
+                                            searchRef.current?.focus();
+                                        }}
+                                    >
+                                        <Input
+                                            ref={searchRef}
+                                            aria-label="Buscar prueba"
+                                            placeholder="Buscar prueba…"
+                                            value={q}
+                                            onChange={(e) => {
+                                                setQ(e.target.value);
+                                                setPage(1);
+                                            }}
+                                        />
+                                        <LoadState {...list} />
+                                        <div
+                                            id={`${searchId}-options`}
+                                            role="listbox"
+                                            aria-label="Pruebas individuales"
+                                            aria-multiselectable="true"
+                                            aria-busy={list.loading || busy}
+                                            className="my-2 max-h-56 space-y-1 overflow-y-auto"
+                                        >
+                                            {!list.error &&
+                                                list.data?.data.map((t) => {
+                                                    const trial: WorksheetEntry =
+                                                        selected.find(
                                                             (s) =>
                                                                 s.trial_id ===
                                                                 t.id,
-                                                        ))
-                                                }
-                                                onCheckedChange={() =>
-                                                    toggle(tag)
-                                                }
-                                            />
-                                            <span>{label(tag)}</span>
-                                        </label>
-                                    );
-                                })}
-                            {!list.loading &&
-                                !list.error &&
-                                list.data?.total === 0 && (
-                                    <p className="text-muted-foreground text-sm">
-                                        No hay pruebas individuales para esta
-                                        búsqueda.
-                                    </p>
-                                )}
-                        </div>
-                        {list.data && list.data.last_page > 1 && (
-                            <Pager
-                                page={list.data}
-                                onPage={setPage}
-                                disabled={list.loading}
-                            />
+                                                        ) ??
+                                                            original.find(
+                                                                (entry) =>
+                                                                    entry.trial_id ===
+                                                                    t.id,
+                                                            ) ?? {
+                                                                id: 0,
+                                                                trial_id: t.id,
+                                                                name: t.name,
+                                                                category:
+                                                                    t.category
+                                                                        ?.name ??
+                                                                    null,
+                                                                modality:
+                                                                    t.modality
+                                                                        ?.name ??
+                                                                    null,
+                                                                participation_kind:
+                                                                    'individual',
+                                                                has_results: false,
+                                                                entry_name:
+                                                                    participant.name,
+                                                                members: [
+                                                                    {
+                                                                        id: participant.id,
+                                                                        name: participant.name,
+                                                                    },
+                                                                ],
+                                                            };
+                                                    const checked =
+                                                        selected.some(
+                                                            (s) =>
+                                                                s.trial_id ===
+                                                                t.id,
+                                                        );
+                                                    const protectedTrial =
+                                                        locked(trial);
+                                                    return (
+                                                        <button
+                                                            key={t.id}
+                                                            type="button"
+                                                            role="option"
+                                                            aria-selected={
+                                                                checked
+                                                            }
+                                                            disabled={
+                                                                busy ||
+                                                                list.loading ||
+                                                                protectedTrial ||
+                                                                (selected.length >=
+                                                                    100 &&
+                                                                    !checked)
+                                                            }
+                                                            className={cn(
+                                                                selectItemClassName,
+                                                                'cursor-pointer gap-2 pr-2',
+                                                            )}
+                                                            onClick={() =>
+                                                                toggle(trial)
+                                                            }
+                                                        >
+                                                            <Check
+                                                                aria-hidden="true"
+                                                                className={cn(
+                                                                    'size-4 shrink-0',
+                                                                    !checked &&
+                                                                        'invisible',
+                                                                )}
+                                                            />
+                                                            <span className="min-w-0">
+                                                                {trialLabel(
+                                                                    trial,
+                                                                )}
+                                                                {protectedTrial && (
+                                                                    <span className="text-muted-foreground block text-xs">
+                                                                        Con
+                                                                        resultados;
+                                                                        no se
+                                                                        puede
+                                                                        quitar
+                                                                    </span>
+                                                                )}
+                                                            </span>
+                                                        </button>
+                                                    );
+                                                })}
+                                        </div>
+                                        {!list.loading &&
+                                            !list.error &&
+                                            list.data?.total === 0 && (
+                                                <p className="text-muted-foreground p-2 text-sm">
+                                                    No hay pruebas individuales
+                                                    para esta búsqueda.
+                                                </p>
+                                            )}
+                                        {list.data &&
+                                            list.data.last_page > 1 && (
+                                                <Pager
+                                                    page={list.data}
+                                                    onPage={setPage}
+                                                    disabled={
+                                                        list.loading || busy
+                                                    }
+                                                />
+                                            )}
+                                    </PopoverContent>
+                                </Popover>
+                            </div>
                         )}
-                    </PopoverContent>
-                </Popover>
-            )}
-            {participant.entries.some(
-                (t) => t.participation_kind === 'individual' && t.has_results,
-            ) && (
-                <p className="text-muted-foreground text-xs sm:col-span-2">
-                    Las pruebas con resultados no se pueden quitar.
-                </p>
-            )}
-            {participant.status === 'withdrawn' && canUpdate && (
-                <p className="text-muted-foreground text-xs sm:col-span-2">
-                    Reactiva al atleta para agregar pruebas.
-                </p>
-            )}
-            {teams.length > 0 && (
-                <Button
-                    variant="link"
-                    size="sm"
-                    className="h-auto justify-self-start px-0 sm:col-span-2"
-                    onClick={openResults}
-                >
-                    Gestionar equipos en Pruebas y resultados
-                </Button>
-            )}
-            {Object.values(form.errors).map((error, i) => (
-                <div key={i} className="sm:col-span-2">
-                    <InputError message={error} />
-                </div>
-            ))}
-            {dirty && (
-                <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
-                    <Button size="sm" disabled={form.processing} onClick={save}>
-                        {form.processing ? 'Guardando…' : 'Guardar pruebas'}
-                    </Button>
+
+                        {participant.status === 'withdrawn' && canUpdate && (
+                            <p className="text-muted-foreground text-sm">
+                                Reactiva al atleta para agregar pruebas.
+                            </p>
+                        )}
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h3 className="font-medium">
+                                Pruebas y resultados
+                            </h3>
+                            {canUpdate && (
+                                <Button
+                                    className="ml-auto"
+                                    disabled={busy || !choices.length}
+                                    onClick={() => {
+                                        const row = worksheetRow(
+                                            `new_${operationKey()}`,
+                                            null,
+                                        );
+                                        setDrafts((current) => ({
+                                            ...current,
+                                            [row.key]: row,
+                                        }));
+                                    }}
+                                >
+                                    Agregar resultado
+                                </Button>
+                            )}
+                        </div>
+                        <div className="relative max-w-full overflow-x-auto rounded-lg border">
+                            <table
+                                className="w-full min-w-[956px] table-fixed text-sm sm:min-w-[992px]"
+                                aria-label="Hoja de resultados del atleta"
+                            >
+                                <thead className="bg-muted/50">
+                                    <tr>
+                                        {[
+                                            'Prueba',
+                                            'Fase',
+                                            'Intento (opcional)',
+                                            'Marca (opcional)',
+                                            'Unidad',
+                                            'Posición (opcional)',
+                                            'Final',
+                                            'Medalla (opcional)',
+                                            'Acciones',
+                                        ].map((title, i) => (
+                                            <th
+                                                key={title}
+                                                scope="col"
+                                                className={cn(
+                                                    'border-r border-b p-1 text-left text-xs font-medium last:border-r-0',
+                                                    [
+                                                        'w-40 sm:w-55',
+                                                        'w-32',
+                                                        'w-16',
+                                                        'w-22',
+                                                        'w-16',
+                                                        'w-16',
+                                                        'w-12',
+                                                        'w-28',
+                                                        'w-32 sm:w-26 [@media(pointer:coarse)]:w-32!',
+                                                    ][i],
+                                                    i === 0 &&
+                                                        'bg-background dark:bg-card sticky left-0 z-20 border-r',
+                                                )}
+                                            >
+                                                {title}
+                                            </th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {rows.map((row, index) => (
+                                        <WorksheetRowView
+                                            key={row.key}
+                                            row={row}
+                                            number={index + 1}
+                                            entries={choices}
+                                            canUpdate={canUpdate}
+                                            disabled={busy}
+                                            errors={errors}
+                                            pendingDelete={deletedResults.includes(
+                                                row.resultId ?? 0,
+                                            )}
+                                            onDelete={() => {
+                                                if (
+                                                    !row.resultId ||
+                                                    !row.canDeleteResult ||
+                                                    busy
+                                                )
+                                                    return;
+                                                setResultToDelete(row);
+                                            }}
+                                            onUndoDelete={() =>
+                                                setDeletedResults((current) =>
+                                                    current.filter(
+                                                        (id) =>
+                                                            id !== row.resultId,
+                                                    ),
+                                                )
+                                            }
+                                            onValidate={() => validateRow(row)}
+                                            onChange={(next) => {
+                                                const validation =
+                                                    validateWorksheetRow(next);
+                                                const changed = Object.keys(
+                                                    next.values,
+                                                ).filter(
+                                                    (field) =>
+                                                        next.values[
+                                                            field as keyof ResultValues
+                                                        ] !==
+                                                        row.values[
+                                                            field as keyof ResultValues
+                                                        ],
+                                                );
+                                                if (next.entry !== row.entry)
+                                                    changed.push(
+                                                        'trial_id',
+                                                        'entry_id',
+                                                        'recognized_participant_id',
+                                                    );
+                                                if (changed.includes('mark'))
+                                                    changed.push('unit');
+                                                if (
+                                                    changed.includes('is_final')
+                                                )
+                                                    changed.push('medal');
+                                                for (const field of changed) {
+                                                    const key = `rows.${next.key}.${field}`;
+                                                    form.clearErrors(
+                                                        key as keyof typeof form.data,
+                                                    );
+                                                    setLocalErrors(
+                                                        (current) => {
+                                                            const updated = {
+                                                                ...current,
+                                                            };
+                                                            if (
+                                                                current[key] &&
+                                                                validation[key]
+                                                            )
+                                                                updated[key] =
+                                                                    validation[
+                                                                        key
+                                                                    ];
+                                                            else
+                                                                delete updated[
+                                                                    key
+                                                                ];
+                                                            return updated;
+                                                        },
+                                                    );
+                                                }
+                                                setDrafts((current) => ({
+                                                    ...current,
+                                                    [next.key]: next,
+                                                }));
+                                            }}
+                                            onRemove={() => {
+                                                clearRowErrors(row.key);
+                                                setHidden((current) => [
+                                                    ...current,
+                                                    row.key,
+                                                ]);
+                                            }}
+                                            onRemoveTrial={
+                                                row.entry &&
+                                                row.entry.participation_kind ===
+                                                    'individual' &&
+                                                !locked(row.entry)
+                                                    ? () => toggle(row.entry!)
+                                                    : undefined
+                                            }
+                                        />
+                                    ))}
+                                    {!rows.length && (
+                                        <tr>
+                                            <td
+                                                colSpan={9}
+                                                className="text-muted-foreground p-4"
+                                            >
+                                                Selecciona una prueba para
+                                                comenzar.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                        <Pager
+                            page={sheet.data}
+                            onPage={setResultPage}
+                            disabled={sheet.loading || busy}
+                        />
+                        {teams.length > 0 && (
+                            <div className="flex justify-end">
+                                <Button
+                                    variant="link"
+                                    disabled={busy}
+                                    onClick={() => {
+                                        if (confirmLeave()) {
+                                            leaving.current = true;
+                                            onClose();
+                                            openResults();
+                                        }
+                                    }}
+                                >
+                                    Gestionar equipos en Pruebas y resultados
+                                </Button>
+                            </div>
+                        )}
+                        {canUpdate && (
+                            <ModalActions>
+                                <span
+                                    role="status"
+                                    className="text-muted-foreground mr-auto self-center text-sm"
+                                >
+                                    {dirty
+                                        ? `${added.length} altas, ${removed.length} bajas y ${changedRows.length} resultados pendientes, ${deletedResults.length} eliminaciones`
+                                        : 'Sin cambios pendientes'}
+                                </span>
+                                <Button
+                                    variant="outline"
+                                    disabled={busy}
+                                    onClick={close}
+                                >
+                                    Cerrar
+                                </Button>
+                                <Button
+                                    disabled={
+                                        busy ||
+                                        !dirty ||
+                                        sheet.loading ||
+                                        !!sheet.error
+                                    }
+                                    data-worksheet-save
+                                    onClick={save}
+                                >
+                                    {busy ? 'Guardando…' : 'Guardar cambios'}
+                                </Button>
+                            </ModalActions>
+                        )}
+                    </>
+                )}
+            </div>
+        </Modal>
+    );
+}
+
+function ResultDeleteConfirmation({
+    row,
+    onCancel,
+    onConfirm,
+}: {
+    row: WorksheetRow;
+    onCancel: () => void;
+    onConfirm: () => void;
+}) {
+    const cancelRef = useRef<HTMLButtonElement>(null);
+    return (
+        <Dialog
+            open
+            onOpenChange={(open) => {
+                if (!open) onCancel();
+            }}
+        >
+            <DialogContent
+                role="alertdialog"
+                showCloseButton={false}
+                onPointerDownOutside={(event) => event.preventDefault()}
+                onOpenAutoFocus={(event) => {
+                    event.preventDefault();
+                    cancelRef.current?.focus();
+                }}
+                className="bg-background text-foreground fixed top-1/2 left-1/2 z-60 max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border p-5 shadow-lg outline-none"
+                onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    requestAnimationFrame(() => {
+                        const element = document.querySelector(
+                            `[data-row-key="${row.key}"]`,
+                        );
+                        element
+                            ?.querySelector<HTMLButtonElement>(
+                                'button[aria-label="Deshacer eliminación"], button[aria-label="Eliminar resultado"]',
+                            )
+                            ?.focus();
+                    });
+                }}
+            >
+                <DialogTitle className="text-lg font-semibold">
+                    Eliminar resultado
+                </DialogTitle>
+                <DialogDescription asChild>
+                    <div className="text-muted-foreground space-y-3 text-sm [overflow-wrap:anywhere]">
+                        <p>
+                            ¿Eliminar el resultado de{' '}
+                            <strong className="text-foreground">
+                                {row.entry
+                                    ? trialLabel(row.entry)
+                                    : 'esta prueba'}{' '}
+                                · {row.values.phase || 'Sin fase'}
+                            </strong>
+                            ?
+                        </p>
+                        {row.entry?.participation_kind === 'team' && (
+                            <p>
+                                Este resultado es compartido por el equipo{' '}
+                                {row.entry.entry_name}; la eliminación afecta a
+                                todos sus integrantes.
+                            </p>
+                        )}
+                        {row.linkedHistory.length > 0 && (
+                            <>
+                                <p>
+                                    También se eliminarán completas estas
+                                    declaraciones históricas, incluidos sus
+                                    datos de clasificación y medallas:
+                                </p>
+                                <ul className="list-disc space-y-1 pl-5">
+                                    {row.linkedHistory.map((item) => (
+                                        <li key={item.id}>
+                                            {item.athlete_name} · {item.year}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        )}
+                        <p>
+                            Se eliminará al guardar los cambios. La inscripción
+                            se conservará y podrás deshacer esta selección antes
+                            de guardar.
+                        </p>
+                    </div>
+                </DialogDescription>
+                <div className="flex flex-wrap justify-end gap-2">
                     <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={form.processing}
-                        onClick={() => {
-                            onChange(undefined);
-                            form.clearErrors();
-                        }}
+                        ref={cancelRef}
+                        variant="outline"
+                        onClick={onCancel}
                     >
                         Cancelar
                     </Button>
-                    <span
-                        className="text-muted-foreground text-xs sm:col-span-2"
-                        role="status"
-                    >
-                        Cambios sin guardar
-                    </span>
+                    <Button variant="destructive" onClick={onConfirm}>
+                        Eliminar resultado
+                    </Button>
                 </div>
-            )}
-        </div>
+            </DialogContent>
+        </Dialog>
     );
 }

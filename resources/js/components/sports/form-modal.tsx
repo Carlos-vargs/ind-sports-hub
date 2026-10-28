@@ -31,6 +31,7 @@ export function Modal({
     onClose,
     children,
     onCloseAutoFocus,
+    notifications,
 }: {
     title: string;
     description?: string;
@@ -38,6 +39,7 @@ export function Modal({
     size?: 'default' | 'compact' | 'wide';
     onClose: () => void;
     onCloseAutoFocus?: (event: Event) => void;
+    notifications?: ReactNode;
     children: ReactNode;
 }) {
     const [footer, setFooter] = useState<HTMLDivElement | null>(null);
@@ -59,6 +61,7 @@ export function Modal({
                           : 'sm:max-h-[90dvh]! sm:max-w-5xl!',
                 )}
             >
+                {notifications}
                 <DialogHeader className="shrink-0 pr-8">
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>

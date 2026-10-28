@@ -72,6 +72,7 @@ class CompetitionParticipationController extends Controller
         return response()->json($page->through(fn ($p) => [
             ...$p->only('id', 'name', 'affiliation', 'role', 'status', 'athlete_id', 'person_id'),
             'category' => $p->athlete?->categoryRecord?->name,
+            'discipline' => $p->athlete?->discipline,
             'entries' => $entries->filter(fn ($entry) => $entry->members->contains('competition_participant_id', $p->id))->map(fn ($entry) => [
                 'id' => $entry->id, 'trial_id' => $entry->competition_trial_id, 'name' => $entry->trial->name,
                 'category' => $entry->trial->category?->name, 'modality' => $entry->trial->modality?->name,

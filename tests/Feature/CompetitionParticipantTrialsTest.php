@@ -86,3 +86,13 @@ test('removing the last individual trial preserves the call and team entries', f
         ->and($entry->members()->count())->toBe(1)->and($entry->results()->count())->toBe(1);
     $this->getJson(route('competitions.participation.participants', $this->event))->assertJsonPath('data.0.entries.0.participation_kind', 'team');
 });
+
+test('convocation includes athlete discipline and preserves people without athlete data', function () {
+    $this->participant->athlete->update(['discipline' => 'Halterofilia']);
+    $this->event->participants()->create(['name' => 'Personal ficticio', 'role' => 'Entrenador', 'status' => 'called']);
+    $this->getJson(route('competitions.participation.participants', $this->event))
+        ->assertOk()
+        ->assertJsonPath('data.0.discipline', 'Halterofilia')
+        ->assertJsonPath('data.1.discipline', null)
+        ->assertJsonPath('data.1.category', null);
+});

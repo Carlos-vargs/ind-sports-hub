@@ -57,6 +57,7 @@ export function RecordField({
     disabled = false,
     readOnly = false,
     maxLength = 255,
+    placeholder,
     dateProfile = 'history',
     minDate,
     maxDate,
@@ -71,6 +72,7 @@ export function RecordField({
     disabled?: boolean;
     readOnly?: boolean;
     maxLength?: number;
+    placeholder?: string;
     dateProfile?: DateProfile;
     minDate?: Date;
     maxDate?: Date;
@@ -78,6 +80,7 @@ export function RecordField({
     const id = useId();
     const props = {
         id,
+        placeholder,
         value,
         required,
         disabled,
