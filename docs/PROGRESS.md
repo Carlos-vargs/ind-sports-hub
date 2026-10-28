@@ -1884,3 +1884,339 @@ TypeScript y Vite build correctos. JSON de fixtures/capturas válido y revisión
 de archivos sin credenciales ni material de claves privadas detectado.
 Los commits se crean con firma GPG; no se realiza push ni se incluyen artefactos
 de compilación, dependencias instaladas, logs o archivos temporales.
+
+
+## Convocatoria compacta y resultados directos — 2026-10-27
+
+Convocatoria usa tarjetas cuadradas de hasta 300 px, con nombre en una línea,
+categoría, disciplina, estado dentro del evento y número de pruebas distintas,
+incluidas las colectivas. El único botón de la tarjeta es el menú de acciones:
+Pruebas y Editar participación. Acompañantes conservan la edición de su
+participación, sin opciones de pruebas. Personal acompañante se abre junto a
+Convocar atletas en un modal con listado, búsqueda, registro, edición y
+convocatoria. Las acciones de alta y guardado quedan alineadas a la derecha.
+
+El modal de pruebas reemplaza las etiquetas y el popover anteriores: lista de
+inscripciones, búsqueda paginada y guardado de diferencias. Mantiene selección
+al buscar o paginar pruebas, protege resultados existentes y restricciones de
+retirados, y confirma antes de descartar cambios. Las inscripciones nuevas deben
+guardarse antes de registrar resultados.
+
+Se llega a ResultForm desde la tarjeta en tres clics: menú → Pruebas → Registrar
+resultado. El formulario, consulta paginada y edición reemplazan el contenido
+del mismo modal. Los equipos se identifican explícitamente como participaciones
+compartidas. Tras guardar se actualizan los resultados y el conteo de pruebas;
+se conservan búsqueda y página de convocatoria. El formulario permanece montado
+al recargar detalles para conservar datos y errores de validación. Se restaura
+el foco al activador de acciones al cerrar. No cambian las rutas, permisos,
+reglas de inscripción, conciliación ni gestión global de equipos.
+
+El JSON de participantes añade discipline desde el atleta ya precargado. Nueva
+prueba funcional verifica disciplina y acompañantes sin datos de atleta. El
+harness de convocatoria valida altas/bajas, error con borrador conservado,
+captura en tres clics, edición, filtros conservados, confirmación de descarte,
+resultado colectivo, retirados, acompañantes y solo lectura. También comprueba
+nombre largo truncado, categoría/disciplina ausentes, diez pruebas, tarjetas
+cuadradas, teclado y anchos 375/768/1280 en ambos temas. Usa componentes reales
+con datos ficticios y escrituras interceptadas, sin modificar datos productivos.
+
+Validación: 26 pruebas del módulo aprobadas (298 aserciones); suite general
+con 361 aprobadas y un fallo preexistente de logout (AuthenticationTest espera
+`/`, pero se redirige a `/login`). Pint pasó con rutas explícitas: `--dirty`
+no detecta Git dentro del contenedor. pnpm lint, TypeScript y build correctos.
+El navegador integrado falló por sandboxCwd WSL; se utilizó Chrome local aislado.
+Boneyard recapturado con snapshotBones oficial a 375/768/1280; capturas de tarjetas,
+modal y formulario disponibles en el directorio temporal del harness.
+
+Sin dependencias, migraciones, commits ni cambios a datos reales.
+
+
+### Ajuste de densidad e inscripción inmediata — 2026-10-27
+
+Las tarjetas de convocatoria ahora tienen ancho de 240–280 px y altura según
+contenido, sin proporción cuadrada ni espacio flexible antes del conteo de
+pruebas. Categoría, disciplina y estado se presentan en filas compactas. El
+menú de acciones tiene borde, fondo sutil, área de 36 px e icono de 20 px.
+
+Se sustituyó la búsqueda con checkboxes exteriores por un selector múltiple al
+inicio del modal. Carga opciones remotas al abrirse, conserva búsqueda y
+paginación dentro del desplegable y admite selección mediante clic o teclado
+con indicador de selección, sin checkboxes. Reutiliza Popover, Input y estilos
+de los selectores locales; no cambia los MultiSelect de bancos ni formularios.
+
+Seleccionar una opción o quitar una inscripción guarda inmediatamente una
+sola diferencia mediante el endpoint existente. La selección y el conteo se
+actualizan desde los datos confirmados del servidor; nuevas operaciones quedan
+bloqueadas durante envío y refresco. Los errores de escritura conservan la
+selección anterior. Si falla la lectura posterior a un guardado, se permite
+reintentar dentro del desplegable o del modal, sin mostrar una selección falsa.
+El selector permanece abierto tras seleccionar; se evita el cierre por foco
+incidental durante la recarga. Se eliminaron los borradores de inscripción y
+sus botones Guardar pruebas/Cancelar cambios. La protección de resultados sin
+guardar y los bloqueos de pruebas con resultados, retirados y equipos se
+conservan, junto con la captura directa de resultados en tres clics.
+
+Validación: 26 pruebas del módulo aprobadas (298 aserciones), Pint con rutas
+explícitas dentro de Laradock, pnpm lint, TypeScript y build. El harness de
+Chrome aislado validó altas y bajas consecutivas sin cerrar, bloqueo durante
+escritura retenida, selección confirmada después del guardado, paginación,
+rechazo de escritura sin cambios falsos, recuperación de un error 503 simulado
+al refrescar, baja directa desde la lista, resultados, equipos, retirados,
+solo lectura, teclado y tamaños 375/768/1280 en claro/oscuro. Comprobó altura
+menor de 200 px en tarjetas de atleta, ancho máximo de 280 px y ausencia de
+desbordamiento. Boneyard recapturado desde el DOM real con snapshotBones oficial
+en los tres breakpoints. Las capturas quedan en el directorio temporal del
+harness. No se repitió la suite general: se conserva el fallo de logout ya
+registrado en la validación anterior.
+
+Sin cambios de endpoints, migraciones, dependencias, datos reales ni commits.
+
+
+### Hoja de resultados por atleta y guardado conjunto — 2026-10-27
+
+Por confirmación del usuario se reemplazó el guardado inmediato por un borrador
+local. El selector múltiple conserva su búsqueda y paginación, pero seleccionar
+y deseleccionar ya no envía escrituras ni espera una confirmación remota.
+Pruebas y resultados se presentan en una sola tabla: una fila por resultado,
+filas vacías para inscripciones sin resultados y nuevas filas para fases o
+intentos adicionales. Los campos comunes se editan directamente; puntuaciones,
+rival, desenlace, observaciones y reconocimiento colectivo viven en detalles
+expandibles de cada fila. La columna Prueba queda fija y la tabla se desplaza
+horizontalmente dentro del modal, con ancho reducido de esa columna en móvil.
+
+El borrador conserva selección y celdas al cambiar de página, buscar,
+deseleccionar/reseleccionar y recibir errores. Las nuevas inscripciones se
+marcan pendientes. Guardar cambios envía solo diferencias y resultados nuevos
+o modificados; omite filas vacías. Durante el envío se bloquean ediciones y
+cierre. El éxito cierra la hoja y refresca convocatoria; cerrar o navegar con
+pendientes confirma el descarte. Resultados guardados no tienen acción de
+eliminación. Equipos siguen identificados como resultados compartidos y su
+nómina permanece en la pestaña general.
+
+Nuevo GET/PATCH participants/{participant}/worksheet con rutas Wayfinder y
+permisos existentes. El GET pagina filas reales de resultados mediante LEFT
+JOIN y devuelve los integrantes necesarios para seleccionar participaciones.
+El PATCH bloquea competencia, revisa una clave de solicitud y huella en la
+auditoría existente, aplica diferencias de inscripciones y guarda filas en una
+transacción. Una fila inválida revierte todas las modificaciones. Las reglas
+de resultados se comparten con CompetitionRecordRequest; se comprueba la
+unicidad de medallas contra el lote final, sin depender del orden de filas.
+Cada fila nueva se vincula a la inscripción creada dentro de la transacción.
+Las claves de reintento reutilizan operationKey del editor de gastos, extraída
+sin alterar su algoritmo y compatible con HTTP local sin crypto.randomUUID.
+Se eliminaron callbacks y exportaciones del formulario anterior que dejaron
+de tener consumidores. No se modifican los endpoints previos ni su flujo.
+
+Validación: siete pruebas nuevas de worksheet cubren altas e intentos conjuntos,
+repetición sin duplicados, clave reutilizada con contenido distinto, reversión
+por una fila posterior, campos indexados, medallas duplicadas y traslado de
+premio, concurrencia de inscripciones, retirados, bajas con resultados, equipos,
+aislamiento de filas, paginación y permisos. La suite general terminó con 369
+aprobadas, 4766 aserciones y el fallo preexistente de logout: espera `/` y el
+controlador redirige a `/login`. Pint pasó con rutas explícitas dentro de Laradock.
+
+El harness usa componentes reales y datos ficticios con escrituras interceptadas:
+comprueba cero escrituras al seleccionar y escribir, selección múltiple local,
+filas adicionales, borradores entre páginas y deselecciones, un único envío,
+bloqueo durante guardado, errores por celda sin pérdida, clave estable al
+reintentar, edición existente, inscripción vacía, baja diferida, equipos,
+retirados, solo lectura y Tab entre celdas. Revisión a 375/768/1280 en ambos
+temas, con capturas worksheet-*.png en el directorio temporal del harness.
+Boneyard del panel de convocatoria se recaptura desde el DOM real; lint,
+TypeScript y build correctos. No hubo migraciones, dependencias, datos reales,
+commits ni push.
+
+
+### Tabla compacta tipo hoja de cálculo e iconos — 2026-10-27
+
+Estilos de densidad acotados a ParticipantTrials/WorksheetRow: padding de 4 px,
+controles rectangulares de 28 px, columnas con mínimos menores y líneas finas
+entre todas las celdas. La tabla cabe completa en escritorio y conserva scroll
+interno en móvil/tablet, sin desbordar la página. El nombre de prueba se trunca
+en una línea y expone el texto completo mediante Tooltip en hover/foco; equipos
+y pendientes mantienen sus indicaciones compactas. Los detalles reducen espacios
+y alturas de controles, con observaciones de al menos 64 px y errores legibles.
+
+Las acciones se presentan solo como iconos en una fila sin wrap: chevron para
+abrir/cerrar detalles, papelera para quitar fila y lista con menos para quitar
+prueba. Se conservan aria-label, aria-expanded, aria-controls, condiciones de
+visibilidad y bloqueo. Botones de 28 px en escritorio y mínimo 36 px en móvil o
+puntero grueso. Tooltips locales no interactivos evitan que una descripción
+quede abierta al salir del activador y permiten recorrer los iconos rápidamente.
+Agregar resultado, Cerrar y Guardar cambios conservan sus textos y funciones.
+No se modifican Input, Select, Tooltip ni otros componentes compartidos.
+
+Validación: pnpm lint, TypeScript y build correctos. El harness verificó controles
+de 28 px, padding de 4 px, filas estándar menores de 40 px en escritorio con nombres largos,
+iconos sin texto y en una misma línea, tooltip del nombre completo y descripciones
+por hover y foco, detalles expandibles, guardado conjunto, errores por celda,
+borradores, equipos, retirados y solo lectura. Revisión a 375/768/1280 en ambos
+temas, con áreas de botones verificadas y navegación Tab entre celdas. Capturas
+worksheet-*.png, worksheet-compact-actions-1280.png y
+worksheet-details-icons-1280.png en el directorio temporal del harness.
+
+No se regeneraron bones: cambió únicamente la tabla dentro del modal y el panel
+de convocatoria capturado conserva su layout. No se repitieron pruebas PHP ni
+Pint porque este ajuste no modifica backend. Sin dependencias, contratos,
+migraciones, datos reales ni commits.
+
+## Validación legible y alerta general de resultados — 2026-10-27
+
+La validación backend de la hoja utiliza nombres en español para cada atributo,
+incluidas las reglas anidadas de filas y las del servicio transaccional. Mantiene
+las claves técnicas para asociar errores, sin incorporarlas a los mensajes.
+La prueba nueva verifica campos inválidos bajo una clave UUID y confirma que
+los mensajes no contienen rutas de filas ni identificadores.
+
+Intento y posición filtran escritura/pegado a dígitos. Marca permite hasta 14
+dígitos enteros y 4 decimales con punto, con estados transitorios durante la
+edición. La validación local al salir y antes del envío comprueba enteros
+positivos, fase obligatoria, formato de marca, unidad condicional, longitudes y
+medalla final. Puntuaciones siguen admitiendo texto. Las observaciones conservan
+el límite backend de 5000 caracteres. Se omiten filas nuevas vacías y se revisan
+los borradores modificados de todas las páginas antes de escribir al servidor.
+
+Un Alert semántico de error sobre la tabla muestra un resumen por prueba y campo,
+además de los avisos junto a las celdas, con ajuste de texto para evitar solapes.
+El resumen recibe foco al fallar el guardado. Corregir un campo mantiene los
+errores de otros. Respuestas inesperadas y fallos de conexión muestran un mensaje
+seguro sin mostrar contenido técnico; el borrador y la clave de reintento se
+conservan. La validación al salir se omite al enfocar Guardar para que los errores
+no muevan el botón entre pulsarlo y soltarlo; el guardado valida el lote completo.
+
+Validación completada: 14 pruebas backend relevantes (116 aserciones), Pint de
+los cuatro archivos PHP afectados, pnpm lint, TypeScript y build, ejecutados en
+Laradock. El harness pasó filtros de entrada, pegado inválido, cero, negativos,
+precisión decimal, fase obligatoria/excesiva, unidad condicional, ausencia de
+escrituras inválidas, correcciones independientes, errores remotos, respuesta
+503 simulada, reintentos, borradores entre páginas, equipos y permisos. Las
+alertas y errores se revisaron a 375/768/1280 en ambos temas, sin desbordamiento.
+Capturas worksheet-validation-{light,dark}-{375,768,1280}.png y
+worksheet-validation-errors-1280.png en el directorio temporal del harness.
+
+No se repitió la suite backend completa: se ejecutaron las suites afectadas.
+No se regeneraron bones porque el layout capturado del panel no cambió.
+Sin migraciones, dependencias, cambios deportivos, datos reales ni commits.
+
+## Notificación temporal arriba a la derecha — 2026-10-27
+
+El resumen de errores deja de ocupar espacio dentro de la hoja. Al fallar un
+intento de guardado, aparece una única tarjeta Radix Toast arriba a la derecha,
+con icono semántico, título, mensaje breve y cierre manual. Desaparece a los
+6 segundos, pausa con hover/foco y se reemplaza con el contador reiniciado al
+repetir el fallo. La validación al salir de una celda solo muestra los errores
+del campo. Se conservan validaciones, borradores, reintentos y errores por celda.
+Los errores generales de negocio se comunican por su mensaje legible; los fallos
+de respuesta/conexión mantienen el aviso seguro existente.
+
+Modal incorpora un slot opcional fuera del contenido desplazable. La
+notificación usa el viewport de Radix Toast y un popover manual en top layer:
+escapa del transform del Dialog para posicionarse respecto a la pantalla,
+conservando su pertenencia al ámbito de foco del modal. Esto permite F8 y Tab,
+pausa con foco y cierre sin descartar cambios. No se mueve el foco al anunciar
+el error. El viewport no ocupa espacio y se adapta a móvil. Se retira el
+componente Alert creado para el resumen anterior, que ya no tiene consumidores.
+
+Validación: lint, TypeScript y build correctos. El harness comprueba ausencia
+de notificaciones al validar en blur, posición exacta superior derecha en
+375/768/1280 y ambos temas, errores por celda conservados, ausencia de movimiento
+de la tabla, foco sin interrupción, pausa real durante más de 6 segundos por
+hover y foco, acceso F8/Tab al cierre, cierre manual, contador reiniciado,
+desaparición automática, respuesta 503 simulada y recuperación del guardado.
+Las pruebas existentes de borradores, equipos, permisos y guardado conjunto se
+conservan. Capturas worksheet-validation-{light,dark}-{375,768,1280}.png y
+worksheet-validation-errors-1280.png en el directorio temporal del harness.
+
+No se repitieron pruebas PHP ni Pint: no hay cambios backend en este ajuste.
+No se regeneraron bones: el panel capturado de convocatoria mantiene su layout.
+Sin dependencias, migraciones, cambios de contrato ni commits.
+
+## Eliminar resultados guardados y placeholders — 2026-10-27
+
+La hoja permite marcar resultados guardados para eliminar mediante papelera,
+con confirmación que identifica prueba/fase y advierte el alcance compartido
+si corresponde a un equipo. Si hay declaraciones históricas vinculadas, enumera
+atleta/año y avisa que se eliminan completas, incluidos clasificación y medallas.
+La fila muestra Eliminación pendiente, bloquea su edición y ofrece Deshacer;
+conserva los datos originales y editados al paginar. Guardar cambios envía las
+eliminaciones junto con el resto del lote. No se elimina la inscripción.
+
+El PATCH añade delete_result_ids opcional, vacío por defecto, sin rutas nuevas.
+La lectura paginada incorpora linked_history, can_delete_result y motivo de
+bloqueo mediante consultas en lote. El backend valida IDs únicos, pertenencia
+a la participación/competencia y federación, incompatibilidad entre edición y
+eliminación, y athletes.update cuando existen históricos vinculados. Elimina
+primero esos históricos y después los resultados dentro de la transacción
+existente, mantiene la FK restrictiva y audita snapshots completos e IDs. Los
+reintentos confirmados no vuelven a borrar ni duplican auditoría. Un fallo
+posterior revierte también las eliminaciones. No se alteran históricos ajenos.
+Los reportes y puntos consultan el estado persistido sin reactivar las
+antiguas declaraciones como antecedentes independientes.
+
+Fase, intento, marca, unidad y posición muestran ejemplos de entrada. Los campos
+de detalles incluyen placeholders para puntuaciones, rival, representación y
+observaciones. Los selectores vacíos orientan la elección de prueba, desenlace
+e integrante. RecordField admite placeholder opcional conservando sus valores
+predeterminados, etiquetas accesibles y reglas de opcionalidad.
+
+Validación: 19 pruebas backend relevantes, 177 aserciones, y Pint correctos en
+Laradock; pnpm lint, TypeScript y build correctos. El harness pasó cancelación
+de la confirmación, advertencia histórica y colectiva, eliminación pendiente,
+Deshacer conservando una edición inválida previa, paginación, protección ante
+descarte, ausencia de escrituras antes de Guardar, borrado individual y del
+último resultado colectivo, conservación de inscripción, permisos de eliminación
+y placeholders. Conserva la revisión de teclado, tres tamaños y ambos temas,
+notificaciones temporales, errores de servidor y demás flujos de la hoja.
+
+No se repitió la suite backend completa; se ejecutaron las suites afectadas.
+No se regeneraron bones porque el panel de convocatoria capturado no cambia.
+Sin migraciones, dependencias ni commits. Las capturas del harness se conservan
+solo como verificación interna y no se muestran al finalizar, según lo pedido.
+
+## Modal de confirmación para eliminar resultados — 2026-10-27
+
+La papelera abre un diálogo de confirmación de la aplicación con role=alertdialog,
+reutilizando Dialog, DialogContent, título, descripción y botones locales.
+Reemplaza exclusivamente el window.confirm del borrado. Mantiene prueba/fase,
+la advertencia colectiva y la lista de atleta/año de históricos completos a
+eliminar, así como la explicación del guardado diferido y la inscripción.
+Cancelar o Escape mantienen los datos; confirmar marca la eliminación pendiente
+y ofrece Deshacer, sin enviar solicitudes. Las acciones permanecen a la derecha.
+
+El foco inicial queda en Cancelar, está contenido durante la confirmación y
+regresa a Eliminar resultado o Deshacer eliminación al cerrar. El fondo no
+confirma ni descarta la operación. El contenido tiene altura máxima y scroll
+para móviles o listas largas. El editor y su borrador permanecen abiertos.
+
+Validación: pnpm lint, TypeScript y build correctos, sin advertencias de tamaño
+al reutilizar el diálogo local dentro del módulo existente. El harness pasó
+confirmación individual/histórica y colectiva, Cancelar, Escape, clic en fondo,
+foco inicial/restaurado y ajuste a 375/768/1280 en ambos temas, además de los
+flujos de eliminación, deshacer, guardado y notificación ya cubiertos.
+No se repitieron pruebas PHP ni Pint: el backend no cambia. No se regeneraron
+bones porque el panel capturado no cambia. Sin dependencias ni commits.
+
+## Placeholders que describen el dato esperado — 2026-10-27
+
+Los placeholders de la hoja indican Fase, Intento, Marca, Unidad, Posición,
+Puntuación propia y Puntuación rival. Se retiran los valores de ejemplo; rival,
+representación y observaciones conservan sus indicaciones descriptivas.
+No cambian los datos capturados, controles ni reglas de validación. Se ajustan
+las expectativas existentes del harness. Lint, TypeScript y build correctos.
+No se repitieron navegador ni pruebas PHP por tratarse únicamente de textos.
+Sin commits ni capturas mostradas al finalizar.
+
+## Validación y organización de commits — 2026-10-27
+
+Se organizan los cambios en reglas compartidas de resultados, utilidad de claves
+de solicitud, backend transaccional de la hoja, interfaz de convocatoria y
+captura, y documentación. Se utilizan commits Conventional Commits firmados con
+la clave GPG configurada, verificando cada firma. No se realiza push.
+
+Validación previa: Pint --test de los siete archivos PHP afectados, 29 pruebas
+backend relevantes con 322 aserciones (Worksheet, ParticipantTrials y
+EventParticipation), pnpm lint, TypeScript y build correctos. El harness de
+navegador pasó con los placeholders descriptivos y el modal de confirmación,
+además de eliminación, permisos, borradores, errores, teclado y ambos temas en
+tres tamaños. La respuesta 503 del harness es una simulación deliberada para
+verificar la recuperación. No se ejecutó la suite backend completa en este paso.

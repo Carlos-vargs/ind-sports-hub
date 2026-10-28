@@ -844,10 +844,11 @@ transacción. Las eliminaciones sin resultados borran integrantes antes de la
 inscripción; cualquier resultado bloquea el lote completo. Se audita como
 `participant-trials`. No requiere migraciones.
 
-Los borradores se mantienen en Convocation por participante, separados de la
-página consultada. Guardar o Cancelar afecta solo a ese atleta. La salida por
-navegación Inertia y la descarga de página avisan si existen cambios pendientes.
-Equipos reutiliza el editor paginado de nómina para creación y edición.
+El modal del atleta mantiene un borrador local de inscripciones y resultados.
+El selector no escribe al seleccionar; Guardar cambios confirma el conjunto en
+el endpoint worksheet. El PATCH de diferencias anterior permanece disponible
+para otros consumidores. Equipos conserva el editor paginado de nómina para
+creación y edición.
 
 
 ## Solicitudes presupuestarias de actividades — 2026-10-24
@@ -950,3 +951,122 @@ de roles. Con una federación la descarga la selecciona automáticamente; con
 varias asignadas y sin acceso global, el diálogo exige elegir una autorizada.
 La ruta de descarga mantiene la autorización federativa del backend. Con acceso
 global se conserva la exigencia de aplicar una federación para descargar.
+
+
+## Convocatoria compacta y resultados contextuales — 2026-10-27
+
+Convocation presenta tarjetas de 240–280 px con altura según contenido y filas
+compactas de categoría, disciplina, estado del evento y cantidad de pruebas
+distintas, incluidas las colectivas. El botón de acciones tiene borde, fondo
+sutil e icono de 20 px dentro de un área de interacción de 36 px.
+El endpoint paginado de participantes añade `discipline: string | null` desde
+la relación de atleta ya precargada; no hay nuevas consultas por tarjeta.
+El menú Radix abre Pruebas o Editar participación y recupera el foco al cerrar.
+El personal acompañante se administra con un único modal que cambia entre
+listado, registro, edición y convocatoria, conservando búsqueda y página.
+
+ParticipantTrials carga una hoja paginada y mantiene selección y filas editadas
+en estado local. El selector remoto solo consulta opciones al abrir; seleccionar,
+deseleccionar y escribir no envían mutaciones. Los borradores sobreviven al buscar,
+paginar resultados, expandir detalles o deseleccionar y reactivar una prueba.
+La tabla presenta una fila por resultado, o una fila vacía si una inscripción
+no tiene resultados. Las pruebas nuevas aparecen como pendientes. Agregar
+resultado permite nuevas fases/intentos para cualquier inscripción seleccionada
+o equipo existente. Los campos adicionales viven en una sección de la fila.
+La primera columna es fija y la tabla desplaza horizontalmente dentro del modal.
+El estilo de hoja de cálculo está acotado a esta vista: padding de 4 px, controles
+rectangulares de 28 px y líneas finas entre celdas, con errores que pueden ampliar
+la fila. Prueba usa ellipsis y tooltip con nombre completo. Las acciones de fila
+son iconos en una sola línea con Tooltip local, aria-label y estado expandido;
+su área es de 28 px en escritorio y al menos 36 px en móvil o puntero grueso.
+Los campos adicionales usan menor separación sin modificar Input/Select globales.
+
+La hoja filtra escritura y pegado de intento/posición a dígitos y de marca a
+14 dígitos enteros y hasta 4 decimales con punto. La validación local al salir
+de una fila y antes de guardar revisa todos los borradores activos, incluidos
+los de otras páginas: fase, enteros positivos, marca, unidad condicional,
+longitudes y medalla final. Las puntuaciones conservan su contrato de texto.
+Las filas nuevas vacías se omiten. Los errores locales y de servidor se asocian
+por su clave interna, pero los mensajes muestran nombres legibles de los campos.
+Los errores se corrigen por campo sin limpiar los de otras filas. Al intentar
+guardar con errores o ante un fallo de servidor/conexión se muestra una única
+notificación Radix Toast arriba a la derecha, durante 6 segundos, con pausa por
+hover/foco, cierre manual y anuncio accesible sin desplazar el foco. La
+validación al salir de una celda mantiene solo sus errores en línea. Cada nuevo
+fallo reemplaza la notificación y reinicia el tiempo. Los errores generales de
+negocio conservan su mensaje legible; las respuestas inesperadas usan un texto
+seguro sin mostrar contenido técnico. El borrador y la clave de reintento se
+conservan.
+
+Modal admite un slot opcional de notificaciones fuera del contenido desplazable.
+ResultNotification mantiene el viewport dentro del ámbito de foco del Dialog y
+usa un popover manual de la plataforma como top layer para que su posición fija
+sea relativa a la pantalla y escape del transform del modal. La temporización,
+pausa, anuncio, cierre y navegación pertenecen a Radix Toast. El viewport no
+participa en el layout y la tarjeta no genera un segundo modal ni descarta el
+borrador al recibir interacciones. No se modifica el comportamiento de los otros
+modales ni se instala un sistema global de notificaciones.
+CompetitionResultRules comparte los nombres legibles con la validación anidada
+del controlador y la validación transaccional del servicio; las claves de
+respuesta permanecen intactas para asociar cada error con su campo.
+
+### Contrato de la hoja de resultados
+
+GET `competitions/{competition}/participants/{participant}/worksheet` usa
+competitions.view y devuelve filas paginadas de 12 registros, cada una con key,
+entry y result (null para inscripciones sin resultados), más entries con todas
+las inscripciones y sus integrantes para los selectores. Cada fila añade
+linked_history (ID, atleta y año), can_delete_result y delete_block_reason.
+Los vínculos se consultan en lote solo para los resultados de esa página y
+dentro de la federación de la competencia. La consulta hace LEFT
+JOIN sobre resultados y obtiene únicamente los resultados de la página; no
+descarga todo el historial del atleta para paginar en React.
+
+PATCH a la misma URL usa competitions.update y recibe request_key UUID,
+add_trial_ids, remove_trial_ids, delete_result_ids opcional (vacío por defecto)
+y rows indexadas por claves estables. Cada fila
+incluye id de resultado existente o null, entry_id cuando ya existe la
+participación, trial_id y los campos actuales de resultados. Solo se envían
+filas nuevas con datos o filas existentes modificadas; las vacías no generan
+resultados. Los endpoints previos y la pestaña global no cambian.
+
+CompetitionWorksheet bloquea la competencia dentro de una transacción,
+comprueba reintentos mediante request_key y huella en la auditoría existente,
+aplica diferencias de pruebas individuales y crea, modifica o elimina resultados.
+Antes de borrar valida todos los IDs y declaraciones vinculadas, exige
+athletes.update si hay vínculos y comprueba federación y membresía del atleta.
+Elimina explícitamente las declaraciones completas y luego sus resultados,
+sin alterar las inscripciones ni la FK restrictiva. Los IDs deben ser únicos
+y no pueden aparecer simultáneamente en edición y eliminación. La auditoría
+conserva snapshots completos de resultados e históricos eliminados y sus IDs.
+Valida ámbito, pertenencia del resultado y participación, retirados,
+reconocimientos colectivos y bajas sin resultados. La unicidad de medallas se
+comprueba contra el estado final del lote para permitir trasladarlas entre
+filas sin depender del orden. Cualquier error revierte inscripciones, filas y
+auditoría. CompetitionResultRules comparte campos y reglas deportivas con
+CompetitionRecordRequest; las rutas anteriores conservan su comportamiento.
+
+Guardar cambios cierra la hoja solo después del éxito y refresca la convocatoria,
+conservando sus filtros y página. Los errores se muestran junto al campo sin
+perder el borrador; los de detalles abren su sección. Cerrar o navegar con cambios
+pendientes exige confirmar. La misma clave se conserva para reintentar el mismo
+contenido sin duplicar resultados. No hay tablas ni migraciones nuevas; se audita
+como participant-worksheet. La generación UUID reutiliza operationKey, extraída
+sin cambios del editor de gastos, compatible con el HTTP local de desarrollo.
+
+La papelera de un resultado guardado abre el diálogo local con role=alertdialog,
+con foco inicial en Cancelar, Escape y restauración del foco a la acción de fila.
+La confirmación reemplaza el confirm nativo de borrado.
+Informa del alcance del
+equipo y enumera atleta/año de las declaraciones históricas completas a borrar,
+incluidos datos de clasificación y medallas. Marca la fila como Eliminación
+pendiente, deshabilita su captura y ofrece Deshacer. Las filas pendientes se
+conservan entre páginas, pero no se validan ni se envían como ediciones. Guardar
+aplica el lote completo; eliminar el último resultado deja la inscripción con
+una fila vacía en la siguiente lectura. Los inputs indican el dato esperado mediante
+placeholders descriptivos, sin valores de ejemplo, manteniendo etiquetas accesibles y opcionalidad; RecordField admite
+placeholder opcional sin modificar sus demás consumidores.
+
+Los bones de convocatoria se capturan desde el DOM real con Boneyard; el harness
+también captura la tabla en ambos temas y los tres breakpoints. No se generan
+skeletons manuales ni se hacen públicas rutas autenticadas.

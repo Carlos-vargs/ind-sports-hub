@@ -656,3 +656,43 @@ persistida en la asignación para conservar su trazabilidad. Esta decisión
 sustituye la exigencia anterior de que cuenta y solicitud tengan igual moneda.
 Los cargos y saldos se expresan en la moneda asignada; las anulaciones
 restituyen exactamente el cargo registrado. No se consulta una tasa externa.
+
+
+## 2026-10-27 — Hoja local y guardado atómico por atleta
+
+El usuario confirmó una fila por resultado y un único guardado al terminar.
+La selección de pruebas y la captura quedan locales para evitar una espera por
+cada clic; reemplazan el guardado inmediato del modal. Una prueba puede tener
+varias fases o intentos y una inscripción puede guardarse sin resultados.
+
+Se añade GET/PATCH worksheet al participante, manteniendo las rutas existentes.
+El PATCH bloquea la competencia, aplica diferencias de inscripciones y escribe
+solo resultados nuevos o modificados en una transacción. Los errores no deben
+guardar una parte del lote ni perder el borrador. Las reglas deportivas se
+comparten con el formulario existente y las medallas se validan sobre el lote
+final, permitiendo transferir un premio entre filas en cualquier orden.
+
+request_key y una huella del contenido se registran en la auditoría existente
+para que repetir un envío confirmado no duplique resultados. No requiere una
+tabla adicional ni migración. Los resultados colectivos conservan su alcance
+compartido; la nómina y conciliación siguen en la pestaña general. El borrador
+vive solo mientras el modal esté abierto y avisa antes de descartarse; no se
+persisten datos del atleta en almacenamiento local del navegador.
+
+
+## 2026-10-27 — Corrección y eliminación de resultados desde la hoja
+
+Se permite eliminar resultados guardados como parte del lote transaccional de
+la hoja, manteniendo la inscripción. La eliminación se confirma, permanece en
+borrador y admite Deshacer hasta Guardar cambios; en equipos afecta al resultado
+compartido. No se introduce un endpoint de borrado independiente.
+
+Por decisión explícita del usuario, se eliminan también las declaraciones
+históricas completas vinculadas al resultado equivocado, en lugar de
+convertirlas en antecedentes independientes que volverían a sumar en reportes.
+La confirmación enumera atleta/año y advierte sobre clasificación y medallas.
+Se requiere competitions.update y, cuando hay históricos, athletes.update;
+se validan ámbito federativo y pertenencia. La FK restrictiva se conserva y
+el servicio elimina primero los históricos. La auditoría guarda el estado
+anterior completo; los reintentos usan la clave y huella existentes. Cualquier
+fallo revierte todo el lote. No se borran históricos sin vínculo con esos IDs.

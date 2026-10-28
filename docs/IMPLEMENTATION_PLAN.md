@@ -793,3 +793,122 @@ comparación y PDF/Excel. Selector federativo solo con acceso global; usuarios
 limitados consultan todas sus federaciones asignadas sin filtros ocultos de URL.
 Con varias asignadas eligen la federación dentro del diálogo de descarga; con
 una se usa automáticamente. Sin cambios de roles, permisos ni base de datos.
+
+
+## Convocatoria compacta y resultados directos — 2026-10-27
+
+- [x] Tarjetas compactas responsive con nombre truncado, categoría, disciplina,
+  estado y conteo de pruebas; menú único de acciones.
+- [x] Personal acompañante junto a Convocar atletas, gestionado en un solo modal.
+- [x] Selector múltiple de pruebas con búsqueda y paginación internas,
+  selección local, guardado conjunto y protección de pruebas con resultados.
+- [x] Captura de resultados directamente en tabla dentro del modal, incluidos
+  múltiples intentos por prueba y resultados compartidos del equipo.
+- [x] Reutilización de permisos, formularios y rutas; campo discipline en la
+  respuesta de participantes, sin migraciones ni dependencias nuevas.
+- [x] Pruebas del módulo, lint, TypeScript, build y capturas Boneyard responsive.
+
+La pestaña Pruebas y resultados conserva la gestión global de pruebas, equipos
+y conciliación. No se realizaron commits.
+
+
+### Ajuste de densidad e inscripción inmediata — 2026-10-27
+
+- [x] Tarjetas de 240–280 px sin proporción ni altura fija, metadatos en filas y
+  menú de acciones con fondo, borde e icono más visible.
+- [x] Selector múltiple al inicio del modal, sin checkboxes exteriores; carga
+  remota al abrir, búsqueda, paginación y selección consecutiva sin cerrarse.
+- [x] Guardado inmediato por operación y selección confirmada por servidor;
+  bloqueo durante envío/refresco y recuperación ante errores de lectura.
+- [x] Eliminación del borrador y botones Guardar pruebas/Cancelar cambios,
+  conservando la protección de resultados sin guardar y sus accesos directos.
+
+Se conservan el endpoint y sus reglas, y los selectores de otros formularios.
+
+
+### Hoja de resultados con guardado conjunto — 2026-10-27
+
+Sustituye el guardado inmediato del ajuste anterior por selección local y tabla.
+
+- [x] Tabla editable con una fila por resultado y campos adicionales expandibles;
+  nuevas pruebas, filas vacías, intentos adicionales y consulta de equipos.
+- [x] Borradores conservados entre búsquedas, páginas y deselecciones; sin envíos
+  por clic, con confirmación antes de descartar y un único Guardar cambios.
+- [x] GET/PATCH worksheet, lectura paginada, diferencias de inscripciones y filas
+  modificadas, autorización y transacción con clave de reintento y auditoría.
+- [x] Reglas compartidas con el formulario anterior, medallas validadas contra el
+  lote final y aislamiento por competencia, atleta y participación.
+- [x] Pruebas backend y de navegador, tabla móvil desplazable con columna fija,
+  temas claro/oscuro, lint, TypeScript, build y recaptura Boneyard.
+
+Los resultados guardados solo se editan; no se añade su eliminación ni pegado
+Excel. Sin migraciones, dependencias o commits.
+
+
+### Densidad de hoja de cálculo y acciones con iconos — 2026-10-27
+
+- [x] Celdas con padding de 4 px, controles de 28 px, columnas más estrechas y
+  bordes finos; foco, errores y desplazamiento horizontal conservados.
+- [x] Prueba truncada en una línea con tooltip completo y metadatos compactos;
+  detalles con menos separación y observaciones de altura útil.
+- [x] Acciones horizontales solo con iconos: expandir/ocultar, quitar fila y
+  quitar prueba, con tooltip en hover/foco y etiquetas accesibles.
+- [x] Áreas de interacción de 36 px en móvil/puntero grueso; estilos locales a
+  la hoja, sin cambios a componentes compartidos ni al guardado conjunto.
+
+Validación visual y de interacción en ambos temas y tres breakpoints mediante
+el harness existente, además de lint, TypeScript y build. Sin cambios de backend.
+
+
+### Validación legible y alertas de la hoja — 2026-10-27
+
+- [x] Nombres de atributos legibles en la validación anidada y transaccional;
+  claves internas conservadas únicamente para asociar campos.
+- [x] Filtro numérico de escritura/pegado, validación al salir y previa al envío,
+  con filas vacías omitidas y conservación de borradores entre páginas.
+- [x] Alert de error con resumen por prueba/campo, foco tras fallar y avisos
+  junto a cada celda; errores corregidos de forma independiente.
+- [x] Recuperación de respuestas de servidor y conexión sin mostrar contenido
+  técnico ni perder borradores o la clave de reintento.
+
+Validación con pruebas backend relevantes y Pint en Laradock, lint, TypeScript,
+build y harness con errores locales/remotos y revisión adaptable en ambos temas.
+
+
+### Notificación temporal de errores de la hoja — 2026-10-27
+
+- [x] Sustituir el resumen dentro del modal por una tarjeta Radix Toast fija
+  arriba a la derecha, con mensaje breve y cierre manual.
+- [x] Duración de 6 segundos, pausa por hover/foco y reemplazo con reinicio al
+  repetir un intento fallido; errores por celda conservados.
+- [x] Mostrar solo al fallar un guardado, sin mover el foco, desplazar el modal
+  ni abrir confirmaciones de descarte al interactuar con la notificación.
+- [x] Viewport fuera de la zona de scroll y en top layer, conservando el ámbito
+  accesible de foco del Dialog; sin cambios backend ni dependencias.
+
+
+### Eliminación de resultados y placeholders — 2026-10-27
+
+- [x] Papelera para resultados guardados, confirmación explícita, eliminación
+  pendiente y Deshacer; inscripción y borradores entre páginas conservados.
+- [x] Eliminación diferida del borrador enviada mediante delete_result_ids opcional en
+  el PATCH existente, con guardado atómico, validación de IDs y reintentos.
+- [x] Declaraciones vinculadas enumeradas en la confirmación y eliminadas
+  completas con permiso athletes.update, aislamiento y auditoría previa.
+- [x] Placeholders de ejemplo en columnas y detalles, con etiquetas accesibles
+  y comportamiento predeterminado de componentes compartidos intactos.
+- [x] Mantener notificaciones temporales y no mostrar capturas al finalizar.
+
+
+### Confirmación de eliminación en modal — 2026-10-27
+
+- [x] Reemplazar window.confirm de eliminación por el diálogo local de Radix con
+  Cancelar y Eliminar resultado, conservando advertencias y borrado diferido.
+- [x] Foco inicial seguro en Cancelar, Escape y retorno a la acción de fila;
+  contenido adaptable, desplazable y compatible con ambos temas.
+
+
+### Placeholders descriptivos — 2026-10-27
+
+- [x] Sustituir valores de ejemplo por el dato esperado en fase, intento, marca,
+  unidad, posición y puntuaciones, sin alterar valores ni validaciones.
