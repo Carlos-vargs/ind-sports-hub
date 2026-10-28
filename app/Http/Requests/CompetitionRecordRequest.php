@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\CompetitionEntry;
 use App\Models\CompetitionParticipant;
 use App\Models\User;
+use App\Support\CompetitionResultRules;
 use App\Support\MoneyRules;
 use App\Support\SportsCatalogRules;
 use Illuminate\Foundation\Http\FormRequest;
@@ -71,20 +72,7 @@ class CompetitionRecordRequest extends FormRequest
 
         return [
             'competition_entry_id' => ['required', 'integer', Rule::exists('competition_entries', 'id')->whereIn('competition_trial_id', $this->route('competition')->trials()->select('id'))],
-            'recognized_participant_id' => ['nullable', 'integer', 'exists:competition_participants,id'],
-            'phase' => ['required', 'string', 'max:255'],
-            'attempt' => ['nullable', 'integer', 'min:1'],
-            'position' => ['nullable', 'integer', 'min:1'],
-            'mark' => ['nullable', 'numeric', 'regex:/^\d{1,14}(\.\d{1,4})?$/'],
-            'unit' => ['nullable', 'required_with:mark', 'string', 'max:30'],
-            'score' => ['nullable', 'string', 'max:100'],
-            'opponent_score' => ['nullable', 'string', 'max:100'],
-            'opponent' => ['nullable', 'string', 'max:255'],
-            'opponent_representation' => ['nullable', 'string', 'max:255'],
-            'outcome' => ['nullable', Rule::in(['win', 'loss', 'draw', 'qualified', 'eliminated', 'disqualified', 'did_not_start', 'did_not_finish'])],
-            'is_final' => ['required', 'boolean'],
-            'medal' => ['nullable', Rule::in(['gold', 'silver', 'bronze'])],
-            'notes' => ['nullable', 'string', 'max:5000'],
+            ...CompetitionResultRules::fields(),
         ];
     }
 
@@ -138,23 +126,7 @@ class CompetitionRecordRequest extends FormRequest
             }
             if ($this->routeIs('competitions.results.*')) {
                 $entry = CompetitionEntry::find($this->integer('competition_entry_id'));
-                if ($entry->trial->participation_kind === 'individual' && $this->filled('recognized_participant_id')) {
-                    $validator->errors()->add('recognized_participant_id', 'Los reconocimientos de integrantes corresponden a participaciones colectivas.');
-                }
-                if ($this->filled('recognized_participant_id') && ! $entry->members()->where('competition_participant_id', $this->integer('recognized_participant_id'))->exists()) {
-                    $validator->errors()->add('recognized_participant_id', 'El reconocimiento debe corresponder a un integrante de esta participación.');
-                }
-                if ($this->filled('medal') && ! $this->boolean('is_final')) {
-                    $validator->errors()->add('medal', 'Las medallas corresponden a premios finales.');
-                }
-                $awards = $entry->results()->where('is_final', true)->whereNotNull('medal')
-                    ->where('recognized_participant_id', $this->input('recognized_participant_id'));
-                if ($result = $this->route('result')) {
-                    $awards->whereKeyNot($result->id);
-                }
-                if ($this->filled('medal') && $awards->exists()) {
-                    $validator->errors()->add('medal', 'Ya hay una medalla final para esta participación o reconocimiento.');
-                }
+                CompetitionResultRules::check($validator, $entry, $this->all(), $this->route('result')?->id);
             }
         }];
     }
