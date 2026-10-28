@@ -6,6 +6,7 @@ import {
     type RouteQueryOptions,
 } from './../../../wayfinder';
 import trials from './trials';
+import worksheet from './worksheet';
 /**
  * @see \App\Http\Controllers\CompetitionRecordController::store
  * @see app/Http/Controllers/CompetitionRecordController.php:32
@@ -271,6 +272,7 @@ updateForm.patch = (
 update.form = updateForm;
 
 const participants = {
+    worksheet,
     trials: Object.assign(trials, trials),
     store: Object.assign(store, store),
     update: Object.assign(update, update),

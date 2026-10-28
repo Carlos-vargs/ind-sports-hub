@@ -332,6 +332,8 @@ export default function Show({
                                                                 trial: 'Prueba actualizada',
                                                                 entry: 'Participación actualizada',
                                                                 result: 'Resultado actualizado',
+                                                                'participant-worksheet':
+                                                                    'Hoja de resultados actualizada',
                                                                 expense:
                                                                     'Gasto actualizado',
                                                                 'bulk-participation':

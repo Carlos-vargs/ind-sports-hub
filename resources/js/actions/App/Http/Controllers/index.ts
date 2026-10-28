@@ -10,6 +10,7 @@ import CompetitionController from './CompetitionController';
 import CompetitionExpenseController from './CompetitionExpenseController';
 import CompetitionParticipationController from './CompetitionParticipationController';
 import CompetitionRecordController from './CompetitionRecordController';
+import CompetitionWorksheetController from './CompetitionWorksheetController';
 import DashboardController from './DashboardController';
 import FederationBankAccountsController from './FederationBankAccountsController';
 import FederationCatalogController from './FederationCatalogController';
@@ -21,6 +22,7 @@ import SportsCategoryController from './SportsCategoryController';
 import SportsDocumentController from './SportsDocumentController';
 
 const Controllers = {
+    CompetitionWorksheetController,
     DashboardController: Object.assign(
         DashboardController,
         DashboardController,
