@@ -1050,3 +1050,16 @@ de declaraciones; se conserva la captura manual de historial antiguo.
 - [x] SVG Data URI generados en PHP sin dependencias ni recursos remotos.
 - [x] Estados vacíos, porcentajes y dona al 100 %; cantidades incompletas y monedas separadas.
 - [x] Regresiones de exportación/Excel y revisión de todos los folios de cuatro PDFs ficticios.
+
+## Listing summary consistency — 2026-11-02
+
+- [x] Extract the existing budget summary layout into shared presentation components.
+- [x] Adopt it in federation, athlete, activity, allocation/request and annual report summaries.
+- [x] Preserve all values, comparisons, filter behavior and authorization.
+- [x] Standardize typography, padding, minimum height and responsive columns.
+- [x] Run frontend lint and production build.
+- [x] Verify all six views at 375/768/1440px in light/dark themes, row alignment,
+      minimum dimensions and zero/large amounts using synthetic Inertia props.
+- [x] Run existing budget, federation and athlete directory browser flows.
+- [x] Run backend tests in Laradock: 446 passed; the existing logout expectation
+      differs from the controller redirect (`/` versus `/login`).

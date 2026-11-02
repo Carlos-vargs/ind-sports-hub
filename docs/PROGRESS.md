@@ -2676,3 +2676,34 @@ con `pdftotext`. El extenso conserva los 26 logros, ocho resultados por evento y
 separación del pie, logos ausentes/único/doble, sin páginas vacías ni recortes.
 Los datos, scripts y artefactos de revisión están en storage ignorado y no se
 incluyen en Git.
+
+### Cards de resumen uniformes — 2026-11-02
+
+Se extrajo el patrón compacto de presupuesto a `SummaryCards`/`SummaryCard`,
+basados en el Card local. Lo usan federaciones, atletas, actividades, asignaciones,
+solicitudes e informe anual. Mantiene títulos, colores, valores, montos en ambas
+monedas, comparaciones, avisos, nombres accesibles y el hook `activity-count`.
+Cabecera mínima de 45px, cuerpo mínimo de 76px, cifra de 18px, icono de 28px y
+padding horizontal de 16px. Subgrid alinea cabeceras/cuerpos por fila; los textos
+largos pueden aumentar la altura sin recorte. Dos columnas hasta `xl`, luego
+cuatro. Dashboard y cards de contenido conservan su presentación. Ningún resumen
+modificado está dentro de los paneles capturados por Boneyard.
+
+Validación: `pnpm lint` y `pnpm build` correctos en workspace Laradock.
+Revisión React de tipado, composición y accesibilidad sin hallazgos.
+Pruebas de navegador con assets productivos y datos ficticios: seis vistas,
+36 combinaciones de viewport (375/768/1440px) y tema (claro/oscuro), columnas,
+alineación, medidas mínimas, cifras de 18px, ceros y montos grandes; sin
+desbordamiento ni errores JS. En escritorio todas las cards miden 121px;
+en móvil crecen según el texto y mantienen la alineación de cada fila.
+También pasaron los scripts existentes de listados de presupuesto (ambos tipos)
+y federaciones, incluidos filtros, teclado, paginación y estados vacíos.
+También pasó el script de atletas: resumen, filtros, paginación, teclado,
+visibilidad por federación, estados vacíos y presentación responsive.
+La conexión al navegador integrado falló por `sandboxCwd`; se usó Chrome con
+Playwright ya instalado. Capturas y script temporal fuera del repositorio, en
+`C:/Users/USUARIO/AppData/Local/Temp/ind-summary-cards` y `/tmp/ind-summary-review.cjs`.
+
+`php artisan test` dentro de Laradock: 446 aprobadas y una falla ajena a este
+ajuste visual. `AuthenticationTest > users can logout` espera redirección a `/`,
+pero el controlador devuelve `/login`; no se modificó autenticación.

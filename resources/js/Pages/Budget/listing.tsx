@@ -12,6 +12,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { SummaryCard, SummaryCards } from '@/components/ui/summary-cards';
 import { formatAmount, formatCount } from '@/lib/display-number';
 import { router, usePage } from '@inertiajs/react';
 import { CheckCircle2, CircleAlert, Clock3, Wallet } from 'lucide-react';
@@ -48,50 +49,35 @@ export function BudgetSummary({
     ];
     return (
         <section aria-label="Resumen presupuestario" className="space-y-2">
-            <Card className="gap-0 overflow-hidden py-0 shadow-none">
-                <div className="bg-border grid grid-cols-2 gap-px xl:grid-cols-4">
-                    {Object.entries({ total: totalLabel, ...statuses }).map(
-                        ([key, label], index) => {
-                            const Icon = icons[index];
-                            const value = summary[key];
-                            return (
-                                <div
-                                    key={key}
-                                    role="group"
-                                    aria-label={label}
-                                    className="bg-card min-w-0"
-                                >
-                                    <div className="flex items-center gap-2 border-b px-4 py-2">
-                                        <span
-                                            className={`flex size-7 shrink-0 items-center justify-center rounded-md ${tones[index]}`}
-                                        >
-                                            <Icon
-                                                className="size-4"
-                                                aria-hidden="true"
-                                            />
-                                        </span>
-                                        <h3 className="min-w-0 text-sm font-medium break-words">
-                                            {label}
-                                        </h3>
-                                        <span
-                                            className="text-muted-foreground ml-auto shrink-0 text-sm tabular-nums"
-                                            aria-label={`${formatCount(value.count)} registros`}
-                                        >
-                                            {formatCount(value.count)}
-                                        </span>
-                                    </div>
-                                    <div className="space-y-1 px-4 py-3 text-lg font-semibold break-words tabular-nums">
-                                        <p>C$ {formatAmount(value.NIO)}</p>
-                                        <p className="text-muted-foreground text-sm">
-                                            US$ {formatAmount(value.USD)}
-                                        </p>
-                                    </div>
-                                </div>
-                            );
-                        },
-                    )}
-                </div>
-            </Card>
+            <SummaryCards>
+                {Object.entries({ total: totalLabel, ...statuses }).map(
+                    ([key, label], index) => {
+                        const Icon = icons[index];
+                        const value = summary[key];
+                        return (
+                            <SummaryCard
+                                key={key}
+                                title={label}
+                                icon={Icon}
+                                tone={tones[index]}
+                                count={
+                                    <span
+                                        aria-label={`${formatCount(value.count)} registros`}
+                                    >
+                                        {formatCount(value.count)}
+                                    </span>
+                                }
+                                value={`C$ ${formatAmount(value.NIO)}`}
+                                secondary={
+                                    <p className="font-semibold tabular-nums">
+                                        US$ {formatAmount(value.USD)}
+                                    </p>
+                                }
+                            />
+                        );
+                    },
+                )}
+            </SummaryCards>
             <p className="text-muted-foreground text-xs">
                 Montos por nombre, federación y fechas. El estado filtra solo el
                 listado.

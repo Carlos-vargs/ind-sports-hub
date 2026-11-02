@@ -18,6 +18,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { FilterActions } from '@/components/ui/filter-actions';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SummaryCard, SummaryCards } from '@/components/ui/summary-cards';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { YearPicker } from '@/components/ui/year-picker';
 import AppLayout from '@/layouts/app-layout';
@@ -290,39 +291,17 @@ export default function AnnualReport({
                     aria-busy={yearForm.processing}
                     className="min-w-0"
                 >
-                    <Card className="gap-0 overflow-hidden py-0 shadow-none">
-                        <div className="bg-border grid grid-cols-2 gap-px xl:grid-cols-4">
-                            {stats.map(
-                                ({ label, value, Icon, iconClassName }) => (
-                                    <div
-                                        key={label}
-                                        role="group"
-                                        aria-label={label}
-                                        className="bg-card text-card-foreground row-span-2 grid min-w-0 grid-rows-subgrid gap-0"
-                                    >
-                                        <div className="border-border flex items-center gap-2 border-b px-4 py-2">
-                                            <div
-                                                className={`flex size-7 shrink-0 items-center justify-center rounded-md ${iconClassName}`}
-                                            >
-                                                <Icon
-                                                    className="size-4"
-                                                    aria-hidden="true"
-                                                />
-                                            </div>
-                                            <h3 className="min-w-0 text-sm leading-snug font-medium">
-                                                {label}
-                                            </h3>
-                                        </div>
-                                        <div className="px-4 pt-3 pb-4">
-                                            <p className="text-3xl font-semibold tabular-nums">
-                                                {formatCount(value)}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ),
-                            )}
-                        </div>
-                    </Card>
+                    <SummaryCards>
+                        {stats.map(({ label, value, Icon, iconClassName }) => (
+                            <SummaryCard
+                                key={label}
+                                title={label}
+                                icon={Icon}
+                                tone={iconClassName}
+                                value={formatCount(value)}
+                            />
+                        ))}
+                    </SummaryCards>
                 </section>
                 <Tabs
                     key={report.year}

@@ -32,6 +32,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { SummaryCard, SummaryCards } from '@/components/ui/summary-cards';
 import {
     Tooltip,
     TooltipContent,
@@ -362,95 +363,74 @@ export default function Index({
                     aria-busy={loading}
                     className="min-w-0"
                 >
-                    <Card className="gap-0 overflow-hidden py-0">
-                        <div className="bg-border grid grid-cols-2 gap-px xl:grid-cols-4">
-                            {[
-                                {
-                                    label: 'Total de actividades',
-                                    value: activityCounts.total,
-                                    previous: activityComparison.counts.total,
-                                    Icon: CalendarDays,
-                                    iconClassName:
-                                        'bg-blue-100 text-blue-900 dark:bg-blue-200 dark:text-blue-950',
-                                },
-                                {
-                                    label: 'Realizadas',
-                                    value: activityCounts.completed,
-                                    previous:
-                                        activityComparison.counts.completed,
-                                    Icon: CheckCircle2,
-                                    iconClassName:
-                                        'bg-emerald-100 text-emerald-900 dark:bg-emerald-200 dark:text-emerald-950',
-                                },
-                                {
-                                    label: 'Pendientes y planificadas',
-                                    value:
-                                        activityCounts.pending +
-                                        activityCounts.planned,
-                                    previous:
-                                        activityComparison.counts.pending +
-                                        activityComparison.counts.planned,
-                                    Icon: Clock3,
-                                    iconClassName:
-                                        'bg-amber-100 text-amber-900 dark:bg-amber-200 dark:text-amber-950',
-                                },
-                                {
-                                    label: 'Suspendidas y canceladas',
-                                    value:
-                                        activityCounts.suspended +
-                                        activityCounts.cancelled,
-                                    previous:
-                                        activityComparison.counts.suspended +
-                                        activityComparison.counts.cancelled,
-                                    Icon: CircleAlert,
-                                    iconClassName:
-                                        'bg-red-100 text-red-900 dark:bg-red-200 dark:text-red-950',
-                                },
-                            ].map(
-                                ({
-                                    label,
-                                    value,
-                                    previous,
-                                    Icon,
-                                    iconClassName,
-                                }) => (
-                                    <div
-                                        key={label}
-                                        role="group"
-                                        aria-label={label}
-                                        className="bg-card text-card-foreground row-span-2 grid min-w-0 grid-rows-subgrid gap-0"
-                                    >
-                                        <div className="border-border flex items-center gap-2 border-b px-4 py-2">
-                                            <div
-                                                className={`flex size-7 shrink-0 items-center justify-center rounded-md ${iconClassName}`}
-                                            >
-                                                <Icon
-                                                    className="size-4"
-                                                    aria-hidden="true"
-                                                />
-                                            </div>
-                                            <h3 className="min-w-0 text-sm leading-snug font-medium">
-                                                {label}
-                                            </h3>
-                                        </div>
-                                        <div className="flex flex-1 flex-col gap-2 px-4 pt-3 pb-4">
-                                            <p
-                                                data-slot="activity-count"
-                                                className="text-3xl font-semibold tabular-nums"
-                                            >
-                                                {formatCount(value)}
-                                            </p>
-                                            <ActivityChange
-                                                current={value}
-                                                previous={previous}
-                                                period={comparisonLabel}
-                                            />
-                                        </div>
-                                    </div>
-                                ),
-                            )}
-                        </div>
-                    </Card>
+                    <SummaryCards>
+                        {[
+                            {
+                                label: 'Total de actividades',
+                                value: activityCounts.total,
+                                previous: activityComparison.counts.total,
+                                Icon: CalendarDays,
+                                iconClassName:
+                                    'bg-blue-100 text-blue-900 dark:bg-blue-200 dark:text-blue-950',
+                            },
+                            {
+                                label: 'Realizadas',
+                                value: activityCounts.completed,
+                                previous: activityComparison.counts.completed,
+                                Icon: CheckCircle2,
+                                iconClassName:
+                                    'bg-emerald-100 text-emerald-900 dark:bg-emerald-200 dark:text-emerald-950',
+                            },
+                            {
+                                label: 'Pendientes y planificadas',
+                                value:
+                                    activityCounts.pending +
+                                    activityCounts.planned,
+                                previous:
+                                    activityComparison.counts.pending +
+                                    activityComparison.counts.planned,
+                                Icon: Clock3,
+                                iconClassName:
+                                    'bg-amber-100 text-amber-900 dark:bg-amber-200 dark:text-amber-950',
+                            },
+                            {
+                                label: 'Suspendidas y canceladas',
+                                value:
+                                    activityCounts.suspended +
+                                    activityCounts.cancelled,
+                                previous:
+                                    activityComparison.counts.suspended +
+                                    activityComparison.counts.cancelled,
+                                Icon: CircleAlert,
+                                iconClassName:
+                                    'bg-red-100 text-red-900 dark:bg-red-200 dark:text-red-950',
+                            },
+                        ].map(
+                            ({
+                                label,
+                                value,
+                                previous,
+                                Icon,
+                                iconClassName,
+                            }) => (
+                                <SummaryCard
+                                    key={label}
+                                    title={label}
+                                    icon={Icon}
+                                    tone={iconClassName}
+                                    value={formatCount(value)}
+                                    valueSlot="activity-count"
+                                    secondary={
+                                        <ActivityChange
+                                            current={value}
+                                            previous={previous}
+                                            period={comparisonLabel}
+                                        />
+                                    }
+                                />
+                            ),
+                        )}
+                    </SummaryCards>
                 </section>
                 <Card className="dark:bg-card bg-white shadow-none">
                     <CardContent>

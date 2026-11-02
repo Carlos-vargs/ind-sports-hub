@@ -17,6 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { SummaryCard, SummaryCards } from '@/components/ui/summary-cards';
 import AppLayout from '@/layouts/app-layout';
 import { formatCount } from '@/lib/display-number';
 import athletesRoutes from '@/routes/athletes';
@@ -123,64 +124,46 @@ export default function Index({
                     aria-busy={loading}
                     className="space-y-2"
                 >
-                    <Card className="gap-0 overflow-hidden py-0 shadow-none">
-                        <div className="bg-border grid grid-cols-2 gap-px xl:grid-cols-4">
-                            {[
-                                {
-                                    key: 'total',
-                                    label: 'Total de atletas',
-                                    Icon: Users,
-                                    tone: 'bg-blue-100 text-blue-900 dark:bg-blue-200 dark:text-blue-950',
-                                },
-                                {
-                                    key: 'active',
-                                    label: 'Activos',
-                                    Icon: UserCheck,
-                                    tone: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-200 dark:text-emerald-950',
-                                },
-                                {
-                                    key: 'inactive',
-                                    label: 'Inactivos',
-                                    Icon: UserX,
-                                    tone: 'bg-stone-100 text-stone-900 dark:bg-stone-200 dark:text-stone-950',
-                                },
-                                {
-                                    key: 'elite',
-                                    label: 'Élite',
-                                    Icon: Medal,
-                                    tone: 'bg-amber-100 text-amber-900 dark:bg-amber-200 dark:text-amber-950',
-                                },
-                            ].map(({ key, label, Icon, tone }) => (
-                                <div
-                                    key={key}
-                                    role="group"
-                                    aria-label={label}
-                                    className="bg-card min-w-0"
-                                >
-                                    <div className="flex items-center gap-2 border-b px-4 py-2">
-                                        <span
-                                            className={`flex size-7 shrink-0 items-center justify-center rounded-md ${tone}`}
-                                        >
-                                            <Icon
-                                                className="size-4"
-                                                aria-hidden="true"
-                                            />
-                                        </span>
-                                        <h3 className="min-w-0 text-sm font-medium break-words">
-                                            {label}
-                                        </h3>
-                                    </div>
-                                    <p className="px-4 py-3 text-3xl font-semibold tabular-nums">
-                                        {formatCount(
-                                            athleteCounts[
-                                                key as keyof typeof athleteCounts
-                                            ],
-                                        )}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    </Card>
+                    <SummaryCards>
+                        {[
+                            {
+                                key: 'total',
+                                label: 'Total de atletas',
+                                Icon: Users,
+                                tone: 'bg-blue-100 text-blue-900 dark:bg-blue-200 dark:text-blue-950',
+                            },
+                            {
+                                key: 'active',
+                                label: 'Activos',
+                                Icon: UserCheck,
+                                tone: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-200 dark:text-emerald-950',
+                            },
+                            {
+                                key: 'inactive',
+                                label: 'Inactivos',
+                                Icon: UserX,
+                                tone: 'bg-stone-100 text-stone-900 dark:bg-stone-200 dark:text-stone-950',
+                            },
+                            {
+                                key: 'elite',
+                                label: 'Élite',
+                                Icon: Medal,
+                                tone: 'bg-amber-100 text-amber-900 dark:bg-amber-200 dark:text-amber-950',
+                            },
+                        ].map(({ key, label, Icon, tone }) => (
+                            <SummaryCard
+                                key={key}
+                                title={label}
+                                icon={Icon}
+                                tone={tone}
+                                value={formatCount(
+                                    athleteCounts[
+                                        key as keyof typeof athleteCounts
+                                    ],
+                                )}
+                            />
+                        ))}
+                    </SummaryCards>
                     <p className="text-muted-foreground text-xs">
                         Resumen por nombre o disciplina, federación y fechas. El
                         estado filtra solo el listado.

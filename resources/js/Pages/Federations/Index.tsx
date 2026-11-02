@@ -19,6 +19,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { SummaryCard, SummaryCards } from '@/components/ui/summary-cards';
 import AppLayout from '@/layouts/app-layout';
 import { formatCount } from '@/lib/display-number';
 import federationRoutes from '@/routes/federations';
@@ -134,67 +135,49 @@ export default function Index({
                     aria-busy={loading}
                     className="min-w-0"
                 >
-                    <Card className="gap-0 overflow-hidden py-0">
-                        <div className="bg-border grid grid-cols-2 gap-px xl:grid-cols-4">
-                            {[
-                                {
-                                    label: 'Total de federaciones',
-                                    value: federationCounts.total,
-                                    Icon: Building2,
-                                    tone: 'bg-blue-100 text-blue-900 dark:bg-blue-200 dark:text-blue-950',
-                                },
-                                {
-                                    label: 'Olímpicas',
-                                    value: federationCounts.olympic,
-                                    Icon: Medal,
-                                    tone: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-200 dark:text-emerald-950',
-                                },
-                                {
-                                    label: 'No olímpicas',
-                                    value: federationCounts.non_olympic,
-                                    Icon: Flag,
-                                    tone: 'bg-amber-100 text-amber-900 dark:bg-amber-200 dark:text-amber-950',
-                                },
-                                {
-                                    label: 'Sin clasificar',
-                                    value: federationCounts.unclassified,
-                                    Icon: CircleHelp,
-                                    tone: 'bg-zinc-100 text-zinc-900 dark:bg-zinc-200 dark:text-zinc-950',
-                                },
-                            ].map(({ label, value, Icon, tone }) => (
-                                <div
-                                    key={label}
-                                    role="group"
-                                    aria-label={label}
-                                    className="bg-card text-card-foreground row-span-2 grid min-w-0 grid-rows-subgrid gap-0"
-                                >
-                                    <div className="border-border flex items-center gap-2 border-b px-4 py-2">
-                                        <div
-                                            className={`flex size-7 shrink-0 items-center justify-center rounded-md ${tone}`}
-                                        >
-                                            <Icon
-                                                className="size-4"
-                                                aria-hidden="true"
-                                            />
-                                        </div>
-                                        <h3 className="text-sm leading-snug font-medium">
-                                            {label}
-                                        </h3>
-                                    </div>
-                                    <div className="px-4 pt-3 pb-4">
-                                        <p className="text-3xl font-semibold tabular-nums">
-                                            {formatCount(value)}
-                                        </p>
-                                        <p className="text-muted-foreground mt-2 text-xs">
-                                            {hasFilters
-                                                ? 'Según los filtros aplicados'
-                                                : 'En el catálogo autorizado'}
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </Card>
+                    <SummaryCards>
+                        {[
+                            {
+                                label: 'Total de federaciones',
+                                value: federationCounts.total,
+                                Icon: Building2,
+                                tone: 'bg-blue-100 text-blue-900 dark:bg-blue-200 dark:text-blue-950',
+                            },
+                            {
+                                label: 'Olímpicas',
+                                value: federationCounts.olympic,
+                                Icon: Medal,
+                                tone: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-200 dark:text-emerald-950',
+                            },
+                            {
+                                label: 'No olímpicas',
+                                value: federationCounts.non_olympic,
+                                Icon: Flag,
+                                tone: 'bg-amber-100 text-amber-900 dark:bg-amber-200 dark:text-amber-950',
+                            },
+                            {
+                                label: 'Sin clasificar',
+                                value: federationCounts.unclassified,
+                                Icon: CircleHelp,
+                                tone: 'bg-zinc-100 text-zinc-900 dark:bg-zinc-200 dark:text-zinc-950',
+                            },
+                        ].map(({ label, value, Icon, tone }) => (
+                            <SummaryCard
+                                key={label}
+                                title={label}
+                                icon={Icon}
+                                tone={tone}
+                                value={formatCount(value)}
+                                secondary={
+                                    <p className="text-xs">
+                                        {hasFilters
+                                            ? 'Según los filtros aplicados'
+                                            : 'En el catálogo autorizado'}
+                                    </p>
+                                }
+                            />
+                        ))}
+                    </SummaryCards>
                 </section>
 
                 <Card className="dark:bg-card bg-white shadow-none">

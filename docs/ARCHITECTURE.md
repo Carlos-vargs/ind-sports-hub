@@ -1277,3 +1277,19 @@ navegador ni servicios externos. Se mantienen deshabilitados recursos remotos,
 JavaScript y PHP embebido. La plantilla usa CSS compatible y tablas de presentación
 para la portada; el detalle y los textos extensos fluyen entre páginas A4.
 La generación y los contratos del informe web y Excel permanecen independientes.
+
+## Shared listing summaries
+
+`SummaryCards` and `SummaryCard` in `resources/js/components/ui/summary-cards.tsx`
+provide the compact budget-style presentation for federation, athlete, activity,
+budget allocation/request, and annual report summaries. Modules retain their
+calculations, formatting, icons, tones, comparisons, and accessible region names.
+The component accepts a title, Lucide icon, tone, primary value, optional header
+count, and optional secondary content; `valueSlot` preserves existing DOM hooks.
+
+The local Card contains two equal columns, changing to four at `xl`. Two-row CSS
+subgrids align headers and bodies within each visual row. Headers are at least
+45px and bodies 76px, with 28px icons, 14px labels, 18px primary values, and 16px
+horizontal padding. Content may wrap and grow; missing secondary content keeps
+the minimum body space. Dashboard metrics and record content cards retain their
+existing layouts. These summaries are outside the captured Boneyard panels.
