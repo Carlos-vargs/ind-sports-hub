@@ -85,10 +85,10 @@ export function DateRangePicker({
                         aria-label={fieldLabel(label, optional)}
                         aria-invalid={Boolean(errors?.from || errors?.to)}
                         aria-describedby={describedBy}
-                        className="h-auto min-h-8 w-full justify-start text-left font-normal whitespace-normal"
+                        className="w-full min-w-0 justify-start text-left font-normal"
                     >
                         <CalendarDays />
-                        <span aria-live="polite">
+                        <span className="min-w-0 truncate" aria-live="polite">
                             {from || to
                                 ? `${displayDate(value.from)} – ${displayDate(value.to)}`
                                 : 'Seleccionar período'}
