@@ -27,9 +27,9 @@ use RuntimeException;
 
 class FederationController extends Controller
 {
-    public function index(): Response|RedirectResponse
+    public function index(Request $request): Response|RedirectResponse
     {
-        $user = request()->user();
+        $user = $request->user();
         if (! $user->can('federations.access-all')) {
             $assigned = $user->federations()->limit(2)->get(['federations.id']);
             if ($assigned->count() === 1) {
@@ -37,19 +37,49 @@ class FederationController extends Controller
             }
         }
 
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'classification' => ['nullable', Rule::in(['olympic', 'non_olympic', 'unclassified'])],
+        ]);
+        $filters = [
+            'q' => trim($validated['q'] ?? ''),
+            'classification' => $validated['classification'] ?? null,
+        ];
+        $query = FederationAccess::constrain(Federation::query(), $user, 'id');
+        if ($filters['q'] !== '') {
+            $literal = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($filters['q']));
+            $query->where(function ($query) use ($literal) {
+                foreach (['name', 'acronym', 'headquarters', 'description'] as $column) {
+                    $query->orWhereRaw("LOWER({$column}) LIKE ? ESCAPE '!'", ['%'.$literal.'%']);
+                }
+            });
+        }
+        if ($filters['classification'] === 'unclassified') {
+            $query->whereNull('is_olympic');
+        } elseif ($filters['classification'] !== null) {
+            $query->where('is_olympic', $filters['classification'] === 'olympic');
+        }
+        $federations = $query->orderBy('name')
+            ->get(['id', 'name', 'acronym', 'headquarters', 'description', 'logo_path', 'is_olympic']);
+
         return Inertia::render('Federations/Index', [
-            'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')
-                ->orderBy('name')
-                ->get(['id', 'name', 'acronym', 'headquarters', 'description', 'logo_path'])
-                ->map(fn (Federation $federation): array => [
-                    'id' => $federation->id,
-                    'name' => $federation->name,
-                    'acronym' => $federation->acronym,
-                    'headquarters' => $federation->headquarters,
-                    'description' => $federation->description,
-                    'logo_url' => $this->mediaUrl($federation->logo_path),
-                ]),
-            'canCreateFederation' => request()->user()->can('federations.create'),
+            'filters' => $filters,
+            'federationCounts' => [
+                'total' => $federations->count(),
+                'olympic' => $federations->filter(fn ($federation) => $federation->is_olympic === true)->count(),
+                'non_olympic' => $federations->filter(fn ($federation) => $federation->is_olympic === false)->count(),
+                'unclassified' => $federations->filter(fn ($federation) => $federation->is_olympic === null)->count(),
+            ],
+            'federations' => $federations->map(fn (Federation $federation): array => [
+                'id' => $federation->id,
+                'name' => $federation->name,
+                'acronym' => $federation->acronym,
+                'headquarters' => $federation->headquarters,
+                'description' => $federation->description,
+                'logo_url' => $this->mediaUrl($federation->logo_path),
+                'is_olympic' => $federation->is_olympic,
+            ]),
+            'canCreateFederation' => $user->can('federations.create'),
         ]);
     }
 
