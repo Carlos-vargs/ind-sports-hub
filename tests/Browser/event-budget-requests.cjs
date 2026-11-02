@@ -238,6 +238,16 @@ function responsePage(url) {
             canViewActivity: true,
         };
     }
+    if (['Budget/Index', 'Budget/Requests/Index'].includes(component)) {
+        const states = component === 'Budget/Index' ? ['pending', 'accepted', 'cancelled'] : ['pending', 'approved', 'rejected'];
+        props = {
+            ...props,
+            federations,
+            defaultPeriod: { from: '2026-01-01', to: '2026-12-31' },
+            filters: { q: '', federation_id: null, status: null, from: '2026-01-01', to: '2026-12-31' },
+            summary: Object.fromEntries(['total', ...states].map((state) => [state, { count: 0, NIO: '0.00', USD: '0.00' }])),
+        };
+    }
     return {
         component,
         props: {

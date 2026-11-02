@@ -1,19 +1,14 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Card, CardContent } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { formatAmount } from '@/lib/display-number';
 import { financialStatusTone } from '@/lib/financial-status';
+import { formatDate } from '@/Pages/Competitions/types';
 import routes from '@/routes/budget';
 import requests from '@/routes/budget/requests';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
+import { BudgetFilterForm, BudgetSummary, type ListingProps } from './listing';
 import { statusLabels, type BudgetAllocation } from './types';
 
 export default function Index({
@@ -21,6 +16,9 @@ export default function Index({
     canCreate,
     filters,
     pendingRequestsCount = 0,
+    summary,
+    federations,
+    defaultPeriod,
 }: {
     allocations: {
         data: BudgetAllocation[];
@@ -31,8 +29,7 @@ export default function Index({
     };
     canCreate: boolean;
     pendingRequestsCount?: number;
-    filters: { status?: string; federation_id?: number };
-}) {
+} & ListingProps) {
     return (
         <AppLayout title="Asignaciones presupuestarias">
             <Head title="Asignaciones presupuestarias" />
@@ -60,7 +57,8 @@ export default function Index({
                                     href={routes.create.url({
                                         query: {
                                             federation_id:
-                                                filters.federation_id,
+                                                filters.federation_id ??
+                                                undefined,
                                         },
                                     })}
                                 >
@@ -70,76 +68,76 @@ export default function Index({
                         )}
                     </div>
                 </div>
-                <div className="flex max-w-sm flex-col gap-2">
-                    <Label htmlFor="budget-status">Estado del movimiento</Label>
-                    <Select
-                        value={filters.status || 'all'}
-                        onValueChange={(value) =>
-                            router.get(routes.index.url(), {
-                                ...filters,
-                                status: value === 'all' ? undefined : value,
-                            })
-                        }
-                    >
-                        <SelectTrigger id="budget-status">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Todos</SelectItem>
-                            {Object.entries(statusLabels).map(
-                                ([key, label]) => (
-                                    <SelectItem value={key} key={key}>
-                                        {label}
-                                    </SelectItem>
-                                ),
-                            )}
-                        </SelectContent>
-                    </Select>
-                </div>
+                <BudgetSummary
+                    summary={summary}
+                    statuses={{
+                        pending: 'Pendientes',
+                        accepted: 'Aceptadas',
+                        cancelled: 'Canceladas',
+                    }}
+                    totalLabel="Total emitido"
+                />
+                <BudgetFilterForm
+                    filters={filters}
+                    federations={federations}
+                    defaultPeriod={defaultPeriod}
+                    statuses={statusLabels}
+                    url={routes.index.url()}
+                    nameLabel="Concepto o referencia"
+                    dateLabel="Fecha de emisión"
+                />
                 {allocations.data.length ? (
-                    <ul className="space-y-3">
+                    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                         {allocations.data.map((item) => (
-                            <li
-                                key={item.id}
-                                className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-lg border p-5"
-                            >
-                                <div>
-                                    <Link
-                                        className="font-semibold underline underline-offset-4"
-                                        href={routes.show.url(item.id)}
-                                    >
-                                        {item.reference}
-                                    </Link>
-                                    {item.is_simulated && (
-                                        <Badge
-                                            variant="outline"
-                                            className="ml-2"
-                                        >
-                                            Simulada
-                                        </Badge>
-                                    )}
-                                    <p className="text-muted-foreground mt-1">
-                                        {item.federation.name}
-                                    </p>
-                                    <p className="text-muted-foreground mt-1 text-sm">
-                                        Período {item.period_month}/
-                                        {item.period_year} · Emitido{' '}
-                                        {item.issued_on.slice(0, 10)}
-                                    </p>
-                                </div>
-                                <div className="space-y-2 text-right">
-                                    <p className="text-xl font-semibold tabular-nums">
-                                        {item.currency === 'USD' ? 'US$' : 'C$'}{' '}
-                                        {formatAmount(item.amount)}
-                                    </p>
-                                    <Badge
-                                        variant={financialStatusTone(
-                                            item.status,
-                                        )}
-                                    >
-                                        {statusLabels[item.status]}
-                                    </Badge>
-                                </div>
+                            <li key={item.id} className="min-w-0">
+                                <Card className="h-full shadow-none">
+                                    <CardContent className="flex h-full min-w-0 flex-col gap-3">
+                                        <div>
+                                            <Link
+                                                className="text-primary font-semibold break-words underline underline-offset-4"
+                                                href={routes.show.url(item.id)}
+                                            >
+                                                {item.reference}
+                                            </Link>
+                                            {item.is_simulated && (
+                                                <Badge
+                                                    variant="outline"
+                                                    className="ml-2"
+                                                >
+                                                    Simulada
+                                                </Badge>
+                                            )}
+                                            <p className="mt-2 font-medium break-words">
+                                                {item.concept}
+                                            </p>
+                                            <p className="text-muted-foreground mt-1 text-sm break-words">
+                                                {item.federation.name}
+                                            </p>
+                                            <p className="text-muted-foreground mt-1 text-sm">
+                                                Período {item.period_month}/
+                                                {item.period_year} · Emitido{' '}
+                                                {formatDate(
+                                                    item.issued_on.slice(0, 10),
+                                                )}
+                                            </p>
+                                        </div>
+                                        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                                            <p className="text-xl font-semibold tabular-nums">
+                                                {item.currency === 'USD'
+                                                    ? 'US$'
+                                                    : 'C$'}{' '}
+                                                {formatAmount(item.amount)}
+                                            </p>
+                                            <Badge
+                                                variant={financialStatusTone(
+                                                    item.status,
+                                                )}
+                                            >
+                                                {statusLabels[item.status]}
+                                            </Badge>
+                                        </div>
+                                    </CardContent>
+                                </Card>
                             </li>
                         ))}
                     </ul>
