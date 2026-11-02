@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Federation;
 use App\Models\SportsHistoryImport;
+use App\Services\AnnualReportPdfCharts;
 use App\Services\FederationAnnualReport;
 use App\Services\FederationAnnualReportExport;
 use App\Services\ReportBranding;
@@ -81,6 +82,7 @@ class FederationReportController extends Controller
             'federation' => $federation, 'report' => $report,
             'summary' => $exports->summary($report), 'notes' => $exports->notes($report), 'legacy' => $exports->legacy($report),
             'brandImages' => app(ReportBranding::class)->images($federation),
+            'charts' => app(AnnualReportPdfCharts::class)->build($report),
         ])->render(), 'UTF-8');
         $pdf->setPaper('A4');
         $pdf->render();

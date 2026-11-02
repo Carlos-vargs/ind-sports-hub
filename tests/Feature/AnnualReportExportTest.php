@@ -6,6 +6,7 @@ use App\Models\AthleteSeason;
 use App\Models\Federation;
 use App\Models\SportsCategory;
 use App\Models\User;
+use App\Services\AnnualReportPdfCharts;
 use App\Services\FederationAnnualReport;
 use App\Services\FederationAnnualReportExport;
 use Database\Seeders\UseCaseRoleSeeder;
@@ -61,8 +62,12 @@ test('annual excel exports all results as text and preserves missing values and 
     }
     $this->get(route('federations.annual-report.pdf', [$federation, 'year' => 2024]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
     $report = app(FederationAnnualReport::class)->build($federation, 2024);
-    $html = view('federations.annual-report', ['federation' => $federation, 'report' => $report, 'summary' => app(FederationAnnualReportExport::class)->summary($report), 'notes' => [], 'legacy' => [], 'logo' => ''])->render();
-    expect($html)->toContain('Resultado 22')->not->toContain('No exportar otro año');
+    $html = view('federations.annual-report', ['federation' => $federation, 'report' => $report, 'summary' => app(FederationAnnualReportExport::class)->summary($report), 'charts' => app(AnnualReportPdfCharts::class)->build($report), 'notes' => [], 'legacy' => [], 'logo' => ''])->render();
+    expect($html)->toContain('Resultado 22', 'data:image/svg+xml;base64,', '01 · Atletas y categorías', '02 · Logros y resultados', '03 · Indicadores federativos', '04 · Presupuesto', 'Página')->not->toContain('No exportar otro año');
+    $summary = app(FederationAnnualReportExport::class)->summary($report);
+    foreach ([...array_slice($summary, 0, 7), ...array_slice($summary, 12)] as [$label]) {
+        expect($html)->toContain(e($label));
+    }
 });
 
 test('annual exports authorize the federation and validate the year', function (string $format) {
@@ -108,4 +113,20 @@ test('annual report pages and downloads reject years beyond the current year', f
         }
     }
     $this->travelBack();
+});
+
+test('annual pdf explains empty history without artificial charts', function () {
+    $federation = Federation::factory()->create();
+    $report = app(FederationAnnualReport::class)->build($federation, 2024);
+    $export = app(FederationAnnualReportExport::class);
+    $html = view('federations.annual-report', [
+        'federation' => $federation, 'report' => $report,
+        'summary' => $export->summary($report), 'notes' => $export->notes($report), 'legacy' => [],
+        'brandImages' => [], 'charts' => app(AnnualReportPdfCharts::class)->build($report),
+    ])->render();
+    expect($html)->toContain('No hay expedientes de atletas registrados', 'No hay medallas registradas', 'no certifican ausencia de actividad', 'Sin información estructurada')
+        ->not->toContain('data:image/svg+xml;base64,');
+    $this->actingAs(exportReportUser('Moderador de federación', $federation))
+        ->get(route('federations.annual-report.pdf', [$federation, 'year' => 2024]))
+        ->assertOk()->assertHeader('Content-Type', 'application/pdf');
 });
