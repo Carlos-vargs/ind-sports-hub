@@ -1,5 +1,15 @@
 # Implementation Plan
 
+## Federation directory summary and filters — 2026-11-02
+
+Implemented four calendar-style indicators: total, Olympic, non-Olympic, and
+unclassified federations. Search and classification filters run in Laravel,
+update both counts and cards, persist in the URL, and reset without restrictions.
+The existing authorized catalog, detail links, create permission, and redirect
+for a single assigned federation remain in place. Responsive cards, classification
+badges, distinct empty states, and query progress use existing local components.
+No migration, dependency, or pagination change is required.
+
 ## FENIKA-DO rank demonstration — 2026-11-02
 
 Added and explicitly executed `FenikaAthleteRanksDemoSeeder` locally. Three

@@ -1,5 +1,21 @@
 # Architecture
 
+## Federation directory queries
+
+`FederationController::index` validates `q` (up to 255 characters) and
+`classification` (`olympic`, `non_olympic`, `unclassified`). Search matches name,
+acronym, headquarters, and description case-insensitively, escaping SQL LIKE
+wildcards. `FederationAccess` scopes the grouped search and classification filter
+before fetching the alphabetic catalog. The existing single-assignment redirect
+is preserved before filtering.
+
+The response adds `filters`, `federationCounts` (total and three classifications),
+and each federation's nullable `is_olympic`. Counts use the same authorized,
+filtered collection as the unpaginated list; false and null remain distinct.
+The React page applies and clears URL filters with Inertia/Wayfinder, renders
+classification badges, and retains results while showing a busy indicator.
+No skeleton is substituted during queries and no schema change is required.
+
 ## Athlete directory summaries
 
 The general athlete directory adds `athleteCounts` (total, active, inactive,

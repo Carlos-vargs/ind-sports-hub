@@ -1,5 +1,23 @@
 # Progress
 
+## Federation directory summary and filters — 2026-11-02
+
+- Added four calendar-style indicators over the authorized filtered catalog:
+  total, Olympic, non-Olympic, and unclassified; nullable classifications remain
+  distinct and always sum to the total.
+- Added validated case-insensitive search across name/acronym/headquarters/
+  description, literal wildcard handling, classification selection, apply/reset,
+  URL persistence, classification badges, and distinct empty states.
+- Kept existing detail/create permissions and the single-assignment redirect.
+  Queries keep results visible with disabled controls and an accessible busy
+  indicator; no artificial skeleton or new dependencies are introduced.
+- Validation: Pint, pnpm lint/build, and 48 targeted tests (758 assertions) pass.
+  Browser checks with production assets and synthetic responses pass at
+  375/768/1440 px in light/dark, covering counts, badges, keyboard filters,
+  loading, URL reload, reset, empty states, and create permission.
+  Full Laravel suite: 440 passed, 1 pre-existing logout redirect failure
+  (`AuthenticationTest.php:49`, expects `/`, receives `/login`), 6022 assertions.
+
 ## FENIKA-DO rank demo — 2026-11-02
 
 - Added an explicit local/testing-only seeder for the existing FENIKA-DO and
