@@ -2707,3 +2707,23 @@ Playwright ya instalado. Capturas y script temporal fuera del repositorio, en
 `php artisan test` dentro de Laradock: 446 aprobadas y una falla ajena a este
 ajuste visual. `AuthenticationTest > users can logout` espera redirección a `/`,
 pero el controlador devuelve `/login`; no se modificó autenticación.
+
+### Información secundaria en resumen de atletas — 2026-11-02
+
+Las cards de atletas conservan el tamaño compartido y ahora incluyen texto
+secundario de 12px: Total indica si hay búsqueda, federación o fechas aplicadas,
+o si corresponde al registro autorizado. Activos, Inactivos y Élite muestran su
+porcentaje sobre `athleteCounts.total`, con formato español y hasta un decimal.
+Sin atletas muestran «Sin atletas para calcular». El filtro de estado y la
+paginación no alteran el denominador ni el contexto de Total. No cambia backend.
+
+El script del directorio añade comprobaciones de porcentajes enteros y
+fraccionarios, denominador estable, contexto por cada filtro, total cero,
+tipografía de 12px y alturas alineadas en 375/768/1440px y claro/oscuro.
+
+Validación completada: `pnpm lint`, `pnpm build`, `node --check` y
+`tests/Browser/athlete-directory.cjs` correctos. Las seis combinaciones de
+viewport/tema conservan texto completo y alturas alineadas; en escritorio
+la altura sigue siendo 121px. Se comprobaron 50 %, 3,8 %, total cero y contexto
+con búsqueda, federación, fechas, estado y paginación. No se repitió la suite
+PHP porque esta ampliación solo afecta presentación y pruebas de navegador.

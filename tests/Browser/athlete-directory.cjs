@@ -50,6 +50,7 @@ function responsePage(url) {
             }
             await route.fulfill({ contentType: 'text/html', body: html.replace(/data-page="[^"]*"/, 'data-page="' + JSON.stringify(payload).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"') });
         });
+        const summaryText = async (label) => (await page.getByRole('group', { name: label, exact: true }).innerText()).replace(/\s+/g, ' ').trim();
         for (const width of [375, 768, 1440]) {
             await page.setViewportSize({ width, height: 1000 });
             for (const theme of ['light', 'dark']) {
@@ -58,6 +59,19 @@ function responsePage(url) {
                 await page.getByRole('button', { name: 'Consultar atletas', exact: true }).waitFor();
                 const summary = page.getByRole('region', { name: 'Resumen de atletas' });
                 assert.equal(await summary.getByRole('group').count(), 4);
+                assert.equal(await summaryText('Total de atletas'), 'Total de atletas 26 Según los filtros aplicados');
+                assert.equal(await summaryText('Activos'), 'Activos 13 50 % del total');
+                assert.equal(await summaryText('Inactivos'), 'Inactivos 13 50 % del total');
+                assert.equal(await summaryText('Élite'), 'Élite 1 3,8 % del total');
+                const cells = await summary.getByRole('group').evaluateAll((groups) => groups.map((group) => ({
+                    top: group.getBoundingClientRect().top,
+                    height: group.getBoundingClientRect().height,
+                    textFits: [...group.querySelectorAll('p,h3')].every((el) => el.scrollWidth <= el.clientWidth + 1),
+                    secondarySize: getComputedStyle(group.children[1].querySelector(':scope > div > p')).fontSize,
+                })));
+                assert(cells.every((cell) => cell.textFits && cell.secondarySize === '12px'), JSON.stringify({ width, theme, cells }));
+                for (const cell of cells) assert(cells.filter((other) => Math.abs(other.top - cell.top) < 1).every((other) => Math.abs(other.height - cell.height) < 1));
+                if (width === 1440) assert(cells.every((cell) => cell.height === 121));
                 const listing = page.getByLabel('Listado de atletas');
                 const dimensions = await listing.evaluate((el) => ({ width: innerWidth, content: document.documentElement.scrollWidth, columns: getComputedStyle(el).gridTemplateColumns.split(' ').length }));
                 assert(dimensions.content <= dimensions.width, JSON.stringify(dimensions));
@@ -102,9 +116,10 @@ function responsePage(url) {
         await page.getByRole('button', { name: 'Consultar atletas', exact: true }).click();
         await page.waitForURL(/status=inactive/);
         assert.equal(await page.getByLabel('Listado de atletas').locator('[data-slot="card"]').count(), 3);
-        assert.equal((await page.getByRole('group', { name: 'Élite', exact: true }).innerText()).replace(/\s+/g, ' ').trim(), 'Élite 1');
+        assert.equal(await summaryText('Élite'), 'Élite 1 3,8 % del total');
         await page.getByRole('link', { name: 'Siguiente', exact: true }).click();
         await page.waitForURL(/page=2/);
+        assert.equal(await summaryText('Élite'), 'Élite 1 3,8 % del total');
         const url = new URL(page.url());
         assert.equal(url.searchParams.get('search'), 'Andrea'); assert.equal(url.searchParams.get('status'), 'inactive'); assert.equal(url.searchParams.get('to'), '2026-12-31');
         await page.getByRole('button', { name: 'Limpiar', exact: true }).click();
@@ -121,9 +136,23 @@ function responsePage(url) {
             await page.getByRole('button', { name: 'Consultar atletas', exact: true }).waitFor();
             assert.equal(await page.getByLabel('Federación', { exact: true }).count(), 0);
         }
+        for (const [query, expected] of [
+            ['', 'En el registro autorizado'],
+            ['status=inactive', 'En el registro autorizado'],
+            ['search=Andrea', 'Según los filtros aplicados'],
+            ['federation_id=1', 'Según los filtros aplicados'],
+            ['from=2026-01-01&to=2026-12-31', 'Según los filtros aplicados'],
+        ]) {
+            await page.goto(origin + '/athletes' + (query ? '?' + query : ''));
+            await page.getByRole('button', { name: 'Consultar atletas', exact: true }).waitFor();
+            assert.equal(await summaryText('Total de atletas'), 'Total de atletas 26 ' + expected);
+            assert.equal(await summaryText('Élite'), 'Élite 1 3,8 % del total');
+        }
         await page.getByLabel('Nombre o disciplina').fill('sin resultados');
         await page.getByRole('button', { name: 'Consultar atletas', exact: true }).click();
         await page.getByText('No hay atletas que coincidan con la consulta.').waitFor();
+        assert.equal(await summaryText('Total de atletas'), 'Total de atletas 0 Según los filtros aplicados');
+        for (const label of ['Activos', 'Inactivos', 'Élite']) assert.equal(await summaryText(label), label + ' 0 Sin atletas para calcular');
         assert.deepEqual(errors, []);
         console.log('PASS: athlete summary, top-right badges, ranks at 0/1/49/50/99/100, elite independence, tooltip keyboard/hover, unknown-age help, 375/768/1440, light/dark, single-line dates, filters, pagination, reset, keyboard, federation visibility, empty state');
         console.log(`Screenshots: ${output}`);

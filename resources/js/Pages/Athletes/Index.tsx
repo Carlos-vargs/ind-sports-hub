@@ -27,6 +27,11 @@ import { Medal, UserCheck, Users, UserX } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import AthleteRank from './Partials/AthleteRank';
 
+const percentage = new Intl.NumberFormat('es', {
+    style: 'percent',
+    maximumFractionDigits: 1,
+});
+
 export default function Index({
     athletes,
     federations,
@@ -80,6 +85,12 @@ export default function Index({
         to: filters.to ?? '',
     });
     const { errors } = usePage().props;
+    const hasSummaryFilters = Boolean(
+        filters.search.trim() ||
+        filters.federation_id ||
+        filters.from ||
+        filters.to,
+    );
     const showFederation = canFilterFederation && federations.length > 1;
     useEffect(() => {
         setSearch(filters.search);
@@ -161,6 +172,17 @@ export default function Index({
                                         key as keyof typeof athleteCounts
                                     ],
                                 )}
+                                secondary={
+                                    <p className="text-xs">
+                                        {key === 'total'
+                                            ? hasSummaryFilters
+                                                ? 'Según los filtros aplicados'
+                                                : 'En el registro autorizado'
+                                            : athleteCounts.total === 0
+                                              ? 'Sin atletas para calcular'
+                                              : `${percentage.format(athleteCounts[key as keyof typeof athleteCounts] / athleteCounts.total)} del total`}
+                                    </p>
+                                }
                             />
                         ))}
                     </SummaryCards>
