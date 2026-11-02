@@ -3,15 +3,24 @@ import { SportsCategory } from '@/components/sports/category-select';
 import ChoiceField, {
     dictionaryOptions,
 } from '@/components/sports/choice-field';
-import { RecordField, RecordSection } from '@/components/sports/record-fields';
+import { RecordField } from '@/components/sports/record-fields';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { formatCount, formatMark } from '@/lib/display-number';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { MultiSelect } from '@/components/ui/multi-select';
+import { operationKey } from '@/lib/operation-key';
 import competitionRoutes from '@/routes/competitions';
 import routes from '@/routes/competitions/participation';
-import { useForm } from '@inertiajs/react';
-import { useId, useState } from 'react';
-import { ResultForm, TrialForm } from './RecordForms';
+import { router, useForm } from '@inertiajs/react';
+import { ListChecks, MoreHorizontal, Pencil } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import ParticipantTrials from './ParticipantTrials';
+import { TrialForm } from './RecordForms';
 import { usePanelReady } from './panel-loading';
 import {
     Filters,
@@ -24,83 +33,30 @@ import {
     useRemote,
     useSearch,
 } from './participation-ui';
-import {
-    Entry,
-    EventResult,
-    NamedOption,
-    Participant,
-    Trial,
-    medals,
-    outcomes,
-} from './types';
+import { Entry, EventResult, NamedOption, Participant, Trial } from './types';
+import { WorksheetEntry } from './worksheet';
 
 type TrialSummary = Omit<Trial, 'entries'> & {
     entries_count: number;
     results_count: number;
 };
-function ResultSummary({
-    result: r,
-    members = [],
-}: {
-    result: EventResult;
-    members?: Entry['members'];
-}) {
-    return (
-        <div className="space-y-1 rounded-lg border p-3 text-sm">
-            <p className="font-medium">
-                {r.phase}
-                {r.attempt ? ` · Intento ${formatCount(r.attempt)}` : ''} ·{' '}
-                {r.is_final ? 'Final' : 'Intermedio'}
-                {r.medal ? ` · ${medals[r.medal]}` : ''}
-            </p>
-            <p>
-                {r.position ? `Posición ${formatCount(r.position)} · ` : ''}
-                {r.mark != null
-                    ? `${formatMark(r.mark)} ${r.unit ?? ''}`
-                    : 'Sin marca'}
-            </p>
-            {r.score && (
-                <p>
-                    Puntuación: {r.score} / {r.opponent_score ?? '—'}
-                </p>
-            )}
-            {(r.opponent || r.opponent_representation) && (
-                <p>
-                    Rival: {r.opponent} · {r.opponent_representation}
-                </p>
-            )}
-            {r.outcome && <p>{outcomes[r.outcome]}</p>}
-            {r.recognized_participant_id && (
-                <p>
-                    Reconocimiento individual:{' '}
-                    {members.find(
-                        (member) =>
-                            member.competition_participant_id ===
-                            r.recognized_participant_id,
-                    )?.name ?? 'Integrante'}
-                </p>
-            )}
-            {r.notes && (
-                <p className="text-muted-foreground whitespace-pre-wrap">
-                    {r.notes}
-                </p>
-            )}
-        </div>
-    );
-}
 function RosterEditor({
     competition,
     trial,
     entry,
     teams,
     onSaved,
+    onDirtyChange,
 }: {
     competition: number;
     trial: Trial;
     entry?: Entry;
     teams: NamedOption[];
     onSaved: () => void;
+    onDirtyChange: (dirty: boolean) => void;
 }) {
+    const requestKey = useRef(operationKey());
+    const [athleteIds, setAthleteIds] = useState<Record<number, number>>({});
     const [page, setPage] = useState(1);
     const [q, setQ] = useState('');
     const [selected, setSelected] = useState<Record<number, string>>(() =>
@@ -112,6 +68,7 @@ function RosterEditor({
         ),
     );
     const formId = useId();
+    const membersId = useId();
     const form = useForm({
         competition_trial_id: trial.id,
         name: entry?.name ?? '',
@@ -120,21 +77,56 @@ function RosterEditor({
             (m) => m.competition_participant_id,
         ),
     });
+    const selectedKey = JSON.stringify(Object.keys(selected).sort());
+    const initialSelected = JSON.stringify(
+        (entry?.members ?? [])
+            .map((member) => String(member.competition_participant_id))
+            .sort(),
+    );
+    const dirty = form.isDirty || selectedKey !== initialSelected;
+    useEffect(() => {
+        onDirtyChange(dirty);
+        return () => onDirtyChange(false);
+    }, [dirty, onDirtyChange]);
+    useEffect(() => {
+        if (!dirty) return;
+        const unload = (event: BeforeUnloadEvent) => {
+            event.preventDefault();
+            event.returnValue = '';
+        };
+        const stop = router.on('before', (event) => {
+            if (
+                event.detail.visit.method === 'get' &&
+                !window.confirm(
+                    'Hay cambios sin guardar en la inscripción. ¿Descartarlos?',
+                )
+            )
+                event.preventDefault();
+        });
+        window.addEventListener('beforeunload', unload);
+        return () => {
+            stop();
+            window.removeEventListener('beforeunload', unload);
+        };
+    }, [dirty]);
     const list = useRemote<PageData<Participant>>(
         routes.participants.url(competition),
         { page, q: useSearch(q) },
     );
-    const toggle = (id: number, name: string) =>
+    const toggle = (id: number, name: string, athleteId?: number) => {
+        if (athleteId)
+            setAthleteIds((current) => ({ ...current, [id]: athleteId }));
         setSelected((current) => {
             if (current[id]) {
                 const next = { ...current };
                 delete next[id];
                 return next;
             }
-            return trial.participation_kind === 'individual'
+            return trial.participation_kind === 'individual' && !!entry
                 ? { [id]: name }
                 : { ...current, [id]: name };
         });
+    };
     return (
         <form
             id={formId}
@@ -146,7 +138,18 @@ function RosterEditor({
                     participant_ids: Object.keys(selected).map(Number),
                 }));
                 const options = { preserveScroll: true, onSuccess: onSaved };
-                if (entry)
+                if (!entry && trial.participation_kind === 'individual') {
+                    const ids = Object.keys(selected).map(
+                        (id) => athleteIds[Number(id)],
+                    );
+                    form.transform(() => ({
+                        request_key: requestKey.current,
+                        athlete_ids: ids,
+                        assignments: [{ trial_id: trial.id, athlete_ids: ids }],
+                        teams: [],
+                    }));
+                    form.post(routes.store.url(competition), options);
+                } else if (entry)
                     form.patch(
                         competitionRoutes.entries.update.url({
                             competition,
@@ -161,12 +164,15 @@ function RosterEditor({
                     );
             }}
         >
-            <RecordField
-                label="Nombre de la participación"
-                value={form.data.name}
-                onChange={(value) => form.setData('name', value)}
-                required
-            />
+            {(entry || trial.participation_kind === 'team') && (
+                <RecordField
+                    placeholder="Nombre del equipo o atleta"
+                    label="Nombre de la participación"
+                    value={form.data.name}
+                    onChange={(value) => form.setData('name', value)}
+                    required
+                />
+            )}
             {trial.participation_kind === 'team' && (
                 <ChoiceField
                     labelOptional
@@ -182,48 +188,130 @@ function RosterEditor({
                     }
                 />
             )}
-            <p>{Object.keys(selected).length} integrantes seleccionados</p>
-            <div className="flex flex-wrap gap-2">
-                {Object.entries(selected).map(([id, name]) => (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        key={id}
-                        onClick={() => toggle(Number(id), name)}
-                    >
-                        Quitar {name}
-                    </Button>
-                ))}
-            </div>
-            <FiltersCard>
-                <Filters
-                    q={q}
-                    setQ={(value) => {
-                        setQ(value);
-                        setPage(1);
-                    }}
-                />
-            </FiltersCard>
-            <LoadState {...list} />
-            <div className="grid gap-2 sm:grid-cols-2">
-                {!list.error &&
-                    list.data?.data
-                        .filter((p) => p.athlete_id)
-                        .map((p) => (
-                            <label
-                                key={p.id}
-                                className="flex items-center gap-2 rounded-lg border p-3"
+            {trial.participation_kind === 'team' ? (
+                <div className="space-y-2">
+                    <label htmlFor={membersId} className="text-sm font-medium">
+                        Integrantes
+                    </label>
+                    <MultiSelect
+                        id={membersId}
+                        label="Integrantes"
+                        placeholder="Seleccionar integrantes"
+                        searchLabel="Buscar integrante"
+                        emptyMessage="No se encontraron atletas convocados."
+                        options={Object.fromEntries(
+                            (!list.error ? (list.data?.data ?? []) : [])
+                                .filter((p) => p.athlete_id)
+                                .map((p) => [String(p.id), p.name]),
+                        )}
+                        value={Object.keys(selected)}
+                        selectedLabels={selected}
+                        showTags
+                        disabled={form.processing}
+                        loading={list.loading}
+                        searchValue={q}
+                        onSearchChange={(value) => {
+                            setQ(value);
+                            setPage(1);
+                        }}
+                        disabledOptions={(list.data?.data ?? [])
+                            .filter(
+                                (p) =>
+                                    p.status === 'withdrawn' ||
+                                    (!selected[p.id] &&
+                                        Object.keys(selected).length >= 100),
+                            )
+                            .map((p) => String(p.id))}
+                        status={
+                            list.loading || list.error ? (
+                                <LoadState {...list} />
+                            ) : undefined
+                        }
+                        footer={
+                            <Pager
+                                page={list.data}
+                                onPage={setPage}
+                                disabled={list.loading || form.processing}
+                            />
+                        }
+                        onChange={(ids) => {
+                            const people = list.data?.data ?? [];
+                            setSelected(
+                                Object.fromEntries(
+                                    ids.map((id) => [
+                                        Number(id),
+                                        selected[Number(id)] ??
+                                            people.find(
+                                                (p) => String(p.id) === id,
+                                            )!.name,
+                                    ]),
+                                ),
+                            );
+                        }}
+                    />
+                    <p className="text-muted-foreground text-xs">
+                        Los cambios se aplicarán al guardar la nómina.
+                    </p>
+                </div>
+            ) : (
+                <>
+                    <p>
+                        {Object.keys(selected).length} integrantes seleccionados
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                        {Object.entries(selected).map(([id, name]) => (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                key={id}
+                                onClick={() => toggle(Number(id), name)}
                             >
-                                <Checkbox
-                                    checked={!!selected[p.id]}
-                                    disabled={p.status === 'withdrawn'}
-                                    onCheckedChange={() => toggle(p.id, p.name)}
-                                />
-                                {p.name}
-                            </label>
+                                Quitar {name}
+                            </Button>
                         ))}
-            </div>
-            <Pager page={list.data} onPage={setPage} />
+                    </div>
+                    <FiltersCard>
+                    <Filters
+                        q={q}
+                        setQ={(value) => {
+                            setQ(value);
+                            setPage(1);
+                        }}
+                    />
+                    </FiltersCard>
+                    <LoadState {...list} />
+                    <div className="grid gap-2 sm:grid-cols-2">
+                        {!list.error &&
+                            list.data?.data
+                                .filter((p) => p.athlete_id)
+                                .map((p) => (
+                                    <label
+                                        key={p.id}
+                                        className="flex items-center gap-2 rounded-lg border p-3"
+                                    >
+                                        <Checkbox
+                                            checked={!!selected[p.id]}
+                                            disabled={
+                                                p.status === 'withdrawn' ||
+                                                (!selected[p.id] &&
+                                                    Object.keys(selected)
+                                                        .length >= 100)
+                                            }
+                                            onCheckedChange={() =>
+                                                toggle(
+                                                    p.id,
+                                                    p.name,
+                                                    p.athlete_id ?? undefined,
+                                                )
+                                            }
+                                        />
+                                        {p.name}
+                                    </label>
+                                ))}
+                    </div>
+                    <Pager page={list.data} onPage={setPage} />
+                </>
+            )}
             {Object.values(form.errors).map((error, index) => (
                 <InputError key={index} message={error} />
             ))}
@@ -234,7 +322,11 @@ function RosterEditor({
                         form.processing || Object.keys(selected).length === 0
                     }
                 >
-                    {entry ? 'Guardar nómina' : 'Inscribir equipo'}
+                    {entry
+                        ? 'Guardar nómina'
+                        : trial.participation_kind === 'team'
+                          ? 'Inscribir equipo'
+                          : 'Inscribir atletas'}
                 </Button>
             </ModalActions>
         </form>
@@ -259,83 +351,118 @@ export default function TrialBrowser({
     const [category, setCategory] = useState('');
     const [kind, setKind] = useState('');
     const [page, setPage] = useState(1);
-    const [trialId, setTrialId] = useState<number>();
+    const [trial, setTrial] = useState<Trial & { entries_count: number }>();
+    const [creating, setCreating] = useState(false);
+    const [editor, setEditor] = useState<'trial' | 'roster'>();
     const [entryId, setEntryId] = useState<number>();
-    const [entryPage, setEntryPage] = useState(1);
-    const [resultPage, setResultPage] = useState(1);
-    const [editor, setEditor] = useState<
-        | 'trial-new'
-        | 'trial-edit'
-        | 'result-new'
-        | 'result-edit'
-        | 'roster'
-        | 'team-new'
-    >();
-    const [editingResult, setEditingResult] = useState<EventResult>();
+    const [revision, setRevision] = useState(0);
+    const [editorDirty, setEditorDirty] = useState(false);
+    const changeDirty = useCallback(
+        (dirty: boolean) => setEditorDirty(dirty),
+        [],
+    );
     const list = useRemote<PageData<TrialSummary>>(
         routes.trials.url(competition),
-        { page, q: useSearch(q), category_id: category, kind },
+        { q: useSearch(q), category_id: category, kind, page },
+        revision,
     );
     usePanelReady(Boolean(list.data || list.error));
+    useEffect(() => {
+        setTrial((current) => {
+            const fresh = list.data?.data.find(
+                (item) => item.id === current?.id,
+            );
+            return fresh ? { ...fresh, entries: [] } : current;
+        });
+    }, [list.data]);
     const detail = useRemote<{
-        trial: Trial;
-        entries: PageData<Entry & { results_count: number }>;
-    }>(trialId ? routes.trial.url({ competition, trial: trialId }) : null, {
-        page: entryPage,
-    });
-    const entry = useRemote<{
         entry: Entry;
         results: PageData<EventResult>;
-    }>(entryId ? routes.entry.url({ competition, entry: entryId }) : null, {
-        page: resultPage,
-    });
-    const close = () => {
-        if (editor) {
-            setEditor(undefined);
+    }>(
+        entryId ? routes.entry.url({ competition, entry: entryId }) : null,
+        {},
+        revision,
+    );
+    const refresh = () => setRevision((value) => value + 1);
+    const back = () => {
+        if (
+            editorDirty &&
+            !window.confirm(
+                'Hay cambios sin guardar en la inscripción. ¿Descartarlos?',
+            )
+        )
             return;
-        }
-        if (entryId) {
-            setEntryId(undefined);
-            return;
-        }
-        setTrialId(undefined);
-    };
-    const trial = detail.data
-        ? { ...detail.data.trial, entries: detail.data.entries.data }
-        : undefined;
-    const openTrial = (id: number) => {
-        setTrialId(id);
-        setEntryId(undefined);
-        setEntryPage(1);
         setEditor(undefined);
+        setEntryId(undefined);
+        setEditorDirty(false);
     };
-    const filter = (setter: (v: string) => void, value: string) => {
+    const openRoster = (entry?: WorksheetEntry) => {
+        setEntryId(entry?.id);
+        setEditor('roster');
+    };
+    const savedEditor = () => {
+        setEditor(undefined);
+        setEntryId(undefined);
+        setEditorDirty(false);
+        refresh();
+    };
+    const filter = (setter: (value: string) => void, value: string) => {
         setter(value);
         setPage(1);
     };
+    let editorContent;
+    if (trial && editor === 'trial')
+        editorContent = (
+            <TrialForm
+                competition={competition}
+                categories={categories}
+                modalities={modalities}
+                trial={trial}
+                hasEntries={trial.entries_count > 0}
+                onSaved={savedEditor}
+            />
+        );
+    if (trial && editor === 'roster')
+        editorContent =
+            entryId && (detail.data?.entry.id !== entryId || detail.loading) ? (
+                <LoadState {...detail} />
+            ) : (
+                <>
+                    {entryId && <LoadState {...detail} />}
+                    {(!entryId ||
+                        (!detail.loading &&
+                            !detail.error &&
+                            detail.data?.entry.id === entryId)) && (
+                        <RosterEditor
+                            key={entryId ?? 'new'}
+                            competition={competition}
+                            trial={trial}
+                            entry={entryId ? detail.data?.entry : undefined}
+                            teams={teams}
+                            onSaved={savedEditor}
+                            onDirtyChange={changeDirty}
+                        />
+                    )}
+                </>
+            );
     return (
-        <div className="space-y-5">
-            <div className="flex flex-wrap justify-end gap-2 pt-4">
-                {canUpdate && (
-                    <>
-                        <Button onClick={openEnrollment}>
-                            Convocar atletas
-                        </Button>
-                        <Button
-                            variant="outline"
-                            onClick={() => setEditor('trial-new')}
-                        >
-                            Añadir prueba
-                        </Button>
-                    </>
-                )}
-            </div>
+        <div className="space-y-4">
+            {canUpdate && (
+                <div className="flex flex-wrap justify-end gap-2 pt-4">
+                    <Button variant="outline" onClick={openEnrollment}>
+                        Convocar atletas
+                    </Button>
+                    <Button onClick={() => setCreating(true)}>
+                        Añadir prueba
+                    </Button>
+                </div>
+            )}
             <FiltersCard>
                 <Filters
                     q={q}
-                    setQ={(v) => filter(setQ, v)}
+                    setQ={(value) => filter(setQ, value)}
                     category={category}
-                    setCategory={(v) => filter(setCategory, v)}
+                    setCategory={(value) => filter(setCategory, value)}
                     categories={categories}
                 >
                     <ChoiceField
@@ -347,31 +474,98 @@ export default function TrialBrowser({
                             team: 'Equipo',
                         })}
                         optional
-                        onChange={(v) => filter(setKind, v)}
+                        onChange={(value) => filter(setKind, value)}
                     />
                 </Filters>
             </FiltersCard>
             <LoadState {...list} />
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {!list.error &&
-                    list.data?.data.map((t) => (
-                        <RecordSection
-                            key={t.id}
-                            title={t.name}
-                            className="dark:bg-card bg-white"
-                            description={`${t.category?.name ?? 'Sin categoría'} · ${t.modality?.name ?? 'Sin modalidad'} · ${t.participation_kind === 'team' ? 'Equipo' : 'Individual'}`}
+                    list.data?.data.map((item) => (
+                        <div
+                            key={item.id}
+                            className="flex min-w-0 flex-col gap-2 rounded-lg border p-3"
+                            data-trial-id={item.id}
                         >
-                            <p>
-                                {formatCount(t.entries_count)} inscritos ·{' '}
-                                {formatCount(t.results_count)} resultados
-                            </p>
-                            <Button
-                                variant="outline"
-                                onClick={() => openTrial(t.id)}
-                            >
-                                Ver participaciones
-                            </Button>
-                        </RecordSection>
+                            <div className="flex min-w-0 items-center gap-2">
+                                <h3
+                                    className="line-clamp-1 min-w-0 flex-1 font-medium"
+                                    title={item.name}
+                                >
+                                    {item.name}
+                                </h3>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button
+                                            variant="outline"
+                                            size="icon"
+                                            className="bg-muted/60 size-9 shrink-0"
+                                            aria-label={`Acciones de ${item.name}`}
+                                        >
+                                            <MoreHorizontal className="size-5" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem
+                                            onSelect={() => {
+                                                setTrial({
+                                                    ...item,
+                                                    entries: [],
+                                                });
+                                                setEditor(undefined);
+                                            }}
+                                        >
+                                            <ListChecks className="size-4" />
+                                            Inscripciones y resultados
+                                        </DropdownMenuItem>
+                                        {canUpdate && (
+                                            <DropdownMenuItem
+                                                onSelect={() => {
+                                                    setTrial({
+                                                        ...item,
+                                                        entries: [],
+                                                    });
+                                                    setEditor('trial');
+                                                }}
+                                            >
+                                                <Pencil className="size-4" />
+                                                Editar
+                                            </DropdownMenuItem>
+                                        )}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
+                            <div className="text-sm">
+                                <p>
+                                    Categoría:{' '}
+                                    {item.category?.name ?? 'Sin categoría'}
+                                </p>
+                                <p>
+                                    Modalidad:{' '}
+                                    {item.modality?.name ?? 'Sin modalidad'}
+                                </p>
+                                <p>
+                                    Tipo:{' '}
+                                    {item.participation_kind === 'team'
+                                        ? 'Equipo'
+                                        : 'Individual'}
+                                </p>
+                                <p>
+                                    {item.entries_count}{' '}
+                                    {item.participation_kind === 'team'
+                                        ? item.entries_count === 1
+                                            ? 'equipo'
+                                            : 'equipos'
+                                        : item.entries_count === 1
+                                          ? 'atleta inscrito'
+                                          : 'atletas inscritos'}{' '}
+                                    · {item.results_count}{' '}
+                                    {item.results_count === 1
+                                        ? 'resultado'
+                                        : 'resultados'}
+                                </p>
+                            </div>
+                        </div>
                     ))}
             </div>
             {!list.loading && !list.error && list.data?.total === 0 && (
@@ -380,371 +574,64 @@ export default function TrialBrowser({
                 </p>
             )}
             <Pager page={list.data} onPage={setPage} disabled={list.loading} />
-            {(trialId || editor === 'trial-new') && (
-                <Modal
-                    title={
+            {creating && (
+                <Modal title="Añadir prueba" onClose={() => setCreating(false)}>
+                    <TrialForm
+                        competition={competition}
+                        categories={categories}
+                        modalities={modalities}
+                        onSaved={() => {
+                            setCreating(false);
+                            refresh();
+                        }}
+                    />
+                </Modal>
+            )}
+            {trial && (
+                <ParticipantTrials
+                    key={trial.id}
+                    competition={competition}
+                    trial={trial}
+                    canUpdate={canUpdate}
+                    revision={revision}
+                    onSaved={refresh}
+                    onClose={() => {
+                        setTrial(undefined);
+                        setEditor(undefined);
+                    }}
+                    openResults={() => {}}
+                    toolbar={
+                        canUpdate && (
+                            <Button
+                                variant="outline"
+                                onClick={() => openRoster()}
+                            >
+                                {trial.participation_kind === 'team'
+                                    ? 'Inscribir equipo'
+                                    : 'Inscribir atletas'}
+                            </Button>
+                        )
+                    }
+                    editor={
                         editor
                             ? {
-                                  'trial-new': 'Añadir prueba',
-                                  'trial-edit': 'Editar prueba',
-                                  'result-new': 'Registrar resultado',
-                                  'result-edit': 'Corregir resultado',
-                                  roster: 'Editar nómina',
-                                  'team-new': 'Inscribir equipo',
-                              }[editor]
-                            : entryId
-                              ? 'Resultados de la participación'
-                              : 'Participaciones de la prueba'
+                                  title:
+                                      editor === 'trial'
+                                          ? 'Editar prueba'
+                                          : entryId
+                                            ? 'Editar nómina'
+                                            : trial.participation_kind ===
+                                                'team'
+                                              ? 'Inscribir equipo'
+                                              : 'Inscribir atletas',
+                                  compact: editor === 'roster',
+                                  content: editorContent,
+                                  onBack: back,
+                              }
+                            : undefined
                     }
-                    onClose={close}
-                >
-                    <div className="space-y-4">
-                        {editor === 'trial-new' ? (
-                            <TrialForm
-                                competition={competition}
-                                categories={categories}
-                                modalities={modalities}
-                                onSaved={() => setEditor(undefined)}
-                            />
-                        ) : (
-                            <>
-                                <LoadState {...detail} />
-                                {!detail.loading && !detail.error && trial && (
-                                    <>
-                                        {editor === 'team-new' ? (
-                                            <RosterEditor
-                                                competition={competition}
-                                                trial={trial}
-                                                teams={teams}
-                                                onSaved={() =>
-                                                    setEditor(undefined)
-                                                }
-                                            />
-                                        ) : editor === 'trial-edit' ? (
-                                            <TrialForm
-                                                competition={competition}
-                                                categories={categories}
-                                                modalities={modalities}
-                                                trial={trial}
-                                                onSaved={() =>
-                                                    setEditor(undefined)
-                                                }
-                                            />
-                                        ) : entryId ? (
-                                            <>
-                                                <LoadState {...entry} />
-                                                {!entry.loading &&
-                                                    !entry.error &&
-                                                    entry.data && (
-                                                        <>
-                                                            <h3 className="font-semibold">
-                                                                {
-                                                                    entry.data
-                                                                        .entry
-                                                                        .name
-                                                                }
-                                                            </h3>
-                                                            <p className="text-sm">
-                                                                Nómina:{' '}
-                                                                {entry.data.entry.members
-                                                                    .map(
-                                                                        (m) =>
-                                                                            m.name,
-                                                                    )
-                                                                    .join(
-                                                                        ' · ',
-                                                                    )}
-                                                            </p>
-                                                            {editor ===
-                                                                'result-new' ||
-                                                            editor ===
-                                                                'result-edit' ? (
-                                                                <ResultForm
-                                                                    key={
-                                                                        editor +
-                                                                        String(
-                                                                            editingResult?.id,
-                                                                        )
-                                                                    }
-                                                                    competition={
-                                                                        competition
-                                                                    }
-                                                                    entry={
-                                                                        entry
-                                                                            .data
-                                                                            .entry
-                                                                    }
-                                                                    collective={
-                                                                        trial.participation_kind ===
-                                                                        'team'
-                                                                    }
-                                                                    result={
-                                                                        editor ===
-                                                                        'result-edit'
-                                                                            ? editingResult
-                                                                            : undefined
-                                                                    }
-                                                                    onSaved={() =>
-                                                                        setEditor(
-                                                                            undefined,
-                                                                        )
-                                                                    }
-                                                                />
-                                                            ) : editor ===
-                                                              'roster' ? (
-                                                                <RosterEditor
-                                                                    competition={
-                                                                        competition
-                                                                    }
-                                                                    trial={
-                                                                        trial
-                                                                    }
-                                                                    entry={
-                                                                        entry
-                                                                            .data
-                                                                            .entry
-                                                                    }
-                                                                    teams={
-                                                                        teams
-                                                                    }
-                                                                    onSaved={() =>
-                                                                        setEditor(
-                                                                            undefined,
-                                                                        )
-                                                                    }
-                                                                />
-                                                            ) : (
-                                                                <>
-                                                                    <div className="flex flex-wrap gap-2">
-                                                                        {canUpdate && (
-                                                                            <Button
-                                                                                onClick={() => {
-                                                                                    setEditingResult(
-                                                                                        undefined,
-                                                                                    );
-                                                                                    setEditor(
-                                                                                        'result-new',
-                                                                                    );
-                                                                                }}
-                                                                            >
-                                                                                Registrar
-                                                                                resultado,
-                                                                                fase
-                                                                                o
-                                                                                intento
-                                                                            </Button>
-                                                                        )}
-                                                                        {canUpdate &&
-                                                                            entry
-                                                                                .data
-                                                                                .results
-                                                                                .total ===
-                                                                                0 && (
-                                                                                <Button
-                                                                                    variant="outline"
-                                                                                    onClick={() =>
-                                                                                        setEditor(
-                                                                                            'roster',
-                                                                                        )
-                                                                                    }
-                                                                                >
-                                                                                    Editar
-                                                                                    nómina
-                                                                                </Button>
-                                                                            )}
-                                                                        <Button
-                                                                            variant="ghost"
-                                                                            onClick={() =>
-                                                                                setEntryId(
-                                                                                    undefined,
-                                                                                )
-                                                                            }
-                                                                        >
-                                                                            Volver
-                                                                            a la
-                                                                            prueba
-                                                                        </Button>
-                                                                    </div>
-                                                                    {entry.data.results.data.map(
-                                                                        (r) => (
-                                                                            <div
-                                                                                key={
-                                                                                    r.id
-                                                                                }
-                                                                                className="space-y-2"
-                                                                            >
-                                                                                <ResultSummary
-                                                                                    result={
-                                                                                        r
-                                                                                    }
-                                                                                    members={
-                                                                                        entry
-                                                                                            .data
-                                                                                            ?.entry
-                                                                                            .members
-                                                                                    }
-                                                                                />
-                                                                                {canUpdate && (
-                                                                                    <div className="flex flex-wrap gap-2">
-                                                                                        <Button
-                                                                                            size="sm"
-                                                                                            variant="outline"
-                                                                                            onClick={() => {
-                                                                                                setEditingResult(
-                                                                                                    r,
-                                                                                                );
-                                                                                                setEditor(
-                                                                                                    'result-edit',
-                                                                                                );
-                                                                                            }}
-                                                                                        >
-                                                                                            Corregir
-                                                                                            resultado
-                                                                                        </Button>
-                                                                                    </div>
-                                                                                )}
-                                                                            </div>
-                                                                        ),
-                                                                    )}
-                                                                    {entry.data
-                                                                        .results
-                                                                        .total ===
-                                                                        0 && (
-                                                                        <p>
-                                                                            Resultados
-                                                                            pendientes.
-                                                                        </p>
-                                                                    )}
-                                                                    <Pager
-                                                                        page={
-                                                                            entry
-                                                                                .data
-                                                                                .results
-                                                                        }
-                                                                        onPage={
-                                                                            setResultPage
-                                                                        }
-                                                                    />
-                                                                </>
-                                                            )}
-                                                        </>
-                                                    )}
-                                            </>
-                                        ) : (
-                                            <>
-                                                <h3 className="font-semibold">
-                                                    {trial.name}
-                                                </h3>
-                                                {canUpdate && (
-                                                    <Button
-                                                        variant="outline"
-                                                        onClick={() =>
-                                                            setEditor(
-                                                                'trial-edit',
-                                                            )
-                                                        }
-                                                    >
-                                                        Editar prueba
-                                                    </Button>
-                                                )}
-                                                {canUpdate &&
-                                                    trial.participation_kind ===
-                                                        'team' && (
-                                                        <Button
-                                                            onClick={() =>
-                                                                setEditor(
-                                                                    'team-new',
-                                                                )
-                                                            }
-                                                        >
-                                                            Inscribir equipo
-                                                        </Button>
-                                                    )}
-                                                {detail.data?.entries.data.map(
-                                                    (e) => (
-                                                        <div
-                                                            key={e.id}
-                                                            className="space-y-3 rounded-lg border p-4"
-                                                        >
-                                                            <h4 className="font-medium">
-                                                                {e.name}
-                                                            </h4>
-                                                            <p className="text-muted-foreground text-sm">
-                                                                {e.members
-                                                                    .map(
-                                                                        (m) =>
-                                                                            m.name,
-                                                                    )
-                                                                    .join(
-                                                                        ' · ',
-                                                                    )}{' '}
-                                                                ·{' '}
-                                                                {
-                                                                    e.results_count
-                                                                }{' '}
-                                                                resultados
-                                                            </p>
-                                                            {e.results.map(
-                                                                (r) => (
-                                                                    <ResultSummary
-                                                                        key={
-                                                                            r.id
-                                                                        }
-                                                                        result={
-                                                                            r
-                                                                        }
-                                                                        members={
-                                                                            e.members
-                                                                        }
-                                                                    />
-                                                                ),
-                                                            )}
-                                                            {e.results
-                                                                .length ===
-                                                                0 && (
-                                                                <p className="text-muted-foreground text-sm">
-                                                                    Sin
-                                                                    resultado
-                                                                    final.
-                                                                </p>
-                                                            )}
-                                                            <Button
-                                                                variant="outline"
-                                                                onClick={() => {
-                                                                    setEntryId(
-                                                                        e.id,
-                                                                    );
-                                                                    setResultPage(
-                                                                        1,
-                                                                    );
-                                                                }}
-                                                            >
-                                                                Ver intentos y
-                                                                fases
-                                                            </Button>
-                                                        </div>
-                                                    ),
-                                                )}
-                                                <Pager
-                                                    page={detail.data?.entries}
-                                                    onPage={setEntryPage}
-                                                />
-                                            </>
-                                        )}
-                                    </>
-                                )}
-                            </>
-                        )}
-                        {editor && editor !== 'trial-new' && (
-                            <Button
-                                variant="ghost"
-                                onClick={() => setEditor(undefined)}
-                            >
-                                Volver sin guardar
-                            </Button>
-                        )}
-                    </div>
-                </Modal>
+                    onEditRoster={openRoster}
+                />
             )}
         </div>
     );

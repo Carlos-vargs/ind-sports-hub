@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Competition;
 use App\Models\CompetitionEntry;
 use App\Models\CompetitionParticipant;
-use App\Models\CompetitionResult;
 use App\Services\CompetitionWorksheet;
 use App\Support\CompetitionResultRules;
+use App\Support\CompetitionWorksheetRead;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -20,30 +20,8 @@ class CompetitionWorksheetController extends Controller
         $entries = CompetitionEntry::whereHas('trial', fn ($q) => $q->where('competition_id', $competition->id))
             ->whereHas('members', fn ($q) => $q->where('competition_participant_id', $participant->id))
             ->with(['trial.category:id,name', 'trial.modality:id,name', 'members.participant'])->withExists('results');
-        $page = (clone $entries)->leftJoin('competition_results', 'competition_results.competition_entry_id', '=', 'competition_entries.id')
-            ->select('competition_entries.*', 'competition_results.id as worksheet_result_id')->withExists('results')
-            ->orderBy('competition_entries.id')->orderBy('competition_results.id')->paginate(12);
-        $results = CompetitionResult::whereIn('id', $page->pluck('worksheet_result_id')->filter())->get()->keyBy('id');
-        $payload = fn ($entry) => [
-            'id' => $entry->id, 'trial_id' => $entry->competition_trial_id, 'name' => $entry->trial->name,
-            'category' => $entry->trial->category?->name, 'modality' => $entry->trial->modality?->name,
-            'participation_kind' => $entry->trial->participation_kind, 'has_results' => (bool) $entry->results_exists,
-            'entry_name' => $entry->name,
-            'members' => $entry->members->map(fn ($member) => ['id' => $member->competition_participant_id, 'name' => $member->name])->values(),
-        ];
 
-        return response()->json([
-            ...$page->through(function ($entry) use ($payload, $results, $request) {
-                $canDelete = $request->user()->can('competitions.update');
-
-                return ['key' => $entry->worksheet_result_id ? 'result_'.$entry->worksheet_result_id : 'entry_'.$entry->id,
-                    'entry' => $payload($entry), 'result' => $results->get($entry->worksheet_result_id),
-                    'can_delete_result' => $canDelete,
-                    'delete_block_reason' => $canDelete ? null : 'No tienes permiso para actualizar esta competencia.',
-                ];
-            })->toArray(),
-            'entries' => $entries->orderBy('id')->get()->map($payload),
-        ]);
+        return app(CompetitionWorksheetRead::class)->response($request, $competition, $entries);
     }
 
     public function update(Request $request, Competition $competition, CompetitionParticipant $participant, CompetitionWorksheet $worksheet)

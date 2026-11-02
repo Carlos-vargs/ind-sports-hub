@@ -19,7 +19,14 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { fieldLabel } from '@/lib/field-label';
-import { ChevronDown, ChevronUp, ListMinus, Trash2, Undo2 } from 'lucide-react';
+import {
+    ChevronDown,
+    ChevronUp,
+    ListMinus,
+    Trash2,
+    Undo2,
+    UsersRound,
+} from 'lucide-react';
 import { Fragment, useState, type FocusEvent } from 'react';
 import { medals, outcomes } from './types';
 import {
@@ -37,6 +44,8 @@ const cellControl =
 
 export default function WorksheetRow({
     row,
+    entryMode = false,
+    onEditRoster,
     number,
     entries,
     canUpdate,
@@ -51,6 +60,8 @@ export default function WorksheetRow({
     onUndoDelete,
 }: {
     row: Row;
+    entryMode?: boolean;
+    onEditRoster?: () => void;
     number: number;
     entries: WorksheetEntry[];
     canUpdate: boolean;
@@ -64,6 +75,8 @@ export default function WorksheetRow({
     onDelete: () => void;
     onUndoDelete: () => void;
 }) {
+    const entryLabel = (entry: WorksheetEntry) =>
+        entryMode ? entry.entry_name : trialLabel(entry);
     const [expanded, setExpanded] = useState(false);
     const validateOnBlur = (event: FocusEvent<HTMLTableRowElement>) => {
         // Let save validate once, so new error text cannot move the button mid-click.
@@ -154,8 +167,14 @@ export default function WorksheetRow({
                     {row.key.startsWith('new_') && canUpdate ? (
                         <div className="[&_[data-slot=select-trigger]]:focus-visible:border-ring [&_[data-slot=select-trigger]]:h-7 [&_[data-slot=select-trigger]]:rounded-none [&_[data-slot=select-trigger]]:border-transparent [&_[data-slot=select-trigger]]:px-1 [&_[data-slot=select-trigger]]:py-0 [&_[data-slot=select-trigger]]:focus-visible:ring-1 [&_[data-slot=select-trigger]]:focus-visible:ring-inset [&_label]:sr-only">
                             <ChoiceField
-                                label={`Prueba · fila ${number}`}
-                                emptyLabel="Elige una prueba"
+                                label={`${entryMode ? 'Inscripción' : 'Prueba'} · fila ${number}`}
+                                emptyLabel={
+                                    entryMode
+                                        ? 'Elige un atleta o equipo'
+                                        : entryMode
+                                          ? 'Elige un atleta o equipo'
+                                          : 'Elige una prueba'
+                                }
                                 value={
                                     row.entry
                                         ? row.entry.id
@@ -168,8 +187,9 @@ export default function WorksheetRow({
                                         ? `entry_${entry.id}`
                                         : `trial_${entry.trial_id}`,
                                     label:
-                                        trialLabel(entry) +
-                                        (entry.participation_kind === 'team'
+                                        entryLabel(entry) +
+                                        (!entryMode &&
+                                        entry.participation_kind === 'team'
                                             ? ` · ${entry.entry_name}`
                                             : ''),
                                 }))}
@@ -201,14 +221,18 @@ export default function WorksheetRow({
                                     className="focus-visible:ring-ring truncate leading-7 font-medium outline-none focus-visible:ring-1 focus-visible:ring-inset"
                                 >
                                     {row.entry
-                                        ? trialLabel(row.entry)
-                                        : 'Elige una prueba'}
+                                        ? entryLabel(row.entry)
+                                        : entryMode
+                                          ? 'Elige un atleta o equipo'
+                                          : 'Elige una prueba'}
                                 </p>
                             </TooltipTrigger>
                             <TooltipContent>
                                 {row.entry
-                                    ? trialLabel(row.entry)
-                                    : 'Elige una prueba'}
+                                    ? entryLabel(row.entry)
+                                    : entryMode
+                                      ? 'Elige un atleta o equipo'
+                                      : 'Elige una prueba'}
                             </TooltipContent>
                         </Tooltip>
                     )}
@@ -328,6 +352,14 @@ export default function WorksheetRow({
                                 onClick: pendingDelete
                                     ? onUndoDelete
                                     : onDelete,
+                                details: false,
+                            },
+                            {
+                                label: 'Editar nómina',
+                                Icon: UsersRound,
+                                visible: canUpdate && !!onEditRoster,
+                                disabled: disabled || pendingDelete,
+                                onClick: onEditRoster,
                                 details: false,
                             },
                             {

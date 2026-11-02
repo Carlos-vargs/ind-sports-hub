@@ -12,6 +12,7 @@ use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\CompetitionExpenseController;
 use App\Http\Controllers\CompetitionParticipationController;
 use App\Http\Controllers\CompetitionRecordController;
+use App\Http\Controllers\CompetitionTrialWorksheetController;
 use App\Http\Controllers\CompetitionWorksheetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FederationBankAccountsController;
@@ -47,6 +48,8 @@ Route::get('/dashboard', DashboardController::class)
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/competitions/{competition}/trials/{trial}/worksheet', [CompetitionTrialWorksheetController::class, 'index'])->name('competitions.trials.worksheet.index');
+    Route::patch('/competitions/{competition}/trials/{trial}/worksheet', [CompetitionTrialWorksheetController::class, 'update'])->name('competitions.trials.worksheet.update');
     Route::get('/competitions/{competition}/participants/{participant}/worksheet', [CompetitionWorksheetController::class, 'index'])->name('competitions.participants.worksheet.index');
     Route::patch('/competitions/{competition}/participants/{participant}/worksheet', [CompetitionWorksheetController::class, 'update'])->name('competitions.participants.worksheet.update');
     Route::get('/competitions/{competition}/participation/candidates', [CompetitionParticipationController::class, 'candidates'])->middleware('can:competitions.update')->name('competitions.participation.candidates');

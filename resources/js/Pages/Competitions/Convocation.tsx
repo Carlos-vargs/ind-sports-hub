@@ -168,7 +168,7 @@ export default function Convocation({
                                                         }
                                                     >
                                                         <Pencil className="size-4" />
-                                                        Editar participación
+                                                        Editar
                                                     </DropdownMenuItem>
                                                 )}
                                             </DropdownMenuContent>

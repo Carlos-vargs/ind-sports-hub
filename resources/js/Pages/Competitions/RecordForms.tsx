@@ -216,6 +216,7 @@ export function TrialForm({
     categories,
     modalities,
     trial,
+    hasEntries = !!trial?.entries.length,
     onSaved,
 }: {
     competition: number;
@@ -223,6 +224,7 @@ export function TrialForm({
     categories: SportsCategory[];
     modalities: NamedOption[];
     trial?: Trial;
+    hasEntries?: boolean;
 }) {
     const formId = useId();
     const f = useForm({
@@ -291,7 +293,7 @@ export function TrialForm({
                     f.setData('participation_kind', v as 'individual' | 'team')
                 }
                 error={f.errors.participation_kind}
-                disabled={!!trial?.entries.length}
+                disabled={hasEntries}
             />
             <ModalActions>
                 <Button form={formId} disabled={f.processing}>
