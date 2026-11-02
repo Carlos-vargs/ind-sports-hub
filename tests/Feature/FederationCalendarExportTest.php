@@ -36,9 +36,9 @@ test('calendar exports every filtered row as literal text with authorized option
         file_put_contents($path, $response->streamedContent());
         $book = IOFactory::load($path);
         $calendar = $book->getSheetByName('Calendario');
-        expect($calendar->getHighestDataRow())->toBe(32)->and($calendar->getCell('A7')->getValue())->toBe('=SUM(1,2)')
-            ->and($calendar->getCell('A7')->getDataType())->toBe(DataType::TYPE_STRING)
-            ->and($calendar->getCell('A32')->getValue())->toBe('Por confirmar ficticio')
+        expect($calendar->getHighestDataRow())->toBe(33)->and($calendar->getCell('A8')->getValue())->toBe('=SUM(1,2)')
+            ->and($calendar->getCell('A8')->getDataType())->toBe(DataType::TYPE_STRING)
+            ->and($calendar->getCell('A33')->getValue())->toBe('Por confirmar ficticio')
             ->and($calendar->getDrawingCollection())->toHaveCount(1);
         expect($book->getSheetNames())->toBe(['Calendario', 'Participantes', 'Resultados', 'Gastos', 'Financiación de gastos', 'Totales de gastos']);
         foreach ($book->getAllSheets() as $sheet) {
@@ -105,7 +105,7 @@ test('calendar category descriptions support trial text without direct categorie
     try {
         file_put_contents($path, $excel->streamedContent());
         $book = IOFactory::load($path);
-        expect($book->getSheetByName('Calendario')->getCell('G7')->getValue())->toBe($expected);
+        expect($book->getSheetByName('Calendario')->getCell('G8')->getValue())->toBe($expected);
         $book->disconnectWorksheets();
     } finally {
         unlink($path);
@@ -153,9 +153,9 @@ test('calendar columns match current activity fields in excel and pdf', function
         file_put_contents($path, $excel->streamedContent());
         $book = IOFactory::load($path);
         $sheet = $book->getSheetByName('Calendario');
-        expect($sheet->rangeToArray('A6:J6')[0])->toBe($headers)->and($sheet->rangeToArray('A7:J7')[0])->toBe($expected)
-            ->and($sheet->getHighestColumn())->toBe('J')->and($sheet->getCell('I7')->getDataType())->toBe(DataType::TYPE_STRING)
-            ->and($sheet->getStyle('I7')->getAlignment()->getWrapText())->toBeTrue()
+        expect($sheet->rangeToArray('A7:J7')[0])->toBe($headers)->and($sheet->rangeToArray('A8:J8')[0])->toBe($expected)
+            ->and($sheet->getHighestColumn())->toBe('J')->and($sheet->getCell('I8')->getDataType())->toBe(DataType::TYPE_STRING)
+            ->and($sheet->getStyle('I8')->getAlignment()->getWrapText())->toBeTrue()
             ->and($sheet->getColumnDimension('I')->getWidth())->toBeGreaterThan($sheet->getColumnDimension('C')->getWidth());
         $book->disconnectWorksheets();
     } finally {
@@ -203,9 +203,9 @@ test('calendar status filters pdf excel and all annexes for authorized federatio
     try {
         file_put_contents($path, $excel->streamedContent());
         $book = IOFactory::load($path);
-        expect($book->getSheetByName('Calendario')->getCell('A7')->getValue())->toBe('Copa completed')
-            ->and($book->getSheetByName('Calendario')->getHighestDataRow())->toBe(7)
-            ->and($book->getSheetByName('Participantes')->getCell('A7')->getValue())->toBe('Copa completed');
+        expect($book->getSheetByName('Calendario')->getCell('A8')->getValue())->toBe('Copa completed')
+            ->and($book->getSheetByName('Calendario')->getHighestDataRow())->toBe(8)
+            ->and($book->getSheetByName('Participantes')->getCell('A8')->getValue())->toBe('Copa completed');
     } finally {
         unlink($path);
     }

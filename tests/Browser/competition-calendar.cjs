@@ -208,6 +208,16 @@ function responsePage(params, errors = {}) {
                 colorScheme: 'dark',
             },
             {
+                name: 'tablet-light',
+                viewport: { width: 768, height: 1024 },
+                colorScheme: 'light',
+            },
+            {
+                name: 'tablet-dark',
+                viewport: { width: 768, height: 1024 },
+                colorScheme: 'dark',
+            },
+            {
                 name: 'mobile-light',
                 viewport: { width: 390, height: 844 },
                 colorScheme: 'light',
@@ -233,9 +243,7 @@ function responsePage(params, errors = {}) {
             await page.route('**/federations/*/calendar/*', async (route) => {
                 const request = route.request();
                 downloads.push(request);
-                const excel = new URL(request.url()).pathname.endsWith(
-                    '/excel',
-                );
+                const excel = new URL(request.url()).pathname.endsWith('/excel');
                 await route.fulfill({
                     headers: {
                         'Content-Type': excel
@@ -648,7 +656,7 @@ function responsePage(params, errors = {}) {
                 /28 de diciembre de 2026.*3 de enero de 2027/,
             );
             await assertCounts([42, 15, 20, 7]);
-            // Exports follow the applied filters while the range is only a draft.
+            // Pending filters explain why reports are unavailable until consulted.
             assert.equal(await page.getByRole('checkbox').count(), 0);
             const exportButton = () =>
                 page.getByRole('button', {
@@ -679,6 +687,43 @@ function responsePage(params, errors = {}) {
                 }),
                 'Download action fits the filter form',
             );
+            assert(await exportButton().isDisabled());
+            const exportHelp = page.getByRole('group', {
+                name: 'Ayuda de reportes',
+                exact: true,
+            });
+            await exportHelp.hover();
+            await page
+                .getByRole('tooltip')
+                .filter({ hasText: 'Consulta el calendario para descargar' })
+                .waitFor();
+            await exportHelp.focus();
+            await page.keyboard.press('Enter');
+            assert.equal(
+                await page.getByRole('menu').count(),
+                0,
+                'Disabled help never opens the download menu',
+            );
+            await page
+                .getByRole('button', {
+                    name: 'Consultar calendario',
+                    exact: true,
+                })
+                .click();
+            await page
+                .getByRole('status')
+                .filter({ hasText: '28/12/2026 – 03/01/2027' })
+                .waitFor();
+            await page.waitForFunction(
+                (el) => !el.disabled,
+                await exportButton().elementHandle(),
+            );
+            await page.mouse.move(0, 0);
+            await exportButton().hover();
+            await page
+                .getByRole('tooltip')
+                .filter({ hasText: 'Descargar reportes' })
+                .waitFor();
             await openExport('Calendario');
             const dialog = page.getByRole('dialog');
             await dialog
@@ -693,7 +738,7 @@ function responsePage(params, errors = {}) {
                     .getAttribute('href'),
                 origin,
             );
-            assert.equal(excel.searchParams.get('from'), '2026-01-01');
+            assert.equal(excel.searchParams.get('from'), '2026-12-28');
             assert.equal(excel.searchParams.get('q'), null);
             assert.equal(excel.searchParams.get('include[]'), null);
             await dialog
@@ -900,6 +945,18 @@ function responsePage(params, errors = {}) {
             );
             assert.equal(await popup.count(), 0);
             if (production) {
+                await page
+                    .getByRole('button', {
+                        name: 'Consultar calendario',
+                        exact: true,
+                    })
+                    .click();
+                await page.waitForFunction(() => {
+                    const button = document.querySelector(
+                        'button[aria-label="Descargar calendario"]',
+                    );
+                    return button && !button.disabled;
+                });
                 await exportButton().focus();
                 await page.keyboard.press('Enter');
                 await page
@@ -937,6 +994,19 @@ function responsePage(params, errors = {}) {
                     .getByText('Exportaciones no disponibles', { exact: true })
                     .waitFor();
                 assert(await exportButton().isDisabled());
+                await page
+                    .getByRole('group', {
+                        name: 'Ayuda de reportes',
+                        exact: true,
+                    })
+                    .hover();
+                await page
+                    .getByRole('tooltip')
+                    .filter({
+                        hasText: 'Exportaciones temporalmente no disponibles.',
+                    })
+                    .waitFor();
+
                 exportScenario = 'choose-federation';
                 await page.reload();
                 await page
@@ -946,6 +1016,16 @@ function responsePage(params, errors = {}) {
                     })
                     .waitFor();
                 assert(await exportButton().isDisabled());
+                const federationHelp = page.getByRole('group', {
+                    name: 'Ayuda de reportes',
+                    exact: true,
+                });
+                await federationHelp.focus();
+                await page
+                    .getByRole('tooltip')
+                    .filter({ hasText: 'Filtra por federación para descargar' })
+                    .waitFor();
+
                 exportScenario = 'normal';
                 await page.reload();
                 await exportButton().waitFor();
@@ -1237,20 +1317,19 @@ function responsePage(params, errors = {}) {
                     .getByRole('option', { name: 'Realizado', exact: true })
                     .click();
                 await assertCounts([48, 17, 22, 9]);
-                await openExport('Calendario');
-                assert.equal(
-                    new URL(
-                        await page
-                            .getByRole('link', {
-                                name: 'Descargar PDF',
-                                exact: true,
-                            })
-                            .getAttribute('href'),
-                        origin,
-                    ).searchParams.get('status'),
-                    null,
-                );
-                await page.keyboard.press('Escape');
+                assert(await exportButton().isDisabled());
+                await page
+                    .getByRole('group', {
+                        name: 'Ayuda de reportes',
+                        exact: true,
+                    })
+                    .focus();
+                await page
+                    .getByRole('tooltip')
+                    .filter({
+                        hasText: 'Consulta el calendario para descargar',
+                    })
+                    .waitFor();
                 await page
                     .getByRole('button', {
                         name: 'Consultar calendario',

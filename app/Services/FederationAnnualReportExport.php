@@ -88,25 +88,22 @@ class FederationAnnualReportExport
         foreach ($sheets as $index => [$title, $headers, $rows]) {
             $sheet = $index === 0 ? $book->getActiveSheet() : $book->createSheet();
             $sheet->setTitle($title);
-            $contents = [['Informe deportivo anual', $report['year']], ['Federación', $federation->name], ['Siglas', $federation->acronym], [], $headers, ...$rows];
+            $contents = [...array_fill(0, ReportBranding::TABLE_HEADER_ROW - 1, []), $headers, ...$rows];
             foreach ($contents as $row => $values) {
                 foreach ($values as $column => $value) {
                     $sheet->setCellValueExplicit([$column + 1, $row + 1], $value ?? 'Sin información estructurada',
                         is_int($value) ? DataType::TYPE_NUMERIC : DataType::TYPE_STRING);
                 }
             }
-            app(ReportBranding::class)->excel($sheet, $federation);
-            $sheet->freezePane('A6');
-            $sheet->setAutoFilter([1, 5, count($headers), max(5, count($contents))]);
-            $sheet->getStyle('A1:B3')->getFont()->setBold(true);
-            $sheet->getStyle([1, 5, count($headers), 5])->getFont()->setBold(true);
             $sheet->getStyle($sheet->calculateWorksheetDimension())->getAlignment()->setWrapText(true)->setVertical('top');
-            foreach (range('A', 'F') as $column) {
+            foreach ($sheet->getColumnIterator() as $item) {
+                $column = $item->getColumnIndex();
                 $sheet->getColumnDimension($column)->setWidth($column === 'A' ? 48 : 40);
             }
             if ($title === 'Notas') {
                 $sheet->getColumnDimension('A')->setWidth(110);
             }
+            app(ReportBranding::class)->excel($sheet, $federation, 'Informe deportivo anual', 'Año '.$report['year'], count($headers));
         }
         $book->setActiveSheetIndex(0);
 

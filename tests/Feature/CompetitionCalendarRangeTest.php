@@ -81,9 +81,9 @@ test('date overlap and pending years match the listing spreadsheet and pdf', fun
     $expected = ['Comienza al final', 'Cruza ambos extremos', 'Pendiente 2026', 'Pendiente 2027', 'Termina al inicio', 'Un día sin fin'];
     expect(collect($report['sections'][0]['rows'])->pluck(0)->sort()->values()->all())->toBe($expected);
     $book = app(FederationCalendarExport::class)->excel($federation, $report);
-    expect($book->getActiveSheet()->getCell('B3')->getValue())->toBe('28/12/2026 – 03/01/2027');
+    expect($book->getActiveSheet()->getCell('A4')->getValue())->toBe('Período: 28/12/2026 – 03/01/2027');
     $sheetTitles = [];
-    for ($row = 7; $row <= $book->getActiveSheet()->getHighestDataRow(); $row++) {
+    for ($row = 8; $row <= $book->getActiveSheet()->getHighestDataRow(); $row++) {
         $sheetTitles[] = $book->getActiveSheet()->getCell('A'.$row)->getValue();
     }
     sort($sheetTitles);

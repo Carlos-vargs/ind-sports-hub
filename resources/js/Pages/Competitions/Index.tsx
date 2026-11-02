@@ -32,6 +32,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import AppLayout from '@/layouts/app-layout';
 import { formatCount } from '@/lib/display-number';
 import routes from '@/routes/competitions';
@@ -265,6 +271,44 @@ export default function Index({
         ...(exportChoice?.key ? { include: [exportChoice.key] } : {}),
     };
     const [loading, setLoading] = useState(false);
+    const exportPending =
+        name.trim() !== (filters.q ?? '') ||
+        status !== (filters.status ?? '') ||
+        period.from !== filters.from ||
+        period.to !== filters.to ||
+        (canFilterFederation &&
+            federation !==
+                (filters.federation_id ? String(filters.federation_id) : ''));
+    const exportDisabled =
+        loading ||
+        federations.length === 0 ||
+        (canFilterFederation && !exportFederation) ||
+        exportPending ||
+        exportAvailability.state !== 'available';
+    const exportHelp =
+        exportAvailability.state !== 'available'
+            ? (exportAvailability.message ?? 'Reportes no disponibles')
+            : loading
+              ? 'Consultando calendario…'
+              : federations.length === 0
+                ? 'No hay federaciones disponibles'
+                : exportPending
+                  ? 'Consulta el calendario para descargar'
+                  : canFilterFederation && !exportFederation
+                    ? 'Filtra por federación para descargar'
+                    : 'Descargar reportes';
+    const exportAction = (
+        <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            ref={exportTrigger}
+            aria-label="Descargar calendario"
+            disabled={exportDisabled}
+        >
+            <Ellipsis aria-hidden="true" />
+        </Button>
+    );
     const apply = (event: FormEvent) => {
         event.preventDefault();
         router.get(
@@ -546,35 +590,38 @@ export default function Index({
                                             : 'Consultar calendario'}
                                     </Button>
                                     <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="icon"
-                                                ref={exportTrigger}
-                                                aria-label="Descargar calendario"
-                                                disabled={
-                                                    loading ||
-                                                    federations.length === 0 ||
-                                                    (canFilterFederation &&
-                                                        !exportFederation) ||
-                                                    exportAvailability.state !==
-                                                        'available'
-                                                }
-                                                title={
-                                                    exportAvailability.state !==
-                                                    'available'
-                                                        ? (exportAvailability.message ??
-                                                          'Exportaciones no disponibles')
-                                                        : canFilterFederation &&
-                                                            !exportFederation
-                                                          ? 'Selecciona una federación y consulta el calendario para descargar.'
-                                                          : 'Descargar calendario'
+                                        <TooltipProvider delayDuration={200}>
+                                            <Tooltip
+                                                key={
+                                                    exportDisabled
+                                                        ? 'disabled'
+                                                        : 'enabled'
                                                 }
                                             >
-                                                <Ellipsis aria-hidden="true" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
+                                                <TooltipTrigger asChild>
+                                                    {exportDisabled ? (
+                                                        <span
+                                                            className="focus-visible:ring-ring inline-flex rounded-md focus-visible:ring-2 focus-visible:outline-none"
+                                                            tabIndex={0}
+                                                            role="group"
+                                                            aria-disabled="true"
+                                                            aria-label="Ayuda de reportes"
+                                                        >
+                                                            {exportAction}
+                                                        </span>
+                                                    ) : (
+                                                        <DropdownMenuTrigger
+                                                            asChild
+                                                        >
+                                                            {exportAction}
+                                                        </DropdownMenuTrigger>
+                                                    )}
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    {exportHelp}
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
                                         <DropdownMenuContent
                                             align="end"
                                             className="min-w-48"

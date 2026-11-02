@@ -102,16 +102,12 @@ class FederationCalendarExport
         foreach ($report['sections'] as $index => $section) {
             $sheet = $index === 0 ? $book->getActiveSheet() : $book->createSheet();
             $sheet->setTitle($section['title']);
-            $rows = [['Calendario federativo'], [$federation->name], ['Período', $report['period_label']], ['Fecha: día o intervalo registrado; sin fecha: Por confirmar.'], [], $section['headers'], ...array_values($section['rows'])];
+            $rows = [...array_fill(0, ReportBranding::TABLE_HEADER_ROW - 1, []), $section['headers'], ...array_values($section['rows'])];
             foreach ($rows as $r => $values) {
                 foreach ($values as $c => $value) {
                     $sheet->setCellValueExplicit([$c + 1, $r + 1], $value ?? 'Sin registrar', is_int($value) ? DataType::TYPE_NUMERIC : DataType::TYPE_STRING);
                 }
             }
-            app(ReportBranding::class)->excel($sheet, $federation);
-            $sheet->freezePane('A7');
-            $sheet->setAutoFilter([1, 6, count($section['headers']), max(6, count($rows))]);
-            $sheet->getStyle([1, 6, count($section['headers']), 6])->getFont()->setBold(true);
             $sheet->getStyle($sheet->calculateWorksheetDimension())->getAlignment()->setWrapText(true)->setVertical('top');
             foreach ($sheet->getColumnIterator() as $column) {
                 $sheet->getColumnDimension($column->getColumnIndex())->setWidth(24);
@@ -121,8 +117,8 @@ class FederationCalendarExport
                 foreach (['A' => 55, 'B' => 28, 'C' => 24, 'D' => 24, 'E' => 24, 'F' => 28, 'G' => 52, 'H' => 36, 'I' => 70, 'J' => 48] as $column => $width) {
                     $sheet->getColumnDimension($column)->setWidth($width);
                 }
-                $sheet->getRowDimension(6)->setRowHeight(32);
             }
+            app(ReportBranding::class)->excel($sheet, $federation, 'Calendario federativo', 'Período: '.$report['period_label'], count($section['headers']), 'Fecha: día o intervalo registrado; sin fecha: Por confirmar.');
         }
         $book->setActiveSheetIndex(0);
 

@@ -46,15 +46,15 @@ test('annual excel exports all results as text and preserves missing values and 
         $book = IOFactory::load($path);
         expect($book->getSheetNames())->toBe(['Resumen', 'Categorías', 'Logros y resultados', 'Notas']);
         $summary = $book->getSheetByName('Resumen')->toArray(null, true, false);
-        expect($summary[0][1])->toBe(2024)->and($summary[1][1])->toBe($federation->name)
-            ->and($summary[5][1])->toBe(1)->and($summary[19][1])->toBe('Sin información estructurada')
-            ->and($summary[22][1])->toBe('0.00')->and($summary[23][1])->toBe('0.00');
+        expect($summary[3][0])->toBe('Año 2024')->and($summary[2][0])->toBe($federation->name.' ('.$federation->acronym.')')
+            ->and($summary[7][1])->toBe(1)->and($summary[21][1])->toBe('Sin información estructurada')
+            ->and($summary[24][1])->toBe('0.00')->and($summary[25][1])->toBe('0.00');
         $results = $book->getSheetByName('Logros y resultados');
-        expect($results->getHighestDataRow())->toBe(28)
-            ->and($results->getCell('C6')->getValue())->toBe('=SUM(1,2)')
-            ->and($results->getCell('C6')->getDataType())->toBe(DataType::TYPE_STRING)
-            ->and($results->getCell('D28')->getValue())->toBe('Resultado 22')
-            ->and($book->getSheetByName('Categorías')->getCell('D6')->getValue())->toBe('Femenino');
+        expect($results->getHighestDataRow())->toBe(30)
+            ->and($results->getCell('C8')->getValue())->toBe('=SUM(1,2)')
+            ->and($results->getCell('C8')->getDataType())->toBe(DataType::TYPE_STRING)
+            ->and($results->getCell('D30')->getValue())->toBe('Resultado 22')
+            ->and($book->getSheetByName('Categorías')->getCell('D8')->getValue())->toBe('Femenino');
         $book->disconnectWorksheets();
     } finally {
         unlink($path);
