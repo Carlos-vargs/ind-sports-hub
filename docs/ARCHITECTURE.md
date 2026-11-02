@@ -1161,3 +1161,52 @@ se conservan. down restaura la columna vacía, no recrea el duplicado eliminado.
 Los seeders no vuelven a generar ese duplicado. Eliminar resultados ahora
 requiere competitions.update, preserva el historial y mantiene inscripciones,
 reintentos, ámbito federativo y reversión completa del lote.
+
+
+### Vista previa temporal por HTTPS — 2026-11-01
+
+Cloudflare Quick Tunnel puede compartir Nginx sin abrir puertos adicionales.
+TRUSTED_PROXIES configura una lista explícita en config/trustedproxy.php, vacía
+por defecto. El middleware confía solo en protocolo e IP de esos proxies, no
+en el Host reenviado. El vhost conserva el Host público; recursos, redirecciones
+y cookies usan HTTPS mientras el dominio .test conserva el acceso local.
+La utilidad de esta máquina y su restauración se documentan en LOCAL_PREVIEW.md;
+credenciales, dominios temporales y estado privado permanecen fuera de Git.
+
+
+### Encabezados Excel y ayuda de exportación — 2026-11-01
+
+ReportBranding genera un encabezado común para calendario e informe anual
+y todas sus hojas: logos centrados IND–federación, título de 16 pt, federación,
+período/año y título de sección. Las imágenes preservan proporciones con límite
+55 px de alto y 180 px de ancho; el grupo usa los anchos efectivos de columnas,
+sin coordenadas fijas. Un logo ausente no reserva un hueco. Se reservan alturas
+para los textos y la fila de logos; los títulos se escriben como texto literal.
+
+TABLE_HEADER_ROW=7 define encabezados de columnas y datos desde fila 8. Cada
+exportador mantiene datos y anchos propios, y el encabezado compartido ajusta
+congelado, autofiltro, área de impresión y repetición de filas. Las plantillas
+PDF e importación histórica no se modifican.
+
+El menú de exportación del calendario usa Tooltip local en un contenedor
+enfocable cuando el botón está deshabilitado. Explica falta de federación,
+filtros pendientes, carga o indisponibilidad sin permitir abrir el menú.
+Con filtros editados debe consultarse antes de descargar; las URLs conservan
+únicamente los filtros aplicados. Se mantienen permisos y selección de
+federación en el diálogo para usuarios limitados con varias federaciones.
+
+
+### Descargas individuales de calendario — 2026-11-01
+
+Las rutas federations.calendar.pdf/excel exportan un único tipo de reporte.
+Sin include se genera Calendario; include admite como máximo una opción
+participants, results o expenses. Se rechazan combinaciones tanto en la
+validación HTTP como en el servicio. Gastos conserva exclusivamente sus tres
+secciones: listado, financiación y totales. Ya no se agrega Calendario a los
+otros reportes. Cada solicitud construye secciones nuevas y carga solo las
+relaciones del tipo elegido, manteniendo rango, nombre, estado y ámbito.
+
+El payload identifica type, title y note; títulos de Excel/PDF, metadatos,
+pie y nombre de archivo reflejan el tipo elegido. El diálogo describe solo
+ese contenido. El permiso financiero sigue siendo obligatorio para expenses.
+Se conserva el encabezado compartido y no cambian informe anual ni importación.

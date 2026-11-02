@@ -2378,3 +2378,119 @@ No se incluyen credenciales, artefactos de build ni archivos temporales.
 La comprobación final volvió a pasar Pint --test, pnpm lint, TypeScript y build.
 El primer commit conserva separadores de línea escapados en su cuerpo; no se
 reescribió el historial, conforme a la política de no modificar commits existentes.
+
+
+## Enlace público temporal de pruebas — 2026-11-01
+
+Se instaló cloudflared 2026.10.7 en ~/.local/bin con digest SHA-256 verificado
+contra la publicación oficial. Quick Tunnel se ejecuta desacoplado de la terminal
+y comparte Nginx; el vhost admite solo el dominio temporal exacto además de .test.
+La utilidad local ind-sports-preview start|status|stop administra PID, URL,
+configuración y restauración. Se probó detener/reiniciar: restaura los valores
+originales, conserva login local HTTP y genera un nuevo enlace al iniciar.
+
+La configuración pública desactiva debug y usa la IP explícita observada del
+gateway Docker como proxy de confianza. Se añadió trustedproxy.php con lista
+vacía por defecto; solo se aceptan protocolo/IP reenviados desde esa lista,
+sin confiar en X-Forwarded-Host. Host, recursos, redirecciones y cookies HTTPS
+se verificaron desde Internet. No se utiliza Vite ni se abrieron puertos nuevos.
+
+Se creó una cuenta exclusiva de pruebas con siete permisos deportivos y una
+única federación ficticia TEST-PTS, sin rol administrador, acceso global,
+importación de historial ni gestión financiera. Las cuentas previas permanecen
+intactas. Credenciales y ajustes privados se guardan fuera del repositorio con
+permisos restrictivos; no se imprimieron contraseñas ni se añadieron a Git.
+
+Pint y seis pruebas relevantes de proxies/login correctos (49 aserciones).
+La prueba real de navegador por el enlace HTTPS pasó login, CSRF, sesión
+autenticada, calendario, navegación a atletas, cookies Secure/HttpOnly, recursos
+y petición Inertia con su versión. Se verificó que no hay recursos con dominio
+.test filtrados al navegador público. Documentación de uso en LOCAL_PREVIEW.md.
+No se modificó frontend ni se crearon commits. El túnel queda activo para
+compartir; requiere equipo, Docker y WSL encendidos.
+
+
+## Ayuda de reportes y encabezados Excel — 2026-11-01
+
+El botón ellipsis del calendario usa Tooltip local, incluyendo un contenedor
+enfocable cuando está deshabilitado. Explica brevemente si falta federación,
+consulta de filtros, carga o disponibilidad. Los filtros editados bloquean
+la descarga hasta consultarlos; las URLs usan los valores aplicados y se
+conserva la selección de federación en el diálogo de usuarios limitados.
+El tooltip habilitado usa el botón real; al cambiar disponibilidad se reinicia
+su estado para no conservar un cierre/hover de la versión deshabilitada.
+
+ReportBranding compone el encabezado Excel común en todas las hojas del
+calendario e informe anual y sus anexos: IND primero y federación después,
+centrados según los anchos de columnas, altura máxima 55 px y ancho 180 px
+con proporciones conservadas. Debajo se muestran título 16 pt en negrita,
+federación, período/año y nombre de sección, con alturas reservadas y textos
+literales. Tabla en fila 7 y datos desde fila 8; se actualizan congelado,
+autofiltro y rangos de impresión. Los logos ya no usan coordenadas E1/G1.
+
+Pasaron 49 pruebas backend relevantes (1388 aserciones), incluidas exportaciones
+completas, filtros, ámbitos, permisos, contenido literal, valores ausentes,
+un logo, dos logos, imágenes horizontales/verticales, nombres largos y hojas
+con 1/2/21 columnas. Se incluyó EventParticipationTest, que define los helpers
+compartidos usados por las suites de calendario. Pint, lint, TypeScript y build
+correctos. No se modificaron PDF ni plantilla de importación histórica.
+
+Se generaron XLSX y PDF de referencia con datos ficticios, sin escribir modelos
+en la base. Excel de Windows abrió los archivos y exportó sus hojas a PDF; se
+compararon visualmente calendario, resultados y hojas anuales estrechas/anexos
+con el encabezado de los PDF originales. Los artefactos de revisión quedan en
+storage privado ignorado por Git; no se muestran capturas al finalizar.
+No hay dependencias ni migraciones nuevas ni commits en este bloque.
+Los cambios y el staging anteriores del túnel permanecen intactos.
+
+El harness de calendario pasó a 390/768/1280 px en claro y oscuro. Comprueba
+hover/foco del tooltip habilitado y deshabilitado, falta de federación,
+indisponibilidad, bloqueo de filtros pendientes, consulta y recuperación del
+menú, teclado, foco al cerrar, formatos/anexos, URLs de filtros y selección
+de federación limitada. Las esperas de habilitación consultan el botón actual,
+porque el control cambia de contenedor al habilitarse. No cambió un layout
+registrado de Boneyard: el tooltip no ocupa espacio en el encabezado.
+
+
+## Descargas independientes por tipo — 2026-11-01
+
+Se elimina la inclusión automática de Calendario: sin include se exporta solo
+el resumen; participants y results exportan únicamente sus datos. expenses
+conserva listado, financiación y totales de gastos, sin otras secciones.
+La validación HTTP y el servicio rechazan selecciones múltiples o inválidas.
+Cada llamada crea secciones nuevas y precarga solo las relaciones necesarias
+para el tipo elegido. Se mantienen filtros, rangos, ámbito y permiso financiero.
+
+El payload incluye tipo, título y nota propios; Excel/PDF usan ese título
+en encabezado, metadatos y pie. Los archivos tienen prefijos calendario,
+participantes, resultados o gastos. El diálogo anuncia únicamente su contenido.
+Se conserva el encabezado de logos y no se modifica informe anual ni plantilla
+de importación histórica.
+
+Pasaron 60 pruebas backend relevantes (1563 aserciones), Pint, lint, TypeScript
+y build. Incluyen descargas reales consecutivas de tipos distintos, hojas
+presentes/ausentes, títulos y archivos, HTML del PDF, datos únicos por reporte,
+reportes vacíos, rechazo de combinaciones, filtros, permisos y aislamiento.
+Las regresiones de demostración y filtros ahora consultan reportes separados.
+No se crearon migraciones, dependencias ni commits. El staging previo del
+túnel se conserva sin cambios; no se muestran capturas al finalizar.
+
+El harness actualizado pasó a 390/768/1280 px en claro y oscuro: cada diálogo
+describe solo su reporte, la URL contiene una sola selección, las descargas
+usan el prefijo correcto y la selección siguiente no conserva la anterior.
+También pasaron filtros, permisos, selección de federación limitada, teclado,
+foco y tooltips existentes. No cambió ningún layout registrado de Boneyard.
+
+
+## Commits firmados de vista previa y reportes — 2026-11-01
+
+La firma GPG volvió a estar disponible. Se organizaron commits independientes
+para proxies explícitos, encabezados Excel y ayuda de exportación, descargas
+por tipo y documentación. Los archivos compartidos se prepararon parcialmente
+en el índice, conservando la copia de trabajo. El estado intermedio pasó
+TypeScript y el servicio PHP parcial pasó comprobación de sintaxis en Laradock.
+La verificación final pasó Pint --test y 62 pruebas relevantes (1567 aserciones);
+también pasaron las seis pruebas seleccionadas de proxies/login al iniciar
+esta organización. Se conservan las validaciones previas de lint, TypeScript,
+build, Excel nativo y harness en tres tamaños y ambos temas. No se incluyeron
+credenciales, .env local, utilidades privadas ni artefactos de revisión/build.

@@ -954,3 +954,27 @@ build y harness con errores locales/remotos y revisión adaptable en ambos temas
 
 Este bloque sustituye los puntos previos de vinculación y borrado conjunto
 de declaraciones; se conserva la captura manual de historial antiguo.
+
+
+### Enlace temporal de pruebas — 2026-11-01
+
+- [x] Instalar cloudflared con verificación de digest y configurar Quick Tunnel.
+- [x] Configurar HTTPS mediante proxies explícitos y conservar el dominio local.
+- [x] Cuenta deportiva limitada a la federación ficticia y credenciales privadas.
+- [x] Utilidad local para iniciar, consultar y detener/restaurar el túnel.
+
+
+### Reportes: ayuda y coherencia visual Excel/PDF — 2026-11-01
+
+- [x] Tooltip accesible para exportación habilitada/deshabilitada y filtros pendientes.
+- [x] Encabezado Excel compartido: logos proporcionales centrados, títulos y período.
+- [x] Aplicar a calendario, informe anual y anexos, ajustando tabla y rangos.
+- [x] Regresiones de exportación y revisión visual con Excel nativo frente al PDF.
+
+
+### Descargas individuales por tipo — 2026-11-01
+
+- [x] Calendario, participantes y resultados separados; gastos con sus resúmenes.
+- [x] Validar include único y cargar únicamente las relaciones correspondientes.
+- [x] Ajustar títulos, metadatos, pie, nombre de archivo y descripción del diálogo.
+- [x] Regresiones de contenido y descargas consecutivas, vacíos, filtros y permisos.

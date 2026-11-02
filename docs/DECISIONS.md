@@ -730,3 +730,13 @@ el duplicado demo autorizado, guarda su snapshot y actualiza las referencias
 de procedencia. Rechaza cualquier vínculo desconocido o demo editado antes
 de escribir. La reversión de esquema no recrea datos eliminados: el snapshot
 queda disponible en la auditoría.
+
+
+## 2026-11-01 — Exportar un reporte por selección
+
+Calendario, Participantes, Resultados y Gastos son descargas independientes
+en PDF y Excel. include deja de representar anexos combinables: es una
+selección opcional única, vacía para Calendario. Solicitudes combinadas se
+rechazan explícitamente para no elegir contenido de manera silenciosa.
+Financiación y totales siguen formando parte del reporte de Gastos.
+Esta regla no afecta a las múltiples hojas del informe deportivo anual.
