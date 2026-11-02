@@ -270,7 +270,6 @@ function RosterEditor({
                             </Button>
                         ))}
                     </div>
-                    <FiltersCard>
                     <Filters
                         q={q}
                         setQ={(value) => {
@@ -278,7 +277,7 @@ function RosterEditor({
                             setPage(1);
                         }}
                     />
-                    </FiltersCard>
+
                     <LoadState {...list} />
                     <div className="grid gap-2 sm:grid-cols-2">
                         {!list.error &&

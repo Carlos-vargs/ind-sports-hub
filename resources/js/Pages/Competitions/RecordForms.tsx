@@ -282,6 +282,11 @@ export function TrialForm({
                 optional
                 error={f.errors.modality_id}
             />
+            <p className="text-muted-foreground text-xs">
+                Clasificación deportiva de la prueba según el catálogo de la
+                federación. Es opcional y distinta del tipo de participación
+                Individual o Equipo.
+            </p>
             <ChoiceField
                 label="Tipo de participación"
                 value={f.data.participation_kind}

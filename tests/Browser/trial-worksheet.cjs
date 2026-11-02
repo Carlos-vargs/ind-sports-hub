@@ -752,6 +752,17 @@ const pageData = (errors = {}) => ({
         await modal
             .getByRole('button', { name: 'Inscribir atletas', exact: true })
             .click();
+        const enrollmentSearch = modal.getByRole('textbox', {
+            name: 'Buscar por nombre',
+            exact: true,
+        });
+        assert.equal(
+            await enrollmentSearch.evaluate((el) =>
+                el.closest('[data-slot="card"]'),
+            ),
+            null,
+            'Enrollment search is not wrapped in a card',
+        );
         await modal.getByText('Atleta 1', { exact: true }).click();
         await modal.getByText('Atleta 2', { exact: true }).click();
         await modal

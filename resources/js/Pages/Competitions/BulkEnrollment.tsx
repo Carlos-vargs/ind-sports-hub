@@ -9,7 +9,6 @@ import { useState } from 'react';
 import {
     Candidate,
     Filters,
-    FiltersCard,
     LoadState,
     Modal,
     ModalActions,
@@ -125,7 +124,7 @@ export default function BulkEnrollment({
                 {Object.values(form.errors).map((error, i) => (
                     <InputError key={i} message={error} />
                 ))}
-                <FiltersCard>
+                <div className="space-y-3">
                     <Filters
                         includeAvailable
                         q={q}
@@ -146,7 +145,7 @@ export default function BulkEnrollment({
                         onChange={(v) => updateFilter(setTeam, v)}
                         optional
                     />
-                </FiltersCard>
+                </div>
                 <LoadState {...list} />
                 <div className="flex justify-end">
                     <label className="flex items-center gap-2 text-sm">

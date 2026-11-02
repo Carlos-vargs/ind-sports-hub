@@ -439,62 +439,85 @@ export default function WorksheetRow({
                     <td colSpan={9} className="bg-muted/30 border-b p-2">
                         <fieldset
                             disabled={!editable}
-                            className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 [&_[data-slot=select-trigger]]:h-7 [&_[data-slot=select-trigger]]:rounded-sm [&_[data-slot=select-trigger]]:px-1.5 [&_input]:h-7 [&_input]:rounded-sm [&_input]:px-1.5 [&_input]:py-0 [&_label]:text-xs [&_textarea]:min-h-16 [&_textarea]:rounded-sm [&_textarea]:px-1.5 [&_textarea]:py-1 [&>div]:gap-1 [&>div]:space-y-1"
+                            className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 [&_[data-slot=select-trigger]]:h-7 [&_[data-slot=select-trigger]]:rounded-sm [&_[data-slot=select-trigger]]:px-1.5 [&_input]:h-7 [&_input]:rounded-sm [&_input]:px-1.5 [&_input]:py-0 [&_label]:text-xs [&_textarea]:min-h-12 [&_textarea]:resize-y [&_textarea]:rounded-sm [&_textarea]:px-1.5 [&_textarea]:py-1 [&>div]:gap-1 [&>div]:space-y-1"
                         >
                             <legend className="sr-only">
                                 Detalles de fila {number}
                             </legend>
-                            {detailFields.map(([key, label]) => (
-                                <RecordField
-                                    key={key}
-                                    label={label}
-                                    placeholder={resultPlaceholders[key]}
-                                    optional
-                                    maxLength={
-                                        key === 'notes'
-                                            ? 5000
-                                            : key === 'score' ||
-                                                key === 'opponent_score'
-                                              ? 100
-                                              : 255
-                                    }
-                                    type={key === 'notes' ? 'textarea' : 'text'}
-                                    value={row.values[key]}
-                                    onChange={(value) => set(key, value)}
-                                    error={error(key)}
-                                />
-                            ))}
-                            <ChoiceField
-                                label="Desenlace"
-                                emptyLabel="Elige un desenlace"
-                                labelOptional
-                                optional
-                                value={row.values.outcome}
-                                options={dictionaryOptions(outcomes)}
-                                onChange={(value) => set('outcome', value)}
-                                disabled={!editable}
-                                error={error('outcome')}
-                            />
-                            {row.entry?.participation_kind === 'team' && (
+                            {detailFields
+                                .filter(([key]) => key !== 'notes')
+                                .map(([key, label]) => (
+                                    <RecordField
+                                        key={key}
+                                        label={label}
+                                        placeholder={resultPlaceholders[key]}
+                                        optional
+                                        maxLength={
+                                            key === 'score' ||
+                                            key === 'opponent_score'
+                                                ? 100
+                                                : 255
+                                        }
+                                        value={row.values[key]}
+                                        onChange={(value) => set(key, value)}
+                                        error={error(key)}
+                                    />
+                                ))}
+                            <div className="lg:col-span-2">
                                 <ChoiceField
-                                    label="Reconocimiento individual dentro del equipo"
-                                    emptyLabel="Elige un integrante"
+                                    label="Desenlace"
+                                    emptyLabel="Elige un desenlace"
                                     labelOptional
                                     optional
-                                    value={row.values.recognized_participant_id}
-                                    options={row.entry.members.map(
-                                        (member) => ({
-                                            value: String(member.id),
-                                            label: member.name,
-                                        }),
-                                    )}
-                                    onChange={(value) =>
-                                        set('recognized_participant_id', value)
-                                    }
+                                    value={row.values.outcome}
+                                    options={dictionaryOptions(outcomes)}
+                                    onChange={(value) => set('outcome', value)}
                                     disabled={!editable}
-                                    error={error('recognized_participant_id')}
+                                    error={error('outcome')}
                                 />
+                            </div>
+                            {row.entry?.participation_kind === 'team' && (
+                                <div className="lg:col-span-2">
+                                    <ChoiceField
+                                        label="Reconocimiento individual dentro del equipo"
+                                        emptyLabel="Elige un integrante"
+                                        labelOptional
+                                        optional
+                                        value={
+                                            row.values.recognized_participant_id
+                                        }
+                                        options={row.entry.members.map(
+                                            (member) => ({
+                                                value: String(member.id),
+                                                label: member.name,
+                                            }),
+                                        )}
+                                        onChange={(value) =>
+                                            set(
+                                                'recognized_participant_id',
+                                                value,
+                                            )
+                                        }
+                                        disabled={!editable}
+                                        error={error(
+                                            'recognized_participant_id',
+                                        )}
+                                    />
+                                </div>
                             )}
+                            <div className="col-span-full">
+                                <RecordField
+                                    label="Observaciones"
+                                    placeholder={resultPlaceholders.notes}
+                                    optional
+                                    type="textarea"
+                                    rows={2}
+                                    maxLength={5000}
+                                    value={row.values.notes}
+                                    onChange={(value) => set('notes', value)}
+                                    error={error('notes')}
+                                />
+                            </div>
                         </fieldset>
                     </td>
                 </tr>

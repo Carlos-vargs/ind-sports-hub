@@ -57,6 +57,7 @@ export function RecordField({
     disabled = false,
     readOnly = false,
     maxLength = 255,
+    rows = 4,
     placeholder,
     dateProfile = 'history',
     minDate,
@@ -72,6 +73,7 @@ export function RecordField({
     disabled?: boolean;
     readOnly?: boolean;
     maxLength?: number;
+    rows?: number;
     placeholder?: string;
     dateProfile?: DateProfile;
     minDate?: Date;
@@ -130,7 +132,7 @@ export function RecordField({
                     describedBy={error ? `${id}-error` : undefined}
                 />
             ) : type === 'textarea' ? (
-                <Textarea {...props} rows={4} maxLength={maxLength} />
+                <Textarea {...props} rows={rows} maxLength={maxLength} />
             ) : (
                 <Input
                     {...props}

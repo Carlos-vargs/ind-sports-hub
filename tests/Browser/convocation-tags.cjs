@@ -649,6 +649,35 @@ const paginated = (data, current = 1, last = 1) => ({
                 exact: true,
             })
             .waitFor();
+        const observations = page.getByRole('textbox', {
+            name: 'Observaciones (opcional)',
+            exact: true,
+        });
+        assert.equal(await observations.getAttribute('rows'), '2');
+        assert(
+            (await observations.boundingBox()).height <= 64,
+            'Observations starts compact',
+        );
+        assert(
+            await observations.evaluate(
+                (el) => getComputedStyle(el).resize !== 'none',
+            ),
+            'Observations remains resizable',
+        );
+        const originalNotes = await observations.inputValue();
+        const longNotes =
+            'Observación extensa para verificar que el borrador conserva el texto. '.repeat(
+                30,
+            );
+        await observations.fill(longNotes);
+        await row('entry_1')
+            .getByRole('button', { name: 'Ocultar detalles', exact: true })
+            .click();
+        await row('entry_1')
+            .getByRole('button', { name: 'Detalles', exact: true })
+            .click();
+        assert.equal(await observations.inputValue(), longNotes);
+        await observations.fill(originalNotes);
         await page.mouse.move(0, 0);
         await page.waitForFunction(
             () =>
