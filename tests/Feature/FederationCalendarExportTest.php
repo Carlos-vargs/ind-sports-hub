@@ -10,6 +10,8 @@ use App\Services\ReportBranding;
 use Database\Seeders\UseCaseRoleSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -17,7 +19,7 @@ beforeEach(function () {
     $this->seed(UseCaseRoleSeeder::class);
 });
 
-test('calendar exports every filtered row as literal text with authorized optional annexes', function () {
+test('calendar exports every filtered row as literal text without unrelated reports', function () {
     $federation = Federation::factory()->create();
     $other = Federation::factory()->create();
     for ($i = 0; $i < 25; $i++) {
@@ -30,7 +32,7 @@ test('calendar exports every filtered row as literal text with authorized option
     $unknown->participants()->create(['athlete_id' => $athlete->id, 'name' => 'Participante ficticio', 'role' => 'Atleta', 'status' => 'called']);
     $unknown->expenses()->create(['concept' => 'Gasto ficticio', 'amount' => '10.50', 'currency' => 'NIO', 'kind' => 'executed']);
     $this->actingAs(eventUser('Encargado de federación', $federation));
-    $response = $this->get(route('federations.calendar.excel', [$federation, 'year' => 2026, 'month' => 5, 'include' => ['participants', 'results', 'expenses']]))->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    $response = $this->get(route('federations.calendar.excel', [$federation, 'year' => 2026, 'month' => 5]))->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     $path = tempnam(sys_get_temp_dir(), 'calendar-test-');
     try {
         file_put_contents($path, $response->streamedContent());
@@ -40,7 +42,7 @@ test('calendar exports every filtered row as literal text with authorized option
             ->and($calendar->getCell('A8')->getDataType())->toBe(DataType::TYPE_STRING)
             ->and($calendar->getCell('A33')->getValue())->toBe('Por confirmar ficticio')
             ->and($calendar->getDrawingCollection())->toHaveCount(1);
-        expect($book->getSheetNames())->toBe(['Calendario', 'Participantes', 'Resultados', 'Gastos', 'Financiación de gastos', 'Totales de gastos']);
+        expect($book->getSheetNames())->toBe(['Calendario']);
         foreach ($book->getAllSheets() as $sheet) {
             $text = json_encode($sheet->toArray());
             expect($text)->not->toContain('privado-ficticio')->not->toContain('2005-12-22')->not->toContain('Federación ajena')->not->toContain('Otro mes');
@@ -189,11 +191,12 @@ test('calendar status filters pdf excel and all annexes for authorized federatio
     Competition::create(['federation_id' => $other->id, 'title' => 'Ajena', 'scheduled_on' => '2026-06-15', 'status' => 'completed']);
     $this->actingAs(eventUser('Encargado de federación', $federation));
     foreach (array_keys(Competition::STATUSES) as $status) {
-        $report = app(FederationCalendarExport::class)->build($federation, '2026-06-01', '2026-06-30', ['participants', 'results', 'expenses'], null, $status);
+        $report = app(FederationCalendarExport::class)->build($federation, '2026-06-01', '2026-06-30', [], null, $status);
+        $participants = app(FederationCalendarExport::class)->build($federation, '2026-06-01', '2026-06-30', ['participants'], null, $status);
         expect($report['sections'][0]['rows'])->toHaveCount(2)
             ->and(array_unique(array_column($report['sections'][0]['rows'], 2)))->toBe([Competition::STATUSES[$status]])
-            ->and($report['sections'][1]['rows'])->toHaveCount(1)
-            ->and($report['sections'][1]['rows'][0][0])->toBe('Copa '.$status);
+            ->and($participants['sections'][0]['rows'])->toHaveCount(1)
+            ->and($participants['sections'][0]['rows'][0][0])->toBe('Copa '.$status);
     }
     $query = ['from' => '2026-06-01', 'to' => '2026-06-30', 'status' => 'completed', 'q' => 'Copa', 'include' => ['participants']];
     $pdf = $this->get(route('federations.calendar.pdf', [$federation, ...$query]))->assertOk();
@@ -203,8 +206,8 @@ test('calendar status filters pdf excel and all annexes for authorized federatio
     try {
         file_put_contents($path, $excel->streamedContent());
         $book = IOFactory::load($path);
-        expect($book->getSheetByName('Calendario')->getCell('A8')->getValue())->toBe('Copa completed')
-            ->and($book->getSheetByName('Calendario')->getHighestDataRow())->toBe(8)
+        expect($book->getSheetNames())->toBe(['Participantes'])
+            ->and($book->getSheetByName('Participantes')->getHighestDataRow())->toBe(8)
             ->and($book->getSheetByName('Participantes')->getCell('A8')->getValue())->toBe('Copa completed');
     } finally {
         unlink($path);
@@ -214,3 +217,65 @@ test('calendar status filters pdf excel and all annexes for authorized federatio
         $this->get(route('federations.calendar.'.$format, [$other, ...$query]))->assertForbidden();
     }
 });
+
+test('report choices export only their own sheets titles filenames and pdf content without carrying previous choices', function () {
+    $federation = Federation::factory()->create(['acronym' => 'DEMO']);
+    $event = Competition::create(['federation_id' => $federation->id, 'title' => 'Actividad común', 'scheduled_on' => '2026-05-15']);
+    $event->participants()->create(['name' => 'PARTICIPANTE_EXCLUSIVO', 'role' => 'Atleta', 'status' => 'called']);
+    $entry = $event->trials()->create(['name' => 'PRUEBA_EXCLUSIVA', 'participation_kind' => 'individual'])->entries()->create(['name' => 'Equipo demo']);
+    $entry->results()->create(['phase' => 'FASE_EXCLUSIVA', 'is_final' => false]);
+    $event->expenses()->create(['concept' => 'GASTO_EXCLUSIVO', 'amount' => '12.50', 'currency' => 'NIO', 'kind' => 'executed']);
+    $this->actingAs(eventUser('Encargado de federación', $federation));
+    $export = app(FederationCalendarExport::class);
+    foreach (['results', 'participants', 'expenses', 'results', 'calendar'] as $type) {
+        $include = $type === 'calendar' ? [] : [$type];
+        $title = FederationCalendarExport::TITLES[$type];
+        $sheets = match ($type) {
+            'calendar' => ['Calendario'], 'participants' => ['Participantes'], 'results' => ['Resultados'],
+            'expenses' => ['Gastos', 'Financiación de gastos', 'Totales de gastos'],
+        };
+        $report = $export->build($federation, '2026-05-01', '2026-05-31', $include);
+        expect(array_column($report['sections'], 'title'))->toBe($sheets);
+        $html = view('federations.calendar', ['federation' => $federation, 'report' => $report, 'brandImages' => []])->render();
+        expect($html)->toContain('<h1>'.$title.'</h1>')->toContain('DEMO · '.$title.' ');
+        foreach (['participants' => 'PARTICIPANTE_EXCLUSIVO', 'results' => 'FASE_EXCLUSIVA', 'expenses' => 'GASTO_EXCLUSIVO'] as $owner => $marker) {
+            if ($owner === $type) {
+                expect($html)->toContain($marker);
+            } else {
+                expect($html)->not->toContain($marker);
+            }
+        }
+        $prefix = $type === 'calendar' ? 'calendario' : Str::slug($title);
+        $query = ['from' => '2026-05-01', 'to' => '2026-05-31', 'include' => $include];
+        $response = $this->get(route('federations.calendar.excel', [$federation, ...$query]))->assertOk();
+        expect($response->headers->get('Content-Disposition'))->toContain($prefix.'-demo-2026-05-01-a-2026-05-31.xlsx');
+        $path = tempnam(sys_get_temp_dir(), 'individual-report-');
+        try {
+            file_put_contents($path, $response->streamedContent());
+            $book = IOFactory::load($path);
+            expect($book->getSheetNames())->toBe($sheets)->and($book->getProperties()->getTitle())->toContain($title);
+            foreach ($book->getAllSheets() as $sheet) {
+                expect($sheet->getCell('A2')->getValue())->toBe($title)->and($sheet->getFreezePane())->toBe('A8');
+            }
+            $book->disconnectWorksheets();
+        } finally {
+            unlink($path);
+        }
+        $pdf = $this->get(route('federations.calendar.pdf', [$federation, ...$query]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        expect($pdf->headers->get('Content-Disposition'))->toContain($prefix.'-demo-2026-05-01-a-2026-05-31.pdf');
+        expect($pdf->getContent())->toStartWith('%PDF-');
+    }
+});
+
+test('empty individual reports retain only selected sections and reject combined requests', function (string $format) {
+    $federation = Federation::factory()->create();
+    $this->actingAs(eventUser('Encargado de federación', $federation));
+    foreach (['calendar', 'participants', 'results', 'expenses'] as $type) {
+        $include = $type === 'calendar' ? [] : [$type];
+        $report = app(FederationCalendarExport::class)->build($federation, '2026-01-01', '2026-12-31', $include);
+        expect($report['sections'][0]['rows'])->toBe([])->and($report['title'])->toBe(FederationCalendarExport::TITLES[$type]);
+        $this->get(route('federations.calendar.'.$format, [$federation, 'include' => $include]))->assertOk();
+    }
+    $this->get(route('federations.calendar.'.$format, [$federation, 'include' => ['participants', 'results']]))->assertSessionHasErrors('include');
+    expect(fn () => app(FederationCalendarExport::class)->build($federation, '2026-01-01', '2026-12-31', ['participants', 'expenses']))->toThrow(ValidationException::class);
+})->with(['pdf', 'excel']);

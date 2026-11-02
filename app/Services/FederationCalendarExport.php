@@ -5,38 +5,46 @@ namespace App\Services;
 use App\Models\Competition;
 use App\Models\Federation;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 class FederationCalendarExport
 {
+    public const TITLES = ['calendar' => 'Calendario federativo', 'participants' => 'Participantes', 'results' => 'Resultados', 'expenses' => 'Gastos'];
+
     public function build(Federation $federation, string $from, string $to, array $includes, ?string $name = null, ?string $status = null): array
     {
-        $events = $federation->competitions()->inDateRange($from, $to)->titleContains($name)->when($status, fn ($q, $status) => $q->where('status', $status))->with(['federation', 'categories.base', 'trials.category', 'trials.modality'])->orderByRaw('CASE WHEN scheduled_on IS NULL THEN 1 ELSE 0 END')->orderBy('scheduled_on')->orderBy('id')->get();
-        if (in_array('participants', $includes, true)) {
-            $events->load('participants');
+        if (count($includes) > 1 || array_diff($includes, ['participants', 'results', 'expenses'])) {
+            throw ValidationException::withMessages(['include' => 'Selecciona un solo tipo de reporte.']);
         }
-        if (in_array('results', $includes, true)) {
-            $events->load(['trials.entries.results', 'trials.entries.members.participant', 'trials.entries.results.recognizedParticipant']);
+        $type = array_values($includes)[0] ?? 'calendar';
+        $events = $federation->competitions()->inDateRange($from, $to)->titleContains($name)->when($status, fn ($q, $status) => $q->where('status', $status))
+            ->orderByRaw('CASE WHEN scheduled_on IS NULL THEN 1 ELSE 0 END')->orderBy('scheduled_on')->orderBy('id')->get();
+        $events->load(match ($type) {
+            'calendar' => ['categories.base', 'trials.category', 'trials.modality'],
+            'participants' => ['participants'],
+            'results' => ['trials.category', 'trials.modality', 'trials.entries.results.recognizedParticipant', 'trials.entries.members.participant'],
+            'expenses' => ['expenses.allocation'],
+        });
+        $sections = [];
+        if ($type === 'calendar') {
+            $sections = [
+                ['title' => 'Calendario', 'headers' => ['Nombre de la actividad', 'Fecha', 'Estado de la actividad', 'Tipo de actividad', 'Sede', 'Lugar', 'Categorías y tipos', 'Tipos de competencia', 'Notas', 'Motivo del cambio'],
+                    'rows' => $events->map(fn ($event) => [
+                        $event->title, $this->activityDate($event), Competition::STATUSES[$event->status], Competition::KINDS[$event->activity_kind],
+                        $event->venue, $event->location, $this->categories($event),
+                        collect($event->typeCodes())->filter(fn ($type) => isset(Competition::TYPES[$type]))->map(fn ($type) => Competition::TYPES[$type])->implode(' · ') ?: null,
+                        $event->planning_notes, $event->change_reason,
+                    ])->all()],
+            ];
         }
-        if (in_array('expenses', $includes, true)) {
-            $events->load('expenses.allocation');
-        }
-        $sections = [
-            ['title' => 'Calendario', 'headers' => ['Nombre de la actividad', 'Fecha', 'Estado de la actividad', 'Tipo de actividad', 'Sede', 'Lugar', 'Categorías y tipos', 'Tipos de competencia', 'Notas', 'Motivo del cambio'],
-                'rows' => $events->map(fn ($event) => [
-                    $event->title, $this->activityDate($event), Competition::STATUSES[$event->status], Competition::KINDS[$event->activity_kind],
-                    $event->venue, $event->location, $this->categories($event),
-                    collect($event->typeCodes())->filter(fn ($type) => isset(Competition::TYPES[$type]))->map(fn ($type) => Competition::TYPES[$type])->implode(' · ') ?: null,
-                    $event->planning_notes, $event->change_reason,
-                ])->all()],
-        ];
-        if (in_array('participants', $includes, true)) {
+        if ($type === 'participants') {
             $sections[] = ['title' => 'Participantes', 'headers' => ['Actividad', 'Nombre', 'Afiliación', 'Función', 'Participación'],
                 'rows' => $events->flatMap(fn ($event) => $event->participants->map(fn ($participant) => [$event->title, $participant->name, $participant->affiliation, $participant->role,
                     ['called' => 'Convocado', 'participated' => 'Participó', 'withdrawn' => 'Retirado'][$participant->status]]))->all()];
         }
-        if (in_array('results', $includes, true)) {
+        if ($type === 'results') {
             $rows = [];
             foreach ($events as $event) {
                 foreach ($event->trials as $trial) {
@@ -53,7 +61,7 @@ class FederationCalendarExport
             }
             $sections[] = ['title' => 'Resultados', 'headers' => ['Actividad', 'Prueba', 'Categoría', 'Modalidad', 'Participación', 'Atleta o equipo', 'Integrantes', 'Reconocimiento individual', 'Fase', 'Intento', 'Posición', 'Marca', 'Unidad', 'Puntuación', 'Puntuación rival', 'Rival', 'Representación rival', 'Desenlace', 'Resultado', 'Medalla', 'Observaciones'], 'rows' => $rows];
         }
-        if (in_array('expenses', $includes, true)) {
+        if ($type === 'expenses') {
             $sections[] = ['title' => 'Gastos', 'headers' => ['Actividad', 'Concepto', 'Importe', 'Moneda', 'Naturaleza', 'Observaciones', 'Asignación', 'Financiación', 'Estado', 'Simulación'],
                 'rows' => $events->flatMap(fn ($event) => $event->expenses->map(fn ($expense) => [$event->title, $expense->concept, $expense->amount, $expense->currency, $expense->kind === 'executed' ? 'Ejecutado' : 'Presupuestado', $expense->notes, $expense->allocation?->reference, ['linked' => 'Vinculado', 'pending' => 'Pendiente de vinculación', 'not_applicable' => 'Sin consumo de presupuesto'][$expense->funding_status] ?? $expense->funding_status, $expense->voided_at ? 'Anulado' : 'Vigente', $event->is_simulated ? 'Datos simulados' : 'No']))->all()];
             $sections[] = ['title' => 'Financiación de gastos', 'headers' => ['Actividad', 'Financiación y moneda', 'Importe'],
@@ -62,7 +70,12 @@ class FederationCalendarExport
                 'rows' => $events->flatMap(fn ($event) => collect(app(CompetitionRecords::class)->expenseTotals($event))->map(fn ($amount, $kind) => [$event->title, (str_starts_with($kind, 'executed_') ? 'Ejecutado' : 'Presupuestado').' · '.substr($kind, -3), $amount]))->all()];
         }
 
-        return ['from' => $from, 'to' => $to, 'period_label' => Carbon::parse($from)->format('d/m/Y').' – '.Carbon::parse($to)->format('d/m/Y'), 'sections' => $sections];
+        return ['type' => $type, 'title' => self::TITLES[$type], 'note' => match ($type) {
+            'calendar' => 'La fecha muestra el día o intervalo registrado. Las actividades sin fecha figuran como Por confirmar.',
+            'participants' => 'Participantes registrados en las actividades seleccionadas.',
+            'results' => 'Resultados individuales y colectivos registrados en las actividades seleccionadas.',
+            'expenses' => 'Gastos por naturaleza y moneda, sin sumar transferencias del IND. Incluye financiación y totales de gastos.',
+        }, 'from' => $from, 'to' => $to, 'period_label' => Carbon::parse($from)->format('d/m/Y').' – '.Carbon::parse($to)->format('d/m/Y'), 'sections' => $sections];
     }
 
     private function activityDate(Competition $event): string
@@ -99,6 +112,7 @@ class FederationCalendarExport
     public function excel(Federation $federation, array $report): Spreadsheet
     {
         $book = new Spreadsheet;
+        $book->getProperties()->setTitle($report['title'].' · '.$federation->acronym.' · '.$report['period_label']);
         foreach ($report['sections'] as $index => $section) {
             $sheet = $index === 0 ? $book->getActiveSheet() : $book->createSheet();
             $sheet->setTitle($section['title']);
@@ -118,7 +132,7 @@ class FederationCalendarExport
                     $sheet->getColumnDimension($column)->setWidth($width);
                 }
             }
-            app(ReportBranding::class)->excel($sheet, $federation, 'Calendario federativo', 'Período: '.$report['period_label'], count($section['headers']), 'Fecha: día o intervalo registrado; sin fecha: Por confirmar.');
+            app(ReportBranding::class)->excel($sheet, $federation, $report['title'], 'Período: '.$report['period_label'], count($section['headers']), $report['note']);
         }
         $book->setActiveSheetIndex(0);
 

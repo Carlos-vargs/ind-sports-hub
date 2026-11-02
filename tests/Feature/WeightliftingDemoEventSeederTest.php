@@ -66,10 +66,10 @@ test('weightlifting demo populates structured results athlete histories categori
     }
     $report = app(FederationAnnualReport::class)->build($federation, 2026);
     expect($report['event_results'])->toHaveCount(45)->and($report['medals']['gold_medals'])->toBe(12)->and($report['medals']['silver_medals'])->toBe(3);
-    $calendar = app(FederationCalendarExport::class)->build($federation, '2026-09-01', '2026-09-30', ['participants', 'results', 'expenses']);
-    expect(collect($calendar['sections'])->firstWhere('title', 'Resultados')['rows'])->toHaveCount(45)
-        ->and(collect($calendar['sections'])->firstWhere('title', 'Participantes')['rows'])->toHaveCount(8)
-        ->and(collect($calendar['sections'])->firstWhere('title', 'Gastos')['rows'])->toHaveCount(12);
+    foreach (['results' => 45, 'participants' => 8, 'expenses' => 12] as $type => $count) {
+        $report = app(FederationCalendarExport::class)->build($federation, '2026-09-01', '2026-09-30', [$type]);
+        expect($report['sections'][0]['rows'])->toHaveCount($count);
+    }
 });
 
 test('repeating the demo reuses modalities and preserves manual edits without duplicates', function () {

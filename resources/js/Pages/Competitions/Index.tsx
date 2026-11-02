@@ -712,7 +712,9 @@ export default function Index({
                             </DialogHeader>
                             <p className="text-muted-foreground text-sm">
                                 {exportChoice.key
-                                    ? `Incluye el calendario y el detalle de ${exportChoice.label.toLowerCase()}.`
+                                    ? exportChoice.key === 'expenses'
+                                        ? 'Incluye gastos, financiación y totales.'
+                                        : `Incluye únicamente ${exportChoice.label.toLowerCase()}.`
                                     : 'Incluye el resumen de las actividades del calendario.'}
                             </p>
                             {!canFilterFederation && federations.length > 1 && (

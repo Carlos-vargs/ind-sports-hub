@@ -243,13 +243,20 @@ function responsePage(params, errors = {}) {
             await page.route('**/federations/*/calendar/*', async (route) => {
                 const request = route.request();
                 downloads.push(request);
-                const excel = new URL(request.url()).pathname.endsWith('/excel');
+                const requested = new URL(request.url());
+                const excel = requested.pathname.endsWith('/excel');
+                const prefix =
+                    {
+                        participants: 'participantes',
+                        results: 'resultados',
+                        expenses: 'gastos',
+                    }[requested.searchParams.get('include[]')] ?? 'calendario';
                 await route.fulfill({
                     headers: {
                         'Content-Type': excel
                             ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                             : 'application/pdf',
-                        'Content-Disposition': `attachment; filename="calendario-ficticio.${excel ? 'xlsx' : 'pdf'}"`,
+                        'Content-Disposition': `attachment; filename="${prefix}-ficticio.${excel ? 'xlsx' : 'pdf'}"`,
                     },
                     body: 'Synthetic download fixture',
                 });
@@ -798,6 +805,22 @@ function responsePage(params, errors = {}) {
                                 'FFF · 28/12/2026 – 03/01/2027',
                             ),
                         );
+                        const expectedDescription =
+                            key === 'expenses'
+                                ? 'Incluye gastos, financiación y totales.'
+                                : key
+                                  ? `Incluye únicamente ${label.toLowerCase()}.`
+                                  : 'Incluye el resumen de las actividades del calendario.';
+                        assert(
+                            (await dialog.innerText()).includes(
+                                expectedDescription,
+                            ),
+                        );
+                        assert(
+                            !(await dialog.innerText()).includes(
+                                'Incluye el calendario y',
+                            ),
+                        );
                         const link = dialog.getByRole('link', {
                             name: 'Descargar ' + format,
                             exact: true,
@@ -845,6 +868,12 @@ function responsePage(params, errors = {}) {
                                     .endsWith(
                                         format === 'PDF' ? '.pdf' : '.xlsx',
                                     ),
+                            );
+                            assert(
+                                download
+                                    .suggestedFilename()
+                                    .startsWith(label.toLowerCase() + '-'),
+                                'Downloaded filename matches only the selected report',
                             );
                             assert.equal(
                                 downloads.at(-1).headers()['x-inertia'],
