@@ -18,9 +18,11 @@ use App\Services\SportsDocuments;
 use App\Support\FederationAccess;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,11 +35,16 @@ class AthleteController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'federation_id' => ['nullable', 'integer', 'exists:federations,id'],
             'status' => ['nullable', 'in:active,inactive'],
+            'from' => ['nullable', 'required_with:to', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'required_with:from', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
         $search = trim((string) ($filters['search'] ?? ''));
-        $query = FederationAccess::constrain(Athlete::query(), $request->user())->with('federation:id,name,acronym')
-            ->when($filters['federation_id'] ?? null, fn ($q, $id) => $q->where('federation_id', $id))
-            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status));
+        $filters = ['search' => $search, 'federation_id' => isset($filters['federation_id']) ? (int) $filters['federation_id'] : null,
+            'status' => $filters['status'] ?? null, 'from' => $filters['from'] ?? null, 'to' => $filters['to'] ?? null];
+        $query = FederationAccess::constrain(Athlete::query(), $request->user())
+            ->when($filters['federation_id'], fn ($q, $id) => $q->where('federation_id', $id))
+            ->when($filters['from'], fn ($q, $from) => $q->where('created_at', '>=', $from.' 00:00:00'))
+            ->when($filters['to'], fn ($q, $to) => $q->where('created_at', '<', Carbon::parse($to)->addDay()->toDateString()));
         foreach (preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $term) {
             $pattern = '%'.mb_strtolower($term).'%';
             $query->where(fn ($q) => $q->whereRaw('LOWER(first_name) LIKE ?', [$pattern])
@@ -45,17 +52,37 @@ class AthleteController extends Controller
                 ->orWhereRaw('LOWER(discipline) LIKE ?', [$pattern]));
         }
 
-        $athletes = $query->orderBy('first_name')->orderBy('last_name')->orderBy('id')
-            ->paginate(20, ['id', 'federation_id', 'first_name', 'last_name', 'discipline', 'category', 'status', 'age', 'birth_date'])->withQueryString();
+        $counts = $this->athleteCounts(clone $query);
+        $athletes = $query->with('federation:id,name,acronym')
+            ->when($filters['status'], fn ($q, $status) => $q->where('status', $status))
+            ->orderBy('first_name')->orderBy('last_name')->orderBy('id')
+            ->paginate(20, ['id', 'federation_id', 'first_name', 'last_name', 'discipline', 'category', 'status', 'age', 'birth_date'])->appends($filters);
         $scores = app(AthletePoints::class)->forAthletes($athletes->getCollection());
         $athletes->through(fn ($athlete) => [...$athlete->only(['id', 'federation_id', 'first_name', 'last_name', 'discipline', 'category', 'status']), 'federation' => $athlete->federation, ...$scores[$athlete->id]]);
 
         return Inertia::render('Athletes/Index', [
             'athletes' => $athletes,
+            'athleteCounts' => $counts,
             'federations' => FederationAccess::constrain(Federation::query(), request()->user(), 'id')->orderBy('name')->get(['id', 'name', 'acronym']),
             'canFilterFederation' => $request->user()->can('federations.access-all'),
-            'filters' => ['search' => $search, 'federation_id' => $filters['federation_id'] ?? null, 'status' => $filters['status'] ?? null],
+            'filters' => $filters,
         ]);
+    }
+
+    private function athleteCounts(Builder $query): array
+    {
+        $counts = ['total' => 0, 'active' => 0, 'inactive' => 0, 'elite' => 0];
+        // Elite is calculated, so process all matches in bounded batches, not just the page.
+        $query->select(['id', 'status', 'age', 'birth_date'])->chunkById(500, function ($athletes) use (&$counts) {
+            $scores = app(AthletePoints::class)->forAthletes($athletes);
+            foreach ($athletes as $athlete) {
+                $counts['total']++;
+                $counts[$athlete->status]++;
+                $counts['elite'] += (int) $scores[$athlete->id]['is_elite'];
+            }
+        });
+
+        return $counts;
     }
 
     public function show(Federation $federation, Athlete $athlete): Response
