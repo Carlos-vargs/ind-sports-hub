@@ -1019,3 +1019,34 @@ de declaraciones; se conserva la captura manual de historial antiguo.
 - [x] Validar include único y cargar únicamente las relaciones correspondientes.
 - [x] Ajustar títulos, metadatos, pie, nombre de archivo y descripción del diálogo.
 - [x] Regresiones de contenido y descargas consecutivas, vacíos, filtros y permisos.
+
+
+### Identidad visual de reportes — 2026-11-02
+
+- [x] Unificar listado e informe anual con el lenguaje visual del calendario.
+- [x] Separar encabezados y filtros; cards neutras sin sombra y badges informativos.
+- [x] Resumen anual dividido con cuatro indicadores existentes e iconos pastel.
+- [x] Filtros con controles deshabilitados y «Consultando…» durante la solicitud.
+- [x] Mantener el año aplicado en metadatos, enlaces y descargas.
+- [x] Colores de formato Excel/PDF, categorías multilínea y estados vacíos contenidos.
+- [x] Conservar contratos Inertia/Wayfinder, permisos, cálculos e importación.
+
+
+### Informe anual: resumen visual y pestañas — 2026-11-02
+
+- [x] Resumen inicial con dona por estado anual y barras por tipo de medalla.
+- [x] Pestañas Resumen, Atletas, Resultados y Presupuesto con componentes locales.
+- [x] Cantidades y porcentajes accesibles, estados vacíos y avisos de datos incompletos.
+- [x] Mantener fuentes históricas, total declarado separado y monedas independientes.
+- [x] Conservar paginación de logros, importación y descargas completas fuera de pestañas.
+- [x] Recharts 3 instalado con pnpm en Laradock; sin cambios de cálculos ni backend.
+
+
+### PDF anual: resumen ejecutivo y gráficos — 2026-11-02
+
+- [x] Portada A4 con marca, cuatro indicadores, dona y barras en dos columnas.
+- [x] Narrativa determinista y detalle completo desde la segunda página.
+- [x] Secciones numeradas, tablas compactas, continuidad de textos extensos y pie repetido.
+- [x] SVG Data URI generados en PHP sin dependencias ni recursos remotos.
+- [x] Estados vacíos, porcentajes y dona al 100 %; cantidades incompletas y monedas separadas.
+- [x] Regresiones de exportación/Excel y revisión de todos los folios de cuatro PDFs ficticios.

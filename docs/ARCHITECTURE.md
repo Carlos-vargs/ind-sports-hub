@@ -1254,3 +1254,26 @@ El payload identifica type, title y note; títulos de Excel/PDF, metadatos,
 pie y nombre de archivo reflejan el tipo elegido. El diálogo describe solo
 ese contenido. El permiso financiero sigue siendo obligatorio para expenses.
 Se conserva el encabezado compartido y no cambian informe anual ni importación.
+
+
+### Visualización del informe anual — 2026-11-02
+
+El informe anual usa Recharts 3 para una dona del estado de atletas y barras
+de medallas, dentro de un componente específico de presentación. Los gráficos
+derivan de las mismas propiedades consolidadas de Inertia y no realizan
+consultas adicionales ni modifican el cálculo del backend. Cards y pestañas
+Radix locales separan resumen, atletas, resultados y presupuesto. Las leyendas
+textuales conservan cantidades y porcentajes accesibles; los gráficos vacíos
+no simulan actividad. Exportaciones e importación mantienen sus rutas y flujos.
+
+
+### Gráficos del PDF anual — 2026-11-02
+
+`AnnualReportPdfCharts` transforma los conteos ya consolidados en dos SVG
+deterministas embebidos como Data URI para Dompdf: dona de estados de atletas
+y barras de medallas. La dona del 100 % usa un círculo completo; sin registros
+no se produce imagen. No ejecuta consultas, no persiste archivos y no requiere
+navegador ni servicios externos. Se mantienen deshabilitados recursos remotos,
+JavaScript y PHP embebido. La plantilla usa CSS compatible y tablas de presentación
+para la portada; el detalle y los textos extensos fluyen entre páginas A4.
+La generación y los contratos del informe web y Excel permanecen independientes.

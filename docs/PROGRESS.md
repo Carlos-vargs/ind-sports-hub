@@ -2575,3 +2575,104 @@ también pasaron las seis pruebas seleccionadas de proxies/login al iniciar
 esta organización. Se conservan las validaciones previas de lint, TypeScript,
 build, Excel nativo y harness en tres tamaños y ambos temas. No se incluyeron
 credenciales, .env local, utilidades privadas ni artefactos de revisión/build.
+
+
+## Identidad visual de reportes — 2026-11-02
+
+El listado de informes y el informe deportivo anual adoptan las superficies
+neutras, cards sin sombra, filtros separados y espaciado del calendario. El
+listado identifica año aplicado y tipo de informe; el resumen anual conserva
+sus cuatro métricas en un panel dividido con iconos pastel y cifras neutras.
+Las categorías admiten varias líneas; Excel usa verde pastel y PDF rojo pastel.
+Los estados vacíos mantienen sus aclaraciones y no representan aprobaciones.
+
+Durante las consultas, los controles se deshabilitan y el botón muestra
+«Consultando…». Los metadatos, enlaces y descargas conservan el año aplicado
+hasta recibir la nueva consulta. No cambian backend, contratos Inertia/Wayfinder,
+permisos, cálculos, paginación, importación ni contenido de los archivos exportados.
+Se reutilizan los componentes existentes sin modificar su comportamiento global;
+no hay cambios arquitectónicos, dependencias nuevas ni layouts Boneyard afectados.
+
+Validación en Laradock: lint y build pasan. `php artisan test` termina con
+440 pruebas aprobadas y un fallo previo en `AuthenticationTest`: el caso de
+logout espera `/`, mientras el controlador ya versionado redirige a `/login`.
+Las pruebas de reportes, exportaciones, aislamiento y permisos pasan. Se conserva
+el fallo ajeno a esta tarea sin modificar autenticación.
+
+La revisión de navegador utiliza un harness temporal con assets compilados y
+props ficticias, sin rutas nuevas ni acceso a datos reales. Comprueba ambas
+pantallas a 390/768/1280 px en claro y oscuro, consultas de año/federación,
+metadatos aplicados frente a filtros sin consultar, controles durante la carga,
+validación, ausencia de federaciones e historial, categorías y nombres largos,
+ceros y apertura del diálogo de importación. Los archivos temporales y capturas
+quedan fuera del repositorio. El navegador integrado no pudo conectarse por un
+error de resolución del directorio WSL; se usó Chrome con Playwright disponible.
+
+
+## Informe anual: resumen visual y pestañas — 2026-11-02
+
+El informe deportivo anual ahora abre en Resumen: dona de atletas activos,
+inactivos y sin estado registrado, barras de medallas de oro/plata/bronce e
+indicadores federativos compactos. El detalle se distribuye en Atletas,
+Resultados y Presupuesto. Se conservan indicadores principales y acciones
+de consulta, importación y descarga fuera de las pestañas. Cambiar de año
+vuelve a Resumen; el informe manual anterior permanece desplegable allí.
+
+Los gráficos usan Recharts 3.10.1 y tokens del tema. Las cantidades y porcentajes
+se muestran también como texto accesible. Sin registros se muestran explicaciones
+en lugar de gráficos artificiales; se conserva la advertencia de medallas
+incompletas. El total declarado queda separado de los expedientes, los valores
+ausentes no se convierten en cero y las monedas no se suman. No se modifican
+cálculos, contratos Inertia, permisos, backend ni archivos PDF/Excel.
+
+Pasaron lint y build en Laradock. La suite backend volvió a terminar con
+440 pruebas aprobadas (6022 aserciones) y el mismo fallo previo de logout:
+`AuthenticationTest` espera `/`, mientras el controlador redirige a `/login`.
+`pnpm peers check` señaló la incompatibilidad preexistente de `@types/node` 18
+con Vite 8; no informó conflictos de Recharts. Se conserva la configuración
+de Node sin ampliar el alcance del cambio.
+
+La comprobación temporal de navegador usa assets compilados y datos ficticios:
+390/768/1280 px, claro/oscuro, correspondencia de cifras y porcentajes, pestañas
+por teclado, paginación de 21 logros, reinicio al cambiar de año, enlaces de
+descarga, apertura de importación y datos legados. Incluye estados con una sola
+serie, todos los estados desconocidos y valores cero; sin desbordamientos
+horizontales. Capturas y harness permanecen fuera del repositorio.
+
+
+## PDF anual: resumen ejecutivo y narrativa visual — 2026-11-02
+
+El PDF anual abre con logos proporcionales, identificación de federación/año,
+cuatro indicadores y dos gráficos: dona del estado anual de atletas y barras
+de oro/plata/bronce. Incluye cantidades, porcentajes y una lectura descriptiva
+de los registros, sin inferir éxito ni tendencias. Los estados vacíos conservan
+la distinción entre falta de información y cero, y los avisos de medallas
+incompletas y total declarado separado de expedientes.
+
+Desde la segunda página, se presentan atletas/categorías, logros y resultados
+completos, indicadores federativos, presupuesto, datos legados y criterios de
+lectura. Se eliminó la repetición del desglose de medallas en el detalle porque
+ya aparece completo en la portada. Hay secciones numeradas, tablas compactas,
+pies con año/federación/página y continuidad de relatos largos. NIO y USD siguen
+separados; no cambian cálculos, permisos, filtros, rutas, nombre de descarga,
+Excel, interfaz web ni otros PDF.
+
+Los SVG se generan en PHP sin bibliotecas nuevas ni archivos persistidos por
+el flujo de descarga. Se mantiene Dompdf y sus opciones de seguridad. Todos
+los consumidores de la plantilla proporcionan los gráficos.
+
+Validación: Pint pasó usando la excepción `safe.directory` limitada al comando,
+necesaria por la propiedad Git del montaje Laradock. Pasaron 14 pruebas enfocadas
+en gráficos/exportaciones/Excel; la suite final completa terminó con 446 pruebas
+aprobadas y 6088 aserciones, más el fallo previo de logout que espera `/` aunque
+el controlador redirige a `/login`. No se modificó autenticación. No se repitieron
+lint/build porque este bloque no cambia frontend ni dependencias.
+
+Se generaron cuatro PDFs con datos ficticios: normal (5 páginas), extenso (10),
+sin historial (3) y un único estado al 100 % (5). Se revisaron visualmente todos
+los folios rasterizados con `pdftoppm`, el formato A4 con `pdfinfo` y el contenido
+con `pdftotext`. El extenso conserva los 26 logros, ocho resultados por evento y
+65 fragmentos del relato largo. Se comprobaron numeración, límites del texto y
+separación del pie, logos ausentes/único/doble, sin páginas vacías ni recortes.
+Los datos, scripts y artefactos de revisión están en storage ignorado y no se
+incluyen en Git.
