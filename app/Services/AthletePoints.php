@@ -21,7 +21,7 @@ class AthletePoints
         $ids = $athletes->pluck('id')->all();
         $totals = array_fill_keys($ids, 0);
         $qualifying = array_fill_keys($ids, false);
-        $historical = AthletePerformance::whereIn('athlete_id', $ids)->whereNull('competition_result_id')
+        $historical = AthletePerformance::whereIn('athlete_id', $ids)
             ->whereBetween('year', [$date->year - 4, $date->year])->whereIn('scope', array_keys(self::VALUES))
             ->get(['athlete_id', 'year', 'scope', 'gold_medals', 'silver_medals', 'bronze_medals']);
         foreach ($historical as $record) {

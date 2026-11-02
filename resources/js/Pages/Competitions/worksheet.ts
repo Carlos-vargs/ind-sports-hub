@@ -20,9 +20,7 @@ export type ResultValues = {
     notes: string;
     recognized_participant_id: string;
 };
-export type LinkedHistory = { id: number; athlete_name: string; year: number };
 export type WorksheetRecord = {
-    linked_history: LinkedHistory[];
     can_delete_result: boolean;
     delete_block_reason: string | null;
     key: string;
@@ -30,7 +28,6 @@ export type WorksheetRecord = {
     result: EventResult | null;
 };
 export type WorksheetRow = {
-    linkedHistory: LinkedHistory[];
     canDeleteResult: boolean;
     deleteBlockReason: string | null;
     key: string;
@@ -72,7 +69,6 @@ export function worksheetRow(
         key,
         entry,
         resultId: result?.id ?? null,
-        linkedHistory: metadata?.linked_history ?? [],
         canDeleteResult: metadata?.can_delete_result ?? false,
         deleteBlockReason: metadata?.delete_block_reason ?? null,
         values,

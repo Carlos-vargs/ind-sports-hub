@@ -2,12 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\AthletePerformance;
 use App\Models\Competition;
 use App\Models\CompetitionEntry;
 use App\Models\CompetitionParticipant;
 use App\Models\CompetitionResult;
-use App\Models\User;
 use App\Support\CompetitionResultRules;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -53,23 +51,7 @@ class CompetitionWorksheet
             if ($deletions->count() !== count($deleteIds)) {
                 throw ValidationException::withMessages(['delete_result_ids' => 'Uno de los resultados a eliminar ya no está disponible para este atleta.']);
             }
-            $history = AthletePerformance::whereIn('competition_result_id', $deleteIds)->lockForUpdate()->get();
-            if ($history->isNotEmpty() && ! User::findOrFail($actor)->can('athletes.update')) {
-                throw ValidationException::withMessages(['delete_result_ids' => 'Necesitas permiso para actualizar atletas y eliminar las declaraciones históricas vinculadas.']);
-            }
-            foreach ($history as $record) {
-                $result = $deletions->firstWhere('id', $record->competition_result_id);
-                $entry = $entries->get($result->competition_entry_id);
-                if ($record->federation_id !== $competition->federation_id || ! $entry->members()->whereHas('participant', fn ($q) => $q->where('athlete_id', $record->athlete_id))->exists()) {
-                    throw ValidationException::withMessages(['delete_result_ids' => 'Una declaración histórica vinculada no pertenece a esta participación o federación.']);
-                }
-            }
             $before['deleted_results'] = $deletions->toArray();
-            $before['deleted_history'] = $history->toArray();
-            // Keep the restrictive foreign key: delete explicitly authorized history first.
-            foreach ($history as $record) {
-                $record->delete();
-            }
             foreach ($deletions as $result) {
                 $result->delete();
             }
@@ -127,7 +109,7 @@ class CompetitionWorksheet
             app(CompetitionRecords::class)->audit($competition, $actor, 'participant-worksheet', $before, [
                 'participant_id' => $participant->id, 'request_key' => $data['request_key'], 'fingerprint' => $fingerprint,
                 'add_trial_ids' => $data['add_trial_ids'], 'remove_trial_ids' => $data['remove_trial_ids'],
-                'delete_result_ids' => $deleteIds, 'deleted_history_ids' => $history->pluck('id')->all(),
+                'delete_result_ids' => $deleteIds,
                 'results' => collect($written)->map(fn ($result) => $result->toArray())->all(),
             ], 'Hoja de resultados del atleta guardada');
         });

@@ -62,14 +62,13 @@ it('weights years and truncates only once after summing', function () {
     expect($this->service->forAthletes(collect([$athlete]))[$athlete->id]['score_points'])->toBe(11);
 });
 
-it('counts best event only and skips explicitly reconciled historical records', function () {
+it('counts best event only and ignores unscoped historical text', function () {
     $athlete = Athlete::factory()->create(['age' => 22]);
     $event = pointEvent($athlete, 'international');
     $entry = $event->trials()->first()->entries()->first();
     $result = $entry->results()->first();
     $entry->results()->create(['phase' => 'Otra final', 'is_final' => true, 'medal' => 'silver', 'position' => 2]);
     $entry->results()->create(['phase' => 'Intento', 'is_final' => false, 'medal' => 'gold']);
-    $athlete->performances()->create(['year' => 2026, 'scope' => 'international', 'gold_medals' => 10, 'competition_result_id' => $result->id]);
     $athlete->performances()->create(['year' => 2026, 'gold_medals' => 10, 'achievements' => 'Texto ficticio no interpretable']);
     expect($this->service->forAthletes(collect([$athlete]))[$athlete->id]['score_points'])->toBe(80);
 });

@@ -11,7 +11,7 @@ import competitionRoutes from '@/routes/competitions';
 import routes from '@/routes/competitions/participation';
 import { useForm } from '@inertiajs/react';
 import { useId, useState } from 'react';
-import { ReconcileForm, ResultForm, TrialForm } from './RecordForms';
+import { ResultForm, TrialForm } from './RecordForms';
 import { usePanelReady } from './panel-loading';
 import {
     Filters,
@@ -27,7 +27,6 @@ import {
 import {
     Entry,
     EventResult,
-    LegacyPerformance,
     NamedOption,
     Participant,
     Trial,
@@ -271,7 +270,6 @@ export default function TrialBrowser({
         | 'result-edit'
         | 'roster'
         | 'team-new'
-        | 'reconcile'
     >();
     const [editingResult, setEditingResult] = useState<EventResult>();
     const list = useRemote<PageData<TrialSummary>>(
@@ -288,7 +286,6 @@ export default function TrialBrowser({
     const entry = useRemote<{
         entry: Entry;
         results: PageData<EventResult>;
-        legacyPerformances: LegacyPerformance[];
     }>(entryId ? routes.entry.url({ competition, entry: entryId }) : null, {
         page: resultPage,
     });
@@ -394,7 +391,6 @@ export default function TrialBrowser({
                                   'result-edit': 'Corregir resultado',
                                   roster: 'Editar nómina',
                                   'team-new': 'Inscribir equipo',
-                                  reconcile: 'Vincular declaración previa',
                               }[editor]
                             : entryId
                               ? 'Resultados de la participación'
@@ -487,32 +483,6 @@ export default function TrialBrowser({
                                                                         'result-edit'
                                                                             ? editingResult
                                                                             : undefined
-                                                                    }
-                                                                    onSaved={() =>
-                                                                        setEditor(
-                                                                            undefined,
-                                                                        )
-                                                                    }
-                                                                />
-                                                            ) : editor ===
-                                                                  'reconcile' &&
-                                                              editingResult ? (
-                                                                <ReconcileForm
-                                                                    competition={
-                                                                        competition
-                                                                    }
-                                                                    entry={
-                                                                        entry
-                                                                            .data
-                                                                            .entry
-                                                                    }
-                                                                    result={
-                                                                        editingResult
-                                                                    }
-                                                                    performances={
-                                                                        entry
-                                                                            .data
-                                                                            .legacyPerformances
                                                                     }
                                                                     onSaved={() =>
                                                                         setEditor(
@@ -631,29 +601,6 @@ export default function TrialBrowser({
                                                                                             Corregir
                                                                                             resultado
                                                                                         </Button>
-                                                                                        {(entry
-                                                                                            .data
-                                                                                            ?.legacyPerformances
-                                                                                            .length ??
-                                                                                            0) >
-                                                                                            0 && (
-                                                                                            <Button
-                                                                                                size="sm"
-                                                                                                variant="ghost"
-                                                                                                onClick={() => {
-                                                                                                    setEditingResult(
-                                                                                                        r,
-                                                                                                    );
-                                                                                                    setEditor(
-                                                                                                        'reconcile',
-                                                                                                    );
-                                                                                                }}
-                                                                                            >
-                                                                                                Vincular
-                                                                                                declaración
-                                                                                                previa
-                                                                                            </Button>
-                                                                                        )}
                                                                                     </div>
                                                                                 )}
                                                                             </div>

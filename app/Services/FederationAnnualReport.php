@@ -33,7 +33,6 @@ class FederationAnnualReport
         }
         $performances = AthletePerformance::where('federation_id', $federation->id)->where('year', $year)
             ->with(['athlete:id,first_name,last_name', 'category:id,name,discipline'])->orderBy('id')->get();
-        $performances = $performances->whereNull('competition_result_id')->values();
         $eventResults = app(CompetitionRecords::class)->resultQuery($federation->id, $year)->orderBy('id')->get();
         $medals = [];
         foreach (['gold_medals', 'silver_medals', 'bronze_medals'] as $field) {

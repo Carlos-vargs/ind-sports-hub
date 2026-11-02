@@ -144,13 +144,6 @@ export type TeamOption = NamedOption & {
         left_on: string | null;
     }[];
 };
-export type LegacyPerformance = {
-    id: number;
-    athlete_id: number;
-    achievements: string | null;
-    results: string | null;
-    athlete: AthleteOption;
-};
 export const participationStatuses: Record<string, string> = {
     called: 'Convocado',
     participated: 'Participó',

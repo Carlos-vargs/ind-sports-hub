@@ -18,7 +18,6 @@ import {
     Entry,
     EventResult,
     Expense,
-    LegacyPerformance,
     NamedOption,
     Participant,
     Person,
@@ -672,68 +671,6 @@ export function ExpenseForm({
             <ModalActions>
                 <Button form={formId} disabled={f.processing}>
                     Guardar gasto
-                </Button>
-            </ModalActions>
-        </form>
-    );
-}
-
-export function ReconcileForm({
-    competition,
-    entry,
-    result,
-    performances,
-    onSaved,
-}: {
-    competition: number;
-    onSaved?: () => void;
-    entry: Entry;
-    result: EventResult;
-    performances: LegacyPerformance[];
-}) {
-    const formId = useId();
-    const f = useForm({ performance_id: '' });
-    const options = performances.filter((p) =>
-        entry.members.some((m) => m.athlete_id === p.athlete_id),
-    );
-    if (!options.length) return null;
-    return (
-        <form
-            id={formId}
-            className="space-y-3"
-            onSubmit={(e) => {
-                e.preventDefault();
-                f.post(
-                    routes.results.reconcile.url({
-                        competition,
-                        result: result.id,
-                    }),
-                    { preserveScroll: true, onSuccess: onSaved },
-                );
-            }}
-        >
-            <p className="text-muted-foreground text-sm">
-                Vincula únicamente una declaración que represente este mismo
-                logro. Su conteo previo se sustituirá por el resultado del
-                evento.
-            </p>
-            <ChoiceField
-                label="Declaración previa del expediente"
-                value={f.data.performance_id}
-                options={options.map((p) => ({
-                    value: String(p.id),
-                    label: `${p.athlete.first_name} ${p.athlete.last_name}: ${p.achievements ?? p.results ?? 'Declaración'}`,
-                }))}
-                onChange={(v) => f.setData('performance_id', v)}
-                error={f.errors.performance_id}
-            />
-            <ModalActions>
-                <Button
-                    form={formId}
-                    variant="outline"
-                    disabled={f.processing || !f.data.performance_id}
-                >
-                    Vincular declaración previa
                 </Button>
             </ModalActions>
         </form>

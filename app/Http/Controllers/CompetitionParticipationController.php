@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BulkCompetitionParticipationRequest;
 use App\Models\Athlete;
-use App\Models\AthletePerformance;
 use App\Models\Competition;
 use App\Models\CompetitionEntry;
 use App\Models\CompetitionParticipant;
@@ -160,10 +159,8 @@ class CompetitionParticipationController extends Controller
         abort_unless($entry->trial->competition_id === $competition->id, 404);
         $request->validate(['page' => ['nullable', 'integer', 'min:1']]);
         $entry->load('members.participant');
-        $athleteIds = $entry->members->pluck('participant.athlete_id');
 
-        return response()->json(['entry' => $entry, 'results' => $entry->results()->orderBy('id')->paginate(12),
-            'legacyPerformances' => $request->user()->can('athletes.update') ? AthletePerformance::where('federation_id', $competition->federation_id)->where('year', $competition->calendar_year)->whereIn('athlete_id', $athleteIds)->whereNull('competition_result_id')->with('athlete:id,first_name,last_name')->get(['id', 'athlete_id', 'achievements', 'results']) : []]);
+        return response()->json(['entry' => $entry, 'results' => $entry->results()->orderBy('id')->paginate(12)]);
     }
 
     public function bulk(BulkCompetitionParticipationRequest $request, Competition $competition)

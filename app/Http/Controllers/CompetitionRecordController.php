@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CompetitionRecordRequest;
 use App\Models\Athlete;
-use App\Models\AthletePerformance;
 use App\Models\Competition;
 use App\Models\CompetitionEntry;
 use App\Models\CompetitionExpense;
@@ -14,7 +13,6 @@ use App\Models\CompetitionTrial;
 use App\Models\FederationPerson;
 use App\Services\CompetitionRecords;
 use App\Services\EventExpenseFunding;
-use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -95,24 +93,6 @@ class CompetitionRecordController extends Controller
         $summary = app(EventExpenseFunding::class)->run($competition, $request->user()->id, $request->input('request_key') ?? (string) Str::uuid(), [$row]);
 
         return back()->with('status', 'expense-saved')->with('expenseSummary', $summary);
-    }
-
-    public function reconcile(Request $request, Competition $competition, CompetitionResult $result)
-    {
-        abort_unless($request->user()->can('athletes.update'), 403);
-        abort_unless($result->entry->trial->competition_id === $competition->id, 404);
-        $data = $request->validate(['performance_id' => ['required', 'integer', 'exists:athlete_performances,id']]);
-        $performance = AthletePerformance::findOrFail($data['performance_id']);
-        abort_unless($performance->federation_id === $competition->federation_id && $performance->year === $competition->calendar_year, 422);
-        abort_unless($result->entry->members()->whereHas('participant', fn ($q) => $q->where('athlete_id', $performance->athlete_id))->exists(), 422);
-        abort_if($result->recognizedParticipant && $result->recognizedParticipant->athlete_id !== $performance->athlete_id, 422);
-        DB::transaction(function () use ($performance, $result, $request, $competition) {
-            $before = $performance->only('competition_result_id');
-            $performance->update(['competition_result_id' => $result->id]);
-            app(CompetitionRecords::class)->audit($competition, $request->user()->id, 'reconcile', $before, ['performance_id' => $performance->id, 'competition_result_id' => $result->id], 'Vinculación explícita de declaración previa');
-        });
-
-        return back()->with('status', 'result-reconciled');
     }
 
     private function validateLocked(CompetitionRecordRequest $request): void

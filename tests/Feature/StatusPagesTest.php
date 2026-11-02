@@ -81,7 +81,7 @@ test('specialized permissions are checked before exposing maintenance', function
     $event = Competition::create(['federation_id' => Federation::factory()->create()->id, 'title' => 'Demo', 'scheduled_on' => '2026-10-01']);
     config(['availability.calendar.state' => 'maintenance']);
     $this->actingAs(statusUser())->get(route('competitions.expenses.index', $event))->assertForbidden()->assertInertia(fn (Assert $page) => $page->where('variant', 'forbidden'));
-    $this->post(route('competitions.results.reconcile', [$event, 999]), [])->assertNotFound();
+    $this->post('/competitions/'.$event->id.'/results/999/reconcile', [])->assertStatus(405);
     $this->get(route('federations.calendar.excel', [$event->federation_id, 'include' => ['expenses']]))->assertForbidden()->assertInertia(fn (Assert $page) => $page->where('variant', 'forbidden'));
     $this->actingAs(statusUser(['competition-expenses.manage', 'federations.access-all']))->post(route('competitions.expenses.batch', $event), [])->assertStatus(503);
 });

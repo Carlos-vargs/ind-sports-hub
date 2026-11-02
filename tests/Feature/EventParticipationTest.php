@@ -13,6 +13,7 @@ use App\Services\CompetitionRecords;
 use App\Services\FederationAnnualReport;
 use Database\Seeders\UseCaseRoleSeeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
     $this->seed(UseCaseRoleSeeder::class);
@@ -127,17 +128,11 @@ test('financial permissions protect concepts legacy fields and calendar payloads
     expect($event->expenses()->count())->toBe(1);
 });
 
-test('explicit reconciliation excludes old medal totals and validates the athlete and period', function () {
-    [$federation, $event, $athletes, $participants, $trial, $entry] = eventFixture('team');
-    $result = $entry->results()->create(['phase' => 'Final', 'is_final' => true, 'medal' => 'silver']);
-    $old = AthletePerformance::create(['athlete_id' => $athletes[0]->id, 'federation_id' => $federation->id, 'year' => 2026, 'achievements' => 'Plata ficticia', 'silver_medals' => 1]);
+test('historical linkage endpoint is no longer available', function () {
+    [$federation, $event] = eventFixture('team');
+    expect(Route::has('competitions.results.reconcile'))->toBeFalse();
     $this->actingAs(eventUser('Encargado de federación', $federation));
-    expect(app(FederationAnnualReport::class)->build($federation, 2026)['medals']['silver_medals'])->toBe(2);
-    $this->post(route('competitions.results.reconcile', [$event, $result]), ['performance_id' => $old->id])->assertSessionHasNoErrors();
-    expect(app(FederationAnnualReport::class)->build($federation, 2026)['medals']['silver_medals'])->toBe(1)
-        ->and($old->refresh()->achievements)->toBe('Plata ficticia');
-    $old->update(['year' => 2025, 'competition_result_id' => null]);
-    $this->post(route('competitions.results.reconcile', [$event, $result]), ['performance_id' => $old->id])->assertStatus(422);
+    $this->post('/competitions/'.$event->id.'/results/999/reconcile', ['performance_id' => 1])->assertStatus(405);
 });
 
 test('calendar includes overlapping intervals and separately paginates unknown dates', function () {

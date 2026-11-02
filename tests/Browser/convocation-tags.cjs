@@ -208,18 +208,9 @@ const paginated = (data, current = 1, last = 1) => ({
                     can_delete_result: !(blockResultDelete && result.id === 30),
                     delete_block_reason:
                         blockResultDelete && result.id === 30
-                            ? 'Necesitas permiso para actualizar atletas y eliminar las declaraciones históricas vinculadas.'
+                            ? 'No tienes permiso para actualizar esta competencia.'
                             : null,
-                    linked_history:
-                        result.id === 30
-                            ? [
-                                  {
-                                      id: 700,
-                                      athlete_name: 'Alice Morales',
-                                      year: 2026,
-                                  },
-                              ]
-                            : [],
+
                 });
                 if (req.method() === 'GET') {
                     const entries = participants[0].entries.map(entryData);
@@ -288,7 +279,7 @@ const paginated = (data, current = 1, last = 1) => ({
                         json: pageData(
                             origin + '/competitions/4?tab=participants',
                             {
-                                [`rows.${Object.keys(payload.rows)[0]}.unit`]:
+                                'rows.trial_2.unit':
                                     'Revisa la unidad de esta fila.',
                             },
                         ),
@@ -1090,16 +1081,7 @@ const paginated = (data, current = 1, last = 1) => ({
             await deletionConfirmation.waitFor();
         };
         await showDelete('result_30');
-        assert(
-            (await deletionConfirmation.textContent()).includes(
-                'Alice Morales · 2026',
-            ),
-        );
-        assert(
-            (await deletionConfirmation.textContent()).includes(
-                'clasificación y medallas',
-            ),
-        );
+        assert(!(await deletionConfirmation.textContent()).includes('declaraciones históricas'));
         await page.waitForFunction(
             () => document.activeElement?.textContent === 'Cancelar',
         );
@@ -1213,7 +1195,7 @@ const paginated = (data, current = 1, last = 1) => ({
         assert(
             await row('result_30')
                 .getByRole('button', {
-                    name: /Necesitas permiso para actualizar atletas/,
+                    name: /No tienes permiso para actualizar esta competencia/,
                 })
                 .isDisabled(),
         );

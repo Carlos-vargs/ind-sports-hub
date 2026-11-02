@@ -350,6 +350,8 @@ export default function Show({
                                                                     'Asignación de la actividad cancelada',
                                                                 'participant-trials':
                                                                     'Pruebas del atleta actualizadas',
+                                                                'history-link-retired':
+                                                                    'Duplicado histórico de demostración retirado',
                                                                 reconcile:
                                                                     'Declaración vinculada',
                                                             } as Record<

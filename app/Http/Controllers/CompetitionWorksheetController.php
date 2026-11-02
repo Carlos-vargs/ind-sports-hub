@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AthletePerformance;
 use App\Models\Competition;
 use App\Models\CompetitionEntry;
 use App\Models\CompetitionParticipant;
@@ -25,7 +24,6 @@ class CompetitionWorksheetController extends Controller
             ->select('competition_entries.*', 'competition_results.id as worksheet_result_id')->withExists('results')
             ->orderBy('competition_entries.id')->orderBy('competition_results.id')->paginate(12);
         $results = CompetitionResult::whereIn('id', $page->pluck('worksheet_result_id')->filter())->get()->keyBy('id');
-        $history = AthletePerformance::where('federation_id', $competition->federation_id)->whereIn('competition_result_id', $results->keys())->with('athlete:id,first_name,last_name')->get()->groupBy('competition_result_id');
         $payload = fn ($entry) => [
             'id' => $entry->id, 'trial_id' => $entry->competition_trial_id, 'name' => $entry->trial->name,
             'category' => $entry->trial->category?->name, 'modality' => $entry->trial->modality?->name,
@@ -35,15 +33,13 @@ class CompetitionWorksheetController extends Controller
         ];
 
         return response()->json([
-            ...$page->through(function ($entry) use ($payload, $results, $history, $request) {
-                $linked = $history->get($entry->worksheet_result_id, collect());
-                $canDelete = $request->user()->can('competitions.update') && ($linked->isEmpty() || $request->user()->can('athletes.update'));
+            ...$page->through(function ($entry) use ($payload, $results, $request) {
+                $canDelete = $request->user()->can('competitions.update');
 
                 return ['key' => $entry->worksheet_result_id ? 'result_'.$entry->worksheet_result_id : 'entry_'.$entry->id,
                     'entry' => $payload($entry), 'result' => $results->get($entry->worksheet_result_id),
-                    'linked_history' => $linked->map(fn ($record) => ['id' => $record->id, 'athlete_name' => trim($record->athlete->first_name.' '.$record->athlete->last_name), 'year' => $record->year])->values(),
                     'can_delete_result' => $canDelete,
-                    'delete_block_reason' => $canDelete ? null : ($request->user()->can('competitions.update') ? 'Necesitas permiso para actualizar atletas y eliminar las declaraciones históricas vinculadas.' : 'No tienes permiso para actualizar esta competencia.'),
+                    'delete_block_reason' => $canDelete ? null : 'No tienes permiso para actualizar esta competencia.',
                 ];
             })->toArray(),
             'entries' => $entries->orderBy('id')->get()->map($payload),

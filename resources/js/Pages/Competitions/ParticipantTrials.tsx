@@ -910,22 +910,6 @@ function ResultDeleteConfirmation({
                                 todos sus integrantes.
                             </p>
                         )}
-                        {row.linkedHistory.length > 0 && (
-                            <>
-                                <p>
-                                    También se eliminarán completas estas
-                                    declaraciones históricas, incluidos sus
-                                    datos de clasificación y medallas:
-                                </p>
-                                <ul className="list-disc space-y-1 pl-5">
-                                    {row.linkedHistory.map((item) => (
-                                        <li key={item.id}>
-                                            {item.athlete_name} · {item.year}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </>
-                        )}
                         <p>
                             Se eliminará al guardar los cambios. La inscripción
                             se conservará y podrás deshacer esta selección antes

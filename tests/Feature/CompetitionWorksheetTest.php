@@ -139,53 +139,47 @@ test('worksheet validation messages use readable names without exposing row iden
     $this->assertDatabaseCount('competition_results', 0);
 });
 
-test('worksheet deletes results and linked history once while keeping inscriptions and unrelated history', function () {
+test('worksheet deletes results once while preserving inscriptions and manual history', function () {
     $this->patch($this->endpoint, $this->payload)->assertSessionHasNoErrors();
     $results = CompetitionResult::orderBy('id')->get();
     $athlete = $this->participant->athlete;
-    $history = $athlete->performances()->create(['federation_id' => $this->federation->id, 'year' => 2026, 'scope' => 'national', 'gold_medals' => 1, 'achievements' => 'Declaración completa', 'competition_result_id' => $results[0]->id]);
+    $history = $athlete->performances()->create(['federation_id' => $this->federation->id, 'year' => 2010, 'scope' => 'national', 'gold_medals' => 1, 'achievements' => 'Declaración completa']);
     $unrelated = $athlete->performances()->create(['federation_id' => $this->federation->id, 'year' => 2020, 'achievements' => 'Conservar']);
     $this->getJson($this->reading)->assertOk()->assertJsonPath('data.0.can_delete_result', true)
-        ->assertJsonPath('data.0.linked_history.0.id', $history->id)
-        ->assertJsonPath('data.0.linked_history.0.athlete_name', trim($athlete->first_name.' '.$athlete->last_name))
-        ->assertJsonPath('data.0.linked_history.0.year', 2026);
+        ->assertJsonMissingPath('can_reconcile')->assertJsonMissingPath('data.0.linked_history');
     $payload = ['request_key' => (string) Str::uuid(), 'add_trial_ids' => [], 'remove_trial_ids' => [], 'delete_result_ids' => $results->pluck('id')->all(), 'rows' => []];
     $this->patch($this->endpoint, $payload)->assertSessionHasNoErrors();
     $this->patch($this->endpoint, $payload)->assertSessionHasNoErrors();
     $this->assertDatabaseCount('competition_results', 0);
     $this->assertDatabaseCount('competition_entries', 2);
-    $this->assertDatabaseMissing('athlete_performances', ['id' => $history->id]);
+    $this->assertDatabaseHas('athlete_performances', ['id' => $history->id]);
     $this->assertDatabaseHas('athlete_performances', ['id' => $unrelated->id]);
     $this->getJson($this->reading)->assertOk()->assertJsonPath('data.0.result', null)->assertJsonPath('data.0.entry.has_results', false);
     $audit = $this->event->changes()->latest('id')->first();
     expect($audit->before['deleted_results'])->toHaveCount(2)
-        ->and($audit->before['deleted_history'][0]['achievements'])->toBe('Declaración completa')
-        ->and($audit->after['deleted_history_ids'])->toBe([$history->id])
+
         ->and($this->event->changes()->count())->toBe(2)
         ->and(app(AthletePoints::class)->forAthletes(collect([$athlete]))[$athlete->id]['score_points'])->toBe(0);
 });
 
-test('worksheet requires athlete update permission before deleting linked declarations', function () {
+test('worksheet deletion needs competition permission but not athlete permission', function () {
     $this->patch($this->endpoint, $this->payload)->assertSessionHasNoErrors();
     $result = CompetitionResult::firstOrFail();
-    $history = $this->participant->athlete->performances()->create(['federation_id' => $this->federation->id, 'year' => 2026, 'competition_result_id' => $result->id]);
+    $history = $this->participant->athlete->performances()->create(['federation_id' => $this->federation->id, 'year' => 2010]);
     $this->user->syncRoles([]);
     $this->user->givePermissionTo(['competitions.view', 'competitions.update']);
     $payload = ['request_key' => (string) Str::uuid(), 'add_trial_ids' => [], 'remove_trial_ids' => [], 'delete_result_ids' => [$result->id], 'rows' => []];
-    $this->getJson($this->reading)->assertOk()->assertJsonPath('data.0.can_delete_result', false);
-    $this->patch($this->endpoint, $payload)->assertSessionHasErrors('delete_result_ids');
-    expect($history->fresh())->not->toBeNull()->and($result->fresh())->not->toBeNull();
-    $unlinked = CompetitionResult::whereKeyNot($result->id)->firstOrFail();
-    $this->patch($this->endpoint, [...$payload, 'request_key' => (string) Str::uuid(), 'delete_result_ids' => [$unlinked->id]])->assertSessionHasNoErrors();
-    $this->user->givePermissionTo('athletes.update');
+    $this->getJson($this->reading)->assertOk()->assertJsonPath('data.0.can_delete_result', true);
     $this->patch($this->endpoint, $payload)->assertSessionHasNoErrors();
-    $this->assertDatabaseMissing('competition_results', ['id' => $result->id]);
+    expect($history->fresh())->not->toBeNull()->and($result->fresh())->toBeNull();
+    $this->user->revokePermissionTo('competitions.update');
+    $this->patch($this->endpoint, [...$payload, 'request_key' => (string) Str::uuid()])->assertForbidden();
 });
 
-test('worksheet rolls back deletions and linked history if any later row fails', function () {
+test('worksheet rolls back deletions if any later row fails and preserves history', function () {
     $this->patch($this->endpoint, $this->payload)->assertSessionHasNoErrors();
     $result = CompetitionResult::firstOrFail();
-    $history = $this->participant->athlete->performances()->create(['federation_id' => $this->federation->id, 'year' => 2026, 'competition_result_id' => $result->id]);
+    $history = $this->participant->athlete->performances()->create(['federation_id' => $this->federation->id, 'year' => 2026]);
     $payload = ['request_key' => (string) Str::uuid(), 'add_trial_ids' => [$this->trials[2]->id], 'remove_trial_ids' => [], 'delete_result_ids' => [$result->id], 'rows' => [
         'invalid' => ['trial_id' => $this->trials[2]->id, 'phase' => 'Final', 'is_final' => false, 'recognized_participant_id' => $this->participant->id],
     ]];
@@ -214,11 +208,6 @@ test('worksheet rejects duplicate conflicting missing and foreign result deletio
     $unowned = $entry->results()->create(['phase' => 'Final', 'is_final' => false]);
     $this->patch($this->endpoint, [...$base, 'delete_result_ids' => [$unowned->id]])->assertSessionHasErrors('delete_result_ids');
     expect($result->fresh())->not->toBeNull()->and($other->fresh())->not->toBeNull()->and($unowned->fresh())->not->toBeNull();
-    $foreignAthlete = Athlete::factory()->create(['federation_id' => $foreign->federation_id]);
-    $foreignHistory = $foreignAthlete->performances()->create(['federation_id' => $foreign->federation_id, 'year' => 2026, 'competition_result_id' => $result->id]);
-    $this->getJson($this->reading)->assertOk()->assertJsonCount(0, 'data.0.linked_history');
-    $this->patch($this->endpoint, [...$base, 'delete_result_ids' => [$result->id]])->assertSessionHasErrors('delete_result_ids');
-    expect($foreignHistory->fresh())->not->toBeNull();
 
 });
 

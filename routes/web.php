@@ -88,7 +88,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/competitions/{competition}/expenses/batch', [CompetitionExpenseController::class, 'batch'])->name('competitions.expenses.batch');
     Route::post('/competitions/{competition}/expenses', [CompetitionRecordController::class, 'expense'])->name('competitions.expenses.store');
     Route::patch('/competitions/{competition}/expenses/{expense}', [CompetitionRecordController::class, 'expense'])->name('competitions.expenses.update');
-    Route::post('/competitions/{competition}/results/{result}/reconcile', [CompetitionRecordController::class, 'reconcile'])->name('competitions.results.reconcile');
 
     Route::get('/reports', [FederationReportController::class, 'index'])->middleware('can:federations.view')->name('reports.index');
     Route::get('/federations/{federation}/bank-accounts', [FederationBankAccountsController::class, 'edit'])->middleware('can:federations.update')->name('federations.bank-accounts.edit');
@@ -224,7 +223,6 @@ foreach (Route::getRoutes() as $route) {
         $name === 'competitions.documents.show' => 'competitions.documents.view|competitions.update',
         $name === 'competitions.expenses.index' => 'competition-expenses.view|competition-expenses.manage',
         str_starts_with($name, 'competitions.expenses.') => 'competition-expenses.manage',
-        $name === 'competitions.results.reconcile' => 'athletes.update',
         in_array($name, ['competitions.create', 'competitions.store']) => 'competitions.create',
         $name === 'competitions.edit', ! in_array('GET', $route->methods()),
         in_array($name, ['competitions.participation.candidates', 'competitions.participation.people']) => 'competitions.update',

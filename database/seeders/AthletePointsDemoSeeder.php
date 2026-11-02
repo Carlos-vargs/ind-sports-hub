@@ -127,25 +127,24 @@ class AthletePointsDemoSeeder extends Seeder
 
                 return $result;
             };
-            $result = $event('Oro internacional · Ana', [1 => 'participated'], 'international', 1);
+            $event('Oro internacional · Ana', [1 => 'participated'], 'international', 1);
             $event('Bronce nacional · Ana', [1 => 'participated'], 'national', 3);
             $event('Oro internacional · Carlos', [2 => 'participated'], 'international', 1);
             $event('Bronce nacional · Carlos', [2 => 'participated'], 'national', 3);
             $event('Relevo nacional', [6 => 'participated', 7 => 'withdrawn'], 'national', 1, false, true);
             $event('Simulación excluida', [1 => 'participated'], 'international', 1, true);
             foreach ([
-                [1, 'international', 2026, 1, 0, $result->id],
-                [3, 'municipal', 2026, 10, 0, null],
-                [4, 'international', 2026, 2, 0, null],
-                [5, 'international', 2024, 3, 0, null],
-                [8, 'national', 2026, 2, 1, null],
-            ] as [$number, $scope, $year, $gold, $silver, $linked]) {
+                [3, 'municipal', 2026, 10, 0],
+                [4, 'international', 2026, 2, 0],
+                [5, 'international', 2024, 3, 0],
+                [8, 'national', 2026, 2, 1],
+            ] as [$number, $scope, $year, $gold, $silver]) {
                 // Years are relative to the first load, not moved on retries.
                 $year = today()->year - (2026 - $year);
                 $athlete = $athletes[$number];
                 $this->record('history-'.$number, AthletePerformance::create(['athlete_id' => $athlete->id, 'federation_id' => $federation->id, 'category_id' => $athlete->category_id,
                     'year' => $year, 'scope' => $scope, 'gold_medals' => $gold, 'silver_medals' => $silver, 'bronze_medals' => 0,
-                    'competition_result_id' => $linked, 'achievements' => self::NOTE.' '.($linked ? 'Conciliado con resultado; no duplicar puntos.' : 'Medallas de un mismo año y alcance.'),
+                    'achievements' => self::NOTE.' Medallas de un mismo año y alcance.',
                     'recorded_by' => $actor->id, 'historical_reference' => self::SOURCE.'-history-'.$number]));
             }
             $count = FederationSourceRecord::where('source', self::SOURCE)->count() + 1;
