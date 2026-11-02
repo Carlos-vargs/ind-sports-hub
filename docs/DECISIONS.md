@@ -696,3 +696,37 @@ se validan ámbito federativo y pertenencia. La FK restrictiva se conserva y
 el servicio elimina primero los históricos. La auditoría guarda el estado
 anterior completo; los reintentos usan la clave y huella existentes. Cualquier
 fallo revierte todo el lote. No se borran históricos sin vínculo con esos IDs.
+
+
+## 2026-10-28 — Hoja de resultados con ámbito de prueba
+
+Se extiende la hoja existente para capturar resultados de todas las inscripciones
+de una prueba. La UI y la proyección de lectura se comparten; el servicio recibe
+un ámbito explícito CompetitionParticipant o CompetitionTrial para consultar
+entradas autorizadas y ejecutar las mismas reglas transaccionales. No se usan
+participantes ficticios ni un segundo motor de guardado. El ámbito de prueba
+usa su propia acción de auditoría y huella; los reintentos de la hoja del atleta
+conservan su contrato. Cada fila de prueba identifica obligatoriamente su entry_id.
+
+La creación de inscripciones y la nómina mantienen sus endpoints y guardados
+independientes. Cambian el contenido del modal y conservan el borrador de
+resultados. Una prueba colectiva admite varias inscripciones y una selección
+de referencia compartida; no se establece una cuota nueva de grupos. Los
+resultados y medallas permanecen vinculados a cada inscripción individualmente.
+
+
+## 2026-11-01 — Retirar la vinculación entre historial y resultados
+
+Se separan los flujos de captura: resultados de actividades gestionadas y
+logros históricos manuales de actividades que no se reconstruyen. El sistema
+no genera dos representaciones del mismo logro ni ofrece conciliación manual.
+Esto sustituye las decisiones anteriores de vinculación y borrado conjunto
+de declaraciones. No se añade un bloqueo por año.
+
+Se eliminan la acción, endpoint, contratos auxiliares, columna y exclusiones
+de conteo. Los resultados no eliminan historial ni requieren athletes.update.
+La migración conserva resultados y auditoría anterior; elimina exclusivamente
+el duplicado demo autorizado, guarda su snapshot y actualiza las referencias
+de procedencia. Rechaza cualquier vínculo desconocido o demo editado antes
+de escribir. La reversión de esquema no recrea datos eliminados: el snapshot
+queda disponible en la auditoría.

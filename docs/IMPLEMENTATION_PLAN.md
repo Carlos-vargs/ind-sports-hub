@@ -912,3 +912,45 @@ build y harness con errores locales/remotos y revisión adaptable en ambos temas
 
 - [x] Sustituir valores de ejemplo por el dato esperado en fase, intento, marca,
   unidad, posición y puntuaciones, sin alterar valores ni validaciones.
+
+
+## Pruebas y resultados con captura directa — 2026-10-28
+
+- [x] Acción Editar en convocatoria con su icono; pruebas en tarjetas compactas,
+  menú ellipsis y conteos claros de inscripciones y resultados.
+- [x] Hoja completa por prueba con primera columna Atleta o equipo, captura
+  local, guardado único, múltiples intentos, eliminación pendiente y Deshacer.
+- [x] Conservar borradores entre búsqueda/páginas y al volver de inscripción,
+  edición de nómina o vinculación histórica dentro del mismo modal.
+- [x] Inscribir varios equipos con la misma selección de referencia e inscribir
+  varios atletas individuales mediante los endpoints actuales; actualizar conteos.
+- [x] GET/PATCH de worksheet por prueba, Wayfinder, reglas y servicio compartidos,
+  transacción, permisos, ámbito federativo, auditoría y protección de reintentos.
+- [x] Regresiones backend y harness real para varias inscripciones y resultados,
+  guardado, errores, historial, teclado, ambos temas y tres tamaños.
+
+### Nómina compacta de equipos — 2026-11-01
+
+- [x] Sustituir tarjetas y filtros externos por multiselect remoto con tags.
+- [x] Conservar integrantes entre páginas/búsquedas, guardado explícito, retirados
+      y límite existente; mantener los consumidores previos de MultiSelect.
+- [x] Reducir el ancho al editar nóminas y preservar el borrador de resultados.
+
+
+### Detalles compactos y campos más claros — 2026-11-01
+
+- [x] Redistribuir detalles y observaciones con dos líneas a todo el ancho.
+- [x] Quitar card exterior de los buscadores de inscripción, conservando filtros.
+- [x] Explicar modalidad y vinculación histórica sin renombrar ni cambiar reglas.
+
+
+### Retiro de la vinculación histórica — 2026-11-01
+
+- [x] Retirar UI, endpoint, Wayfinder y payloads de declaraciones previas.
+- [x] Migrar la columna con limpieza exclusiva del duplicado demo autorizado,
+      auditoría, protección de vínculos desconocidos y manifiesto consistente.
+- [x] Preservar historial al borrar resultados; retirar exclusiones de conteo.
+- [x] Actualizar seeders, pruebas de migración y harness de ambas hojas.
+
+Este bloque sustituye los puntos previos de vinculación y borrado conjunto
+de declaraciones; se conserva la captura manual de historial antiguo.

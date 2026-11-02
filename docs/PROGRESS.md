@@ -2220,3 +2220,161 @@ navegador pasó con los placeholders descriptivos y el modal de confirmación,
 además de eliminación, permisos, borradores, errores, teclado y ambos temas en
 tres tamaños. La respuesta 503 del harness es una simulación deliberada para
 verificar la recuperación. No se ejecutó la suite backend completa en este paso.
+
+## Hoja completa por prueba y varias inscripciones colectivas — 2026-10-28
+
+Convocatoria usa la acción Editar conservando su icono. Pruebas y resultados
+presenta tarjetas compactas con nombre truncado, categoría, modalidad, tipo y
+conteos de equipos o atletas inscritos. El menú ellipsis abre directamente la
+hoja de Inscripciones y resultados o Editar, sin pasar por una vista por cada
+participación. Los botones de creación, inscripción y captura quedan a la derecha.
+
+La hoja existente admite el contexto de prueba y conserva su captura local,
+validación, placeholders descriptivos, múltiples intentos, eliminación pendiente,
+Deshacer, diálogo de confirmación, avisos temporales y protección ante descarte.
+La primera columna identifica Atleta o equipo. Los borradores sobreviven a
+búsquedas y páginas, creación de nuevos equipos, edición de nómina y vinculación
+histórica dentro del mismo modal. Los nombres y metadatos de las filas se
+actualizan al regresar del editor sin sobrescribir las celdas pendientes.
+
+Se añaden GET/PATCH de worksheet por prueba y sus rutas Wayfinder. La lectura
+se comparte mediante CompetitionWorksheetRead; CompetitionWorksheet aplica
+reglas, transacción, permisos, auditoría, eliminación de históricos y reintentos
+a un ámbito explícito de participante o prueba. El contrato de la hoja del
+atleta conserva sus huellas de reintento. La prueba exige entry_id por fila y
+valida su pertenencia; los resultados colectivos no usan participantes ficticios.
+
+Se verificó que el backend permite varios grupos por prueba. La nueva vista
+mantiene Inscribir equipo disponible y refresca conteos e inscripciones tras
+cada guardado. Varios equipos pueden compartir selección de referencia con
+nombres y nóminas propios; sus resultados y medallas son independientes.
+Inscribir atletas individualmente reutiliza el endpoint bulk y los convocados
+existentes. Se mantienen el bloqueo de retirados y el de nóminas con resultados.
+Las inscripciones se guardan por separado del borrador de resultados.
+
+Validación: 34 pruebas backend relevantes, 376 aserciones, Pint, pnpm lint,
+TypeScript y build correctos. La nueva suite cubre múltiples grupos, selección
+compartida, paginación, búsquedas, filas vacías, aislamiento de prueba/federación,
+permisos, medallas por grupo, reintentos y rollback incluyendo históricos.
+El harness trial-worksheet pasó creación sucesiva de grupos, inscripción
+individual múltiple, edición de nómina, reconciliación, errores y reintentos,
+borradores entre páginas/filtros/editores, confirmaciones de descarte y borrado,
+Deshacer, solo lectura, teclado y ambos temas a 375/768/1280. El harness de
+convocatoria también pasó después de compartir la hoja. Su respuesta 503 es
+una simulación deliberada para verificar recuperación.
+
+Se regeneró competition-results.bones.json con snapshotBones desde las tres
+pruebas de demostración y los tres breakpoints. No se modificaron manualmente
+las geometrías. No se ejecutó la suite backend completa; se ejecutaron las
+suites de ambas hojas, inscripciones por atleta y participación de eventos.
+Sin migraciones, dependencias ni commits. No se muestran capturas al finalizar.
+
+
+## Nómina compacta con multiselect y tags — 2026-11-01
+
+La creación y edición de equipos usa el MultiSelect local con búsqueda y
+paginación remotas dentro del desplegable. Admite selección consecutiva sin
+cerrar, integrantes iniciales fuera de página, tags eliminables y contador.
+Los tags con nombres largos se truncan y los grupos grandes se desplazan
+dentro de un área acotada. Al quitar un tag se conserva el foco en el siguiente
+integrante o en el selector. No hay escrituras hasta guardar la nómina.
+
+El modal cambia a ancho compacto durante la nómina y recupera el ancho de la
+hoja al volver. Se conserva el borrador de resultados y las restricciones de
+retirados, límite de integrantes y permisos. El flujo individual y los
+consumidores previos de MultiSelect mantienen sus valores predeterminados.
+
+Validación: pnpm lint, TypeScript y build correctos. El harness trial-worksheet
+pasó selección consecutiva, tags, búsqueda/paginación y errores remotos, nombres
+largos, 21 integrantes iniciales, navegación por teclado, ambos temas y tamaños
+375/768/1280, además del flujo completo de inscripciones/resultados. El harness
+de convocatoria también pasó; su respuesta 503 es una simulación de recuperación.
+No se modificó backend ni se ejecutaron pruebas PHP en este bloque. El editor
+no forma parte de un layout registrado de Boneyard; los bones existentes no
+requieren regeneración por este cambio. Sin dependencias, migraciones ni commits.
+
+
+### Acciones horizontales de la hoja — 2026-11-01
+
+Inscribir equipo/atletas y Agregar resultado comparten una fila alineada a la
+derecha. La inscripción usa variante outline y Agregar resultado conserva
+el estilo principal. Los botones permanecen juntos al adaptarse el encabezado.
+
+Validación del ajuste: lint, TypeScript, build y harness trial-worksheet correctos.
+
+
+## Detalles compactos y explicaciones — 2026-11-01
+
+Los detalles de ambas hojas agrupan puntuaciones y rival/representación;
+desenlace y reconocimiento colectivo disponen de más ancho. Observaciones
+aparece al final a todo el ancho, con dos líneas y redimensionado solo vertical.
+RecordField mantiene cuatro líneas por defecto en otros formularios.
+Se quitó el card exterior en la búsqueda de inscripción individual y convocatoria
+masiva, conservando etiquetas, filtros y paginación. TrialForm explica modalidad
+y ReconcileForm mantiene Vincular declaración previa con ayuda sobre el mismo
+logro histórico y su conteo. No se alteraron reglas, permisos ni endpoints.
+
+Lint, TypeScript y build correctos. El harness de pruebas confirma el texto
+de vinculación y el buscador sin card, además del flujo de inscripción/resultados.
+No se modificaron layouts registrados de Boneyard: los detalles expandidos
+y formularios de inscripción no requieren regenerar los bones de tarjetas.
+Sin cambios backend, dependencias, migraciones ni commits.
+
+El harness de convocatoria también pasó: altura inicial compacta de Observaciones,
+redimensionado, conservación de texto largo al colapsar/expandir detalles, errores
+y guardado conjunto, teclado y ambos temas/tamaños. Se fijó la fila de la respuesta
+de error simulada en el fixture para no depender del orden de edición del borrador.
+La respuesta 503 del harness es intencional para verificar recuperación.
+
+
+## Retiro completo de declaraciones previas vinculadas — 2026-11-01
+
+Se retiran la acción, formulario y editor de vinculación; endpoint y rutas
+Wayfinder; legacyPerformances, can_reconcile y linked_history de las respuestas.
+El historial manual y los resultados de competencias quedan independientes.
+Se quitó competition_result_id del modelo y las exclusiones de reportes y
+puntuaciones. Eliminar un resultado conserva todo el historial manual y la
+inscripción, sin exigir athletes.update. Se mantienen permisos de competencia,
+auditoría, reintentos, ámbitos y reversión transaccional del lote.
+
+Se aplicó en Laradock la nueva migración 2026_11_01_000000, que inspecciona
+todos los vínculos antes de borrar. Solo admite el duplicado original de la
+fuente athlete-points-flow-demo-v1/history-1, con pertenencia y contenido
+verificados; vínculos desconocidos o demos editados detienen la migración.
+Se eliminó únicamente ese duplicado y su referencia de procedencia, actualizando
+el manifiesto y creando una auditoría con snapshot completo y resultado
+conservado. Comparación por hashes antes/después confirma resultados e historial
+manual intactos, y una sola auditoría nueva. El manifiesto sigue consistente
+y sin referencias huérfanas. Los seeders ya no crean el duplicado. down solo
+restaura la columna vacía; no recrea el historial explícitamente eliminado.
+
+Validación inicial: 100 pruebas backend seleccionadas (1150 aserciones), Pint,
+lint, TypeScript y build correctos. Se añadieron pruebas de limpieza autorizada,
+conservación de resultado/conteo/historial/auditoría, rechazo de vínculos ajenos
+y datos editados, ausencia de endpoint y borrado sin permisos de atletas.
+Ambos harness pasaron: ausencia de vinculación y advertencias de borrado de
+históricos, captura, errores, reintentos, eliminación y borradores, permisos,
+teclado, ambos temas y tres tamaños. El 503 de convocatoria es simulado.
+No cambió un layout de skeleton registrado; no se regeneraron bones.
+Sin dependencias nuevas ni commits; no se muestran capturas al finalizar.
+
+Suite backend completa posterior: 384 pruebas correctas y 1 fallo previo en
+Auth/AuthenticationTest (logout espera /, pero redirige a /login), 4907
+aserciones. No se modificó autenticación. Incluye la protección adicional del
+duplicado demo ante modificaciones de clasificación, además de logros/texto.
+
+
+## Organización de commits firmados — 2026-11-01
+
+Los cambios se separan por comportamiento: retiro de vínculos históricos,
+hoja por prueba con inscripciones múltiples y nóminas por tags, detalles
+compactos y documentación. Los archivos compartidos se prepararon parcialmente
+en el índice sin sustituir la copia de trabajo. Los dos estados intermedios
+pasaron TypeScript; las versiones PHP parciales pasaron comprobación de sintaxis
+dentro de Laradock. Se conserva el resultado de la suite completa (384 correctas
+y el fallo previo de redirección de logout), junto con ambos harness correctos.
+No se incluyen credenciales, artefactos de build ni archivos temporales.
+
+La comprobación final volvió a pasar Pint --test, pnpm lint, TypeScript y build.
+El primer commit conserva separadores de línea escapados en su cuerpo; no se
+reescribió el historial, conforme a la política de no modificar commits existentes.

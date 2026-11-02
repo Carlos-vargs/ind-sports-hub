@@ -331,8 +331,8 @@ Los resultados pertenecen a una participación y fase/intento. Solo los premios
 finales aportan medallas al consolidado; una medalla colectiva aporta una unidad
 y aparece en los expedientes de todos los integrantes. Los reconocimientos se
 vinculan a un integrante del equipo. `AthletePerformance` conserva declaraciones
-legadas y no recibe copias de resultados nuevos. Un vínculo explícito con el
-resultado excluye la declaración del doble conteo.
+históricas independientes y no recibe copias de resultados nuevos. Desde el
+retiro de 2026-11-01 no hay vínculos entre declaraciones y resultados.
 
 Los gastos usan decimal, naturaleza y moneda; no se suman a asignaciones IND ni
 a importes legados. Los permisos financieros también protegen los campos antiguos.
@@ -1028,17 +1028,16 @@ y rows indexadas por claves estables. Cada fila
 incluye id de resultado existente o null, entry_id cuando ya existe la
 participación, trial_id y los campos actuales de resultados. Solo se envían
 filas nuevas con datos o filas existentes modificadas; las vacías no generan
-resultados. Los endpoints previos y la pestaña global no cambian.
+resultados. Los endpoints previos permanecen disponibles; la pestaña general
+incorpora la hoja por prueba descrita más adelante.
 
 CompetitionWorksheet bloquea la competencia dentro de una transacción,
 comprueba reintentos mediante request_key y huella en la auditoría existente,
 aplica diferencias de pruebas individuales y crea, modifica o elimina resultados.
-Antes de borrar valida todos los IDs y declaraciones vinculadas, exige
-athletes.update si hay vínculos y comprueba federación y membresía del atleta.
-Elimina explícitamente las declaraciones completas y luego sus resultados,
-sin alterar las inscripciones ni la FK restrictiva. Los IDs deben ser únicos
-y no pueden aparecer simultáneamente en edición y eliminación. La auditoría
-conserva snapshots completos de resultados e históricos eliminados y sus IDs.
+Antes de borrar valida todos los IDs y el ámbito autorizado por competitions.update.
+Elimina solo resultados, conservando las inscripciones y el historial manual.
+Los IDs deben ser únicos y no pueden aparecer simultáneamente en edición y
+eliminación. La auditoría conserva snapshots de resultados eliminados y sus IDs.
 Valida ámbito, pertenencia del resultado y participación, retirados,
 reconocimientos colectivos y bajas sin resultados. La unicidad de medallas se
 comprueba contra el estado final del lote para permitir trasladarlas entre
@@ -1057,9 +1056,7 @@ sin cambios del editor de gastos, compatible con el HTTP local de desarrollo.
 La papelera de un resultado guardado abre el diálogo local con role=alertdialog,
 con foco inicial en Cancelar, Escape y restauración del foco a la acción de fila.
 La confirmación reemplaza el confirm nativo de borrado.
-Informa del alcance del
-equipo y enumera atleta/año de las declaraciones históricas completas a borrar,
-incluidos datos de clasificación y medallas. Marca la fila como Eliminación
+Informa del alcance compartido del equipo; nunca elimina historial manual. Marca la fila como Eliminación
 pendiente, deshabilita su captura y ofrece Deshacer. Las filas pendientes se
 conservan entre páginas, pero no se validan ni se envían como ediciones. Guardar
 aplica el lote completo; eliminar el último resultado deja la inscripción con
@@ -1070,3 +1067,97 @@ placeholder opcional sin modificar sus demás consumidores.
 Los bones de convocatoria se capturan desde el DOM real con Boneyard; el harness
 también captura la tabla en ambos temas y los tres breakpoints. No se generan
 skeletons manuales ni se hacen públicas rutas autenticadas.
+
+
+## Captura por prueba y varias inscripciones colectivas — 2026-10-28
+
+TrialBrowser presenta tarjetas compactas con nombre truncado, categoría,
+modalidad, tipo y conteos de equipos/atletas inscritos y resultados. El menú
+ellipsis abre Inscripciones y resultados o Editar. En convocatoria la acción
+Editar mantiene el icono y abre el formulario existente.
+
+ParticipantTrials admite dos contextos explícitos: participante o prueba. La
+hoja por prueba usa Atleta o equipo como primera columna fija y reutiliza filas,
+detalles, placeholders, validación local, borradores, eliminación pendiente,
+Deshacer, diálogo de confirmación y notificaciones temporales de convocatoria.
+Los borradores permanecen al buscar y paginar. La lista de inscripciones se
+actualiza al volver de un editor sin sobrescribir valores editados; también
+actualiza nombres y metadatos de las filas pendientes.
+
+GET/PATCH competitions/{competition}/trials/{trial}/worksheet conservan los
+permisos competitions.view/update y el aislamiento federativo del calendario.
+La lectura usa CompetitionWorksheetRead, compartido con la hoja del atleta:
+filas paginadas de 12, una por resultado o inscripción vacía, búsqueda por nombre
+de inscripción, disponibilidad de borrado y motivo de bloqueo por permisos. Las opciones de inscripciones se devuelven como
+metadatos; no se descargan todos sus resultados para paginar en el frontend.
+
+El PATCH por prueba admite request_key, delete_result_ids y rows con entry_id
+obligatorio perteneciente a esa prueba. CompetitionWorksheet comparte la misma
+transacción, bloqueos, reglas, borrado de resultados y auditoría para ambos
+contextos, con ámbito de entradas definido por participante o por prueba. No
+se simula un atleta para los equipos. El ámbito de prueba se incorpora a la
+huella y usa la acción trial-worksheet; se preservan las huellas de reintento
+del contrato anterior por participante. Las medallas son únicas por inscripción
+y reconocimiento, permitiendo resultados independientes de distintos equipos.
+
+Inscribir equipo, Inscribir atletas y Editar nómina
+cambian el contenido del mismo modal. Sus guardados usan los endpoints existentes
+y son independientes del Guardar cambios de resultados. La edición de nómina
+conserva búsqueda, paginación, selección y aviso de descarte; se bloquea cuando
+la inscripción ya tiene resultados. La inscripción individual múltiple reutiliza
+el endpoint bulk y evita repetir atletas ya inscritos. La selección de referencia
+no identifica de forma única a una inscripción: varios grupos pueden usarla,
+con nombres, nóminas y resultados propios. No hay un máximo global de un equipo;
+se conserva el límite técnico existente de 100 integrantes por envío. Los
+conteos y opciones se vuelven a consultar tras cada operación confirmada.
+
+Los skeletons del panel results se regeneran con snapshotBones desde las tres
+tarjetas de demostración, a 375/768/1280; no se editan manualmente sus geometrías.
+
+### Nómina compacta de equipos — 2026-11-01
+
+El editor de equipos reutiliza MultiSelect con búsqueda y paginación remotas,
+estados de carga/error y opciones deshabilitadas. Las extensiones son opcionales:
+los selectores de bancos y canales conservan su presentación predeterminada.
+Los integrantes seleccionados se muestran como tags eliminables; sus nombres
+se conservan en el estado local entre páginas y búsquedas. El alta y la baja
+solo modifican el borrador hasta Guardar nómina, mediante los endpoints actuales.
+El modal usa ancho compacto durante la nómina y recupera el ancho de la hoja
+al volver; el componente de resultados permanece montado y conserva su borrador.
+El flujo individual conserva su selector y sus restricciones actuales.
+
+
+### Detalles compactos y ayudas de captura — 2026-11-01
+
+WorksheetRow distribuye puntuaciones, rival/representación y selectores antes
+de Observaciones, que ocupa el ancho completo con dos líneas iniciales y
+redimensionado vertical. RecordField permite rows opcional (predeterminado 4)
+para conservar los demás formularios. Los buscadores de inscripción individual
+y convocatoria masiva conservan sus controles sin FiltersCard exterior.
+TrialForm explica la modalidad como clasificación opcional del catálogo,
+distinta de Individual/Equipo. La ayuda de declaración previa se retiró con
+la función completa el 2026-11-01, según la decisión posterior. No cambian contratos ni reglas de inscripción/resultados.
+
+
+### Historial y resultados independientes — 2026-11-01
+
+Se retira la vinculación manual de declaraciones previas: sin acción, formulario,
+endpoint POST reconcile, rutas Wayfinder, legacyPerformances, can_reconcile ni
+linked_history en la lectura. competition_result_id desaparece del modelo y
+de la tabla de historial mediante una migración nueva, sin alterar las anteriores.
+Las actividades gestionadas generan resultados desde sus inscripciones; los
+logros antiguos se capturan manualmente sin reconstruir sus actividades. No se
+crean copias ni hay un bloqueo automático por año. Reportes y puntuaciones
+conservan sus reglas habituales sobre ambas fuentes independientes.
+
+La migración inspecciona todos los vínculos antes de modificar datos y admite
+solo el duplicado identificado por la fuente athlete-points-flow-demo-v1,
+referencia history-1, contenido original y pertenencia al resultado de oro
+del mismo atleta/federación/año. Un vínculo desconocido o registro editado
+detiene todo el retiro. El duplicado autorizado y su referencia de procedencia
+se eliminan transaccionalmente; se actualiza el manifiesto de demostración y
+se audita el contenido anterior completo. El resultado y las auditorías previas
+se conservan. down restaura la columna vacía, no recrea el duplicado eliminado.
+Los seeders no vuelven a generar ese duplicado. Eliminar resultados ahora
+requiere competitions.update, preserva el historial y mantiene inscripciones,
+reintentos, ámbito federativo y reversión completa del lote.
