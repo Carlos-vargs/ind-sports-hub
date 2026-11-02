@@ -1,5 +1,20 @@
 # Architecture
 
+## Budget listing queries
+
+Both budget indexes use `BudgetListing` for validated `q`, `federation_id`,
+`from`, `to`, and `status` filters, authorized federation options, and exact
+integer-cent summaries. `visibleTo` constrains rows before filtering and
+aggregation. Summary totals cover all matching records before pagination,
+ignore only the status filter, and keep NIO/USD separate. Allocation searches
+match concept/reference and use issue dates; request searches match activity
+titles and use creation dates, including the entire final day. The current
+year is the default period. Existing workflow states and routes are unchanged.
+
+The React budget indexes share a filter form and a compact four-part summary.
+Result cards use one/two/three columns on mobile/tablet/desktop. Query-string
+pagination retains applied filters; consulting new filters starts on page one.
+
 ## Overview
 
 `ind-sports-hub` is a modern Laravel monolith for institutional sports information management. Laravel owns authentication, authorization, validation, persistence, and business rules. React and TypeScript provide the user interface inside Laravel through Inertia. The application must not become a separate frontend SPA or an API-only backend.

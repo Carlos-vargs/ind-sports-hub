@@ -1,5 +1,17 @@
 # Implementation Plan
 
+## Budget consultation redesign — 2026-11-02
+
+Implemented matching consultation layouts for allocations and activity funding
+requests: compact monetary summaries, name/federation/date/state filters,
+explicit Consultar/Limpiar actions, responsive card grids, and query-preserving
+pagination. Summaries apply name/federation/dates across all pages and retain
+all statuses. Currency totals remain separate; workflow transitions and the
+database schema are unchanged. No historical comparisons or conversions were
+added to this delivery. Validation on 2026-11-02: Pint, lint, build, and both
+budget browser checks pass; the full Laravel suite has 406 passing tests and
+the previously documented logout redirect failure (expects `/`, gets `/login`).
+
 ## Current Status
 
 Reviewed on 2026-10-25: the Laravel/Inertia foundation, shadcn/ui shell and authorization foundation are working, including six operational profiles and federation access boundaries. Federation and athlete creation/editing include interview fields, yearly records and private attachments. Calendar/competition consultation, annual history import, consolidated reports, Excel/PDF exports, federation bank accounts and audited NIO/USD allocations are implemented. The athlete directory and individual sports/history profile are also implemented. The dashboard combines persisted queries with explicitly demonstrative indicators; Phase 7 remains incomplete. Boneyard, federation directory server pagination, additional profile tabs and institutional approval rules remain pending. The activity workflow now includes athlete trial tags, event funding requests with currency conversion, calendar status filters, yearly comparisons and aligned exports. Current validation: 361 tests pass and one pre-existing logout redirect assertion fails; Pint, lint and TypeScript/Vite build pass.

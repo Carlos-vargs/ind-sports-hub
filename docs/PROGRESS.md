@@ -1,5 +1,23 @@
 # Progress
 
+## Budget consultation — 2026-11-02
+
+- Updated both budget indexes to follow the calendar/competition design.
+- Added compact summaries by status with exact NIO/USD totals and record counts;
+  state filters affect only listings, as explained in the interface.
+- Added validated search, authorized federation selection, inclusive date ranges,
+  current-year defaults, reset actions, and filter-preserving pagination.
+- Replaced full-width result cards with responsive one/two/three-column grids.
+- Added feature coverage for combined/individual filters, literal wildcard
+  searches, exact totals across pages, boundaries, empty results, and access.
+- Added browser coverage using production assets and synthetic Inertia responses;
+  no application records or workflows are changed by browser checks.
+- Validation: Pint, pnpm lint, TypeScript/Vite build, budget-listings browser
+  checks (375/768/1440, light/dark, filters/reset/pagination/keyboard/empty
+  states), and the existing event-budget-requests browser regression pass.
+  Full Laravel suite: 406 passed, 1 pre-existing logout redirect failure
+  (`AuthenticationTest.php:49`, expects `/`, receives `/login`), 5470 assertions.
+
 ## Complete
 
 - Read `SKILL.md` completely.
