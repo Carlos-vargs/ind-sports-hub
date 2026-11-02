@@ -1,5 +1,50 @@
 # Progress
 
+## FENIKA-DO rank demo — 2026-11-02
+
+- Added an explicit local/testing-only seeder for the existing FENIKA-DO and
+  active Senior -67 kg category, with an existing administrator as author.
+- Loaded PRUEBA Bronce/Plata/Oro FENIKA in the local database with 20/60/120
+  points, respectively; only the 120-point athlete qualifies as elite.
+- Created exactly three athletes, three current seasons, three fictional
+  historical records, and ten provenance references. Existing competitions,
+  categories, and users are unchanged.
+- Repeated loads preserve manual edits and historical years; incomplete
+  references and failed score verification stop the transaction.
+- Pint and 24 seeder/scoring tests pass (159 assertions). Local persisted
+  scores and record counts were verified after the explicit load.
+
+## Athlete card ranks — 2026-11-02
+
+- Moved state badges to the top right and grouped federation, discipline, and
+  optional category beside the score medallion, preserving profile links.
+- Added directory-only visual ranks: unranked 0, bronze 1–49, silver 50–99,
+  gold 100+. Rank labels, exact scores, and keyboard/hover tooltips clarify
+  that these are score ranks, not medals earned in competitions.
+- Kept the elite badge separate and dependent only on `is_elite`; unknown-age
+  help and the shared points display in other views remain available.
+- This presentation change does not alter backend responses or scoring rules.
+- Validation: pnpm lint/build and Chromium directory checks pass, including
+  0/1/49/50/99/100 boundaries, gold without elite status, names/category
+  variations, top-right status alignment, keyboard/hover tooltips, and
+  375/768/1440 layouts in both themes. No PHP rerun for this visual adjustment.
+
+## Athlete directory — 2026-11-02
+
+- Added compact total/active/inactive/elite indicators over all filtered pages.
+- Reused existing elite scoring in batches of 500, independently of the stored
+  high-performance flag; preserved points, medal, and unknown-age help.
+- Added optional paired registration dates with inclusive boundaries, reset,
+  validation feedback, and filter-preserving pagination.
+- Added active/inactive badges and aligned the responsive directory grid.
+- Kept authorization and profile data boundaries unchanged.
+- Validation: Pint, pnpm lint/build, 29 targeted athlete/profile/scoring tests,
+  and Chromium checks at 375/768/1440 in light/dark pass. Browser checks use
+  synthetic responses and cover badges, elite medal, unknown-age help, date
+  truncation, filtering, pagination, reset, keyboard, and empty results.
+  Full Laravel suite: 413 passed, 1 pre-existing logout redirect failure
+  (`AuthenticationTest.php:49`, expects `/`, receives `/login`), 5672 assertions.
+
 ## Budget consultation — 2026-11-02
 
 - Updated both budget indexes to follow the calendar/competition design.

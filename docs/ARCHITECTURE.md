@@ -1,5 +1,18 @@
 # Architecture
 
+## Athlete directory summaries
+
+The general athlete directory adds `athleteCounts` (total, active, inactive,
+elite) over the authorized search/federation/registration-date selection before
+pagination. State filters affect only the list. Elite classification reuses
+`AthletePoints::forAthletes` in batches of 500 and remains separate from the
+stored high-performance flag. Counts do not expose age, birth dates, or history.
+
+Optional `from`/`to` parameters filter `created_at`, require both endpoints, and
+include the entire last day. The default and reset have no date restriction.
+The Inertia page retains search/state/federation filters and adds the shared
+single-line date picker, reset action, and active/inactive badges.
+
 ## Budget listing queries
 
 Both budget indexes use `BudgetListing` for validated `q`, `federation_id`,

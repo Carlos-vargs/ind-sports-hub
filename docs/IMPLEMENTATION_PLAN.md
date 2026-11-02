@@ -1,5 +1,24 @@
 # Implementation Plan
 
+## FENIKA-DO rank demonstration — 2026-11-02
+
+Added and explicitly executed `FenikaAthleteRanksDemoSeeder` locally. Three
+fictional athletes and their current seasons/histories demonstrate 20/60/120
+points without new competitions or scoring exceptions. Provenance makes the
+load repeatable without overwriting manual edits or renewing historical years.
+Pint and 24 seeder/scoring tests pass; documentation is in `docs/ATHLETE_POINTS.md`.
+
+## Athlete directory redesign — 2026-11-02
+
+Implemented four compact directory indicators (total, active, inactive, elite),
+registration date filtering without an initial range, explicit reset, status
+badges, and responsive one/two/three-column cards. The existing points and elite
+medal remain intact. All summary queries respect federation access and apply
+search/federation/date filters while ignoring the list's status filter. No
+schema, scoring-rule, or athlete-profile changes are required. Pint, lint,
+build, 29 targeted tests, and responsive browser checks pass. The full Laravel
+suite has 413 passing tests and the known logout redirect assertion failure.
+
 ## Budget consultation redesign — 2026-11-02
 
 Implemented matching consultation layouts for allocations and activity funding

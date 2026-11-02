@@ -56,10 +56,22 @@ no se sobrescriben por este cálculo.
 
 ## Consulta y operación
 
-Las tarjetas del directorio y la ficha federativa muestran solo el puntaje y,
-si corresponde, el icono de medalla de 16 px. Las respuestas existentes incluyen
-`score_points`, `is_elite` y `score_age_known`; no se añaden rutas. El cálculo
-consulta únicamente los atletas de la página mediante consultas por lotes.
+El directorio muestra un rango visual por puntaje: Sin rango (0), Bronce
+(1–49), Plata (50–99) y Oro (100 o más), junto al valor numérico y un medallón.
+Estos rangos no representan medallas ganadas ni cambian el cálculo deportivo.
+Un atleta Oro no es necesariamente élite; el distintivo Élite sigue dependiendo
+exclusivamente de `is_elite`. El tooltip explica los umbrales y mantiene la ayuda
+para edades desconocidas. El estado aparece arriba a la derecha; federación,
+disciplina y categoría se agrupan junto al medallón.
+
+La ficha federativa conserva la presentación compartida de puntaje y medalla
+de élite de 16 px. Las respuestas existentes incluyen
+`score_points`, `is_elite` y `score_age_known`; no se añaden rutas. Los puntajes
+de las tarjetas se calculan para los atletas de la página.
+El resumen del directorio calcula además el total élite sobre todos los atletas
+que coinciden con nombre/disciplina, federación y fecha de registro, en lotes
+de 500. El filtro de estado afecta solo al listado, no al resumen. No se
+persisten puntajes ni se realizan consultas individuales por atleta.
 La edad y nacimiento usados internamente no se añaden al payload de las tarjetas.
 
 Se recalcula al consultar. Correcciones deportivas, cambios de edad y cambios
@@ -111,3 +123,35 @@ Resultados esperados con las reglas actuales en la primera carga:
 
 Las fechas se fijan al cargar; repetir no desplaza años ni nacimientos. El
 puntaje cambiará normalmente con el tiempo. No se incluye en `DatabaseSeeder`.
+
+## Rangos ficticios en FENIKA-DO
+
+Desde el workspace de Laradock, en `/var/www/ind-sports-hub`:
+
+```bash
+php artisan db:seed --class=FenikaAthleteRanksDemoSeeder
+```
+
+Carga explícita exclusiva de `local/testing`. Requiere FENIKA-DO, su categoría
+activa `Senior -67 kg` de Karate Do y un usuario Administrador existentes.
+No se incorpora a `DatabaseSeeder` ni crea federaciones, categorías o cuentas.
+
+| Atleta ficticio | Registro del año de carga | Puntaje inicial | Rango | Élite |
+|---|---|---:|---|---|
+| PRUEBA Bronce FENIKA | Un bronce nacional | 20 | Bronce | No |
+| PRUEBA Plata FENIKA | Una plata internacional | 60 | Plata | No |
+| PRUEBA Oro FENIKA | Tres oros nacionales | 120 | Oro | Sí |
+
+Crea tres atletas activos de 25 años, sin nacimiento ni documentos personales,
+con temporada actual y un historial ficticio identificado por atleta. Los
+puntajes se verifican con `AthletePoints` dentro de la transacción antes de
+confirmar la carga. Los registros participan en los agregados locales de
+FENIKA-DO; sus nombres y notas los identifican expresamente como pruebas.
+
+Las referencias usan `fenika-athlete-ranks-demo-v1`. Repetir una carga completa
+no duplica datos, no sobrescribe ediciones y no renueva los años históricos o
+las temporadas. Si faltan referencias o registros, se detiene para conciliación.
+Los puntajes y rangos evolucionan normalmente con el paso del tiempo. La salida
+del comando muestra los puntos recalculados, la condición élite y los enlaces
+al expediente; buscar `PRUEBA` y seleccionar FENIKA-DO en el directorio permite
+consultar los tres casos.
