@@ -7,9 +7,11 @@ use App\Models\CompetitionBudgetRequest;
 use App\Notifications\EventBudgetRequested;
 use App\Services\CompetitionRecords;
 use App\Services\EventBudgetRequests;
+use App\Support\BudgetListing;
 use App\Support\FederationAccess;
 use App\Support\MoneyRules;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -25,8 +27,23 @@ class CompetitionBudgetRequestController extends Controller
     {
         $this->canView($request);
 
+        $statuses = ['pending', 'approved', 'rejected'];
+        $filters = BudgetListing::filters($request, $statuses);
+        $query = CompetitionBudgetRequest::visibleTo($request->user())
+            ->whereHas('competition', fn ($q) => $q
+                ->titleContains($filters['q'])
+                ->when($filters['federation_id'], fn ($q, $id) => $q->where('federation_id', $id)))
+            ->where('created_at', '>=', $filters['from'].' 00:00:00')
+            ->where('created_at', '<', Carbon::parse($filters['to'])->addDay()->toDateString());
+
         return Inertia::render('Budget/Requests/Index', [
-            'requests' => CompetitionBudgetRequest::visibleTo($request->user())->with(['competition:id,title,federation_id', 'competition.federation:id,name', 'requester:id,name'])->latest('id')->paginate(20),
+            'summary' => BudgetListing::summary($query, $statuses),
+            'federations' => BudgetListing::federations($request),
+            'defaultPeriod' => ['from' => now()->startOfYear()->toDateString(), 'to' => now()->endOfYear()->toDateString()],
+            'filters' => $filters,
+            'requests' => (clone $query)->with(['competition:id,title,federation_id', 'competition.federation:id,name', 'requester:id,name'])
+                ->when($filters['status'], fn ($q, $status) => $q->where('status', $status))
+                ->latest('id')->paginate(20)->appends($filters),
             'canViewAllocations' => $request->user()->can('budget.view') || $request->user()->can('budget.view-all'),
         ]);
     }

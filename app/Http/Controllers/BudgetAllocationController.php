@@ -13,6 +13,7 @@ use App\Services\CompetitionRecords;
 use App\Services\EventExpenseFunding;
 use App\Services\ReportBranding;
 use App\Support\BudgetExchange;
+use App\Support\BudgetListing;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -28,13 +29,23 @@ class BudgetAllocationController extends Controller
     public function index(Request $request)
     {
         abort_unless($request->user()->can('budget.view') || $request->user()->can('budget.view-all'), 403);
-        $filters = $request->validate(['status' => ['nullable', 'in:pending,accepted,cancelled'], 'federation_id' => ['nullable', 'integer', 'exists:federations,id']]);
+        $statuses = ['pending', 'accepted', 'cancelled'];
+        $filters = BudgetListing::filters($request, $statuses);
+        $name = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($filters['q'])).'%';
+        $query = BudgetAllocation::query()->visibleTo($request->user())
+            ->when($filters['q'] !== '', fn ($q) => $q->where(fn ($q) => $q
+                ->whereRaw("LOWER(concept) LIKE ? ESCAPE '!'", [$name])
+                ->orWhereRaw("LOWER(reference) LIKE ? ESCAPE '!'", [$name])))
+            ->when($filters['federation_id'], fn ($q, $id) => $q->where('federation_id', $id))
+            ->whereBetween('issued_on', [$filters['from'], $filters['to']]);
 
         return Inertia::render('Budget/Index', [
-            'allocations' => BudgetAllocation::query()->visibleTo($request->user())->with('federation:id,name,acronym,logo_path')
-                ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
-                ->when($filters['federation_id'] ?? null, fn ($q, $id) => $q->where('federation_id', $id))
-                ->latest('id')->paginate(20)->withQueryString(),
+            'summary' => BudgetListing::summary($query, $statuses),
+            'federations' => BudgetListing::federations($request),
+            'defaultPeriod' => ['from' => now()->startOfYear()->toDateString(), 'to' => now()->endOfYear()->toDateString()],
+            'allocations' => (clone $query)->with('federation:id,name,acronym,logo_path')
+                ->when($filters['status'], fn ($q, $status) => $q->where('status', $status))
+                ->latest('id')->paginate(20)->appends($filters),
             'pendingRequestsCount' => CompetitionBudgetRequest::visibleTo($request->user())->where('status', 'pending')->count(),
             'canCreate' => $request->user()->can('budget.create') && $request->user()->can('budget.view-all'),
             'filters' => $filters,
