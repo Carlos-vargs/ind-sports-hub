@@ -1349,3 +1349,38 @@ foreign keys restrict deletion to retain the account's audit trail; deleted
 actors become null. The dialog fetches 15 changes per page only when opened,
 cancels obsolete requests, supports retry and never exposes reasons to the
 blocked account at login. History timestamps are serialized as ISO UTC.
+
+
+## Dashboard data sources — 2026-11-02
+
+`DashboardController` calculates every value from persisted records; React only
+formats and displays those props. Existing seeded/simulated records are included
+within the same authorized scope; the dashboard does not certify their origin.
+
+- `summary.federations`: all authorized federations with `federations.view`.
+- `summary.activeAthletes`: authorized athletes currently marked active.
+- `summary.monthlyActivities`: dated `Competition` records overlapping the
+  current month, including cancelled/suspended records. This is a calendar
+  inventory count, not a count of completed events. Undated records are excluded.
+- `calendarSummary`: annual registered/completed/undated counts by
+  `calendar_year`; upcoming starts from today through today + 30 days, inclusive,
+  with pending/planned status. Annual completed requires completed status;
+  undated means `scheduled_on` is null regardless of status.
+- `athleteRegistrations`: twelve calendar months ending in the current month,
+  grouped by athlete `created_at`, including inactive athletes. Missing months
+  are zero. This describes system registration, not historical active rosters.
+- `disciplineDistribution`: current active athletes, six largest disciplines
+  plus the sum of remaining disciplines as Other (`Otras`), with stable tie order.
+- `recentActivities`: latest four `Competition` records by creation timestamp
+  and descending ID, displaying creation date explicitly as registration date.
+  The legacy `FederationActivity` table is no longer a dashboard source.
+- Recent athletes retain their existing five-record query. Budget status counts
+  retain `BudgetAllocation::visibleTo`. User totals are null without `users.view`.
+
+Sports queries apply `FederationAccess` and module permissions before aggregation
+or serialization. Unauthorized sports props contain zeros/empty lists, never
+restricted records. Each UI block has its own permission gate. Date windows use
+one immutable reference in the application timezone. The shared sidebar inset
+allows shrinking with `min-w-0`, so wide dashboard tables/charts scroll inside
+their cards rather than widening the tablet page. There is no cache, fixture
+fallback, new endpoint or database migration.

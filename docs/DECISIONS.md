@@ -761,3 +761,19 @@ Los indicadores de Administración usan el componente compacto de Calendario y
 competencias y se sitúan encima de filtros explícitos Consultar/Limpiar. Los
 conteos aplican todos los filtros y abarcan todas las páginas; únicamente el
 indicador Permisos disponibles representa siempre el catálogo completo.
+
+
+## ADR - Dashboard uses operational records and registration dates (2026-11-02)
+
+Decision: Replace illustrative dashboard values with authorized persisted
+queries. Use `Competition`, the operational calendar, for activity rather than
+legacy `FederationActivity`. Describe athlete trends as monthly system
+registrations using `created_at`.
+
+Reason: The presentation must reflect available records, and current athlete
+status cannot reliably reconstruct historical active-athlete counts.
+
+Consequences: Existing seeded records remain included; no seeders or records are
+changed. Unknown completeness/coverage percentages are removed. Calendar,
+athlete, federation, user and budget blocks retain independent permissions.
+Metric periods and definitions are documented in `ARCHITECTURE.md`.

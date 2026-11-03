@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\Athlete;
+use App\Models\Competition;
 use App\Models\Federation;
-use App\Models\FederationActivity;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
@@ -60,10 +60,10 @@ test('authenticated users receive the persisted dashboard summary', function () 
         'discipline' => 'Atletismo',
     ]);
     Athlete::factory()->inactive()->for($federation)->create();
-    FederationActivity::query()->create([
+    Competition::query()->create([
         'federation_id' => $federation->id,
         'title' => 'Concentración nacional',
-        'occurred_at' => now(),
+        'scheduled_on' => now()->toDateString(),
     ]);
 
     $this->actingAs($users->first())
@@ -80,5 +80,5 @@ test('authenticated users receive the persisted dashboard summary', function () 
             ->where('disciplineDistribution.0.value', 3)
             ->has('recentAthletes', 4)
             ->has('recentActivities', 1)
-            ->where('demo.upcomingEvents', 24));
+            ->missing('demo'));
 });

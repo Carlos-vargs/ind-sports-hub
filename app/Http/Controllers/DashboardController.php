@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Athlete;
 use App\Models\BudgetAllocation;
+use App\Models\Competition;
 use App\Models\Federation;
-use App\Models\FederationActivity;
 use App\Models\User;
 use App\Support\FederationAccess;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,11 +20,34 @@ class DashboardController extends Controller
         $user = $request->user();
         $athletes = FederationAccess::constrain(Athlete::query(), $user)
             ->when(! $user->can('athletes.view'), fn ($query) => $query->whereRaw('1 = 0'));
-        $activities = FederationAccess::constrain(FederationActivity::query(), $user)
+        $activities = FederationAccess::constrain(Competition::query(), $user)
             ->when(! $user->can('competitions.view'), fn ($query) => $query->whereRaw('1 = 0'));
         $activeAthletes = (clone $athletes)->where('status', 'active');
         $budget = BudgetAllocation::query()->visibleTo($user)
             ->when(! ($user->can('budget.view') || $user->can('budget.view-all')), fn ($query) => $query->whereRaw('1 = 0'));
+
+        $today = CarbonImmutable::today();
+        $yearlyActivities = (clone $activities)->where('calendar_year', $today->year);
+        $firstMonth = $today->startOfMonth()->subMonths(11);
+        $monthlyRegistrations = (clone $athletes)
+            ->whereBetween('created_at', [$firstMonth, $today->endOfMonth()->endOfDay()])
+            ->selectRaw('SUBSTR(CAST(created_at AS TEXT), 1, 7) AS month, COUNT(*) AS total')
+            ->groupBy('month')
+            ->pluck('total', 'month');
+        $disciplines = (clone $activeAthletes)
+            ->selectRaw('discipline, count(*) as total')
+            ->groupBy('discipline')
+            ->orderByDesc('total')
+            ->orderBy('discipline')
+            ->get()
+            ->map(fn (Athlete $athlete): array => [
+                'name' => $athlete->discipline,
+                'value' => (int) $athlete->getAttribute('total'),
+            ]);
+        $distribution = $disciplines->take(6)->values();
+        if ($disciplines->count() > 6) {
+            $distribution->push(['name' => 'Otras', 'value' => $disciplines->slice(6)->sum('value')]);
+        }
 
         return Inertia::render('Dashboard', [
             'access' => [
@@ -33,6 +56,8 @@ class DashboardController extends Controller
                 'federations' => $user->federations()->pluck('acronym'),
                 'canViewAthletes' => $user->can('athletes.view'),
                 'canViewFederations' => $user->can('federations.view'),
+                'canViewCompetitions' => $user->can('competitions.view'),
+                'canViewUsers' => $user->can('users.view'),
                 'canViewBudget' => $user->can('budget.view') || $user->can('budget.view-all'),
             ],
             'budgetSummary' => [
@@ -43,21 +68,29 @@ class DashboardController extends Controller
             'summary' => [
                 'federations' => FederationAccess::constrain(Federation::query(), $user, 'id')->when(! $user->can('federations.view'), fn ($query) => $query->whereRaw('1 = 0'))->count(),
                 'activeAthletes' => (clone $activeAthletes)->count(),
-                'users' => $user->can('users.view') ? User::query()->count() : 1,
+                'users' => $user->can('users.view') ? User::query()->count() : null,
                 'monthlyActivities' => (clone $activities)
-                    ->whereBetween('occurred_at', [now()->startOfMonth(), now()->endOfMonth()])
+                    ->whereNotNull('scheduled_on')
+                    ->inDateRange($today->startOfMonth()->toDateString(), $today->endOfMonth()->toDateString())
                     ->count(),
             ],
-            'disciplineDistribution' => (clone $activeAthletes)
-                ->selectRaw('discipline, count(*) as total')
-                ->groupBy('discipline')
-                ->orderByDesc('total')
-                ->limit(6)
-                ->get()
-                ->map(fn (Athlete $athlete): array => [
-                    'name' => $athlete->discipline,
-                    'value' => (int) $athlete->getAttribute('total'),
-                ]),
+            'calendarSummary' => [
+                'year' => $today->year,
+                'registered' => (clone $yearlyActivities)->count(),
+                'completed' => (clone $yearlyActivities)->where('status', 'completed')->count(),
+                'undated' => (clone $yearlyActivities)->whereNull('scheduled_on')->count(),
+                'upcoming' => (clone $activities)->whereIn('status', ['pending', 'planned'])
+                    ->whereBetween('scheduled_on', [$today->toDateString(), $today->addDays(30)->toDateString()])->count(),
+            ],
+            'athleteRegistrations' => collect(range(0, 11))->map(function (int $index) use ($firstMonth, $monthlyRegistrations): array {
+                $month = $firstMonth->addMonths($index);
+
+                return [
+                    'label' => $month->locale('es')->translatedFormat('M Y'),
+                    'value' => (int) ($monthlyRegistrations[$month->format('Y-m')] ?? 0),
+                ];
+            }),
+            'disciplineDistribution' => $distribution,
             'recentAthletes' => (clone $athletes)
                 ->with('federation:id,name,acronym')
                 ->latest()
@@ -79,28 +112,15 @@ class DashboardController extends Controller
                 ]),
             'recentActivities' => (clone $activities)
                 ->with('federation:id,name,acronym')
-                ->latest('occurred_at')
+                ->latest()->orderByDesc('id')
                 ->limit(4)
                 ->get()
-                ->map(fn (FederationActivity $activity): array => [
+                ->map(fn (Competition $activity): array => [
                     'id' => $activity->id,
                     'title' => $activity->title,
                     'federation' => $activity->federation->acronym,
-                    'occurredAt' => $activity->occurred_at->toDateString(),
+                    'registeredAt' => $activity->created_at->toDateString(),
                 ]),
-            'demo' => [
-                'athleteTrend' => collect([42, 48, 51, 57, 63, 71, 76, 82, 91, 96, 103, 108])
-                    ->values()
-                    ->map(fn (int $value, int $index): array => [
-                        'label' => Carbon::now()->subMonths(11 - $index)->locale('es')->translatedFormat('M'),
-                        'value' => $value,
-                    ]),
-                'weeklyActivity' => [18, 24, 20, 31, 28, 36, 29],
-                'upcomingEvents' => 24,
-                'regionalCoverage' => 72,
-                'completedProfiles' => 83,
-                'federationsReporting' => 5,
-            ],
         ]);
     }
 }

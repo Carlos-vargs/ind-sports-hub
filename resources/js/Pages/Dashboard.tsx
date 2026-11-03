@@ -16,12 +16,10 @@ import { index as federationsIndex } from '@/routes/federations';
 import { Head, Link } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import {
-    Activity,
     ArrowUpRight,
     CalendarDays,
     CheckCircle2,
     CircleUserRound,
-    MapPinned,
     ShieldCheck,
     Trophy,
     Users,
@@ -30,7 +28,7 @@ import {
 type Summary = {
     federations: number;
     activeAthletes: number;
-    users: number;
+    users: number | null;
     monthlyActivities: number;
 };
 
@@ -58,16 +56,15 @@ type RecentActivity = {
     id: number;
     title: string;
     federation: string;
-    occurredAt: string;
+    registeredAt: string;
 };
 
-type DemoData = {
-    athleteTrend: Array<{ label: string; value: number }>;
-    weeklyActivity: number[];
-    upcomingEvents: number;
-    regionalCoverage: number;
-    completedProfiles: number;
-    federationsReporting: number;
+type CalendarSummary = {
+    year: number;
+    registered: number;
+    completed: number;
+    undated: number;
+    upcoming: number;
 };
 
 type DashboardProps = {
@@ -78,13 +75,16 @@ type DashboardProps = {
         canViewAthletes: boolean;
         canViewFederations: boolean;
         canViewBudget: boolean;
+        canViewCompetitions: boolean;
+        canViewUsers: boolean;
     };
     budgetSummary: { pending: number; accepted: number; cancelled: number };
     summary: Summary;
     disciplineDistribution: Discipline[];
     recentAthletes: RecentAthlete[];
     recentActivities: RecentActivity[];
-    demo: DemoData;
+    calendarSummary: CalendarSummary;
+    athleteRegistrations: Array<{ label: string; value: number }>;
 };
 
 const palette = [
@@ -96,49 +96,16 @@ const palette = [
     'bg-neutral-300 dark:bg-neutral-700',
 ];
 
-function MiniTrend({ values }: { values: number[] }) {
-    const maximum = Math.max(...values);
-    const minimum = Math.min(...values);
-    const range = maximum - minimum || 1;
-    const points = values
-        .map((value, index) => {
-            const x = (index / (values.length - 1)) * 92 + 4;
-            const y = 36 - ((value - minimum) / range) * 28;
-
-            return `${x},${y}`;
-        })
-        .join(' ');
-
-    return (
-        <svg
-            aria-hidden="true"
-            className="h-10 w-24"
-            viewBox="0 0 100 44"
-            preserveAspectRatio="none"
-        >
-            <polyline
-                points={points}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                vectorEffect="non-scaling-stroke"
-            />
-        </svg>
-    );
-}
-
 function MetricCard({
     label,
     value,
     detail,
     icon: Icon,
-    trend,
 }: {
     label: string;
     value: string | number;
     detail: string;
     icon: LucideIcon;
-    trend: number[];
 }) {
     return (
         <Card className="rounded-lg py-0">
@@ -159,38 +126,18 @@ function MetricCard({
                         {detail}
                     </p>
                 </div>
-                <div className="text-brand-orange shrink-0">
-                    <MiniTrend values={trend} />
-                </div>
             </CardContent>
         </Card>
     );
 }
 
-function ProgressMetric({
-    label,
-    value,
-    suffix = '%',
-    progress = value,
-}: {
-    label: string;
-    value: number;
-    suffix?: string;
-    progress?: number;
-}) {
+function CalendarMetric({ label, value }: { label: string; value: number }) {
     return (
         <div className="border-r px-4 py-4 last:border-r-0">
             <p className="text-muted-foreground text-xs">{label}</p>
             <p className="mt-2 text-2xl font-semibold tabular-nums">
                 {formatCount(value)}
-                {suffix}
             </p>
-            <div className="bg-muted mt-3 h-1.5 overflow-hidden rounded-full">
-                <div
-                    className="bg-brand-orange h-full rounded-full"
-                    style={{ width: `${Math.min(progress, 100)}%` }}
-                />
-            </div>
         </div>
     );
 }
@@ -209,13 +156,20 @@ export default function Dashboard({
     disciplineDistribution,
     recentAthletes,
     recentActivities,
-    demo,
+    calendarSummary,
+    athleteRegistrations,
 }: DashboardProps) {
     const maximumTrend = Math.max(
-        ...demo.athleteTrend.map(({ value }) => value),
+        1,
+        ...athleteRegistrations.map(({ value }) => value),
     );
     const totalDisciplines = disciplineDistribution.reduce(
         (total, discipline) => total + discipline.value,
+        0,
+    );
+
+    const totalRegistrations = athleteRegistrations.reduce(
+        (total, month) => total + month.value,
         0,
     );
 
@@ -236,13 +190,6 @@ export default function Dashboard({
                                 : 'Resumen de gestión'}
                         </h2>
                     </div>
-                    <Badge
-                        variant="outline"
-                        className="h-7 gap-1.5 rounded-md px-2.5"
-                    >
-                        <Activity className="size-3.5" />
-                        Datos demostrativos
-                    </Badge>
                 </header>
 
                 <p className="text-muted-foreground text-sm">
@@ -294,43 +241,44 @@ export default function Dashboard({
                         </CardContent>
                     </Card>
                 )}
-                {access.canViewAthletes && (
-                    <>
-                        <section className="grid gap-4 lg:grid-cols-3">
-                            <MetricCard
-                                label="Federaciones registradas"
-                                value={summary.federations}
-                                detail="Organizaciones en la plataforma"
-                                icon={Trophy}
-                                trend={[
-                                    3,
-                                    3,
-                                    4,
-                                    4,
-                                    5,
-                                    5,
-                                    summary.federations || 6,
-                                ]}
-                            />
-                            <MetricCard
-                                label="Atletas activos"
-                                value={summary.activeAthletes}
-                                detail="+12.5% en la serie demo anual"
-                                icon={Users}
-                                trend={demo.athleteTrend.map(
-                                    ({ value }) => value,
-                                )}
-                            />
-                            <MetricCard
-                                label="Actividad del mes"
-                                value={summary.monthlyActivities}
-                                detail={`${formatCount(demo.upcomingEvents)} eventos próximos · demo`}
-                                icon={CalendarDays}
-                                trend={demo.weeklyActivity}
-                            />
-                        </section>
+                <section className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
+                    {access.canViewFederations && (
+                        <MetricCard
+                            label="Federaciones registradas"
+                            value={summary.federations}
+                            detail="Organizaciones en la plataforma"
+                            icon={Trophy}
+                        />
+                    )}
+                    {access.canViewAthletes && (
+                        <MetricCard
+                            label="Atletas activos"
+                            value={summary.activeAthletes}
+                            detail="Registros con estado activo"
+                            icon={Users}
+                        />
+                    )}
+                    {access.canViewCompetitions && (
+                        <MetricCard
+                            label="Actividad del mes"
+                            value={summary.monthlyActivities}
+                            detail={`${formatCount(calendarSummary.upcoming)} eventos próximos · hoy y próximos 30 días`}
+                            icon={CalendarDays}
+                        />
+                    )}
+                </section>
 
-                        <section className="grid gap-4 xl:grid-cols-[0.8fr_1.45fr_0.75fr]">
+                <section
+                    className={
+                        access.canViewAthletes
+                            ? access.canViewCompetitions
+                                ? 'grid gap-4 xl:grid-cols-[0.8fr_1.45fr_0.75fr]'
+                                : 'grid gap-4 xl:grid-cols-[0.8fr_1.45fr]'
+                            : 'grid gap-4'
+                    }
+                >
+                    {access.canViewAthletes && (
+                        <>
                             <Card className="rounded-lg py-0">
                                 <CardHeader className="border-b py-4">
                                     <CardTitle>
@@ -370,6 +318,11 @@ export default function Dashboard({
                                             ),
                                         )}
                                     </div>
+                                    {disciplineDistribution.length === 0 && (
+                                        <p className="text-muted-foreground text-sm">
+                                            Sin atletas activos registrados
+                                        </p>
+                                    )}
                                     <div className="space-y-3">
                                         {disciplineDistribution.map(
                                             (discipline, index) => (
@@ -397,9 +350,12 @@ export default function Dashboard({
 
                             <Card className="rounded-lg py-0">
                                 <CardHeader className="border-b py-4">
-                                    <CardTitle>Evolución de atletas</CardTitle>
+                                    <CardTitle>
+                                        Atletas registrados por mes
+                                    </CardTitle>
                                     <CardDescription>
-                                        Proyección demostrativa de 12 meses
+                                        Altas en el sistema según fecha de
+                                        registro
                                     </CardDescription>
                                     <CardAction>
                                         <Badge
@@ -413,125 +369,146 @@ export default function Dashboard({
                                 <CardContent className="py-5">
                                     <div className="mb-5 flex items-baseline gap-3">
                                         <p className="text-3xl font-semibold tabular-nums">
-                                            {demo.athleteTrend.at(-1)?.value ??
-                                                0}
-                                        </p>
-                                        <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                                            +12.5%
+                                            {formatCount(totalRegistrations)}
                                         </p>
                                         <p className="text-muted-foreground text-xs">
-                                            vs. período anterior
+                                            registros en los últimos 12 meses
                                         </p>
                                     </div>
-                                    <div className="grid h-52 grid-cols-12 items-end gap-2 border-b px-1">
-                                        {demo.athleteTrend.map(
-                                            ({ label, value }) => (
-                                                <div
-                                                    key={label}
-                                                    className="group flex h-full min-w-0 flex-col items-center justify-end gap-2"
-                                                >
-                                                    <div
-                                                        className="bg-brand-orange/75 group-hover:bg-brand-orange w-full max-w-8 rounded-t-sm transition-colors"
-                                                        style={{
-                                                            height: `${(value / maximumTrend) * 82}%`,
-                                                        }}
-                                                        title={`${label}: ${value} atletas`}
-                                                    />
-                                                    <span className="text-muted-foreground text-[10px] capitalize">
-                                                        {label}
-                                                    </span>
-                                                </div>
-                                            ),
-                                        )}
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            <Card className="rounded-lg py-0">
-                                <CardHeader className="border-b py-4">
-                                    <CardTitle>Actividad reciente</CardTitle>
-                                    <CardDescription>
-                                        Últimos movimientos federativos
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="divide-y py-0">
-                                    {recentActivities.length > 0 ? (
-                                        recentActivities.map((activity) => (
-                                            <div
-                                                key={activity.id}
-                                                className="flex gap-3 py-4"
-                                            >
-                                                <div className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-md">
-                                                    <CheckCircle2 className="size-4" />
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="truncate text-sm font-medium">
-                                                        {activity.title}
-                                                    </p>
-                                                    <p className="text-muted-foreground mt-1 text-xs">
-                                                        {activity.federation} ·{' '}
-                                                        {formatDate(
-                                                            activity.occurredAt,
-                                                        )}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <p className="text-muted-foreground py-8 text-center text-sm">
-                                            Sin actividad registrada
+                                    {totalRegistrations === 0 && (
+                                        <p className="text-muted-foreground mb-3 text-sm">
+                                            Sin altas en este período
                                         </p>
                                     )}
+                                    <div
+                                        className="overflow-x-auto"
+                                        role="region"
+                                        aria-label="Altas mensuales de atletas"
+                                        tabIndex={0}
+                                    >
+                                        <div className="grid h-52 min-w-[480px] grid-cols-12 items-end gap-2 border-b px-1">
+                                            {athleteRegistrations.map(
+                                                ({ label, value }) => (
+                                                    <div
+                                                        key={label}
+                                                        className="group flex h-full min-w-0 flex-col items-center justify-end gap-2"
+                                                    >
+                                                        <div
+                                                            className="bg-brand-orange/75 group-hover:bg-brand-orange w-full max-w-8 rounded-t-sm transition-colors"
+                                                            style={{
+                                                                height: `${(value / maximumTrend) * 82}%`,
+                                                            }}
+                                                            title={`${label}: ${value} atletas`}
+                                                        />
+                                                        <span className="text-muted-foreground w-full text-center text-[10px] capitalize">
+                                                            {label}
+                                                        </span>
+                                                    </div>
+                                                ),
+                                            )}
+                                        </div>
+                                    </div>
                                 </CardContent>
                             </Card>
-                        </section>
-
+                        </>
+                    )}
+                    {access.canViewCompetitions && (
                         <Card className="rounded-lg py-0">
-                            <CardContent className="grid p-0 sm:grid-cols-2 xl:grid-cols-4">
-                                <ProgressMetric
-                                    label="Cobertura territorial · demo"
-                                    value={demo.regionalCoverage}
-                                />
-                                <ProgressMetric
-                                    label="Perfiles completos · demo"
-                                    value={demo.completedProfiles}
-                                />
-                                <ProgressMetric
-                                    label="Federaciones reportando"
-                                    value={demo.federationsReporting}
-                                    suffix={` / ${formatCount(Math.max(summary.federations, demo.federationsReporting))}`}
-                                    progress={
-                                        (demo.federationsReporting /
-                                            Math.max(
-                                                summary.federations,
-                                                demo.federationsReporting,
-                                            )) *
-                                        100
-                                    }
-                                />
+                            <CardHeader className="border-b py-4">
+                                <CardTitle>Actividad reciente</CardTitle>
+                                <CardDescription>
+                                    Últimos eventos incorporados al calendario
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="divide-y py-0">
+                                {recentActivities.length > 0 ? (
+                                    recentActivities.map((activity) => (
+                                        <div
+                                            key={activity.id}
+                                            className="flex gap-3 py-4"
+                                        >
+                                            <div className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-md">
+                                                <CheckCircle2 className="size-4" />
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-sm font-medium">
+                                                    {activity.title}
+                                                </p>
+                                                <p className="text-muted-foreground mt-1 text-xs">
+                                                    {activity.federation} ·
+                                                    Registro:{' '}
+                                                    {formatDate(
+                                                        activity.registeredAt,
+                                                    )}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <p className="text-muted-foreground py-8 text-center text-sm">
+                                        Sin actividad registrada
+                                    </p>
+                                )}
+                            </CardContent>
+                        </Card>
+                    )}
+                </section>
+
+                {(access.canViewCompetitions || access.canViewUsers) && (
+                    <Card className="rounded-lg py-0">
+                        <CardContent
+                            className={
+                                access.canViewCompetitions
+                                    ? access.canViewUsers
+                                        ? 'grid p-0 sm:grid-cols-2 xl:grid-cols-4'
+                                        : 'grid p-0 sm:grid-cols-3'
+                                    : 'grid p-0'
+                            }
+                        >
+                            {access.canViewCompetitions && (
+                                <>
+                                    <CalendarMetric
+                                        label={`Actividades registradas · ${calendarSummary.year}`}
+                                        value={calendarSummary.registered}
+                                    />
+                                    <CalendarMetric
+                                        label={`Actividades realizadas · ${calendarSummary.year}`}
+                                        value={calendarSummary.completed}
+                                    />
+                                    <CalendarMetric
+                                        label={`Pendientes de fecha · ${calendarSummary.year}`}
+                                        value={calendarSummary.undated}
+                                    />
+                                </>
+                            )}
+                            {access.canViewUsers && (
                                 <div className="px-4 py-4">
                                     <p className="text-muted-foreground text-xs">
                                         Usuarios con acceso
                                     </p>
                                     <p className="mt-2 text-2xl font-semibold tabular-nums">
-                                        {formatCount(summary.users)}
+                                        {formatCount(summary.users ?? 0)}
                                     </p>
                                     <div className="mt-3 flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400">
                                         <ShieldCheck className="size-3.5" />
                                         Acceso administrado
                                     </div>
                                 </div>
-                            </CardContent>
-                        </Card>
+                            )}
+                        </CardContent>
+                    </Card>
+                )}
 
-                        <Card className="rounded-lg py-0">
-                            <CardHeader className="border-b py-4">
-                                <CardTitle>
-                                    Atletas incorporados recientemente
-                                </CardTitle>
-                                <CardDescription>
-                                    Últimos registros de las federaciones
-                                </CardDescription>
+                {access.canViewAthletes && (
+                    <Card className="rounded-lg py-0">
+                        <CardHeader className="border-b py-4">
+                            <CardTitle>
+                                Atletas incorporados recientemente
+                            </CardTitle>
+                            <CardDescription>
+                                Últimos registros de las federaciones
+                            </CardDescription>
+                            {access.canViewFederations && (
                                 <CardAction>
                                     <Button asChild variant="ghost" size="sm">
                                         <Link href={federationsIndex().url}>
@@ -540,115 +517,105 @@ export default function Dashboard({
                                         </Link>
                                     </Button>
                                 </CardAction>
-                            </CardHeader>
-                            <CardContent className="overflow-x-auto p-0">
-                                <table className="w-full min-w-[760px] text-left text-sm">
-                                    <thead className="text-muted-foreground border-b text-xs">
-                                        <tr>
-                                            <th className="px-4 py-3 font-medium">
-                                                Atleta
-                                            </th>
-                                            <th className="px-4 py-3 font-medium">
-                                                Federación
-                                            </th>
-                                            <th className="px-4 py-3 font-medium">
-                                                Disciplina
-                                            </th>
-                                            <th className="px-4 py-3 font-medium">
-                                                Categoría
-                                            </th>
-                                            <th className="px-4 py-3 font-medium">
-                                                Estado
-                                            </th>
-                                            <th className="px-4 py-3 text-right font-medium">
-                                                Registro
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y">
-                                        {recentAthletes.map((athlete) => (
-                                            <tr
-                                                key={athlete.id}
-                                                className="hover:bg-muted/40"
-                                            >
-                                                <td className="px-4 py-3">
-                                                    <div className="flex items-center gap-3">
-                                                        <Avatar className="size-8">
-                                                            <AvatarFallback className="text-xs">
-                                                                {
-                                                                    athlete.initials
-                                                                }
-                                                            </AvatarFallback>
-                                                        </Avatar>
-                                                        <span className="font-medium">
-                                                            {athlete.name}
-                                                        </span>
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    <div>
-                                                        <p className="font-medium">
-                                                            {
-                                                                athlete
-                                                                    .federation
-                                                                    .acronym
-                                                            }
-                                                        </p>
-                                                        <p className="text-muted-foreground max-w-52 truncate text-xs">
-                                                            {
-                                                                athlete
-                                                                    .federation
-                                                                    .name
-                                                            }
-                                                        </p>
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {athlete.discipline}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {athlete.category ??
-                                                        'Sin categoría'}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    <Badge
-                                                        variant="secondary"
-                                                        className={
-                                                            athlete.status ===
-                                                            'active'
-                                                                ? 'rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                                                                : 'rounded-md'
+                            )}
+                        </CardHeader>
+                        <CardContent className="overflow-x-auto p-0">
+                            <table className="w-full min-w-[760px] text-left text-sm">
+                                <thead className="text-muted-foreground border-b text-xs">
+                                    <tr>
+                                        <th className="px-4 py-3 font-medium">
+                                            Atleta
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Federación
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Disciplina
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Categoría
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Estado
+                                        </th>
+                                        <th className="px-4 py-3 text-right font-medium">
+                                            Registro
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y">
+                                    {recentAthletes.map((athlete) => (
+                                        <tr
+                                            key={athlete.id}
+                                            className="hover:bg-muted/40"
+                                        >
+                                            <td className="px-4 py-3">
+                                                <div className="flex items-center gap-3">
+                                                    <Avatar className="size-8">
+                                                        <AvatarFallback className="text-xs">
+                                                            {athlete.initials}
+                                                        </AvatarFallback>
+                                                    </Avatar>
+                                                    <span className="font-medium">
+                                                        {athlete.name}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <div>
+                                                    <p className="font-medium">
+                                                        {
+                                                            athlete.federation
+                                                                .acronym
                                                         }
-                                                    >
-                                                        {athlete.status ===
+                                                    </p>
+                                                    <p className="text-muted-foreground max-w-52 truncate text-xs">
+                                                        {
+                                                            athlete.federation
+                                                                .name
+                                                        }
+                                                    </p>
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                {athlete.discipline}
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                {athlete.category ??
+                                                    'Sin categoría'}
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <Badge
+                                                    variant="secondary"
+                                                    className={
+                                                        athlete.status ===
                                                         'active'
-                                                            ? 'Activo'
-                                                            : 'Inactivo'}
-                                                    </Badge>
-                                                </td>
-                                                <td className="text-muted-foreground px-4 py-3 text-right">
-                                                    {formatDate(
-                                                        athlete.registeredAt,
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                                {recentAthletes.length === 0 && (
-                                    <div className="text-muted-foreground flex min-h-32 items-center justify-center text-sm">
-                                        Aún no hay atletas registrados
-                                    </div>
-                                )}
-                            </CardContent>
-                        </Card>
-                    </>
+                                                            ? 'rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                                                            : 'rounded-md'
+                                                    }
+                                                >
+                                                    {athlete.status === 'active'
+                                                        ? 'Activo'
+                                                        : 'Inactivo'}
+                                                </Badge>
+                                            </td>
+                                            <td className="text-muted-foreground px-4 py-3 text-right">
+                                                {formatDate(
+                                                    athlete.registeredAt,
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                            {recentAthletes.length === 0 && (
+                                <div className="text-muted-foreground flex min-h-32 items-center justify-center text-sm">
+                                    Aún no hay atletas registrados
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
                 )}
-                <div className="text-muted-foreground flex items-center gap-2 text-xs">
-                    <MapPinned className="size-3.5" />
-                    Los indicadores marcados como demo se reemplazarán al
-                    incorporar eventos y cobertura territorial.
-                </div>
             </div>
         </AppLayout>
     );

@@ -42,7 +42,7 @@ export default function AppLayout({
         <DateLimitsProvider value={dateLimits}>
             <SidebarProvider>
                 <AppSidebar />
-                <SidebarInset>
+                <SidebarInset className="min-w-0">
                     <header className="bg-background flex h-16 shrink-0 items-center justify-between border-b px-4 sm:px-6">
                         <div className="flex min-w-0 items-center gap-3">
                             <SidebarTrigger />

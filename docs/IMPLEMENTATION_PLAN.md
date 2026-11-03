@@ -69,7 +69,7 @@ the previously documented logout redirect failure (expects `/`, gets `/login`).
 
 ## Current Status
 
-Reviewed on 2026-10-25: the Laravel/Inertia foundation, shadcn/ui shell and authorization foundation are working, including six operational profiles and federation access boundaries. Federation and athlete creation/editing include interview fields, yearly records and private attachments. Calendar/competition consultation, annual history import, consolidated reports, Excel/PDF exports, federation bank accounts and audited NIO/USD allocations are implemented. The athlete directory and individual sports/history profile are also implemented. The dashboard combines persisted queries with explicitly demonstrative indicators; Phase 7 remains incomplete. Boneyard, federation directory server pagination, additional profile tabs and institutional approval rules remain pending. The activity workflow now includes athlete trial tags, event funding requests with currency conversion, calendar status filters, yearly comparisons and aligned exports. Current validation: 361 tests pass and one pre-existing logout redirect assertion fails; Pint, lint and TypeScript/Vite build pass.
+Reviewed on 2026-10-25: the Laravel/Inertia foundation, shadcn/ui shell and authorization foundation are working, including six operational profiles and federation access boundaries. Federation and athlete creation/editing include interview fields, yearly records and private attachments. Calendar/competition consultation, annual history import, consolidated reports, Excel/PDF exports, federation bank accounts and audited NIO/USD allocations are implemented. The athlete directory and individual sports/history profile are also implemented. As of 2026-11-02, the dashboard uses only authorized persisted records; Phase 7 dashboard indicators are complete. Boneyard, federation directory server pagination, additional profile tabs and institutional approval rules remain pending. The activity workflow now includes athlete trial tags, event funding requests with currency conversion, calendar status filters, yearly comparisons and aligned exports. Current validation: 471 tests pass and one pre-existing logout redirect assertion fails; Pint, lint and TypeScript/Vite build pass.
 
 Environment inspection started on 2026-09-22. Native WSL `docker` and `docker-compose` commands are unavailable, but Docker Desktop is reachable through `docker.exe` and `docker-compose.exe`. PHP and Composer commands are being run inside the Laradock workspace container as required.
 
@@ -236,23 +236,23 @@ and annual history under athletes.view; identification requires athletes.update.
 Additional participation/results/marks/activity tabs remain pending until their
 record structures are defined; no medical fields or synthetic metrics are added.
 
-### Phase 7 - Initial Dashboard with Persisted Demo Data
+### Phase 7 - Dashboard with Persisted Records
 
-Goal: provide the required Wednesday dashboard story using database-backed fictional data.
+Status: implemented on 2026-11-02. All dashboard values come from stored records,
+including existing seeded records; no demo labels, fixed trends or fallback
+numbers remain. No data loads or deletions are part of this change.
 
-Tasks:
+- Retain federation, active-athlete and budget counts within authorized scope.
+- Use the operational calendar for monthly activity, upcoming events, annual
+  counts and recently registered events.
+- Show twelve months of athlete registrations, including zero months, and
+  preserve the active-athlete total across the top six disciplines plus Others.
+- Gate every section independently by its module permission. User totals require
+  `users.view`; lack of athlete access does not hide authorized calendar data.
+- Keep the current Laravel/Inertia page and existing UI components; no new
+  dependencies, migrations, routes or seeders are required.
 
-- Seed fictional demo federations and athletes.
-- Show totals for federations, athletes, competitions, and results.
-- Add at least one useful chart with Recharts.
-- Explain metric sources and periods in UI copy where appropriate.
-
-Dependencies:
-
-- Demo seeders.
-- Federation and athlete modules.
-
-Status: pending.
+Metric definitions and limits are recorded in `ARCHITECTURE.md`.
 
 ## Wednesday Demo Milestone
 

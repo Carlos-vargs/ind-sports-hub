@@ -1,5 +1,27 @@
 # Progress
 
+## Dashboard from stored records — 2026-11-02
+
+- Removed demo props, labels, fixed trends, percentages and illustrative counts.
+- Calendar indicators now use authorized operational events: monthly overlap,
+  upcoming starts over 30 days, annual counts and latest registration dates.
+- Athlete chart shows twelve months of actual system registrations with zero
+  months; discipline totals include the top six plus Others.
+- Independently gate modules and user totals; restricted data never enters props.
+- Read-only local controller verification: 10 federations, 151 active athletes,
+  5 monthly activities; 2026 calendar: 85 registered, 22 completed, 2 undated;
+  5 upcoming starts. Twelve registration months and discipline sum 151 verified.
+- Validation: Pint on changed PHP files passes (`--dirty` cannot access Git from
+  the workspace container); pnpm lint/build pass. Full suite: 471 passed,
+  1 pre-existing logout redirect failure (`AuthenticationTest.php:49`, expects
+  `/`, receives `/login`), 6530 assertions. Browser checks with production assets
+  and synthetic Inertia props pass at 375/768/1440 px in light/dark, covering
+  empty states, zero bars, month/year labels, module permissions and no demo
+  labels or JS errors. The existing federation-directory browser regression
+  also passes after allowing the sidebar inset to shrink at tablet widths.
+- No application records, seeders, migrations or dependencies were changed.
+
+
 ## Federation directory summary and filters — 2026-11-02
 
 - Added four calendar-style indicators over the authorized filtered catalog:
