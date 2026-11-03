@@ -51,6 +51,14 @@ final class PermissionCatalog
             'group_description' => 'Administración de cuentas institucionales.',
         ],
         [
+            'name' => 'users.block',
+            'label' => 'Bloquear y reactivar cuentas',
+            'description' => 'Congelar cuentas, reactivarlas y consultar el historial de bloqueos.',
+            'group' => 'users',
+            'group_label' => 'Usuarios',
+            'group_description' => 'Administración de cuentas institucionales.',
+        ],
+        [
             'name' => 'federations.view',
             'label' => 'Consultar federaciones',
             'description' => 'Acceder al catálogo y a los perfiles federativos.',

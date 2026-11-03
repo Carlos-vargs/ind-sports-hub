@@ -4,14 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\NicaraguaDepartment;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UserStatusRequest;
 use App\Http\Requests\Admin\UserStoreRequest;
 use App\Http\Requests\Admin\UserUpdateRequest;
 use App\Models\Federation;
 use App\Models\User;
 use App\Support\PermissionCatalog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Permission;
@@ -33,6 +38,54 @@ class UserController extends Controller
                     'direct_permissions_count' => $user->permissions_count,
                 ]),
         ]);
+    }
+
+    public function updateStatus(UserStatusRequest $request, User $user): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $user): void {
+            // Serialize administrator checks before locking a target to avoid cross-block deadlocks.
+            Role::query()->where('name', 'Administrador')->where('guard_name', 'web')->lockForUpdate()->first();
+            $target = User::query()->lockForUpdate()->findOrFail($user->id);
+            $blocked = $request->boolean('blocked');
+            if ($blocked && $target->is($request->user())) {
+                throw ValidationException::withMessages(['reason' => 'No puedes bloquear tu propia cuenta.']);
+            }
+            if ($blocked === ($target->blocked_at !== null)) {
+                return;
+            }
+            if ($blocked && $target->hasRole('Administrador') && ! User::role('Administrador')->whereNull('blocked_at')->whereKeyNot($target->id)->exists()) {
+                throw ValidationException::withMessages(['reason' => 'No puedes bloquear al último Administrador habilitado.']);
+            }
+            $target->forceFill(['blocked_at' => $blocked ? now() : null])->save();
+            if ($blocked) {
+                $target->forceFill(['remember_token' => Str::random(60)])->save();
+                if (config('session.driver') === 'database') {
+                    DB::connection(config('session.connection'))->table(config('session.table', 'sessions'))->where('user_id', $target->id)->delete();
+                }
+            }
+            DB::table('user_account_changes')->insert([
+                'user_id' => $target->id,
+                'recorded_by' => $request->user()->id,
+                'action' => $blocked ? 'blocked' : 'enabled',
+                'reason' => $blocked ? $request->validated('reason') : null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+
+        return back()->with('status', 'user-status-updated');
+    }
+
+    public function statusHistory(User $user): JsonResponse
+    {
+        return response()->json(DB::table('user_account_changes as changes')
+            ->leftJoin('users as actors', 'actors.id', '=', 'changes.recorded_by')
+            ->where('changes.user_id', $user->id)->orderByDesc('changes.id')
+            ->select(['changes.id', 'changes.action', 'changes.reason', 'changes.created_at', 'actors.name as actor'])
+            ->paginate(15)->through(fn (object $change): array => [
+                ...get_object_vars($change),
+                'created_at' => Carbon::parse($change->created_at)->toISOString(),
+            ]));
     }
 
     public function create(): Response

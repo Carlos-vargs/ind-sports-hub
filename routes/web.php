@@ -196,6 +196,10 @@ Route::middleware('auth')->group(function () {
             ->middleware('can:users.create')->name('users.create');
         Route::post('/users', [UserController::class, 'store'])
             ->middleware('can:users.create')->name('users.store');
+        Route::patch('/users/{user}/status', [UserController::class, 'updateStatus'])
+            ->middleware('can:users.block')->name('users.status.update');
+        Route::get('/users/{user}/status-history', [UserController::class, 'statusHistory'])
+            ->middleware('can:users.block')->name('users.status.history');
         Route::get('/users/{user}/edit', [UserController::class, 'edit'])
             ->middleware('can:users.update')->name('users.edit');
         Route::put('/users/{user}', [UserController::class, 'update'])

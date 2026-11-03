@@ -14,7 +14,8 @@ test('the seeder establishes the use case roles', function () {
         ->and(Permission::query()->pluck('name')->all())
         ->toEqualCanonicalizing(PermissionCatalog::names())
         ->and(Role::findByName('Administrador')->hasPermissionTo('roles.manage'))->toBeTrue()
-        ->and(Role::findByName('Administrador')->hasPermissionTo('users.update'))->toBeTrue();
+        ->and(Role::findByName('Administrador')->hasPermissionTo('users.update'))->toBeTrue()
+        ->and(Role::findByName('Administrador')->hasPermissionTo('users.block'))->toBeTrue();
 });
 
 test('role forms receive the permission catalog metadata', function () {

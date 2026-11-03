@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountEnabled;
 use App\Http\Middleware\EnsureFederationAccess;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Support\StatusResponse;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            EnsureAccountEnabled::class,
             EnsureFederationAccess::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::using(10),

@@ -48,6 +48,7 @@ class HandleInertiaRequests extends Middleware
                     'viewCompetitions' => $request->user()?->can('competitions.view') ?? false,
                     'viewUsers' => $request->user()?->can('users.view') ?? false,
                     'createUsers' => $request->user()?->can('users.create') ?? false,
+                    'blockUsers' => $request->user()?->can('users.block') ?? false,
                     'updateUsers' => $request->user()?->can('users.update') ?? false,
                     'manageRoles' => $request->user()?->can('roles.manage') ?? false,
                 ],

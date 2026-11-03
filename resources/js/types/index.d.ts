@@ -30,6 +30,7 @@ export type PageProps<
             viewUsers: boolean;
             createUsers: boolean;
             updateUsers: boolean;
+            blockUsers: boolean;
             manageRoles: boolean;
         };
     };
