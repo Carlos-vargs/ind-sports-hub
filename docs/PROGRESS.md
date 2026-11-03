@@ -2865,6 +2865,22 @@ validación e historial con reintento; sin desbordamientos ni errores JS.
 Capturas ficticias en C:/Users/USUARIO/AppData/Local/Temp/ind-admin-management.
 No se modificó backend ni se repitieron pruebas PHP en este ajuste visual.
 
+## 2026-11-02 — Corrección del proxy del entorno compartido
+
+El túnel Cloudflare estaba conectado, pero Nginx recibía las peticiones desde
+172.19.0.1 mientras TRUSTED_PROXIES solo permitía 172.18.0.1. Laravel generaba
+redirecciones y URLs de recursos HTTP en el acceso público HTTPS. Se actualizó
+la configuración local y se limpió su caché desde Laradock, conservando el
+hostname activo. La utilidad externa ~/.local/bin/ind-sports-preview ahora
+obtiene los gateways de las redes de Nginx con Docker Inspect antes de iniciar
+un túnel, en lugar de usar una dirección fija.
+
+Validación mediante solicitudes al enlace público: redirección de competitions
+a login por HTTPS, login y recursos compilados HTTP 200, cookies Secure y POST
+de login vacío con CSRF válido que redirige por HTTPS. El acceso local .test
+sigue devolviendo HTTP 200. No se probó autenticación con credenciales ni se
+modificó código PHP o React para esta corrección.
+
 ## 2026-11-02 — Visibilidad de contraseña en login
 
 El campo de contraseña incluye un botón de ojo para mostrar u ocultar el

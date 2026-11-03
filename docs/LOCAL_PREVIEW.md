@@ -39,8 +39,11 @@ nombres de servidor. No se abrieron puertos nuevos en el router.
 La utilidad configura temporalmente APP_URL, APP_DEBUG=false, TRUSTED_PROXIES,
 SESSION_DOMAIN y SESSION_SECURE_COOKIE en `.env`, valida/recarga Nginx y limpia
 la caché de configuración desde el workspace de Laradock. La lista de proxies
-solo incluye la dirección observada del gateway Docker, `172.18.0.1`; si cambia
-la red de Docker debe verificarse y actualizarse esa dirección en la utilidad.
+se obtiene de los gateways de las redes del contenedor Nginx mediante Docker
+Inspect al iniciar el túnel; no usa una dirección fija. Esto permite reconocer
+HTTPS aunque Docker cambie la red por la que recibe las peticiones del túnel.
+Si Docker cambia de red durante una sesión, detener e iniciar el túnel para
+actualizar la lista.
 
 Laravel obtiene la lista de `config/trustedproxy.php` durante cada petición;
 por defecto está vacía. Solo confía en X-Forwarded-For y X-Forwarded-Proto de los
