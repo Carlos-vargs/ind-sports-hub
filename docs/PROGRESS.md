@@ -2842,3 +2842,16 @@ diálogos existentes. Pasaron filtros, paginación, permisos, bloqueo, reactivac
 validación e historial con reintento; sin desbordamientos ni errores JS.
 Capturas ficticias en C:/Users/USUARIO/AppData/Local/Temp/ind-admin-management.
 No se modificó backend ni se repitieron pruebas PHP en este ajuste visual.
+
+## 2026-11-02 — Visibilidad de contraseña en login
+
+El campo de contraseña incluye un botón de ojo para mostrar u ocultar el
+valor, inicialmente oculto. Reutiliza Input, Button e iconos Lucide, conserva
+el autocompletado y la validación, y ofrece etiquetas accesibles y teclado.
+
+Validación: ESLint sin --fix y pnpm build correctos dentro de Laradock.
+Verificación automatizada con Chrome en 375/1440px y claro/oscuro: clic,
+Tab/Enter/Espacio, valor conservado, cero POST al alternar, sin desbordamientos
+ni errores JavaScript. Pruebas AuthenticationTest dentro de Laradock: cuatro
+correctas y un fallo preexistente de logout; la prueba espera / y el
+controlador redirige a /login. No se modificó backend ni se crearon commits.

@@ -8,8 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { CircleCheck, LoaderCircle } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { CircleCheck, Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { FormEventHandler, useState } from 'react';
 
 export default function Login({
     status,
@@ -18,6 +18,7 @@ export default function Login({
     status?: string;
     canResetPassword: boolean;
 }) {
+    const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
@@ -88,19 +89,43 @@ export default function Login({
                             >
                                 Contraseña*
                             </Label>
-                            <Input
-                                id="password"
-                                type="password"
-                                name="password"
-                                value={data.password}
-                                placeholder="Ingresa tu contraseña"
-                                autoComplete="current-password"
-                                required
-                                aria-invalid={Boolean(errors.password)}
-                                onChange={(event) =>
-                                    setData('password', event.target.value)
-                                }
-                            />
+                            <div className="relative">
+                                <Input
+                                    id="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    name="password"
+                                    value={data.password}
+                                    placeholder="Ingresa tu contraseña"
+                                    autoComplete="current-password"
+                                    required
+                                    className="pr-10"
+                                    aria-invalid={Boolean(errors.password)}
+                                    onChange={(event) =>
+                                        setData('password', event.target.value)
+                                    }
+                                />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    className="text-muted-foreground absolute top-1/2 right-0.5 -translate-y-1/2"
+                                    aria-label={
+                                        showPassword
+                                            ? 'Ocultar contraseña'
+                                            : 'Mostrar contraseña'
+                                    }
+                                    aria-controls="password"
+                                    onClick={() =>
+                                        setShowPassword((visible) => !visible)
+                                    }
+                                >
+                                    {showPassword ? (
+                                        <EyeOff aria-hidden="true" />
+                                    ) : (
+                                        <Eye aria-hidden="true" />
+                                    )}
+                                </Button>
+                            </div>
                             <InputError message={errors.password} />
                         </div>
 
