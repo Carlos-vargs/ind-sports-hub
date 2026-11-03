@@ -1,5 +1,31 @@
 # Implementation Plan
 
+## Administration indicators, filters and account blocking — 2026-11-02
+
+Implemented calendar-style SummaryCards above filters in the existing Users and
+Roles views. Users retain their rows and roles retain their cards. Both lists
+filter and paginate in Laravel (15 rows), preserve applied filters in the URL,
+and aggregate across the complete filtered result. User indicators cover total,
+enabled, blocked and without a role. Role indicators cover total, assigned,
+unassigned and the unfiltered permission catalog.
+
+User state badges use the existing green success/red danger variants. Row
+actions use compact square Lucide icons with tooltips and accessible labels;
+confirmation dialogs retain their text and account protection.
+
+Account freezing uses the separate delegable `users.block` permission. Blocking
+requires a reason, clears database sessions, rotates remember tokens, and is
+checked before route authorization on every subsequent request. Login excludes
+blocked accounts. Reactivation is manual; own-account and last-enabled-admin
+blocking are rejected. Changes have an account-scoped, paginated audit dialog.
+
+Applied locally: the additive account-blocking migration and
+`UserBlockingPermissionSeeder`. Existing installations must run that targeted
+seeder after migrating; do not rerun the full role seeder to provision this
+permission because it resets other assignments. Fresh installations receive it
+through PermissionCatalog and RolePermissionSeeder. No dependencies were added.
+
+
 ## Federation directory summary and filters — 2026-11-02
 
 Implemented four calendar-style indicators: total, Olympic, non-Olympic, and

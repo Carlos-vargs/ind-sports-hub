@@ -2776,3 +2776,69 @@ Se revisaron las páginas de los PDFs ficticios y se extrajo el texto para
 confirmar que el resumen queda en la primera página, el detalle comienza en la
 segunda y los logros extensos conservan su final. Se revisaron ejemplos vacíos, de un año y de 18 años con texto extenso.
 Los archivos de preview quedan en storage/app/athlete-pdf-preview, fuera de Git.
+
+### Administración: indicadores, filtros y bloqueo de cuentas — 2026-11-02
+
+Usuarios y Roles mantienen sus vistas separadas y sus filas/tarjetas actuales.
+Se añadieron cuatro SummaryCards encima de los filtros en cada vista con el
+mismo tamaño, tipografía, iconos y temas de Calendario y competencias. Usuarios:
+total, habilitados, bloqueados y sin rol. Roles: total, con usuarios, sin usuarios
+y permisos disponibles; este último indica que corresponde al catálogo completo.
+
+Filtros explícitos Consultar/Limpiar: Usuarios por nombre/correo, estado, rol y
+federación; Roles por nombre, permiso y asignación. Consultas y conteos en Laravel,
+paginación de 15, filtros en URL, indicadores independientes de la página y
+estados vacíos diferenciados. Se mantienen permisos de creación/edición.
+
+Nuevo users.block, delegado inicialmente a Administrador mediante seeder
+aditivo. Diálogo de bloqueo con motivo obligatorio, reactivación manual e
+historial paginado con responsable/fecha, acceso restringido y reintento de
+lectura. Transiciones repetidas no duplican historial; se impide autobloqueo y
+bloqueo del último Administrador habilitado. Las comprobaciones concurrentes
+se serializan bajo bloqueo del rol. blocked_at queda fuera de mass assignment.
+Login excluye bloqueados; el middleware verifica sesiones existentes antes de
+autorizar; se eliminan sesiones de base de datos y se rotan tokens de recordarme.
+
+Aplicadas localmente la migración de bloqueo y UserBlockingPermissionSeeder,
+sin reinstalar roles ni modificar otras asignaciones. No se añadieron paquetes,
+no se bloquearon cuentas reales y no se crearon commits. Los fixtures de
+navegador son ficticios y sus escrituras se interceptan. Las capturas están en
+C:/Users/USUARIO/AppData/Local/Temp/ind-admin-management.
+
+Validación: 21 pruebas de Administración, 249 aserciones, correctas. Incluyen
+filtros combinados, conteos entre páginas, permisos, validación, transiciones,
+auditoría paginada/aislada, sesiones, cookie antigua tras reactivar y seeder
+aditivo repetible. Suite completa ejecutada antes de las dos últimas pruebas
+adicionales: 463 aprobadas y el único fallo ya documentado de logout (espera /,
+recibe /login); no se alteró ese contrato. Las pruebas usan SQLite y no simulan
+peticiones simultáneas sobre PostgreSQL.
+
+Pint, pnpm lint, pnpm build, node --check y git diff --check correctos. Pint
+--dirty no detecta Git dentro del contenedor; se formatearon rutas explícitas.
+Revisión React de tipado, composición, efectos/cancelación y accesibilidad.
+Chrome con assets productivos validó 12 combinaciones de vista, viewport
+375/768/1440 y tema claro/oscuro: cuatro indicadores, altura base 121px,
+alineación, sin desbordamientos ni errores JS. También filtros, paginación,
+estados vacíos, confirmación/error de bloqueo, reactivación, historial con
+reintento, permisos y Escape. El navegador integrado falló por sandboxCwd en WSL.
+
+
+### Semáforo y acciones compactas de usuarios — 2026-11-02
+
+Habilitado utiliza Badge success (verde) y Bloqueado utiliza danger (rojo),
+conservando texto y las etiquetas neutras de roles/permisos. Editar, Bloquear,
+Reactivar e Historial usan iconos Lucide en botones cuadrados icon-sm de 28px,
+con aria-label y tooltips Radix. El bloqueo propio permanece deshabilitado;
+el contenedor permite consultar su explicación con teclado. Los diálogos de
+confirmación conservan sus textos y las reglas de acceso no cambian.
+
+Validación: pnpm lint y pnpm build correctos dentro de Laradock; node --check
+y git diff --check correctos. La prueba existente admin-management.cjs valida
+ambos estados en 375/768/1440px y claro/oscuro (12 combinaciones de usuarios),
+además de las seis combinaciones de roles. Comprobó variantes del semáforo,
+etiquetas de rol intactas, seis acciones cuadradas con iconos/nombres accesibles,
+tooltips de edición, bloqueo/reactivación e historial, Tab/Enter/Escape y los
+diálogos existentes. Pasaron filtros, paginación, permisos, bloqueo, reactivación,
+validación e historial con reintento; sin desbordamientos ni errores JS.
+Capturas ficticias en C:/Users/USUARIO/AppData/Local/Temp/ind-admin-management.
+No se modificó backend ni se repitieron pruebas PHP en este ajuste visual.

@@ -1317,3 +1317,35 @@ The annual PDF donut renderer accepts a center label while retaining its existin
 annual-report default. Blade escapes all narrative and detail text. Generation
 time uses America/Managua (UTC−06:00); application timezone is unchanged.
 The route, authorization, download filename and private cache headers are retained.
+
+
+## Administration account state and consultation
+
+Admin user and role indexes expose paginated Inertia results, applied filters,
+filter options and counts. Queries use relationship existence checks rather
+than joins to avoid duplicated users/roles. Search treats `%`, `_` and `!`
+literally and matches name/email case-insensitively. Counts include all applied
+filters and ignore pagination; available permission count is catalog-wide.
+SummaryCards retains the calendar visual contract without changing shared sizes.
+
+`users.block` gates PATCH admin.users.status.update and GET
+admin.users.status.history independently of users.update. blocked_at is nullable
+and excluded from mass assignment. UserStatusRequest requires a reason on
+blocking; the transition and user_account_changes insert share a transaction.
+The Administrador role row is locked before the target user so concurrent block
+checks serialize without cross-target deadlocks. The last enabled Administrador
+and the acting account are protected. Identical transitions do not add history.
+
+Login credentials require blocked_at=null. EnsureAccountEnabled runs in web
+middleware before federation checks and route authorization, logs blocked users
+out, invalidates their session and regenerates CSRF tokens. With the application's
+database session driver, blocking deletes every target session and rotates the
+remember token, so reactivation does not restore those sessions or old remember
+cookies. Other session drivers still reject blocked accounts on requests, but
+would need their own session revocation mechanism before being adopted.
+
+Audit history records target, actor, action, reason and UTC timestamp. Target
+foreign keys restrict deletion to retain the account's audit trail; deleted
+actors become null. The dialog fetches 15 changes per page only when opened,
+cancels obsolete requests, supports retry and never exposes reasons to the
+blocked account at login. History timestamps are serialized as ISO UTC.

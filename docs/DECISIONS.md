@@ -740,3 +740,24 @@ selección opcional única, vacía para Calendario. Solicitudes combinadas se
 rechazan explícitamente para no elegir contenido de manera silenciosa.
 Financiación y totales siguen formando parte del reporte de Gastos.
 Esta regla no afecta a las múltiples hojas del informe deportivo anual.
+
+
+## 2026-11-02 — Congelación de cuentas como capacidad independiente
+
+El bloqueo es un estado reversible de acceso, no una eliminación ni un cambio
+de roles. Se autoriza con users.block, delegado inicialmente a Administrador.
+Exige motivo al bloquear y confirmación al reactivar; no tiene vencimiento
+automático. El historial registra responsable y fecha y solo lo consulta quien
+tenga users.block. No se reutiliza users.update para conceder esta capacidad.
+
+Se impiden autobloqueo y bloqueo del último Administrador habilitado. La
+comprobación se serializa bloqueando el rol Administrador dentro de la misma
+transacción que cambia el estado y registra el evento. Se rechaza el inicio
+de sesión y se verifica la cuenta antes de autorizar peticiones existentes.
+Se conservan los datos y accesos; sesiones de base de datos y cookies de
+recordarme anteriores quedan revocadas y no se restauran al reactivar.
+
+Los indicadores de Administración usan el componente compacto de Calendario y
+competencias y se sitúan encima de filtros explícitos Consultar/Limpiar. Los
+conteos aplican todos los filtros y abarcan todas las páginas; únicamente el
+indicador Permisos disponibles representa siempre el catálogo completo.
