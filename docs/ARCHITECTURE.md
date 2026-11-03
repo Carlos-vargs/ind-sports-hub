@@ -1384,3 +1384,35 @@ one immutable reference in the application timezone. The shared sidebar inset
 allows shrinking with `min-w-0`, so wide dashboard tables/charts scroll inside
 their cards rather than widening the tablet page. There is no cache, fixture
 fallback, new endpoint or database migration.
+
+## Fechas civiles y horas institucionales
+
+Laravel (`app.timezone`) y la conexión PostgreSQL permanecen en UTC. Los
+timestamps sin zona de PostgreSQL representan instantes UTC por convención;
+las respuestas JSON conservan ISO 8601 con `Z`. La presentación institucional
+usa `America/Managua`, independientemente de la zona del navegador.
+
+| Uso | Persistencia / transporte | Presentación |
+| --- | --- | --- |
+| Nacimiento, competencias, membresías, traslados, emisión | `DATE` / `YYYY-MM-DD` o `null` | `DD/MM/YYYY`, sin conversión horaria |
+| Creación, aceptación, revisión, bloqueo, auditoría | Timestamp UTC / ISO UTC | Fecha y hora de Managua |
+| Expiración de importaciones y autenticación | Instante UTC | Comparación entre instantes |
+| Años y meses deportivos | Enteros de calendario | Calendario institucional |
+
+`InstitutionalDate::today()` devuelve el día de Managua con zona neutra UTC
+para comparar fechas civiles con los casts `date:Y-m-d`. `startUtc()` convierte
+la medianoche de una fecha local a un instante UTC. Los filtros sobre
+`created_at` usan inicio inclusivo y medianoche siguiente exclusiva. Los filtros
+sobre columnas `DATE` conservan las fechas recibidas.
+
+Las selecciones parciales de atletas y membresías usan `attributesToArray()`
+antes de seleccionar los campos autorizados: `Model::only()` devuelve Carbon y
+omite el formato de serialización de los casts. Las relaciones siguen siendo
+seleccionadas explícitamente. React comparte los formatos en `display-date.ts`;
+los calendarios y la edad usan el día institucional enviado por Laravel.
+
+El dashboard agrupa registros por mes de Managua en SQL: PostgreSQL convierte
+desde UTC con `AT TIME ZONE`; SQLite usa el desplazamiento institucional de
+seis horas para las pruebas. Las fechas de registros recientes se convierten
+antes de extraer el día. Los documentos de presupuesto muestran horas locales
+con su desplazamiento; las fechas civiles de los reportes no se convierten.

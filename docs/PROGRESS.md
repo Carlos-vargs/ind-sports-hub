@@ -2893,3 +2893,27 @@ Tab/Enter/Espacio, valor conservado, cero POST al alternar, sin desbordamientos
 ni errores JavaScript. Pruebas AuthenticationTest dentro de Laradock: cuatro
 correctas y un fallo preexistente de logout; la prueba espera / y el
 controlador redirige a /login. No se modificó backend ni se crearon commits.
+
+## 2026-11-02 — Fechas civiles y calendario institucional
+
+Implementada la separación entre fechas `YYYY-MM-DD` sin hora e instantes UTC.
+Se corrigieron los payloads del perfil y edición del atleta y las membresías,
+la presentación web/PDF, los filtros por fecha de registro y las agrupaciones
+mensuales del dashboard. Horas, edades, años operativos, límites de calendario
+y traslados usan Nicaragua. La configuración global sigue en UTC.
+
+La inspección de la configuración activa y del esquema PostgreSQL confirmó
+`DATE` para nacimiento y timestamps sin zona para instantes. Se reprodujo el
+fallo de serialización con datos ficticios en memoria. No se ha certificado la
+exactitud histórica de cada registro ni se han reescrito datos, creado
+migraciones, añadido dependencias o generado commits.
+
+Validación en Laradock: 105 pruebas focalizadas aprobadas; suite completa con
+484 aprobadas (6673 aserciones) y el fallo preexistente `AuthenticationTest: users can logout`
+(espera `/`, el controlador ya redirige a `/login`). Pasaron `pnpm lint`,
+`pnpm build`, Pint y `node --test tests/Frontend/display-date.test.mjs`, que
+comprueba formatos en UTC, Managua, Los Ángeles y Tokio. Consultas PostgreSQL
+de solo lectura confirmaron los límites mensuales con timestamps ficticios.
+No se hizo una inspección visual en navegador. Pint requirió una excepción
+`safe.directory` temporal para el proceso dentro del contenedor; no se cambió
+la configuración Git global.

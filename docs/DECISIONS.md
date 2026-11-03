@@ -777,3 +777,19 @@ Consequences: Existing seeded records remain included; no seeders or records are
 changed. Unknown completeness/coverage percentages are removed. Calendar,
 athlete, federation, user and budget blocks retain independent permissions.
 Metric periods and definitions are documented in `ARCHITECTURE.md`.
+
+## 2026-11-02 — UTC para instantes y calendario de Nicaragua
+
+**Decisión:** conservar UTC en Laravel y en los timestamps persistidos. Usar
+`America/Managua` para horas visibles, hoy, edades, años operativos, traslados,
+rangos de consulta y meses del dashboard. Mantener fechas civiles como `DATE`
+y cadenas `YYYY-MM-DD`, sin hora ni zona, y mostrarlas como `DD/MM/YYYY`.
+
+**Motivo:** el perfil y la edición del atleta recibían nacimiento como ISO UTC
+porque `Model::only()` omitía la serialización `date:Y-m-d`. También había
+presentación dependiente del navegador y filtros basados en medianoche UTC.
+
+**Consecuencias:** seleccionar atributos serializados conservando las listas de
+campos autorizados; compartir formatos React; convertir límites locales a UTC
+para consultas de timestamps. No cambiar el timezone global ni los esquemas,
+reescribir registros históricos o inferir correcciones de datos existentes.

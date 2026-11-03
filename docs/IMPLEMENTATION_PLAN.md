@@ -1105,3 +1105,15 @@ indicadores, gráficos SVG y narrativa determinista; detalle completo con estado
 por año, logros, selecciones, eventos y documentos autorizados. Las barras se
 agrupan en bloques de hasta ocho años; los bloques antiguos aparecen en el detalle.
 No se añaden dependencias ni rutas, ni se modifica la interfaz web pendiente.
+
+## 2026-11-02 — Consistencia de fechas y horas
+
+- Separar fechas civiles de instantes UTC en transporte y presentación.
+- Corregir nacimiento en perfil, edición y PDF, y fechas de membresías.
+- Compartir formatos React y usar Managua en horas y documentos de presupuesto.
+- Unificar el día institucional para edades, calendarios, reportes y traslados.
+- Convertir filtros de timestamps y agrupaciones mensuales al calendario local.
+- Validar medianoche, cumpleaños, años bisiestos, cambio de mes/año y distintas
+  zonas de ejecución frontend; mantener SQLite y PostgreSQL compatibles.
+- Conservar datos y esquema existentes; cualquier reparación histórica requiere
+  evidencia específica antes de proponer cambios.
