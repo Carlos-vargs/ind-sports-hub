@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/app-layout';
+import { formatDate, formatDateTime } from '@/lib/display-date';
 import { formatAmount } from '@/lib/display-number';
 import { expenseStatus, financialStatusTone } from '@/lib/financial-status';
 import routes from '@/routes/budget';
@@ -255,7 +256,7 @@ export default function Show({
                                         Fecha de emisión
                                     </dt>
                                     <dd className="mt-1">
-                                        {allocation.issued_on.slice(0, 10)}
+                                        {formatDate(allocation.issued_on)}
                                     </dd>
                                 </div>
                             </dl>
@@ -410,9 +411,7 @@ export default function Show({
                                         {allocation.creator.name}
                                     </p>
                                     <p className="text-muted-foreground text-sm">
-                                        {new Date(
-                                            allocation.created_at,
-                                        ).toLocaleString('es-NI')}
+                                        {formatDateTime(allocation.created_at)}
                                     </p>
                                 </div>
                             </div>
@@ -423,9 +422,7 @@ export default function Show({
                                         {allocation.recipient?.name}
                                     </p>
                                     <p className="text-muted-foreground text-sm">
-                                        {new Date(
-                                            allocation.accepted_at,
-                                        ).toLocaleString('es-NI')}
+                                        {formatDateTime(allocation.accepted_at)}
                                     </p>
                                 </div>
                             )}
@@ -482,9 +479,7 @@ export default function Show({
                                         </div>
                                         <p className="text-muted-foreground text-sm">
                                             {event.user.name} ·{' '}
-                                            {new Date(
-                                                event.created_at,
-                                            ).toLocaleString('es-NI')}
+                                            {formatDateTime(event.created_at)}
                                         </p>
                                         {event.observations && (
                                             <p className="mt-2 break-words whitespace-pre-wrap">
@@ -531,9 +526,7 @@ export default function Show({
                                             </Link>
                                             <p className="text-muted-foreground">
                                                 {m.reason} · {m.recorder.name} ·{' '}
-                                                {new Date(
-                                                    m.created_at,
-                                                ).toLocaleString('es-NI')}
+                                                {formatDateTime(m.created_at)}
                                             </p>
                                         </div>
                                     ))}

@@ -1,3 +1,4 @@
+import { useDateLimits } from '@/components/date-limits';
 import InputError from '@/Components/InputError';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -52,6 +53,7 @@ export function DateRangePicker({
     minDate?: Date;
     maxDate?: Date;
 }) {
+    const today = useDateLimits('birth').maxDate;
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState<keyof DateRangeValue>('from');
     const [month, setMonth] = useState<Date>();
@@ -71,7 +73,7 @@ export function DateRangePicker({
                 onOpenChange={(next) => {
                     if (next) {
                         setActive('from');
-                        setMonth(from ?? to ?? new Date());
+                        setMonth(from ?? to ?? parseISO(today));
                     }
                     setOpen(next);
                 }}
@@ -127,7 +129,7 @@ export function DateRangePicker({
                                             parseDate(value[key]) ??
                                                 from ??
                                                 to ??
-                                                new Date(),
+                                                parseISO(today),
                                         );
                                     }}
                                 >

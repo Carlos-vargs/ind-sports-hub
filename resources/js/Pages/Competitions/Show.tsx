@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/app-layout';
+import { formatDateTime } from '@/lib/display-date';
 import { formatCount } from '@/lib/display-number';
 import routes from '@/routes/competitions';
 import { Head, Link, router, usePage } from '@inertiajs/react';
@@ -310,10 +311,8 @@ export default function Show({
                                                     className="border-b pb-2 text-sm"
                                                 >
                                                     <span>
-                                                        {new Date(
+                                                        {formatDateTime(
                                                             change.created_at,
-                                                        ).toLocaleString(
-                                                            'es-NI',
                                                         )}{' '}
                                                         ·{' '}
                                                         {(

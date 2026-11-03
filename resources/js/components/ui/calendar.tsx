@@ -140,7 +140,7 @@ export function Calendar({
             hideNavigation={hideNavigation}
             {...selectionProps}
             defaultMonth={clampDate(
-                defaultMonth ?? new Date(),
+                defaultMonth ?? parseISO(today),
                 minDate,
                 maxDate,
             )}

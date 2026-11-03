@@ -2,10 +2,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
+import { formatInstantDate } from '@/lib/display-date';
 import { formatAmount } from '@/lib/display-number';
 import { financialStatusTone } from '@/lib/financial-status';
 import { PageData, Pager } from '@/Pages/Competitions/participation-ui';
-import { formatDate } from '@/Pages/Competitions/types';
 import budget from '@/routes/budget';
 import routes from '@/routes/budget/requests';
 import { Head, Link, router } from '@inertiajs/react';
@@ -93,9 +93,7 @@ export default function Index({
                                     </p>
                                     <p className="text-muted-foreground text-sm">
                                         Solicitada{' '}
-                                        {formatDate(
-                                            item.created_at.slice(0, 10),
-                                        )}
+                                        {formatInstantDate(item.created_at)}
                                     </p>
                                     <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                                         <p className="text-xl font-semibold break-words tabular-nums">

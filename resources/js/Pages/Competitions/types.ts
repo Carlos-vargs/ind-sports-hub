@@ -164,5 +164,4 @@ export const outcomes: Record<string, string> = {
     did_not_start: 'No inició',
     did_not_finish: 'No terminó',
 };
-export const formatDate = (value: string | null) =>
-    value ? value.slice(0, 10).split('-').reverse().join('/') : 'Por confirmar';
+export { formatDate } from '@/lib/display-date';

@@ -116,9 +116,7 @@ export default function Index({
                                             <p className="text-muted-foreground mt-1 text-sm">
                                                 Período {item.period_month}/
                                                 {item.period_year} · Emitido{' '}
-                                                {formatDate(
-                                                    item.issued_on.slice(0, 10),
-                                                )}
+                                                {formatDate(item.issued_on)}
                                             </p>
                                         </div>
                                         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-3">

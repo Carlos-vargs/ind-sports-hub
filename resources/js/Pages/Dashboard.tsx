@@ -10,6 +10,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
+import { formatDate } from '@/lib/display-date';
 import { formatCount } from '@/lib/display-number';
 import { index as budgetIndex } from '@/routes/budget';
 import { index as federationsIndex } from '@/routes/federations';
@@ -140,13 +141,6 @@ function CalendarMetric({ label, value }: { label: string; value: number }) {
             </p>
         </div>
     );
-}
-
-function formatDate(value: string) {
-    return new Intl.DateTimeFormat('es-NI', {
-        day: '2-digit',
-        month: 'short',
-    }).format(new Date(`${value}T12:00:00`));
 }
 
 export default function Dashboard({

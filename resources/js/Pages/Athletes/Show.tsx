@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { groupByYear } from '@/lib/athlete-profile';
+import { formatDate } from '@/lib/display-date';
 import athletesRoutes from '@/routes/athletes';
 import routes from '@/routes/federations';
 import { Head, Link } from '@inertiajs/react';
@@ -172,7 +173,13 @@ export default function Show({
                                               )[athlete.sex]
                                             : null,
                                     ],
-                                    ['Fecha de nacimiento', athlete.birth_date],
+                                    [
+                                        'Fecha de nacimiento',
+                                        formatDate(
+                                            athlete.birth_date,
+                                            'Sin registrar',
+                                        ),
+                                    ],
                                     [
                                         'Alto rendimiento',
                                         knownBoolean(
@@ -385,9 +392,13 @@ export default function Show({
                                 <strong>{m.team.name}</strong>
                                 <p className="text-muted-foreground text-sm">
                                     Ingreso:{' '}
-                                    {m.joined_on ?? 'Sin fecha informada'} ·{' '}
+                                    {formatDate(
+                                        m.joined_on,
+                                        'Sin fecha informada',
+                                    )}{' '}
+                                    ·{' '}
                                     {m.left_on
-                                        ? `Salida: ${m.left_on}`
+                                        ? `Salida: ${formatDate(m.left_on)}`
                                         : 'Membresía abierta'}
                                 </p>
                             </li>

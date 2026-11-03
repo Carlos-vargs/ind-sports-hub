@@ -15,6 +15,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { formatDateTime } from '@/lib/display-date';
 import statusRoutes from '@/routes/admin/users/status';
 import { useForm } from '@inertiajs/react';
 import axios from 'axios';
@@ -263,9 +264,7 @@ export function UserAccountActions({
                                     </p>
                                     <p className="text-muted-foreground">
                                         {change.actor ?? 'Usuario eliminado'} ·{' '}
-                                        {new Date(
-                                            change.created_at,
-                                        ).toLocaleString('es-NI')}
+                                        {formatDateTime(change.created_at)}
                                     </p>
                                     {change.reason && (
                                         <p className="break-words whitespace-pre-wrap">
