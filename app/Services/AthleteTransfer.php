@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Athlete;
 use App\Models\Federation;
+use App\Support\InstitutionalDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -21,7 +22,7 @@ class AthleteTransfer
                 throw ValidationException::withMessages(['destination_federation_id' => 'Existe un registro con la misma clave histórica en destino. Reconcilia los registros antes de transferir.']);
             }
             $memberships = $athlete->memberships()->whereHas('team', fn ($q) => $q->where('federation_id', $originId))->whereNull('left_on')->lockForUpdate()->get();
-            $today = today();
+            $today = InstitutionalDate::today();
             if ($memberships->contains(fn ($membership) => $membership->joined_on?->gt($today))) {
                 throw ValidationException::withMessages(['destination_federation_id' => 'Hay una membresía con ingreso futuro. Corrígela antes de transferir.']);
             }

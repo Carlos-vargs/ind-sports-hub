@@ -7,6 +7,7 @@ use App\Models\Federation;
 use App\Models\SportsCategory;
 use App\Models\SportsHistoryImport;
 use App\Support\DateLimits;
+use App\Support\InstitutionalDate;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -41,7 +42,7 @@ class SportsHistoryExcel
             ['Plantilla de historial deportivo', $federation->name],
             ['federacion_id', (string) $federation->id],
             ['Historial', 'Una fila por logro/resultado. También admite una fila de estado sin resultados.'],
-            ['Año', 'Años entre '.substr(DateLimits::bounds()['minDate'], 0, 4).' y '.(now()->year - 1).'. El año actual se registra desde el expediente.'],
+            ['Año', 'Años entre '.substr(DateLimits::bounds()['minDate'], 0, 4).' y '.(InstitutionalDate::today()->year - 1).'. El año actual se registra desde el expediente.'],
             ['Identificación', 'Use atleta_id de la hoja Atletas; para incorporar un atleta nuevo, clave_atleta estable, nombres y apellidos.'],
             ['Clave externa', 'Conserve la misma clave_atleta en cada año. No use la misma clave para personas distintas.'],
             ['Referencia', 'referencia_registro es única por federación. Reimportar una fila idéntica se omite; una referencia con datos distintos bloquea.'],

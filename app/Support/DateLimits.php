@@ -9,7 +9,7 @@ class DateLimits
 {
     public static function bounds(string $profile = 'history'): array
     {
-        $today = now();
+        $today = InstitutionalDate::today();
         $year = $today->year;
 
         return [

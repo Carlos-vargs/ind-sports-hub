@@ -38,7 +38,7 @@ test('windows are calculated by Laravel and shared with React across new year', 
         'birth' => ['minDate' => '1946-01-01', 'maxDate' => '2026-10-18'],
         'planning' => ['minDate' => '2016-01-01', 'maxDate' => '2028-12-31'],
     ]);
-    $this->travelTo(Carbon::parse('2027-01-01 00:00:00'));
+    $this->travelTo(Carbon::parse('2027-01-01 00:00:00', 'America/Managua'));
     expect(DateLimits::bounds())->toBe(['minDate' => '2017-01-01', 'maxDate' => '2027-12-31'])
         ->and(DateLimits::bounds('birth'))->toBe(['minDate' => '1947-01-01', 'maxDate' => '2027-01-01'])
         ->and(DateLimits::bounds('planning'))->toBe(['minDate' => '2017-01-01', 'maxDate' => '2029-12-31']);

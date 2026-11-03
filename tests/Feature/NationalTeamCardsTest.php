@@ -17,6 +17,13 @@ beforeEach(function () {
     $this->actingAs($this->user);
 });
 
+test('membership dates are date strings rather than serialized instants', function () {
+    $athlete = Athlete::factory()->for($this->federation)->create();
+    $this->team->memberships()->create(['athlete_id' => $athlete->id, 'joined_on' => '2024-02-29', 'left_on' => null]);
+    $this->getJson(route('federations.teams.memberships.index', [$this->federation, $this->team]))
+        ->assertOk()->assertJsonPath('data.0.joined_on', '2024-02-29')->assertJsonPath('data.0.left_on', null);
+});
+
 test('national groups summarize rosters and paginate safe searchable athlete cards', function () {
     $category = SportsCategory::create(['federation_id' => $this->federation->id, 'name' => '60 kg', 'discipline' => 'Pesas', 'category_key' => 'fictional-60']);
     $athletes = Athlete::factory()->count(200)->for($this->federation)->create();

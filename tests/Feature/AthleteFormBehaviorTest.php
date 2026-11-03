@@ -6,9 +6,11 @@ use App\Models\SportsCategory;
 use App\Models\SportsDocument;
 use App\Models\User;
 use App\Services\SportsDocuments;
+use App\Support\DateLimits;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Spatie\Permission\Models\Permission;
 
 beforeEach(fn () => $this->travelTo(Carbon::parse('2026-10-18 12:00:00')));
@@ -50,6 +52,38 @@ test('birth date ignores submitted age and clearing it restores declared age', f
     $this->post(route('federations.athletes.store', $federation), athleteFormData(['birth_date' => '2000-10-18', 'age' => 120]))->assertSessionHasNoErrors();
     expect(Athlete::latest('id')->first()->getRawOriginal('age'))->toBeNull();
 });
+
+test('birth dates round trip through storage profile edit and pdf as civil dates', function ($birth) {
+    $federation = Federation::factory()->create();
+    $this->actingAs(athleteFormActor());
+    $this->post(route('federations.athletes.store', $federation), athleteFormData(['birth_date' => $birth]))->assertSessionHasNoErrors();
+    $athlete = Athlete::latest('id')->firstOrFail();
+    $this->assertDatabaseHas('athletes', ['id' => $athlete->id, 'birth_date' => $birth]);
+    foreach (['show', 'edit'] as $action) {
+        $this->get(route('federations.athletes.'.$action, [$federation, $athlete]))
+            ->assertInertia(fn ($page) => $page->where('athlete.birth_date', $birth));
+    }
+    $this->patch(route('federations.athletes.update', [$federation, $athlete]), athleteFormData(['birth_date' => $birth]))->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('athletes', ['id' => $athlete->id, 'birth_date' => $birth]);
+    $payload = null;
+    View::composer('athletes.record', function ($view) use (&$payload) {
+        $payload = $view->getData();
+    });
+    $this->get(route('federations.athletes.pdf', [$federation, $athlete]))->assertOk();
+    expect($payload['athlete']['birth_date'])->toBe($birth);
+})->with([null, '2000-02-29', '2005-12-22']);
+
+test('birthdays and calendar bounds advance at midnight in Nicaragua', function ($utc, $today, $age) {
+    $this->travelTo(Carbon::parse($utc, 'UTC'));
+    $athlete = new Athlete(['birth_date' => '2000-11-03']);
+    expect($athlete->age)->toBe($age)
+        ->and(DateLimits::bounds('birth')['maxDate'])->toBe($today)
+        ->and(config('app.timezone'))->toBe('UTC');
+})->with([
+    ['2026-11-03 02:00:00', '2026-11-02', 25],
+    ['2026-11-03 05:59:59', '2026-11-02', 25],
+    ['2026-11-03 06:00:00', '2026-11-03', 26],
+]);
 
 test('federation and category determine discipline without accepting a user supplied discipline', function () {
     $federation = Federation::factory()->create(['name' => 'Federación ficticia']);

@@ -8,7 +8,7 @@ use App\Models\Competition;
 use App\Models\Federation;
 use App\Models\User;
 use App\Support\FederationAccess;
-use Carbon\CarbonImmutable;
+use App\Support\InstitutionalDate;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,12 +26,15 @@ class DashboardController extends Controller
         $budget = BudgetAllocation::query()->visibleTo($user)
             ->when(! ($user->can('budget.view') || $user->can('budget.view-all')), fn ($query) => $query->whereRaw('1 = 0'));
 
-        $today = CarbonImmutable::today();
+        $today = InstitutionalDate::today()->toImmutable();
         $yearlyActivities = (clone $activities)->where('calendar_year', $today->year);
         $firstMonth = $today->startOfMonth()->subMonths(11);
         $monthlyRegistrations = (clone $athletes)
-            ->whereBetween('created_at', [$firstMonth, $today->endOfMonth()->endOfDay()])
-            ->selectRaw('SUBSTR(CAST(created_at AS TEXT), 1, 7) AS month, COUNT(*) AS total')
+            ->where('created_at', '>=', InstitutionalDate::startUtc($firstMonth->toDateString()))
+            ->where('created_at', '<', InstitutionalDate::startUtc($today->startOfMonth()->addMonth()->toDateString()))
+            ->selectRaw($athletes->getConnection()->getDriverName() === 'pgsql'
+                ? "TO_CHAR(created_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Managua', 'YYYY-MM') AS month, COUNT(*) AS total"
+                : "STRFTIME('%Y-%m', created_at, '-6 hours') AS month, COUNT(*) AS total")
             ->groupBy('month')
             ->pluck('total', 'month');
         $disciplines = (clone $activeAthletes)
@@ -108,7 +111,7 @@ class DashboardController extends Controller
                         'name' => $athlete->federation->name,
                         'acronym' => $athlete->federation->acronym,
                     ],
-                    'registeredAt' => $athlete->created_at->toDateString(),
+                    'registeredAt' => $athlete->created_at->copy()->setTimezone(InstitutionalDate::TIMEZONE)->toDateString(),
                 ]),
             'recentActivities' => (clone $activities)
                 ->with('federation:id,name,acronym')
@@ -119,7 +122,7 @@ class DashboardController extends Controller
                     'id' => $activity->id,
                     'title' => $activity->title,
                     'federation' => $activity->federation->acronym,
-                    'registeredAt' => $activity->created_at->toDateString(),
+                    'registeredAt' => $activity->created_at->copy()->setTimezone(InstitutionalDate::TIMEZONE)->toDateString(),
                 ]),
         ]);
     }

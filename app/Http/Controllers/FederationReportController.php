@@ -10,6 +10,7 @@ use App\Services\FederationAnnualReportExport;
 use App\Services\ReportBranding;
 use App\Services\SportsHistoryExcel;
 use App\Support\DateLimits;
+use App\Support\InstitutionalDate;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class FederationReportController extends Controller
         $options = Federation::query()->when(! $canFilterFederation,
             fn ($query) => $query->whereIn('id', $request->user()->federations()->select('federations.id')))
             ->orderBy('name')->get(['id', 'name', 'acronym']);
-        $currentYear = now()->year;
+        $currentYear = InstitutionalDate::today()->year;
         $rules = ['year' => ['nullable', 'integer', DateLimits::yearRange()]];
         if ($canFilterFederation) {
             $rules['federation_id'] = ['nullable', 'integer', Rule::in($options->pluck('id')->all())];
@@ -50,7 +51,7 @@ class FederationReportController extends Controller
 
         return Inertia::render('Federations/AnnualReport', [
             'federation' => $federation->only(['id', 'name', 'acronym']), 'report' => $report,
-            'currentYear' => now()->year,
+            'currentYear' => InstitutionalDate::today()->year,
             'canImport' => $request->user()->can('sports-history.import') && ($request->user()->can('sports-history.import-all') || $request->user()->federations()->whereKey($federation->id)->exists()),
             'canViewBudget' => $request->user()->can('budget.view-all') || ($request->user()->can('budget.view') && $request->user()->federations()->whereKey($federation->id)->exists()),
         ]);
@@ -97,7 +98,7 @@ class FederationReportController extends Controller
     private function report(Request $request, Federation $federation, FederationAnnualReport $reports): array
     {
         abort_unless($request->user()->can('reports.view-all') || $request->user()->federations()->whereKey($federation->id)->exists(), 403);
-        $year = (int) ($request->validate(['year' => ['nullable', 'integer', DateLimits::yearRange()]])['year'] ?? now()->year);
+        $year = (int) ($request->validate(['year' => ['nullable', 'integer', DateLimits::yearRange()]])['year'] ?? InstitutionalDate::today()->year);
 
         return $reports->build($federation, $year);
     }

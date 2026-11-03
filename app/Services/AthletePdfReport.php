@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Support\InstitutionalDate;
+
 class AthletePdfReport
 {
     public const MEDALS = ['gold_medals' => ['Oro', '#F59B32'], 'silver_medals' => ['Plata', '#272622'], 'bronze_medals' => ['Bronce', '#7893A3']];
@@ -29,7 +31,7 @@ class AthletePdfReport
         $known = $annual->contains(fn ($row) => collect(array_keys(self::MEDALS))->contains(fn ($key) => $row[$key] !== null));
 
         return [
-            'generated_at' => now('America/Managua')->format('d/m/Y H:i').' (UTC−06:00)',
+            'generated_at' => now(InstitutionalDate::TIMEZONE)->format('d/m/Y H:i').' (UTC−06:00)',
             'coverage' => $years->isEmpty() ? 'Sin historial fechado' : ($years->first() === $years->last() ? (string) $years->first() : $years->first().'–'.$years->last()),
             'season_years' => $seasons->pluck('year')->unique()->count(),
             'season_count' => $seasons->count(),

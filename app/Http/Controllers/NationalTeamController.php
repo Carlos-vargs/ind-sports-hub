@@ -10,6 +10,7 @@ use App\Models\NationalTeam;
 use App\Models\NationalTeamMembership;
 use App\Models\SportsModality;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -34,7 +35,7 @@ class NationalTeamController extends Controller
         }
 
         return response()->json($query->orderByRaw('CASE WHEN left_on IS NULL THEN 0 ELSE 1 END')->orderBy('id')->paginate(12)->through(fn ($membership) => [
-            ...$membership->only('id', 'athlete_id', 'joined_on', 'left_on', 'notes'),
+            ...Arr::only($membership->attributesToArray(), ['id', 'athlete_id', 'joined_on', 'left_on', 'notes']),
             'athlete' => [...$membership->athlete->only('id', 'first_name', 'last_name'), 'category' => $membership->athlete->categoryRecord?->name],
         ]));
     }

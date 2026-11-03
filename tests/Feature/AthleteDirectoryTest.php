@@ -40,7 +40,7 @@ test('athlete summaries include all filtered pages independently of status', fun
     $old->created_at = '2026-05-31 23:59:59';
     $old->save();
     $later = directoryAthlete($this);
-    $later->created_at = '2026-07-01 00:00:00';
+    $later->created_at = '2026-07-01 06:00:00';
     $later->save();
     $filters = ['search' => ' ANDREA prueba ', 'federation_id' => $this->federation->id, 'from' => '2026-06-01', 'to' => '2026-06-30', 'status' => 'inactive'];
     $counts = ['total' => 22, 'active' => 1, 'inactive' => 21, 'elite' => 1];
@@ -55,7 +55,7 @@ test('athlete summaries include all filtered pages independently of status', fun
 
 test('athlete registration dates include both complete days and default to no range', function () {
     $first = directoryAthlete($this);
-    $first->created_at = '2026-06-01 00:00:00';
+    $first->created_at = '2026-06-01 06:00:00';
     $first->save();
     directoryAthlete($this);
     $old = directoryAthlete($this);
@@ -70,6 +70,16 @@ test('athlete registration ranges reject malformed incomplete or reversed dates'
     foreach ([['from' => '2026-06-01'], ['to' => '2026-06-30'], ['from' => 'invalid', 'to' => '2026-06-30'], ['from' => '2026-07-01', 'to' => '2026-06-30'], ['from' => '2026-02-30', 'to' => '2026-06-30']] as $filters) {
         $this->getJson(route('athletes.index', $filters))->assertUnprocessable();
     }
+});
+
+test('athlete registration filters use inclusive local start and exclusive next midnight', function () {
+    foreach (['2026-11-02 05:59:59', '2026-11-02 06:00:00', '2026-11-03 02:00:00', '2026-11-03 05:59:59', '2026-11-03 06:00:00'] as $created) {
+        $athlete = directoryAthlete($this);
+        $athlete->created_at = $created;
+        $athlete->save();
+    }
+    $this->get(route('athletes.index', ['from' => '2026-11-02', 'to' => '2026-11-02']))
+        ->assertInertia(fn ($page) => $page->where('athletes.total', 3)->where('athleteCounts.total', 3));
 });
 
 test('elite summaries use the existing scoring rules rather than high performance flags', function () {

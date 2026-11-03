@@ -130,6 +130,20 @@ test('authorized users can download a real allocation pdf and print its complete
     expect($allocation->refresh()->status)->toBe('pending')->and($allocation->events()->count())->toBe(1);
 })->with(['NIO', 'USD']);
 
+test('allocation documents keep issue dates and convert UTC audit hours to Nicaragua', function () {
+    $this->travelTo(Carbon::parse('2026-11-03 02:00:00', 'UTC'));
+    $federation = Federation::factory()->create();
+    $this->actingAs(budgetUser(['budget.view-all', 'budget.create']));
+    $this->post(route('budget.store'), budgetData($federation, ['issued_on' => '2026-11-02']))->assertSessionHasNoErrors();
+    $allocation = BudgetAllocation::firstOrFail();
+    $allocation->update(['accepted_at' => Carbon::parse('2026-11-03 03:00:00', 'UTC')]);
+    $this->get(route('budget.print', $allocation))->assertOk()
+        ->assertSee('02/11/2026')->assertSee('02/11/2026 20:00 -06:00')
+        ->assertSee('02/11/2026 21:00 -06:00')
+        ->assertDontSee('03/11/2026 02:00');
+    expect($allocation->created_at->toISOString())->toBe('2026-11-03T02:00:00.000000Z');
+});
+
 test('allocation documents reject guests other federations and users without budget permissions', function (string $endpoint) {
     $federation = Federation::factory()->create();
     $creator = budgetUser(['budget.view-all', 'budget.create']);

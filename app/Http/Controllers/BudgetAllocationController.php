@@ -14,6 +14,7 @@ use App\Services\EventExpenseFunding;
 use App\Services\ReportBranding;
 use App\Support\BudgetExchange;
 use App\Support\BudgetListing;
+use App\Support\InstitutionalDate;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -42,7 +43,7 @@ class BudgetAllocationController extends Controller
         return Inertia::render('Budget/Index', [
             'summary' => BudgetListing::summary($query, $statuses),
             'federations' => BudgetListing::federations($request),
-            'defaultPeriod' => ['from' => now()->startOfYear()->toDateString(), 'to' => now()->endOfYear()->toDateString()],
+            'defaultPeriod' => ['from' => InstitutionalDate::today()->startOfYear()->toDateString(), 'to' => InstitutionalDate::today()->endOfYear()->toDateString()],
             'allocations' => (clone $query)->with('federation:id,name,acronym,logo_path')
                 ->when($filters['status'], fn ($q, $status) => $q->where('status', $status))
                 ->latest('id')->paginate(20)->appends($filters),
@@ -73,7 +74,7 @@ class BudgetAllocationController extends Controller
             ]),
             'selectedFederationId' => $fundingRequest?->competition->federation_id ?? (isset($selected['federation_id']) ? (int) $selected['federation_id'] : null),
             'fundingRequest' => $fundingRequest ? [...$fundingRequest->only('id', 'amount', 'currency'), 'title' => $fundingRequest->competition->title, 'concept' => 'Presupuesto para '.$fundingRequest->competition->title, 'exchange_rate' => BudgetExchange::RATE, 'equivalents' => collect(['NIO', 'USD'])->mapWithKeys(fn ($currency) => [$currency => EventExpenseFunding::money(BudgetExchange::convert(EventExpenseFunding::cents($fundingRequest->amount), $fundingRequest->currency, $currency))])->all()] : null,
-            'today' => now()->toDateString(), 'year' => now()->year, 'month' => now()->month,
+            'today' => InstitutionalDate::today()->toDateString(), 'year' => InstitutionalDate::today()->year, 'month' => InstitutionalDate::today()->month,
         ]);
     }
 

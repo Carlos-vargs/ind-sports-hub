@@ -26,7 +26,7 @@ class CalendarPeriod
             'year' => ['nullable', 'integer', DateLimits::yearRange('planning')],
             'month' => ['nullable', 'integer', 'between:1,12'],
         ]);
-        $year = (int) ($legacy['year'] ?? now()->year);
+        $year = (int) ($legacy['year'] ?? InstitutionalDate::today()->year);
         $month = isset($legacy['month']) ? (int) $legacy['month'] : null;
         $start = Carbon::createFromDate($year, $month ?? 1, 1);
 

@@ -14,6 +14,7 @@ use App\Services\SportsDocuments;
 use App\Support\CalendarPeriod;
 use App\Support\FeatureAvailability;
 use App\Support\FederationAccess;
+use App\Support\InstitutionalDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class CompetitionController extends Controller
 {
     public function index(Request $request): Response
     {
-        $currentYear = now()->year;
+        $currentYear = InstitutionalDate::today()->year;
         $period = CalendarPeriod::fromRequest($request);
         $canAccessAll = $request->user()->can('federations.access-all');
         $filters = $request->validate([

@@ -9,9 +9,9 @@ use App\Services\CompetitionRecords;
 use App\Services\EventBudgetRequests;
 use App\Support\BudgetListing;
 use App\Support\FederationAccess;
+use App\Support\InstitutionalDate;
 use App\Support\MoneyRules;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -33,13 +33,13 @@ class CompetitionBudgetRequestController extends Controller
             ->whereHas('competition', fn ($q) => $q
                 ->titleContains($filters['q'])
                 ->when($filters['federation_id'], fn ($q, $id) => $q->where('federation_id', $id)))
-            ->where('created_at', '>=', $filters['from'].' 00:00:00')
-            ->where('created_at', '<', Carbon::parse($filters['to'])->addDay()->toDateString());
+            ->where('created_at', '>=', InstitutionalDate::startUtc($filters['from']))
+            ->where('created_at', '<', InstitutionalDate::startUtc($filters['to'])->addDay());
 
         return Inertia::render('Budget/Requests/Index', [
             'summary' => BudgetListing::summary($query, $statuses),
             'federations' => BudgetListing::federations($request),
-            'defaultPeriod' => ['from' => now()->startOfYear()->toDateString(), 'to' => now()->endOfYear()->toDateString()],
+            'defaultPeriod' => ['from' => InstitutionalDate::today()->startOfYear()->toDateString(), 'to' => InstitutionalDate::today()->endOfYear()->toDateString()],
             'filters' => $filters,
             'requests' => (clone $query)->with(['competition:id,title,federation_id', 'competition.federation:id,name', 'requester:id,name'])
                 ->when($filters['status'], fn ($q, $status) => $q->where('status', $status))

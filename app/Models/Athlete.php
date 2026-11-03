@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\InstitutionalDate;
 use Database\Factories\AthleteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -44,7 +45,7 @@ class Athlete extends Model
      */
     public function getAgeAttribute($value): ?int
     {
-        return $this->birth_date ? (int) $this->birth_date->diffInYears(today()) : ($value === null ? null : (int) $value);
+        return $this->birth_date ? (int) $this->birth_date->diffInYears(InstitutionalDate::today()) : ($value === null ? null : (int) $value);
     }
 
     public function categoryRecord(): BelongsTo

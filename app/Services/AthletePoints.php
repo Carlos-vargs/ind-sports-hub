@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AthletePerformance;
 use App\Models\CompetitionResult;
+use App\Support\InstitutionalDate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -17,7 +18,7 @@ class AthletePoints
         if ($athletes->isEmpty()) {
             return [];
         }
-        $date = ($date ?? today())->copy()->startOfDay();
+        $date = Carbon::parse(($date ?? InstitutionalDate::today())->toDateString(), 'UTC');
         $ids = $athletes->pluck('id')->all();
         $totals = array_fill_keys($ids, 0);
         $qualifying = array_fill_keys($ids, false);

@@ -6,6 +6,7 @@ use App\Models\Federation;
 use App\Models\User;
 use App\Services\AthletePoints;
 use Database\Seeders\UseCaseRoleSeeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 function pointEvent(Athlete $athlete, string $scope = 'national', int $position = 1): Competition
@@ -20,8 +21,18 @@ function pointEvent(Athlete $athlete, string $scope = 'national', int $position 
 }
 
 beforeEach(function () {
-    $this->travelTo(now()->setDate(2026, 10, 9)->startOfDay());
+    $this->travelTo(now()->setDate(2026, 10, 9)->setTime(12, 0));
     $this->service = app(AthletePoints::class);
+});
+
+it('uses the institutional birthday and excludes tomorrow events before local midnight', function () {
+    $this->travelTo(Carbon::parse('2026-10-09 02:00:00', 'UTC'));
+    $athlete = Athlete::factory()->create(['birth_date' => '1996-10-09']);
+    $athlete->performances()->create(['year' => 2026, 'scope' => 'international', 'gold_medals' => 5]);
+    pointEvent($athlete, 'international');
+    expect($this->service->forAthletes(collect([$athlete]))[$athlete->id]['score_points'])->toBe(400);
+    $this->travelTo(Carbon::parse('2026-10-09 06:00:00', 'UTC'));
+    expect($this->service->forAthletes(collect([$athlete]))[$athlete->id]['score_points'])->toBe(456);
 });
 
 it('calculates elite from event scope and preserves declared status', function () {

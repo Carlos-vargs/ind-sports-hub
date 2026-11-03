@@ -5,13 +5,14 @@ namespace App\Services;
 use App\Models\Athlete;
 use App\Models\AthleteSeason;
 use App\Models\SportsCategory;
+use App\Support\InstitutionalDate;
 
 class AthleteHistory
 {
     public function current(Athlete $athlete, int $userId): AthleteSeason
     {
         return $athlete->seasons()->updateOrCreate([
-            'federation_id' => $athlete->federation_id, 'year' => now()->year,
+            'federation_id' => $athlete->federation_id, 'year' => InstitutionalDate::today()->year,
         ], [
             'category_id' => $athlete->category_id, 'status' => $athlete->status,
             'is_high_performance' => $athlete->is_high_performance, 'recorded_by' => $userId,

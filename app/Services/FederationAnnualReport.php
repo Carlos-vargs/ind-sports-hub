@@ -8,6 +8,7 @@ use App\Models\AthleteSeason;
 use App\Models\BudgetAllocation;
 use App\Models\Federation;
 use App\Models\NationalTeam;
+use App\Support\InstitutionalDate;
 
 class FederationAnnualReport
 {
@@ -16,13 +17,13 @@ class FederationAnnualReport
         $seasons = AthleteSeason::where('federation_id', $federation->id)->with(['athlete:id,first_name,last_name', 'category'])
             ->where(function ($query) use ($year) {
                 $query->where('year', $year);
-                if ($year >= now()->year) {
+                if ($year >= InstitutionalDate::today()->year) {
                     $query->orWhere(fn ($q) => $q->where('year', '<', $year)->where('source', 'operational'));
                 }
             })->orderByDesc('year')->orderByDesc('id')->get()->unique('athlete_id')->values();
         // Preexisting operational seed records may lack a snapshot; only current data
         // can use this fallback, never a previous year or a historical-only athlete.
-        if ($year === now()->year) {
+        if ($year === InstitutionalDate::today()->year) {
             foreach ($federation->athletes()->whereNull('historical_key')->whereNotIn('id', $seasons->pluck('athlete_id'))->get() as $athlete) {
                 $season = new AthleteSeason(['athlete_id' => $athlete->id, 'federation_id' => $federation->id,
                     'year' => $year, 'status' => $athlete->status, 'category_id' => $athlete->category_id,
@@ -61,10 +62,10 @@ class FederationAnnualReport
                 'athlete' => trim($p->athlete->first_name.' '.$p->athlete->last_name),
                 'category' => $p->category?->name, 'achievements' => $p->achievements, 'results' => $p->results,
             ])->values(),
-            'national_teams_count' => $year === now()->year ? NationalTeam::where('federation_id', $federation->id)->where('is_active', true)->count() : $legacy?->national_teams_count,
-            'national_events_count' => $year < now()->year ? $legacy?->national_events_count
+            'national_teams_count' => $year === InstitutionalDate::today()->year ? NationalTeam::where('federation_id', $federation->id)->where('is_active', true)->count() : $legacy?->national_teams_count,
+            'national_events_count' => $year < InstitutionalDate::today()->year ? $legacy?->national_events_count
                 : $federation->competitions()->where('calendar_year', $year)->where('activity_kind', 'competition')->where(fn ($q) => $q->where('scope', 'national')->orWhereJsonContains('types', 'national'))->count(),
-            'international_events_count' => $federation->competitions()->where('calendar_year', $year)->where(fn ($q) => $q->where('scope', 'international')->orWhereJsonContains('types', 'international'))->exists() ? $federation->competitions()->where('calendar_year', $year)->where('activity_kind', 'competition')->where(fn ($q) => $q->where('scope', 'international')->orWhereJsonContains('types', 'international'))->count() : ($year < now()->year ? $legacy?->international_events_count : null),
+            'international_events_count' => $federation->competitions()->where('calendar_year', $year)->where(fn ($q) => $q->where('scope', 'international')->orWhereJsonContains('types', 'international'))->exists() ? $federation->competitions()->where('calendar_year', $year)->where('activity_kind', 'competition')->where(fn ($q) => $q->where('scope', 'international')->orWhereJsonContains('types', 'international'))->count() : ($year < InstitutionalDate::today()->year ? $legacy?->international_events_count : null),
             'national_ranking' => $legacy?->national_ranking, 'international_ranking' => $legacy?->international_ranking,
             'expense_funding' => app(EventExpenseFunding::class)->annualSummary($federation->id, $year),
             'accepted_budget' => BudgetAllocation::acceptedTotal($federation->id, $year), 'currency' => 'NIO',

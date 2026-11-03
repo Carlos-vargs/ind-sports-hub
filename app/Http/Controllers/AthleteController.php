@@ -17,13 +17,13 @@ use App\Services\CompetitionRecords;
 use App\Services\ReportBranding;
 use App\Services\SportsDocuments;
 use App\Support\FederationAccess;
+use App\Support\InstitutionalDate;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -44,8 +44,8 @@ class AthleteController extends Controller
             'status' => $filters['status'] ?? null, 'from' => $filters['from'] ?? null, 'to' => $filters['to'] ?? null];
         $query = FederationAccess::constrain(Athlete::query(), $request->user())
             ->when($filters['federation_id'], fn ($q, $id) => $q->where('federation_id', $id))
-            ->when($filters['from'], fn ($q, $from) => $q->where('created_at', '>=', $from.' 00:00:00'))
-            ->when($filters['to'], fn ($q, $to) => $q->where('created_at', '<', Carbon::parse($to)->addDay()->toDateString()));
+            ->when($filters['from'], fn ($q, $from) => $q->where('created_at', '>=', InstitutionalDate::startUtc($from)))
+            ->when($filters['to'], fn ($q, $to) => $q->where('created_at', '<', InstitutionalDate::startUtc($to)->addDay()));
         foreach (preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $term) {
             $pattern = '%'.mb_strtolower($term).'%';
             $query->where(fn ($q) => $q->whereRaw('LOWER(first_name) LIKE ?', [$pattern])
@@ -121,7 +121,7 @@ class AthleteController extends Controller
 
         return [
             'federation' => $federation->only(['id', 'name', 'acronym']),
-            'athlete' => $athlete->only([
+            'athlete' => Arr::only($athlete->attributesToArray(), [
                 'id', 'first_name', 'last_name', 'discipline', 'category', 'status',
                 'age', 'birth_date', 'sex', 'department', 'from_school_sport', 'academy', 'has_passport', 'category_id', 'is_high_performance',
             ]),
@@ -202,7 +202,7 @@ class AthleteController extends Controller
             'federation' => $federation->only(['id', 'name', 'acronym']),
             'transferFederations' => request()->user()->can('federations.access-all')
                 ? Federation::whereKeyNot($federation->id)->orderBy('name')->get(['id', 'name', 'acronym']) : [],
-            'athlete' => $athlete->only([
+            'athlete' => Arr::only($athlete->attributesToArray(), [
                 'id',
                 'first_name',
                 'last_name',

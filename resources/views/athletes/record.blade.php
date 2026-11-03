@@ -99,7 +99,7 @@ $information = [
     'Categoría' => $athlete['category'],
     'Academia' => $athlete['academy'],
     'Departamento o región' => $athlete['department'],
-    'Fecha de nacimiento' => $athlete['birth_date'],
+    'Fecha de nacimiento' => $athlete['birth_date'] ? \Illuminate\Support\Carbon::parse($athlete['birth_date'])->format('d/m/Y') : null,
     ($athlete['birth_date'] ? 'Edad calculada' : 'Edad registrada') => $athlete['age'],
     'Sexo' => ['male' => 'Masculino', 'female' => 'Femenino', 'other' => 'Otro'][$athlete['sex']] ?? null,
     'Alto rendimiento' => $knownBoolean($athlete['is_high_performance']),

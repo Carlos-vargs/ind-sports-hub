@@ -21,6 +21,20 @@ beforeEach(function () {
     $this->actingAs($this->user);
 });
 
+test('dashboard assigns registrations to the institutional day month and year', function () {
+    $this->travelTo(Carbon::parse('2027-01-01 02:00:00', 'UTC'));
+    foreach (['2026-12-01 05:59:59', '2026-12-01 06:00:00', '2027-01-01 02:00:00', '2027-01-01 06:00:00'] as $created) {
+        Athlete::factory()->for($this->federation)->create(['created_at' => $created]);
+    }
+    Competition::create(['federation_id' => $this->federation->id, 'title' => 'Registro nocturno', 'scheduled_on' => '2026-12-31', 'created_at' => '2027-01-01 02:00:00']);
+    $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page
+        ->where('calendarSummary.year', 2026)
+        ->where('athleteRegistrations.10.value', 1)
+        ->where('athleteRegistrations.11.value', 2)
+        ->where('recentAthletes.1.registeredAt', '2026-12-31')
+        ->where('recentActivities.0.registeredAt', '2026-12-31'));
+});
+
 test('dashboard counts calendar dates statuses and upcoming boundaries without legacy activity', function () {
     $events = [
         ['scheduled_on' => '2025-12-31', 'ends_on' => '2026-01-01', 'status' => 'completed'],
@@ -53,7 +67,7 @@ test('dashboard counts calendar dates statuses and upcoming boundaries without l
 
 test('monthly athlete registrations include inactive athletes zero months and both year boundaries', function () {
     foreach (['2025-01-31 23:59:59', '2025-02-01 00:00:00', '2025-12-31 23:59:59', '2026-01-01 00:00:00', '2026-01-31 23:59:59', '2026-02-01 00:00:00'] as $date) {
-        Athlete::factory()->inactive()->for($this->federation)->create(['created_at' => $date]);
+        Athlete::factory()->inactive()->for($this->federation)->create(['created_at' => Carbon::parse($date, 'America/Managua')->utc()]);
     }
     $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page
         ->has('athleteRegistrations', 12)

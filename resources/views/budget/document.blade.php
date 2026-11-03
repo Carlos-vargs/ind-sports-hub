@@ -67,15 +67,15 @@
         @endforeach
     </tr></table>
     <div class="field"><span class="label">Analista contable FDN:</span> {{ $allocation->accounting_analyst ?? 'Sin registrar' }}</div>
-    <div class="field"><span class="label">Movimiento creado por:</span> {{ $allocation->creator->name }} · {{ $allocation->created_at->format('d/m/Y H:i T') }}</div>
+    <div class="field"><span class="label">Movimiento creado por:</span> {{ $allocation->creator->name }} · {{ $allocation->created_at->copy()->setTimezone(\App\Support\InstitutionalDate::TIMEZONE)->format('d/m/Y H:i P') }}</div>
     @if ($allocation->accepted_at)
-        <div class="field"><span class="label">Recepción registrada por:</span> {{ $allocation->recipient?->name ?? 'Sin registrar' }} · {{ $allocation->accepted_at->format('d/m/Y H:i T') }}</div>
+        <div class="field"><span class="label">Recepción registrada por:</span> {{ $allocation->recipient?->name ?? 'Sin registrar' }} · {{ $allocation->accepted_at->copy()->setTimezone(\App\Support\InstitutionalDate::TIMEZONE)->format('d/m/Y H:i P') }}</div>
     @endif
     <h2>Historial del movimiento</h2>
     @foreach ($allocation->events as $event)
         <div class="event">
             <p class="label">{{ $event->from_status ? $statuses[$event->from_status].' → ' : '' }}{{ $statuses[$event->to_status] }}</p>
-            <p class="muted">{{ $event->user?->name ?? 'Sin registrar' }} · {{ $event->created_at->format('d/m/Y H:i T') }}</p>
+            <p class="muted">{{ $event->user?->name ?? 'Sin registrar' }} · {{ $event->created_at->copy()->setTimezone(\App\Support\InstitutionalDate::TIMEZONE)->format('d/m/Y H:i P') }}</p>
             @if ($event->observations)<p class="text">{{ $event->observations }}</p>@endif
         </div>
     @endforeach

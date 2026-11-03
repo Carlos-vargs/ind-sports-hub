@@ -18,6 +18,16 @@ use Spatie\Permission\Models\Permission;
 beforeEach(fn () => $this->travelTo(Carbon::parse('2026-10-18 12:00:00')));
 afterEach(fn () => $this->travelBack());
 
+test('transfers use the institutional calendar date while audit timestamps stay UTC', function () {
+    $this->travelTo(Carbon::parse('2027-01-01 02:00:00', 'UTC'));
+    $actor = transferActor();
+    $athlete = Athlete::factory()->create();
+    $destination = Federation::factory()->create();
+    app(AthleteTransfer::class)->transfer($athlete->id, $athlete->federation_id, $destination->id, $actor->id, null);
+    $this->assertDatabaseHas('athlete_transfers', ['athlete_id' => $athlete->id, 'transferred_on' => '2026-12-31', 'created_at' => '2027-01-01 02:00:00']);
+    $this->assertDatabaseHas('athlete_seasons', ['athlete_id' => $athlete->id, 'federation_id' => $destination->id, 'year' => 2026]);
+});
+
 function transferActor(array $permissions = ['athletes.view', 'athletes.update', 'federations.access-all']): User
 {
     $actor = User::factory()->create();

@@ -37,6 +37,16 @@ function listingRoute(string $kind): string
     return $kind === 'allocations' ? 'budget.index' : 'budget.requests.index';
 }
 
+test('budget request date filters include the whole local day and exclude neighboring days', function () {
+    foreach (['2026-11-02 05:59:59', '2026-11-02 06:00:00', '2026-11-03 02:00:00', '2026-11-03 05:59:59', '2026-11-03 06:00:00'] as $created) {
+        $row = listingRow($this, 'requests');
+        $row->created_at = $created;
+        $row->save();
+    }
+    $this->get(route('budget.requests.index', ['from' => '2026-11-02', 'to' => '2026-11-02']))
+        ->assertInertia(fn ($page) => $page->where('requests.total', 3)->where('summary.total.count', 3));
+});
+
 test('budget listings combine filters with exact summaries before pagination', function ($kind, $approved, $rejected) {
     listingRow($this, $kind, ['date' => '2026-06-01']);
     listingRow($this, $kind, ['status' => $approved, 'amount' => '0.20']);
