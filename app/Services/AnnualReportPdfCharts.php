@@ -28,7 +28,7 @@ class AnnualReportPdfCharts
         ];
     }
 
-    private function donut(array $items, int $total): string
+    public function donut(array $items, int $total, string $label = 'Atletas'): string
     {
         $svg = '';
         $angle = -M_PI / 2;
@@ -53,7 +53,7 @@ class AnnualReportPdfCharts
         }
         $svg .= '<circle cx="150" cy="100" r="56" fill="#FFFFFF"/>';
         $svg .= '<text x="150" y="103" text-anchor="middle" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#272622">'.$total.'</text>';
-        $svg .= '<text x="150" y="122" text-anchor="middle" font-family="DejaVu Sans" font-size="11" fill="#6E6A63">Atletas</text>';
+        $svg .= '<text x="150" y="122" text-anchor="middle" font-family="DejaVu Sans" font-size="11" fill="#6E6A63">'.htmlspecialchars($label, ENT_XML1, 'UTF-8').'</text>';
 
         return $this->image($svg);
     }

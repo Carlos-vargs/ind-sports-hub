@@ -10,6 +10,7 @@ use App\Models\Federation;
 use App\Models\SportsCategory;
 use App\Models\SportsDocument;
 use App\Services\AthleteHistory;
+use App\Services\AthletePdfReport;
 use App\Services\AthletePoints;
 use App\Services\AthleteTransfer;
 use App\Services\CompetitionRecords;
@@ -102,6 +103,7 @@ class AthleteController extends Controller
         $pdf = new Dompdf($options);
         $pdf->loadHtml(view('athletes.record', [...$data,
             'brandImages' => app(ReportBranding::class)->images($federation),
+            'report' => app(AthletePdfReport::class)->build($data),
         ])->render(), 'UTF-8');
         $pdf->setPaper('A4');
         $pdf->render();
