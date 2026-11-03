@@ -2727,3 +2727,52 @@ viewport/tema conservan texto completo y alturas alineadas; en escritorio
 la altura sigue siendo 121px. Se comprobaron 50 %, 3,8 %, total cero y contexto
 con búsqueda, federación, fechas, estado y paginación. No se repitió la suite
 PHP porque esta ampliación solo afecta presentación y pruebas de navegador.
+
+## 2026-11-02 — Rediseño del expediente de atletas
+
+Expediente reorganizado con badges compartidos, timeline vertical por año,
+logros agrupados, barras apiladas de medallas manuales y distribución de estados
+anuales. Documentos conservan su visibilidad autorizada. Se distinguen ceros,
+valores desconocidos y sumas parciales; los resultados por evento quedan aparte.
+
+Validación: dos pruebas de agregación pasan; `pnpm lint` y `pnpm build` pasan
+dentro de Laradock. La suite Laravel completa obtiene 446 pruebas correctas y
+un fallo ajeno a este cambio: `AuthenticationTest` espera redirección a `/` al
+cerrar sesión, mientras el controlador existente redirige a `/login`. No se
+modificaron archivos PHP ni se cambió ese comportamiento.
+
+El harness del formulario existente pasa en escritorio claro y móvil oscuro.
+El nuevo harness usa datos ficticios y la página real de Inertia para revisar
+expediente con datos, vacío y con identificación a 390/768/1280 px en ambos temas.
+No se crearon estados de carga artificiales ni nuevos skeletons.
+
+Resultado del harness nuevo: pasa en los tres tamaños y ambos temas, sin
+desbordamiento horizontal ni errores JavaScript. Se verificó el modal del timeline
+en móvil: solo se ofrece editar el registro de la federación actual, se carga
+el estado guardado y Escape cierra el diálogo. Capturas revisadas en escritorio
+claro y móvil oscuro. El navegador integrado no pudo conectarse por un error
+de sandboxCwd; la revisión se hizo con Chromium y los fixtures del proyecto,
+sin acceder a la ficha autenticada del atleta 37.
+
+## 2026-11-02 — Informe PDF del atleta
+
+Resumen visual con logos institucionales, badges, cobertura, indicadores y gráficos
+SVG embebidos. Incluye barras apiladas de medallas manuales y dona de registros
+anuales; el detalle conserva años, federaciones anteriores, rankings textuales,
+selecciones, resultados colectivos e individuales y documentos autorizados.
+Se mantienen ceros y valores desconocidos, con notas para totales parciales.
+
+Pruebas específicas cubren agregaciones, bloques de ocho años, valores nulos,
+ceros, dona de un solo estado, SVG válido, escape HTML, resultados colectivos,
+autorización y descargas. Se generaron PDFs ficticios vacíos, de un año y de
+18 años con logros de varias páginas para revisión visual y extracción de texto.
+Lint y build pasan. La suite completa tuvo 452 pruebas correctas y el único fallo
+conocido de logout (espera `/`, recibe `/login`). Pint pasó sobre los cuatro
+archivos PHP afectados: `--dirty` no estuvo disponible porque Pint no detecta Git
+en el workspace del contenedor. No se modificó la configuración Git.
+
+La validación específica final obtiene 20 pruebas correctas (226 aserciones).
+Se revisaron las páginas de los PDFs ficticios y se extrajo el texto para
+confirmar que el resumen queda en la primera página, el detalle comienza en la
+segunda y los logros extensos conservan su final. Se revisaron ejemplos vacíos, de un año y de 18 años con texto extenso.
+Los archivos de preview quedan en storage/app/athlete-pdf-preview, fuera de Git.

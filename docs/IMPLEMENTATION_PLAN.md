@@ -1063,3 +1063,19 @@ de declaraciones; se conserva la captura manual de historial antiguo.
 - [x] Run existing budget, federation and athlete directory browser flows.
 - [x] Run backend tests in Laradock: 446 passed; the existing logout expectation
       differs from the controller redirect (`/` versus `/login`).
+
+## 2026-11-02 — Expediente visual de atletas
+
+Implementado: encabezado con badges semánticos, información y documentos al inicio,
+gráficos Recharts, estados anuales en timeline y logros agrupados por año.
+Selecciones y resultados por evento aparecen al final. Creación y edición
+conservan su estructura; el timeline se comparte con edición. No hay nuevas
+rutas, dependencias, migraciones ni cambios al PDF.
+
+## 2026-11-02 — PDF visual del atleta
+
+Implementado sobre la descarga existente: resumen A4 con identidad deportiva,
+indicadores, gráficos SVG y narrativa determinista; detalle completo con estados
+por año, logros, selecciones, eventos y documentos autorizados. Las barras se
+agrupan en bloques de hasta ocho años; los bloques antiguos aparecen en el detalle.
+No se añaden dependencias ni rutas, ni se modifica la interfaz web pendiente.

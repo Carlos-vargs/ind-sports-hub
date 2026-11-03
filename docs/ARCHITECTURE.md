@@ -1293,3 +1293,27 @@ subgrids align headers and bodies within each visual row. Headers are at least
 horizontal padding. Content may wrap and grow; missing secondary content keeps
 the minimum body space. Dashboard metrics and record content cards retain their
 existing layouts. These summaries are outside the captured Boneyard panels.
+
+## Athlete profile presentation
+
+The profile consumes the existing authorized Inertia props. `athlete-profile.ts`
+groups records by year without mutating them, aggregates only known manual
+medal counts, and counts seasonal records by status. Unknown counts stay null;
+missing years are not synthesized. Multiple federations in one year remain
+separate timeline entries and separate records in the status distribution.
+Recharts uses the existing theme tokens, with a medal table and status counts
+as accessible text alternatives. Event results are excluded from manual totals.
+The seasonal timeline retains existing edit actions and server validation.
+
+## Athlete PDF report
+
+`AthletePdfReport` derives presentation data from the existing authorized profile
+payload. It groups historical records, counts seasonal records separately from
+unique years, and sums known manual medals without folding in event awards.
+Unknown values stay null. Coverage uses dated seasons, manual history and events.
+The summary shows the latest eight recorded medal years; older years appear in
+additional chart/table blocks. SVGs are generated on the server for Dompdf.
+The annual PDF donut renderer accepts a center label while retaining its existing
+annual-report default. Blade escapes all narrative and detail text. Generation
+time uses America/Managua (UTC−06:00); application timezone is unchanged.
+The route, authorization, download filename and private cache headers are retained.
