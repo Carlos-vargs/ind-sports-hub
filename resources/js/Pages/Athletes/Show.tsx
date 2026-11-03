@@ -6,12 +6,13 @@ import { RecordSection } from '@/components/sports/record-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { formatCount } from '@/lib/display-number';
+import { groupByYear } from '@/lib/athlete-profile';
 import athletesRoutes from '@/routes/athletes';
 import routes from '@/routes/federations';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Download, Pencil } from 'lucide-react';
 import { type AthleteAchievement } from './Partials/AthleteAchievements';
+import AthleteCharts from './Partials/AthleteCharts';
 import AthleteSeasons, { type AthleteSeason } from './Partials/AthleteSeasons';
 
 type Athlete = {
@@ -120,37 +121,39 @@ export default function Show({
                     <p className="text-muted-foreground mt-1">
                         {federation.name}
                     </p>
-                    <Badge variant="secondary" className="mt-3">
-                        {athlete.status === 'active' ? 'Activo' : 'Inactivo'}
-                    </Badge>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                        <Badge
+                            variant={
+                                athlete.status === 'active'
+                                    ? 'success'
+                                    : athlete.status === 'inactive'
+                                      ? 'secondary'
+                                      : 'outline'
+                            }
+                        >
+                            {athlete.status === 'active'
+                                ? 'Activo'
+                                : athlete.status === 'inactive'
+                                  ? 'Inactivo'
+                                  : 'Estado sin registrar'}
+                        </Badge>
+                        {athlete.is_high_performance === true && (
+                            <Badge variant="info">Alto rendimiento</Badge>
+                        )}
+                        <Badge variant="outline">{athlete.discipline}</Badge>
+                        {athlete.category && (
+                            <Badge variant="outline">{athlete.category}</Badge>
+                        )}
+                    </div>
                 </div>
-                <RecordSection title="Selecciones y preselecciones">
-                    <ul className="space-y-3">
-                        {memberships.map((m) => (
-                            <li key={m.id}>
-                                <strong>{m.team.name}</strong>
-                                <p className="text-muted-foreground text-sm">
-                                    Ingreso:{' '}
-                                    {m.joined_on ?? 'Sin fecha informada'} ·{' '}
-                                    {m.left_on
-                                        ? `Salida: ${m.left_on}`
-                                        : 'Membresía abierta'}
-                                </p>
-                            </li>
-                        ))}
-                    </ul>
-                    {!memberships.length && (
-                        <p className="text-muted-foreground">
-                            Sin membresías registradas.
-                        </p>
-                    )}
-                </RecordSection>
-                <EventResults
-                    results={eventResults}
-                    canViewEvents={canViewEvents}
-                />
-                <div className="grid gap-6 lg:grid-cols-12">
-                    <div className="space-y-6 lg:col-span-8">
+                <div
+                    className={`grid items-start gap-6 ${identification ? 'lg:grid-cols-12' : ''}`}
+                >
+                    <div
+                        className={
+                            identification ? 'min-w-0 lg:col-span-8' : 'min-w-0'
+                        }
+                    >
                         <RecordSection title="Información deportiva">
                             <dl className="grid gap-5 sm:grid-cols-2">
                                 {[
@@ -204,88 +207,9 @@ export default function Show({
                                 ))}
                             </dl>
                         </RecordSection>
-                        <AthleteSeasons
-                            seasons={seasons}
-                            categories={[]}
-                            federationId={federation.id}
-                            athleteId={athlete.id}
-                            readonly
-                        />
-                        <RecordSection
-                            title="Historial anual de rendimiento"
-                            description="Rankings y logros informados por año."
-                        >
-                            {history.length ? (
-                                history.map((record) => (
-                                    <article
-                                        key={record.id}
-                                        className="space-y-3 rounded-md border p-4"
-                                    >
-                                        <h3 className="font-semibold">
-                                            {record.year}
-                                        </h3>
-                                        <dl className="space-y-3">
-                                            {[
-                                                [
-                                                    'Ranking nacional',
-                                                    record.national_ranking,
-                                                ],
-                                                [
-                                                    'Ranking internacional',
-                                                    record.international_ranking,
-                                                ],
-                                                [
-                                                    'Logros deportivos',
-                                                    record.achievements,
-                                                ],
-                                                ['Resultados', record.results],
-                                                [
-                                                    'Oro',
-                                                    record.gold_medals == null
-                                                        ? null
-                                                        : formatCount(
-                                                              record.gold_medals,
-                                                          ),
-                                                ],
-                                                [
-                                                    'Plata',
-                                                    record.silver_medals == null
-                                                        ? null
-                                                        : formatCount(
-                                                              record.silver_medals,
-                                                          ),
-                                                ],
-                                                [
-                                                    'Bronce',
-                                                    record.bronze_medals == null
-                                                        ? null
-                                                        : formatCount(
-                                                              record.bronze_medals,
-                                                          ),
-                                                ],
-                                            ].map(([label, value]) => (
-                                                <div key={label}>
-                                                    <dt className="text-muted-foreground text-sm">
-                                                        {label}
-                                                    </dt>
-                                                    <dd className="mt-1 break-words whitespace-pre-wrap">
-                                                        {value ??
-                                                            'Sin registrar'}
-                                                    </dd>
-                                                </div>
-                                            ))}
-                                        </dl>
-                                    </article>
-                                ))
-                            ) : (
-                                <p className="text-muted-foreground text-sm">
-                                    Todavía no hay registros anuales.
-                                </p>
-                            )}
-                        </RecordSection>
                     </div>
                     {identification && (
-                        <div className="lg:col-span-4">
+                        <div className="min-w-0 lg:col-span-4">
                             <RecordSection title="Identificación y documentos">
                                 <dl>
                                     <dt className="text-muted-foreground text-sm">
@@ -325,6 +249,160 @@ export default function Show({
                         </div>
                     )}
                 </div>
+                <AthleteCharts history={history} seasons={seasons} />
+                <div className="grid items-start gap-6 xl:grid-cols-2">
+                    <AthleteSeasons
+                        seasons={seasons}
+                        categories={[]}
+                        federationId={federation.id}
+                        athleteId={athlete.id}
+                        readonly
+                    />
+                    <RecordSection
+                        title="Historial anual de rendimiento"
+                        description="Rankings, medallas y logros del historial manual, agrupados por año."
+                        className="min-w-0"
+                    >
+                        {history.length ? (
+                            groupByYear(history).map(([year, records]) => (
+                                <section key={year} className="space-y-3">
+                                    <h3 className="font-semibold tabular-nums">
+                                        {year}
+                                    </h3>
+                                    {records.map((record) => (
+                                        <article
+                                            key={record.id}
+                                            className="min-w-0 space-y-4 rounded-lg border p-4"
+                                        >
+                                            <div className="flex flex-wrap gap-2">
+                                                {record.scope && (
+                                                    <Badge variant="outline">
+                                                        {{
+                                                            municipal:
+                                                                'Municipal',
+                                                            departmental:
+                                                                'Departamental',
+                                                            regional:
+                                                                'Regional territorial',
+                                                            national:
+                                                                'Nacional',
+                                                            international:
+                                                                'Internacional',
+                                                        }[record.scope] ??
+                                                            record.scope}
+                                                    </Badge>
+                                                )}
+                                                {record.federation_id != null &&
+                                                    record.federation_id !==
+                                                        federation.id && (
+                                                        <Badge variant="secondary">
+                                                            Federación anterior
+                                                        </Badge>
+                                                    )}
+                                            </div>
+                                            <dl className="grid gap-4 sm:grid-cols-2">
+                                                {[
+                                                    [
+                                                        'Ranking nacional',
+                                                        record.national_ranking,
+                                                    ],
+                                                    [
+                                                        'Ranking internacional',
+                                                        record.international_ranking,
+                                                    ],
+                                                ].map(([label, value]) => (
+                                                    <div key={label}>
+                                                        <dt className="text-muted-foreground text-sm">
+                                                            {label}
+                                                        </dt>
+                                                        <dd className="mt-1 break-words whitespace-pre-wrap">
+                                                            {value ??
+                                                                'Sin registrar'}
+                                                        </dd>
+                                                    </div>
+                                                ))}
+                                            </dl>
+                                            <dl className="bg-muted/40 grid grid-cols-3 gap-3 rounded-md p-3 text-sm">
+                                                {[
+                                                    ['Oro', record.gold_medals],
+                                                    [
+                                                        'Plata',
+                                                        record.silver_medals,
+                                                    ],
+                                                    [
+                                                        'Bronce',
+                                                        record.bronze_medals,
+                                                    ],
+                                                ].map(([label, value]) => (
+                                                    <div key={label}>
+                                                        <dt className="text-muted-foreground">
+                                                            {label}
+                                                        </dt>
+                                                        <dd className="mt-1 font-medium tabular-nums">
+                                                            {value ??
+                                                                'Sin registrar'}
+                                                        </dd>
+                                                    </div>
+                                                ))}
+                                            </dl>
+                                            <dl className="space-y-3 text-sm">
+                                                {[
+                                                    [
+                                                        'Logros deportivos',
+                                                        record.achievements,
+                                                    ],
+                                                    [
+                                                        'Resultados',
+                                                        record.results,
+                                                    ],
+                                                ].map(([label, value]) => (
+                                                    <div key={label}>
+                                                        <dt className="text-muted-foreground">
+                                                            {label}
+                                                        </dt>
+                                                        <dd className="mt-1 break-words whitespace-pre-wrap">
+                                                            {value ??
+                                                                'Sin registrar'}
+                                                        </dd>
+                                                    </div>
+                                                ))}
+                                            </dl>
+                                        </article>
+                                    ))}
+                                </section>
+                            ))
+                        ) : (
+                            <p className="text-muted-foreground text-sm">
+                                Todavía no hay registros anuales.
+                            </p>
+                        )}
+                    </RecordSection>
+                </div>
+                <RecordSection title="Selecciones y preselecciones">
+                    <ul className="space-y-3">
+                        {memberships.map((m) => (
+                            <li key={m.id}>
+                                <strong>{m.team.name}</strong>
+                                <p className="text-muted-foreground text-sm">
+                                    Ingreso:{' '}
+                                    {m.joined_on ?? 'Sin fecha informada'} ·{' '}
+                                    {m.left_on
+                                        ? `Salida: ${m.left_on}`
+                                        : 'Membresía abierta'}
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                    {!memberships.length && (
+                        <p className="text-muted-foreground">
+                            Sin membresías registradas.
+                        </p>
+                    )}
+                </RecordSection>
+                <EventResults
+                    results={eventResults}
+                    canViewEvents={canViewEvents}
+                />
             </div>
         </AppLayout>
     );

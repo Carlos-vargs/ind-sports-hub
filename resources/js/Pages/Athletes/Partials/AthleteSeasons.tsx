@@ -9,6 +9,7 @@ import {
     RecordSection,
     UnknownBoolean,
 } from '@/components/sports/record-fields';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -18,6 +19,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { groupByYear } from '@/lib/athlete-profile';
 import { fieldLabel } from '@/lib/field-label';
 import routes from '@/routes/federations/athletes/seasons';
 import { useForm } from '@inertiajs/react';
@@ -67,6 +69,7 @@ export default function AthleteSeasons({
     return (
         <RecordSection
             title="Estado por año"
+            className="min-w-0"
             description="Federación, categoría, estado y alto rendimiento del período. Alimenta el informe anual sin depender del estado actual."
         >
             {!readonly && (
@@ -75,52 +78,111 @@ export default function AthleteSeasons({
                 </Button>
             )}
             {seasons.length ? (
-                <ul className="space-y-3">
-                    {seasons.map((season) => (
-                        <li key={season.id} className="rounded-md border p-4">
-                            {season.federation_id !== undefined &&
-                                season.federation_id !== federationId && (
-                                    <p className="text-muted-foreground text-sm">
-                                        Estado de la federación anterior
-                                    </p>
-                                )}
-                            <div className="flex items-center justify-between gap-3">
-                                <strong>{season.year}</strong>
-                                {!readonly &&
-                                    (season.federation_id === undefined ||
-                                        season.federation_id ===
-                                            federationId) && (
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => show(season)}
-                                        >
-                                            Editar estado {season.year}
-                                        </Button>
-                                    )}
+                <ol
+                    className="ml-2 border-l pl-5"
+                    aria-label="Trayectoria deportiva por año"
+                >
+                    {groupByYear(seasons).map(([year, records]) => (
+                        <li key={year} className="relative pb-6 last:pb-0">
+                            <span
+                                className="bg-primary ring-card absolute top-1.5 -left-[25px] size-2 rounded-full ring-4"
+                                aria-hidden="true"
+                            />
+                            <h3 className="mb-3 font-semibold tabular-nums">
+                                {year}
+                            </h3>
+                            <div className="space-y-3">
+                                {records.map((season) => (
+                                    <article
+                                        key={season.id}
+                                        className="min-w-0 space-y-3 rounded-lg border p-4"
+                                    >
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <Badge
+                                                variant={
+                                                    season.status === 'active'
+                                                        ? 'success'
+                                                        : season.status ===
+                                                            'inactive'
+                                                          ? 'secondary'
+                                                          : 'outline'
+                                                }
+                                            >
+                                                {season.status === 'active'
+                                                    ? 'Activo'
+                                                    : season.status ===
+                                                        'inactive'
+                                                      ? 'Inactivo'
+                                                      : 'Estado sin registrar'}
+                                            </Badge>
+                                            {!readonly &&
+                                                (season.federation_id ===
+                                                    undefined ||
+                                                    season.federation_id ===
+                                                        federationId) && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            show(season)
+                                                        }
+                                                    >
+                                                        Editar estado{' '}
+                                                        {season.year}
+                                                    </Button>
+                                                )}
+                                        </div>
+                                        {season.federation_id !== undefined &&
+                                            season.federation_id !==
+                                                federationId && (
+                                                <Badge variant="secondary">
+                                                    Estado de la federación
+                                                    anterior
+                                                </Badge>
+                                            )}
+                                        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                                            <div className="min-w-0">
+                                                <dt className="text-muted-foreground">
+                                                    Categoría
+                                                </dt>
+                                                <dd className="mt-1 break-words">
+                                                    {season.category
+                                                        ? categoryLabel(
+                                                              season.category,
+                                                          )
+                                                        : 'Sin registrar'}
+                                                </dd>
+                                            </div>
+                                            <div>
+                                                <dt className="text-muted-foreground">
+                                                    Alto rendimiento
+                                                </dt>
+                                                <dd className="mt-1">
+                                                    <Badge
+                                                        variant={
+                                                            season.is_high_performance ===
+                                                            true
+                                                                ? 'info'
+                                                                : 'outline'
+                                                        }
+                                                    >
+                                                        {season.is_high_performance ===
+                                                        null
+                                                            ? 'Sin registrar'
+                                                            : season.is_high_performance
+                                                              ? 'Sí'
+                                                              : 'No'}
+                                                    </Badge>
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                    </article>
+                                ))}
                             </div>
-                            <p className="text-muted-foreground mt-2 text-sm">
-                                {season.status === 'active'
-                                    ? 'Activo'
-                                    : season.status === 'inactive'
-                                      ? 'Inactivo'
-                                      : 'Estado desconocido'}{' '}
-                                · Alto rendimiento:{' '}
-                                {season.is_high_performance === null
-                                    ? 'Sin registrar'
-                                    : season.is_high_performance
-                                      ? 'Sí'
-                                      : 'No'}
-                            </p>
-                            <p className="mt-2 text-sm">
-                                {season.category
-                                    ? categoryLabel(season.category)
-                                    : 'Categoría sin registrar'}
-                            </p>
                         </li>
                     ))}
-                </ul>
+                </ol>
             ) : (
                 <p className="text-muted-foreground text-sm">
                     Sin estados anuales registrados.
