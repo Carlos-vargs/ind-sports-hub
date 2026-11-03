@@ -12,10 +12,12 @@ use App\Models\User;
 use App\Support\PermissionCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,19 +26,47 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'state' => ['nullable', Rule::in(['enabled', 'blocked'])],
+            'role_id' => ['nullable', 'integer', 'exists:roles,id'],
+            'federation_id' => ['nullable', 'integer', 'exists:federations,id'],
+        ]);
+        $query = User::query();
+        if (filled($filters['q'] ?? null)) {
+            $literal = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($filters['q'])));
+            $query->where(fn ($q) => $q->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", ["%{$literal}%"])
+                ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '!'", ["%{$literal}%"]));
+        }
+        if (filled($filters['state'] ?? null)) {
+            $filters['state'] === 'blocked' ? $query->whereNotNull('blocked_at') : $query->whereNull('blocked_at');
+        }
+        if (filled($filters['role_id'] ?? null)) {
+            $query->whereHas('roles', fn ($q) => $q->where('roles.id', $filters['role_id']));
+        }
+        if (filled($filters['federation_id'] ?? null)) {
+            $query->whereHas('federations', fn ($q) => $q->where('federations.id', $filters['federation_id']));
+        }
+
         return Inertia::render('Admin/Users/Index', [
-            'users' => User::query()
-                ->with(['roles:id,name'])
-                ->withCount('permissions')
-                ->orderBy('name')
-                ->get(['id', 'name', 'email', 'department'])
-                ->map(fn (User $user): array => [
-                    ...$user->only(['id', 'name', 'email', 'department']),
+            'users' => (clone $query)->with('roles:id,name')->withCount('permissions')
+                ->orderBy('name')->orderBy('id')->paginate(15)->withQueryString()
+                ->through(fn (User $user): array => [
+                    ...$user->only(['id', 'name', 'email', 'department', 'blocked_at']),
                     'roles' => $user->roles->pluck('name')->values(),
                     'direct_permissions_count' => $user->permissions_count,
                 ]),
+            'counts' => [
+                'total' => (clone $query)->count(),
+                'enabled' => (clone $query)->whereNull('blocked_at')->count(),
+                'blocked' => (clone $query)->whereNotNull('blocked_at')->count(),
+                'without_role' => (clone $query)->doesntHave('roles')->count(),
+            ],
+            'filters' => $filters,
+            'roles' => Role::query()->orderBy('name')->get(['id', 'name']),
+            'federations' => Federation::query()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 

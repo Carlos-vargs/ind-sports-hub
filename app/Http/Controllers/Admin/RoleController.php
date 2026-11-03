@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoleRequest;
 use App\Support\PermissionCatalog;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Permission;
@@ -13,13 +15,36 @@ use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'permission_id' => ['nullable', 'integer', 'exists:permissions,id'],
+            'assignment' => ['nullable', Rule::in(['assigned', 'unassigned'])],
+        ]);
+        $query = Role::query();
+        if (filled($filters['q'] ?? null)) {
+            $literal = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($filters['q'])));
+            $query->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", ["%{$literal}%"]);
+        }
+        if (filled($filters['permission_id'] ?? null)) {
+            $query->whereHas('permissions', fn ($q) => $q->where('permissions.id', $filters['permission_id']));
+        }
+        if (filled($filters['assignment'] ?? null)) {
+            $filters['assignment'] === 'assigned' ? $query->has('users') : $query->doesntHave('users');
+        }
+
         return Inertia::render('Admin/Roles/Index', [
-            'roles' => Role::query()
-                ->withCount(['users', 'permissions'])
-                ->orderBy('name')
-                ->get(['id', 'name']),
+            'roles' => (clone $query)->withCount(['users', 'permissions'])->orderBy('name')->orderBy('id')
+                ->paginate(15)->withQueryString(),
+            'counts' => [
+                'total' => (clone $query)->count(),
+                'assigned' => (clone $query)->has('users')->count(),
+                'unassigned' => (clone $query)->doesntHave('users')->count(),
+                'permissions' => Permission::query()->count(),
+            ],
+            'filters' => $filters,
+            'permissions' => PermissionCatalog::options(Permission::query()->get(['id', 'name'])),
         ]);
     }
 

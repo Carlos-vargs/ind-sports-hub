@@ -18,7 +18,7 @@ test('an authorized user can list managed users', function () {
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Admin/Users/Index')
-            ->has('users', 2));
+            ->has('users.data', 2));
 });
 
 test('an authorized user can create a user with access relationships', function () {
