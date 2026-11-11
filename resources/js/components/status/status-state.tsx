@@ -89,19 +89,23 @@ export function StatusState({
                 <img
                     src="/images/status/not-found.svg"
                     alt=""
-                    width={360}
-                    height={240}
-                    className={`h-auto ${presentation === 'page' ? 'w-80 max-w-full' : 'w-48 max-w-full'}`}
+                    width={550}
+                    height={198}
+                    className={`h-auto max-w-full ${presentation === 'page' ? 'mb-12 w-[500px] sm:mb-20' : 'mb-8 w-64'}`}
                 />
             )}
             <h2
                 id={headingId}
-                className={`tracking-tight ${compact ? 'mt-4 text-base font-medium' : variant === 'maintenance' ? 'mt-5 text-2xl font-semibold' : 'mt-5 text-2xl font-semibold sm:text-3xl'}`}
+                className={`tracking-tight ${compact ? 'mt-4 text-base font-medium' : variant === 'maintenance' ? 'mt-5 text-2xl font-semibold' : 'text-4xl font-normal'}`}
             >
-                {title ?? copy.title}
+                {title ?? (variant === 'not-found' ? '¡Ups!' : copy.title)}
             </h2>
             <p
-                className={`text-muted-foreground text-sm leading-6 ${compact ? 'mt-2 max-w-xs' : 'mt-3 max-w-md'}`}
+                className={
+                    variant === 'not-found'
+                        ? 'text-foreground mt-6 max-w-lg text-lg leading-7 sm:text-xl'
+                        : `text-muted-foreground text-sm leading-6 ${compact ? 'mt-2 max-w-xs' : 'mt-3 max-w-md'}`
+                }
             >
                 {description ?? copy.description}
             </p>
