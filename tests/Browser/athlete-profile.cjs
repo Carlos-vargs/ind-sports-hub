@@ -11,7 +11,7 @@ const { chromium } = require('playwright-core');
     const output = process.env.IND_SCREENSHOT_DIR || '/tmp/ind-athlete-profile';
     fs.mkdirSync(output, { recursive: true });
     try {
-        for (const width of [390, 768, 1280])
+        for (const width of [375, 768, 1440])
             for (const colorScheme of ['light', 'dark']) {
                 const context = await browser.newContext({
                     viewport: { width, height: 900 },
@@ -112,7 +112,7 @@ const { chromium } = require('playwright-core');
         assert.equal(await page.getByRole('dialog').count(), 0);
         await context.close();
         console.log(
-            'PASS: profile, empty and document access at 390/768/1280, light/dark',
+            'PASS: profile, empty and document access at 375/768/1440, light/dark',
         );
     } finally {
         await browser.close();

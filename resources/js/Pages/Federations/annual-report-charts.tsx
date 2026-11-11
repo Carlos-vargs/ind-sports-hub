@@ -1,4 +1,9 @@
 import { RecordSection } from '@/components/sports/record-fields';
+import {
+    ChartContainer,
+    ChartTooltip,
+    ChartTooltipContent,
+} from '@/components/ui/chart';
 import { formatCount } from '@/lib/display-number';
 import {
     Bar,
@@ -8,8 +13,6 @@ import {
     LabelList,
     Pie,
     PieChart,
-    ResponsiveContainer,
-    Tooltip,
     XAxis,
     YAxis,
 } from 'recharts';
@@ -18,12 +21,6 @@ const percent = new Intl.NumberFormat('es-NI', {
     style: 'percent',
     maximumFractionDigits: 1,
 });
-const tooltipStyle = {
-    backgroundColor: 'var(--card)',
-    borderColor: 'var(--border)',
-    color: 'var(--card-foreground)',
-    borderRadius: 8,
-};
 
 export default function AnnualReportCharts({
     totalAthletes,
@@ -69,7 +66,7 @@ export default function AnnualReportCharts({
             >
                 {totalAthletes > 0 ? (
                     <div className="relative h-60 min-w-0">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ChartContainer className="h-full">
                             <PieChart
                                 accessibilityLayer
                                 aria-label="Distribución de atletas por estado"
@@ -91,18 +88,11 @@ export default function AnnualReportCharts({
                                         />
                                     ))}
                                 </Pie>
-                                <Tooltip
-                                    contentStyle={tooltipStyle}
-                                    itemStyle={{
-                                        color: 'var(--card-foreground)',
-                                    }}
-                                    formatter={(value) => [
-                                        formatCount(Number(value)),
-                                        'Atletas',
-                                    ]}
+                                <ChartTooltip
+                                    content={<ChartTooltipContent />}
                                 />
                             </PieChart>
-                        </ResponsiveContainer>
+                        </ChartContainer>
                         <div
                             className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
                             aria-hidden="true"
@@ -161,7 +151,7 @@ export default function AnnualReportCharts({
             >
                 {medals.total > 0 ? (
                     <div className="h-60 min-w-0">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ChartContainer className="h-full">
                             <BarChart
                                 data={medalCounts}
                                 accessibilityLayer
@@ -198,16 +188,8 @@ export default function AnnualReportCharts({
                                     }}
                                     tickFormatter={formatCount}
                                 />
-                                <Tooltip
-                                    contentStyle={tooltipStyle}
-                                    itemStyle={{
-                                        color: 'var(--card-foreground)',
-                                    }}
-                                    cursor={{ fill: 'var(--muted)' }}
-                                    formatter={(value) => [
-                                        formatCount(Number(value)),
-                                        'Medallas',
-                                    ]}
+                                <ChartTooltip
+                                    content={<ChartTooltipContent />}
                                 />
                                 <Bar
                                     dataKey="value"
@@ -227,7 +209,7 @@ export default function AnnualReportCharts({
                                     />
                                 </Bar>
                             </BarChart>
-                        </ResponsiveContainer>
+                        </ChartContainer>
                     </div>
                 ) : (
                     <p className="text-muted-foreground flex min-h-40 items-center justify-center rounded-lg border border-dashed p-4 text-center text-sm">

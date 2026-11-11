@@ -1,5 +1,10 @@
 import { RecordSection } from '@/components/sports/record-fields';
 import {
+    ChartContainer,
+    ChartTooltip,
+    ChartTooltipContent,
+} from '@/components/ui/chart';
+import {
     annualMedals,
     annualStatusCounts,
     medalSeries,
@@ -12,19 +17,12 @@ import {
     Cell,
     Pie,
     PieChart,
-    ResponsiveContainer,
-    Tooltip,
     XAxis,
     YAxis,
 } from 'recharts';
 import { type AthleteAchievement } from './AthleteAchievements';
 import { type AthleteSeason } from './AthleteSeasons';
-const tooltipStyle = {
-    backgroundColor: 'var(--card)',
-    borderColor: 'var(--border)',
-    color: 'var(--card-foreground)',
-    borderRadius: 8,
-};
+
 export default function AthleteCharts({
     history,
     seasons,
@@ -47,7 +45,7 @@ export default function AthleteCharts({
             >
                 {hasKnownMedals ? (
                     <div className="h-60 min-w-0">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ChartContainer className="h-full">
                             <BarChart
                                 data={medals}
                                 accessibilityLayer
@@ -82,15 +80,9 @@ export default function AthleteCharts({
                                         fontSize: 12,
                                     }}
                                 />
-                                <Tooltip
-                                    contentStyle={tooltipStyle}
-                                    itemStyle={{
-                                        color: 'var(--card-foreground)',
-                                    }}
-                                    cursor={{ fill: 'var(--muted)' }}
-                                    formatter={(value) =>
-                                        formatCount(Number(value))
-                                    }
+                                <ChartTooltip
+                                    content={<ChartTooltipContent />}
+                                    filterNull={false}
                                 />
                                 {medalSeries.map(({ key, label, color }) => (
                                     <Bar
@@ -104,7 +96,7 @@ export default function AthleteCharts({
                                     />
                                 ))}
                             </BarChart>
-                        </ResponsiveContainer>
+                        </ChartContainer>
                     </div>
                 ) : (
                     <p className="text-muted-foreground text-sm">
@@ -191,7 +183,7 @@ export default function AthleteCharts({
             >
                 {seasons.length ? (
                     <div className="relative h-60 min-w-0">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ChartContainer className="h-full">
                             <PieChart
                                 accessibilityLayer
                                 aria-label="Distribución de registros anuales por estado"
@@ -210,18 +202,11 @@ export default function AthleteCharts({
                                         <Cell key={s.name} fill={s.fill} />
                                     ))}
                                 </Pie>
-                                <Tooltip
-                                    contentStyle={tooltipStyle}
-                                    itemStyle={{
-                                        color: 'var(--card-foreground)',
-                                    }}
-                                    formatter={(value) => [
-                                        formatCount(Number(value)),
-                                        'Registros',
-                                    ]}
+                                <ChartTooltip
+                                    content={<ChartTooltipContent />}
                                 />
                             </PieChart>
-                        </ResponsiveContainer>
+                        </ChartContainer>
                         <div
                             className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
                             aria-hidden="true"
