@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const shared = require('./competition-calendar.fixture.json');
+const analytics = require('./financial-analytics.cjs');
 const origin = process.env.IND_TEST_BASE_URL || 'http://ind-sports-hub.test';
 const output = process.env.IND_SCREENSHOT_DIR || '/tmp/ind-budget-listings';
 const period = { from: '2026-01-01', to: '2026-12-31' };
@@ -15,6 +16,7 @@ const statuses = {
     allocations: ['pending', 'accepted', 'cancelled'],
     requests: ['pending', 'approved', 'rejected'],
 };
+function kindTitle(endpoint) { return endpoint === '/budget' ? 'Análisis de asignaciones' : 'Análisis de solicitudes'; }
 function responsePage(url) {
     const u = new URL(url);
     const kind = u.pathname === '/budget' ? 'allocations' : 'requests';
@@ -32,7 +34,7 @@ function responsePage(url) {
     })).filter((r) => !filters.status || r.status === filters.status);
     const summary = Object.fromEntries(['total', ...statuses[kind]].map((s) => [s, { count: s === 'total' ? 6 : 2, NIO: '123456.78', USD: '0.00' }]));
     return { component: kind === 'allocations' ? 'Budget/Index' : 'Budget/Requests/Index',
-        props: { ...shared, filters, defaultPeriod: period, summary, federations: u.searchParams.has('single') ? federations.slice(0, 1) : federations,
+        props: { ...shared, analytics: analytics(kind === 'requests', filters.q === 'sin resultados'), filters, defaultPeriod: period, summary, federations: u.searchParams.has('single') ? federations.slice(0, 1) : federations,
             [kind]: { data: filters.q === 'sin resultados' ? [] : rows, total: 26, current_page: Number(u.searchParams.get('page') || 1), last_page: 2, prev_page_url: null,
                 next_page_url: u.pathname + '?' + new URLSearchParams({ ...filters, page: 2 }) },
             canCreate: true, canViewAllocations: true, pendingRequestsCount: 2 },
@@ -73,6 +75,26 @@ function responsePage(url) {
                     const dimensions = await page.evaluate(() => ({ width: innerWidth, content: document.documentElement.scrollWidth, columns: getComputedStyle(document.querySelector('main ul.grid') || document.querySelector('ul.grid')).gridTemplateColumns.split(' ').length }));
                     assert(dimensions.content <= dimensions.width, JSON.stringify(dimensions));
                     assert.equal(dimensions.columns, width === 375 ? 1 : width === 768 ? 2 : 3);
+                    const charts = page.getByRole('region', { name: kindTitle(endpoint) });
+                    assert.equal(await charts.locator('.recharts-surface').count(), 3);
+                    await charts.getByText('Consultar montos mensuales', { exact: true }).click();
+                    assert.equal(await charts.getByRole('row').count(), 13);
+                    await charts.getByLabel('Moneda del gráfico').click();
+                    await page.getByRole('option', { name: 'USD · US$' }).click();
+                    await charts.getByText('US$ 99.99', { exact: true }).first().waitFor();
+                    await charts.getByLabel('Datos del gráfico').focus();
+                    await page.keyboard.press('Enter');
+                    await page.getByRole('option', { name: 'Simuladas', exact: true }).click();
+                    await charts.getByText('US$ 222.22', { exact: true }).first().waitFor();
+                    assert.equal(await page.getByRole('region', { name: 'Resumen presupuestario' }).getByRole('group').count(), 4);
+                    await charts.getByLabel('Datos del gráfico').click();
+                    await page.getByRole('option', { name: 'Reales', exact: true }).click();
+                    await charts.getByLabel('Moneda del gráfico').click();
+                    await page.getByRole('option', { name: 'NIO · C$' }).click();
+                    await charts.getByText('Consultar montos mensuales', { exact: true }).click();
+                    await charts.locator('.recharts-surface').first().focus();
+                    await page.keyboard.press('ArrowRight');
+                    await charts.locator('.recharts-tooltip-wrapper').first().waitFor({ state: 'visible' });
                     await page.screenshot({ path: path.join(output, `${endpoint.replaceAll('/', '-')}-${width}-${theme}.png`), fullPage: true });
                 }
             }
@@ -104,6 +126,8 @@ function responsePage(url) {
             await page.getByLabel(endpoint === '/budget' ? 'Concepto o referencia' : 'Nombre de la actividad').fill('sin resultados');
             await page.getByRole('button', { name: 'Consultar', exact: true }).click();
             await page.getByText(endpoint === '/budget' ? 'No hay asignaciones para esta selección.' : 'No hay solicitudes para esta selección.').waitFor();
+            assert.equal(await page.getByText('Sin registros para esta selección.', { exact: true }).count(), 3);
+            assert.equal(await page.locator('.recharts-surface').count(), 0);
         }
         assert.deepEqual(errors, []);
         console.log('PASS: both listings, 3 viewports, light/dark, filters, clear, keyboard, date picker, empty states, single federation; no browser errors');

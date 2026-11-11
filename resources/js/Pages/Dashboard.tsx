@@ -1,3 +1,10 @@
+import {
+    DisciplinesChart,
+    RegistrationsChart,
+} from '@/components/charts/dashboard-sports-charts';
+import FinancialCharts, {
+    type FinancialAnalytics,
+} from '@/components/charts/financial-charts';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -79,7 +86,7 @@ type DashboardProps = {
         canViewCompetitions: boolean;
         canViewUsers: boolean;
     };
-    budgetSummary: { pending: number; accepted: number; cancelled: number };
+    budgetAnalytics: FinancialAnalytics | null;
     summary: Summary;
     disciplineDistribution: Discipline[];
     recentAthletes: RecentAthlete[];
@@ -87,15 +94,6 @@ type DashboardProps = {
     calendarSummary: CalendarSummary;
     athleteRegistrations: Array<{ label: string; value: number }>;
 };
-
-const palette = [
-    'bg-neutral-900 dark:bg-neutral-100',
-    'bg-brand-orange',
-    'bg-sky-600',
-    'bg-emerald-600',
-    'bg-neutral-500',
-    'bg-neutral-300 dark:bg-neutral-700',
-];
 
 function MetricCard({
     label,
@@ -145,7 +143,7 @@ function CalendarMetric({ label, value }: { label: string; value: number }) {
 
 export default function Dashboard({
     access,
-    budgetSummary,
+    budgetAnalytics,
     summary,
     disciplineDistribution,
     recentAthletes,
@@ -153,10 +151,6 @@ export default function Dashboard({
     calendarSummary,
     athleteRegistrations,
 }: DashboardProps) {
-    const maximumTrend = Math.max(
-        1,
-        ...athleteRegistrations.map(({ value }) => value),
-    );
     const totalDisciplines = disciplineDistribution.reduce(
         (total, discipline) => total + discipline.value,
         0,
@@ -192,48 +186,18 @@ export default function Dashboard({
                         ? ` · ${access.federations.join(', ')}`
                         : ''}
                 </p>
-                {access.canViewBudget && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Asignaciones presupuestarias</CardTitle>
-                            <CardDescription>
-                                Movimientos dentro de tu acceso autorizado
-                            </CardDescription>
-                            <CardAction>
-                                <Button asChild variant="outline">
-                                    <Link href={budgetIndex().url}>
-                                        Ver asignaciones
-                                    </Link>
-                                </Button>
-                            </CardAction>
-                        </CardHeader>
-                        <CardContent className="grid grid-cols-3 gap-4">
-                            <div>
-                                <p className="text-muted-foreground text-sm">
-                                    Pendientes
-                                </p>
-                                <p className="text-2xl font-semibold">
-                                    {formatCount(budgetSummary.pending)}
-                                </p>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground text-sm">
-                                    Aceptadas
-                                </p>
-                                <p className="text-2xl font-semibold">
-                                    {formatCount(budgetSummary.accepted)}
-                                </p>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground text-sm">
-                                    Canceladas
-                                </p>
-                                <p className="text-2xl font-semibold">
-                                    {formatCount(budgetSummary.cancelled)}
-                                </p>
-                            </div>
-                        </CardContent>
-                    </Card>
+                {access.canViewBudget && budgetAnalytics && (
+                    <>
+                        <FinancialCharts
+                            analytics={budgetAnalytics}
+                            title="Análisis de asignaciones"
+                        />
+                        <Button asChild variant="outline">
+                            <Link href={budgetIndex().url}>
+                                Ver asignaciones
+                            </Link>
+                        </Button>
+                    </>
                 )}
                 <section className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
                     {access.canViewFederations && (
@@ -294,24 +258,9 @@ export default function Dashboard({
                                         </div>
                                         <CircleUserRound className="text-muted-foreground size-7" />
                                     </div>
-                                    <div className="bg-muted flex h-3 overflow-hidden rounded-sm">
-                                        {disciplineDistribution.map(
-                                            (discipline, index) => (
-                                                <div
-                                                    key={discipline.name}
-                                                    className={
-                                                        palette[
-                                                            index %
-                                                                palette.length
-                                                        ]
-                                                    }
-                                                    style={{
-                                                        width: `${(discipline.value / Math.max(totalDisciplines, 1)) * 100}%`,
-                                                    }}
-                                                />
-                                            ),
-                                        )}
-                                    </div>
+                                    <DisciplinesChart
+                                        data={disciplineDistribution}
+                                    />
                                     {disciplineDistribution.length === 0 && (
                                         <p className="text-muted-foreground text-sm">
                                             Sin atletas activos registrados
@@ -319,14 +268,12 @@ export default function Dashboard({
                                     )}
                                     <div className="space-y-3">
                                         {disciplineDistribution.map(
-                                            (discipline, index) => (
+                                            (discipline) => (
                                                 <div
                                                     key={discipline.name}
                                                     className="flex items-center gap-2 text-sm"
                                                 >
-                                                    <span
-                                                        className={`size-2 rounded-sm ${palette[index % palette.length]}`}
-                                                    />
+                                                    <span className="bg-primary size-2 rounded-sm" />
                                                     <span className="min-w-0 flex-1 truncate">
                                                         {discipline.name}
                                                     </span>
@@ -374,34 +321,9 @@ export default function Dashboard({
                                             Sin altas en este período
                                         </p>
                                     )}
-                                    <div
-                                        className="overflow-x-auto"
-                                        role="region"
-                                        aria-label="Altas mensuales de atletas"
-                                        tabIndex={0}
-                                    >
-                                        <div className="grid h-52 min-w-[480px] grid-cols-12 items-end gap-2 border-b px-1">
-                                            {athleteRegistrations.map(
-                                                ({ label, value }) => (
-                                                    <div
-                                                        key={label}
-                                                        className="group flex h-full min-w-0 flex-col items-center justify-end gap-2"
-                                                    >
-                                                        <div
-                                                            className="bg-brand-orange/75 group-hover:bg-brand-orange w-full max-w-8 rounded-t-sm transition-colors"
-                                                            style={{
-                                                                height: `${(value / maximumTrend) * 82}%`,
-                                                            }}
-                                                            title={`${label}: ${value} atletas`}
-                                                        />
-                                                        <span className="text-muted-foreground w-full text-center text-[10px] capitalize">
-                                                            {label}
-                                                        </span>
-                                                    </div>
-                                                ),
-                                            )}
-                                        </div>
-                                    </div>
+                                    <RegistrationsChart
+                                        data={athleteRegistrations}
+                                    />
                                 </CardContent>
                             </Card>
                         </>

@@ -1,11 +1,13 @@
 <?php
 
 use App\Models\Athlete;
+use App\Models\BudgetAllocation;
 use App\Models\Competition;
 use App\Models\Federation;
 use App\Models\FederationActivity;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 
@@ -144,4 +146,24 @@ test('empty and unassigned dashboards return zero counts and twelve empty months
         ->has('athleteRegistrations', 12)
         ->where('athleteRegistrations', fn ($values) => collect($values)->every(fn ($month) => $month['value'] === 0))
         ->has('disciplineDistribution', 0)->has('recentAthletes', 0)->has('recentActivities', 0));
+});
+
+test('financial dashboard uses twelve months and permission scoped analytics', function () {
+    $this->withoutVite();
+    $create = function ($federation, $date, $amount) {
+        BudgetAllocation::create(['federation_id' => $federation->id, 'reference' => (string) Str::ulid(), 'concept' => 'Prueba', 'issued_on' => $date, 'period_year' => 2025, 'period_month' => 1, 'amount' => $amount, 'currency' => 'NIO', 'status' => 'pending', 'created_by' => $this->user->id]);
+    };
+    $create($this->federation, '2025-02-01', '0.10');
+    $create($this->federation, '2026-01-31', '0.20');
+    $create($this->federation, '2025-01-31', '999.00');
+    $create($this->federation, '2026-02-01', '999.00');
+    $create(Federation::factory()->create(), '2026-01-01', '999.00');
+    $this->get('/dashboard')->assertInertia(fn ($page) => $page->where('budgetAnalytics', null));
+    $this->user->givePermissionTo(Permission::findOrCreate('budget.view'));
+    $this->get('/dashboard')->assertInertia(fn ($page) => $page
+        ->where('budgetAnalytics.from', '2025-02-01')->where('budgetAnalytics.to', '2026-01-31')
+        ->has('budgetAnalytics.sets.real.NIO.monthly', 12)
+        ->where('budgetAnalytics.sets.real.NIO.monthly.0.pending', '0.10')
+        ->where('budgetAnalytics.sets.real.NIO.monthly.11.pending', '0.20')
+        ->where('budgetAnalytics.sets.real.NIO.federations.0.amount', '0.30'));
 });

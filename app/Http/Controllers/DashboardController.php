@@ -7,6 +7,7 @@ use App\Models\BudgetAllocation;
 use App\Models\Competition;
 use App\Models\Federation;
 use App\Models\User;
+use App\Support\BudgetAnalytics;
 use App\Support\FederationAccess;
 use App\Support\InstitutionalDate;
 use Illuminate\Http\Request;
@@ -63,11 +64,9 @@ class DashboardController extends Controller
                 'canViewUsers' => $user->can('users.view'),
                 'canViewBudget' => $user->can('budget.view') || $user->can('budget.view-all'),
             ],
-            'budgetSummary' => [
-                'pending' => (clone $budget)->where('status', 'pending')->count(),
-                'accepted' => (clone $budget)->where('status', 'accepted')->count(),
-                'cancelled' => (clone $budget)->where('status', 'cancelled')->count(),
-            ],
+            'budgetAnalytics' => ($user->can('budget.view') || $user->can('budget.view-all'))
+                ? BudgetAnalytics::build((clone $budget)->whereBetween('issued_on', [$firstMonth->toDateString(), $today->endOfMonth()->toDateString()]), $firstMonth->toDateString(), $today->endOfMonth()->toDateString())
+                : null,
             'summary' => [
                 'federations' => FederationAccess::constrain(Federation::query(), $user, 'id')->when(! $user->can('federations.view'), fn ($query) => $query->whereRaw('1 = 0'))->count(),
                 'activeAthletes' => (clone $activeAthletes)->count(),

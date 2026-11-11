@@ -1,3 +1,4 @@
+import FinancialCharts from '@/components/charts/financial-charts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,6 +21,7 @@ export default function Index({
     federations,
     defaultPeriod,
     summary,
+    analytics,
 }: {
     requests: PageData<FundingRequest>;
     canViewAllocations: boolean;
@@ -62,6 +64,12 @@ export default function Index({
                     url={routes.index.url()}
                     nameLabel="Nombre de la actividad"
                     dateLabel="Fecha de solicitud"
+                />
+                <FinancialCharts
+                    analytics={analytics}
+                    title="Análisis de solicitudes"
+                    dateLabel="solicitud"
+                    filtered
                 />
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {requests.data.map((item) => (

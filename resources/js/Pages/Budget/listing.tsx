@@ -1,3 +1,4 @@
+import type { FinancialAnalytics } from '@/components/charts/financial-charts';
 import InputError from '@/Components/InputError';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,6 +27,7 @@ export type BudgetFilters = {
     status: string | null;
 };
 export type ListingProps = {
+    analytics: FinancialAnalytics;
     filters: BudgetFilters;
     federations: { id: number; name: string; acronym: string }[];
     defaultPeriod: { from: string; to: string };
@@ -94,7 +96,7 @@ export function BudgetFilterForm({
     url,
     nameLabel,
     dateLabel,
-}: Omit<ListingProps, 'summary'> & {
+}: Omit<ListingProps, 'summary' | 'analytics'> & {
     statuses: Record<string, string>;
     url: string;
     nameLabel: string;

@@ -1,3 +1,4 @@
+import FinancialCharts from '@/components/charts/financial-charts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -17,6 +18,7 @@ export default function Index({
     filters,
     pendingRequestsCount = 0,
     summary,
+    analytics,
     federations,
     defaultPeriod,
 }: {
@@ -85,6 +87,11 @@ export default function Index({
                     url={routes.index.url()}
                     nameLabel="Concepto o referencia"
                     dateLabel="Fecha de emisión"
+                />
+                <FinancialCharts
+                    analytics={analytics}
+                    title="Análisis de asignaciones"
+                    filtered
                 />
                 {allocations.data.length ? (
                     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

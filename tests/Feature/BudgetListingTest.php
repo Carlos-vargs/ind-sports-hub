@@ -114,3 +114,57 @@ test('budget listing filters work independently', function ($kind, $approved) {
     }
     $this->get(route(listingRoute($kind), ['from' => '2026-06-01', 'to' => '2026-06-01']))->assertInertia(fn ($page) => $page->has($kind.'.data', 1));
 })->with([['allocations', 'accepted'], ['requests', 'approved']]);
+
+test('financial analytics separate simulation currencies statuses and complete filtered pages', function ($kind, $accepted) {
+    foreach (range(1, 21) as $index) {
+        listingRow($this, $kind, ['amount' => '0.10']);
+    }
+    listingRow($this, $kind, ['amount' => '0.20', 'status' => $accepted]);
+    listingRow($this, $kind, ['currency' => 'USD', 'amount' => '9.99']);
+    $simulated = listingRow($this, $kind, ['amount' => '555.55']);
+    ($kind === 'requests' ? $simulated->competition : $simulated)->update(['is_simulated' => true]);
+    listingRow($this, $kind, ['federation_id' => $this->otherFederation->id, 'amount' => '900.00']);
+    listingRow($this, $kind, ['name' => 'Otro concepto', 'amount' => '900.00']);
+    listingRow($this, $kind, ['date' => '2025-12-31', 'amount' => '900.00']);
+    $filters = ['from' => '2026-01-01', 'to' => '2026-12-31', 'q' => 'transporte', 'federation_id' => $this->federation->id, 'status' => 'pending'];
+    foreach ([1, 2] as $page) {
+        $this->get(route(listingRoute($kind), [...$filters, 'page' => $page]))->assertInertia(fn ($page) => $page
+            ->has('analytics.sets.real.NIO.monthly', 12)
+            ->where('analytics.sets.real.NIO.monthly.0.pending', '0.00')
+            ->where('analytics.sets.real.NIO.monthly.5.pending', '2.10')
+            ->where('analytics.sets.real.NIO.monthly.5.'.$accepted, '0.20')
+            ->where('analytics.sets.real.NIO.states.0.count', 21)
+            ->where('analytics.sets.real.NIO.federations.0.amount', '2.30')
+            ->where('analytics.sets.real.USD.federations.0.amount', '9.99')
+            ->where('analytics.sets.simulated.NIO.federations.0.amount', '555.55'));
+    }
+})->with([['allocations', 'accepted'], ['requests', 'approved']]);
+
+test('financial ranking includes other federations and stable name ties', function ($kind) {
+    foreach (range(1, 8) as $number) {
+        $federation = Federation::factory()->create(['name' => "Federación $number"]);
+        listingRow($this, $kind, ['federation_id' => $federation->id, 'amount' => '1.01']);
+    }
+    $this->get(route(listingRoute($kind)))->assertInertia(fn ($page) => $page
+        ->has('analytics.sets.real.NIO.federations', 7)
+        ->where('analytics.sets.real.NIO.federations.0.name', 'Federación 1')
+        ->where('analytics.sets.real.NIO.federations.5.name', 'Federación 6')
+        ->where('analytics.sets.real.NIO.federations.6.name', 'Otras')
+        ->where('analytics.sets.real.NIO.federations.6.amount', '2.02'));
+    $this->reader->syncPermissions([Permission::findOrCreate('budget.view')]);
+    $this->reader->federations()->attach($this->federation);
+    $this->get(route(listingRoute($kind)))->assertInertia(fn ($page) => $page
+        ->has('analytics.sets.real.NIO.federations', 0)
+        ->where('analytics.sets.real.NIO.states.0.count', 0));
+})->with(['allocations', 'requests']);
+
+test('request analytics use institutional month boundaries and distinguish state counts', function () {
+    foreach (['2026-06-01 05:59:59', '2026-06-01 06:00:00'] as $date) {
+        $row = listingRow($this, 'requests', ['status' => 'rejected']);
+        $row->forceFill(['created_at' => $date])->save();
+    }
+    $this->get(route('budget.requests.index'))->assertInertia(fn ($page) => $page
+        ->where('analytics.sets.real.NIO.monthly.4.rejected', '0.10')
+        ->where('analytics.sets.real.NIO.monthly.5.rejected', '0.10')
+        ->where('analytics.sets.real.NIO.states.2.count', 2));
+});

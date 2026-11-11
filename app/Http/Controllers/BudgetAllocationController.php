@@ -12,6 +12,7 @@ use App\Notifications\BudgetAssigned;
 use App\Services\CompetitionRecords;
 use App\Services\EventExpenseFunding;
 use App\Services\ReportBranding;
+use App\Support\BudgetAnalytics;
 use App\Support\BudgetExchange;
 use App\Support\BudgetListing;
 use App\Support\InstitutionalDate;
@@ -42,6 +43,7 @@ class BudgetAllocationController extends Controller
 
         return Inertia::render('Budget/Index', [
             'summary' => BudgetListing::summary($query, $statuses),
+            'analytics' => BudgetAnalytics::build($query, $filters['from'], $filters['to']),
             'federations' => BudgetListing::federations($request),
             'defaultPeriod' => ['from' => InstitutionalDate::today()->startOfYear()->toDateString(), 'to' => InstitutionalDate::today()->endOfYear()->toDateString()],
             'allocations' => (clone $query)->with('federation:id,name,acronym,logo_path')

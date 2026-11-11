@@ -7,6 +7,7 @@ use App\Models\CompetitionBudgetRequest;
 use App\Notifications\EventBudgetRequested;
 use App\Services\CompetitionRecords;
 use App\Services\EventBudgetRequests;
+use App\Support\BudgetAnalytics;
 use App\Support\BudgetListing;
 use App\Support\FederationAccess;
 use App\Support\InstitutionalDate;
@@ -38,6 +39,7 @@ class CompetitionBudgetRequestController extends Controller
 
         return Inertia::render('Budget/Requests/Index', [
             'summary' => BudgetListing::summary($query, $statuses),
+            'analytics' => BudgetAnalytics::build($query, $filters['from'], $filters['to'], true),
             'federations' => BudgetListing::federations($request),
             'defaultPeriod' => ['from' => InstitutionalDate::today()->startOfYear()->toDateString(), 'to' => InstitutionalDate::today()->endOfYear()->toDateString()],
             'filters' => $filters,
