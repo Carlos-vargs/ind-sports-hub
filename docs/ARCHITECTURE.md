@@ -1354,8 +1354,9 @@ blocked account at login. History timestamps are serialized as ISO UTC.
 ## Dashboard data sources — 2026-11-02
 
 `DashboardController` calculates every value from persisted records; React only
-formats and displays those props. Existing seeded/simulated records are included
-within the same authorized scope; the dashboard does not certify their origin.
+formats and displays those props. Sports records include seeded/simulated data
+within the authorized scope. Financial analytics separate real and simulated
+records, displaying real records by default.
 
 - `summary.federations`: all authorized federations with `federations.view`.
 - `summary.activeAthletes`: authorized athletes currently marked active.
@@ -1374,8 +1375,9 @@ within the same authorized scope; the dashboard does not certify their origin.
 - `recentActivities`: latest four `Competition` records by creation timestamp
   and descending ID, displaying creation date explicitly as registration date.
   The legacy `FederationActivity` table is no longer a dashboard source.
-- Recent athletes retain their existing five-record query. Budget status counts
-  retain `BudgetAllocation::visibleTo`. User totals are null without `users.view`.
+- Recent athletes retain their existing five-record query. `budgetAnalytics`
+  retains `BudgetAllocation::visibleTo`, covers the last twelve months by issue
+  date and is null without budget access. User totals are null without `users.view`.
 
 Sports queries apply `FederationAccess` and module permissions before aggregation
 or serialization. Unauthorized sports props contain zeros/empty lists, never
@@ -1416,3 +1418,27 @@ desde UTC con `AT TIME ZONE`; SQLite usa el desplazamiento institucional de
 seis horas para las pruebas. Las fechas de registros recientes se convierten
 antes de extraer el día. Los documentos de presupuesto muestran horas locales
 con su desplazamiento; las fechas civiles de los reportes no se convierten.
+
+
+## Analítica financiera y gráficos compartidos — 2026-11-03
+
+Las visualizaciones web usan Recharts 3 y los componentes locales ChartContainer,
+ChartTooltipContent y ChartLegendContent, adaptados de los patrones de Shadcn
+Charts al tema existente. Inicio, expediente e informe anual comparten esta base.
+Las tablas/listas conservan valores exactos, ceros y datos desconocidos.
+
+BudgetAnalytics recibe consultas ya autorizadas y filtradas, recorre únicamente
+los campos necesarios en lotes de 500 con relaciones precargadas y suma centavos
+enteros. Envía agregados Inertia, nunca filas financieras para agregar en React.
+Las props analytics (listados) y budgetAnalytics (inicio) contienen período,
+estados y conjuntos real/simulated separados por NIO/USD. Los importes se
+serializan como cadenas decimales y solo se convierten para dibujar.
+
+Inicio consulta los últimos 12 meses por issued_on; los listados respetan sus
+filtros de nombre, federación y fechas. El estado sigue filtrando solo filas.
+Las solicitudes usan created_at convertido a America/Managua y obtienen
+is_simulated de su actividad. Se muestran estados actuales por mes de origen,
+no transiciones históricas ni ejecución del gasto. El ranking suma todos los
+estados, ordena por monto y nombre, conserva seis federaciones y agrupa Otras.
+Los selectores de moneda/tipo de datos afectan exclusivamente los gráficos;
+las tarjetas/listados existentes conservan ambos tipos. No hay conversiones.

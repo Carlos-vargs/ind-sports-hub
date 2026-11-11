@@ -793,3 +793,20 @@ presentación dependiente del navegador y filtros basados en medianoche UTC.
 campos autorizados; compartir formatos React; convertir límites locales a UTC
 para consultas de timestamps. No cambiar el timezone global ni los esquemas,
 reescribir registros históricos o inferir correcciones de datos existentes.
+
+
+## 2026-11-03 — Separar las dimensiones de la analítica financiera
+
+**Decisión:** reutilizar Recharts y componentes locales con patrones Shadcn,
+con agregaciones Laravel sujetas a los scopes existentes. Separar NIO/USD y
+reales/simuladas; mostrar reales y NIO por defecto. Los selectores solo afectan
+al bloque analítico, con su alcance explicado en pantalla.
+
+**Motivo:** sumar monedas o simulaciones como datos reales produciría
+indicadores engañosos. Agregar únicamente la página visible daría resultados
+incompletos y trasladaría al navegador datos financieros innecesarios.
+
+**Consecuencias:** importes exactos en centavos y cadenas decimales; estados
+actuales agrupados por fecha de emisión/solicitud. No se deduce ejecución ni
+historial de transiciones. Tarjetas y listados mantienen sus reglas actuales;
+no se añaden permisos, conversiones ni nuevas fuentes financieras.

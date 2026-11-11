@@ -1,5 +1,41 @@
 # Progress
 
+## Rediseño del 404 — 2026-11-03
+
+- Sustituida la ilustración de página no encontrada por el SVG de la referencia
+  Shadcn Dashboard, con el naranja de marca y los neutros originales. Se conserva
+  intacta la ilustración compartida por los estados de acceso bloqueado.
+- Composición centrada con «¡Ups!», mensaje en español, tamaños y espacios
+  adaptables. Se mantienen el título de página, menú, encabezado, temas y destino
+  del botón existente; los otros estados y las respuestas HTTP no cambian.
+- Validación en Laradock: `php artisan test --compact --filter=StatusPagesTest`
+  (14 pruebas, 217 aserciones), ESLint sin `--fix` y `pnpm build` correctos.
+  Prettier aplicado únicamente al componente modificado. Sin cambios PHP propios.
+- Chrome: 375/1440 px, claro/oscuro y visitante/sesión simulada en Inertia
+  (ocho combinaciones), sin desbordamientos ni errores JavaScript. Verificados
+  carga de ilustración, encabezado, menú en escritorio, destino y acceso por
+  teclado al botón; navegación real del visitante a login. El 404 real se
+  comprobó como visitante; la sesión real está cubierta por las pruebas PHP.
+- El navegador integrado falló al resolver el directorio WSL; la comprobación
+  visual se realizó con Chrome en un perfil temporal aislado. No se alteraron
+  usuarios, sesiones reales ni datos de aplicación. No se ejecutó la suite PHP
+  completa para este cambio visual ni se crearon commits.
+
+## Home page authentication redirect — 2026-11-03
+
+- Replaced the Welcome response at `/` with HTTP 302 redirects to the named
+  login route for guests and dashboard route for authenticated users.
+- Kept dashboard middleware and login/logout behavior unchanged.
+- Added guest and authenticated home-page redirect coverage.
+- Laradock validation: `php artisan test tests/Feature/ExampleTest.php
+  tests/Feature/DashboardTest.php tests/Feature/Auth/AuthenticationTest.php`:
+  13 passed, 1 pre-existing logout redirect failure (265 assertions); logout
+  expects `/` but receives `/login` at AuthenticationTest.php:49.
+- Pint passes on both changed PHP files. `--dirty --format agent` could not
+  access Git inside the workspace container, so explicit paths were used:
+  `vendor/bin/pint routes/web.php tests/Feature/ExampleTest.php --format agent`.
+- Frontend checks were not run because no frontend files changed.
+
 ## Dashboard from stored records — 2026-11-02
 
 - Removed demo props, labels, fixed trends, percentages and illustrative counts.
@@ -2917,3 +2953,41 @@ de solo lectura confirmaron los límites mensuales con timestamps ficticios.
 No se hizo una inspección visual en navegador. Pint requirió una excepción
 `safe.directory` temporal para el proceso dentro del contenedor; no se cambió
 la configuración Git global.
+
+
+## 2026-11-03 — Gráficos compartidos y analítica financiera
+
+Implementados contenedor, tooltip y leyenda locales siguiendo patrones Shadcn
+Charts sobre Recharts 3, sin añadir paquetes. Inicio usa área lineal para altas
+y barras horizontales para disciplinas. Finanzas incorpora áreas apiladas por
+mes/estado, dona de conteos y ranking de federaciones en inicio, asignaciones
+y solicitudes. Los permisos siguen siendo la fuente de verdad en Laravel.
+
+Las agregaciones usan consultas autorizadas, sumas exactas en centavos, lotes
+de 500 registros y relaciones precargadas. Se envían solo agregados, separados
+por moneda y simulación. Los selectores analíticos inician en NIO y reales,
+sin afectar tarjetas/listados existentes. Inicio cubre doce meses; los listados
+respetan búsqueda, federación y fechas, y mantienen el estado solo para filas.
+Las solicitudes agrupan created_at en Managua y heredan simulación del evento.
+Se muestran estados actuales, sin deducir transiciones ni ejecución del gasto.
+
+Los gráficos del atleta y el informe anual usan la misma base visual. Se
+conservan fuentes, tablas, ceros, nulos y avisos de totales parciales. Sin cambios
+de esquema, rutas, PDFs, dependencias, datos reales ni commits.
+
+Validación: 28 pruebas focalizadas iniciales y 34 finales (981 aserciones),
+más dos pruebas frontend de agregaciones deportivas. Suite completa: 491
+aprobadas (6878 aserciones) y el fallo preexistente de logout, que espera /
+mientras el controlador redirige a /login. ESLint sin --fix, TypeScript, build
+y Pint correctos. Pint --dirty no detecta Git en Laradock; se ejecutaron rutas
+explícitas.
+
+Chromium verificó inicio, ambos listados financieros, perfil del atleta e informe
+anual con datos ficticios en 375/768/1440 px y ambos temas, sin desbordamientos
+ni errores JS. Incluye selectores NIO/USD y reales/simuladas, tooltips con teclado,
+filtros/paginación, vacíos, cero y desconocidos, y dona de un solo estado. Los
+harness de inicio/finanzas usan assets productivos con props Inertia interceptadas;
+el perfil y los gráficos anuales usan fixtures Vite. El navegador integrado
+falló por sandboxCwd; se usó Chromium disponible y se detuvo Vite al terminar.
+Capturas fuera de Git: /tmp/ind-dashboard, /tmp/ind-budget-listings,
+/tmp/ind-athlete-profile y /tmp/ind-annual-charts.

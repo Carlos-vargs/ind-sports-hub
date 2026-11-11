@@ -1117,3 +1117,15 @@ No se añaden dependencias ni rutas, ni se modifica la interfaz web pendiente.
   zonas de ejecución frontend; mantener SQLite y PostgreSQL compatibles.
 - Conservar datos y esquema existentes; cualquier reparación histórica requiere
   evidencia específica antes de proponer cambios.
+
+
+## 2026-11-03 — Gráficos de dashboards
+
+- Implementada base compartida de gráficos con Recharts 3 y patrones Shadcn.
+- Inicio: área lineal de altas y barras horizontales de disciplinas; panel
+  financiero de los últimos 12 meses, condicionado por permisos existentes.
+- Asignaciones y solicitudes: montos mensuales por estado, dona de conteos y
+  ranking de federaciones; selectores analíticos NIO/USD y reales/simuladas.
+- Expediente e informe anual: contenedor y tooltips compartidos, conservando
+  sus cálculos, fuentes, tablas y avisos de información incompleta.
+- Sin migraciones, rutas, dependencias ni modificaciones de gráficos PDF.
