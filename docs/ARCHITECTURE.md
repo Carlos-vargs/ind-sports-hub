@@ -343,7 +343,7 @@ Los campos monetarios editables usan RecordField money y validación central Mon
 El permiso compartido `auth.permissions.accessAllFederations` y la lista autorizada `navigation.federations` determinan la presentación del sidebar. Usuarios sin acceso global asignados a una sola federación ven su nombre junto al logo IND y el acceso «Mi federación». Laravel redirige el índice a la ficha en este caso. El índice continúa para perfiles globales o con otra cantidad de asignaciones. El menú de acciones en la ficha utiliza las capacidades que ya devuelve Laravel; no cambia permisos ni rutas protegidas.
 ## Documentos de asignaciones presupuestarias
 
-Las rutas `budget.pdf` y `budget.print` reutilizan la Policy `view` de la asignación. Una plantilla Blade (`budget/document.blade.php`) sirve para PDF e impresión, con valores escapados y el mismo detalle administrativo e historial. El PDF se genera en memoria con Dompdf, sin HTML aportado por el usuario, ejecución PHP, JavaScript ni recursos remotos; devuelve una descarga privada sin caché. La vista de impresión se abre fuera del shell de Inertia y llama a `window.print()`. La exportación no cambia estado ni registra recepciones.
+Las rutas `budget.pdf` y `budget.print` reutilizan la Policy `view` de la asignación. Una plantilla Blade (`budget/document.blade.php`) sirve para PDF e impresión, con valores escapados y el mismo formato compacto para firma; el historial permanece en la pantalla. El PDF se genera en memoria con Dompdf, sin HTML aportado por el usuario, ejecución PHP, JavaScript ni recursos remotos; devuelve una descarga privada sin caché. La vista de impresión se abre fuera del shell de Inertia y llama a `window.print()`. La exportación no cambia estado ni registra recepciones.
 ## Exportaciones deportivas
 
 `FederationReportController` comparte autorización, validación del año y construcción del consolidado entre vista, Excel y PDF. `FederationAnnualReportExport` organiza indicadores, notas y hojas a partir del mismo resultado, sin recalcular cifras. PhpSpreadsheet escribe XLSX por streaming con textos explícitos para impedir interpretación como fórmulas; Dompdf genera el PDF desde Blade con texto escapado y recursos externos desactivados. Las rutas de exportación heredan el alcance `reports.view-all` del informe. El índice permite seleccionar una federación únicamente con ese permiso, con catálogo y resultado autorizados en Laravel.
@@ -1416,8 +1416,8 @@ los calendarios y la edad usan el día institucional enviado por Laravel.
 El dashboard agrupa registros por mes de Managua en SQL: PostgreSQL convierte
 desde UTC con `AT TIME ZONE`; SQLite usa el desplazamiento institucional de
 seis horas para las pruebas. Las fechas de registros recientes se convierten
-antes de extraer el día. Los documentos de presupuesto muestran horas locales
-con su desplazamiento; las fechas civiles de los reportes no se convierten.
+antes de extraer el día. El formato de solvencia muestra únicamente la fecha civil de emisión;
+las fechas civiles de los reportes no se convierten.
 
 
 ## Analítica financiera y gráficos compartidos — 2026-11-03
@@ -1442,3 +1442,14 @@ no transiciones históricas ni ejecución del gasto. El ranking suma todos los
 estados, ordena por monto y nombre, conserva seis federaciones y agrupa Otras.
 Los selectores de moneda/tipo de datos afectan exclusivamente los gráficos;
 las tarjetas/listados existentes conservan ambos tipos. No hay conversiones.
+
+
+## Formato de solvencia para firma — 2026-11-13
+
+PDF e impresión de asignaciones comparten un formato A4 vertical de una hoja,
+con datos bancarios, período rendido y espacios para tres firmas y analista.
+Se identifica como pendiente de validación manual: aceptar registra recepción,
+no certifica solvencia. Concepto y observaciones se resumen a 300 caracteres
+con aviso; el texto íntegro, historial, consumo y saldo permanecen en pantalla.
+Los botones distinguen PDF (rojo e icono de Reportes), impresión (borde)
+y cancelación (destructivo con confirmación). No cambian permisos ni rutas.

@@ -1129,3 +1129,14 @@ No se añaden dependencias ni rutas, ni se modifica la interfaz web pendiente.
 - Expediente e informe anual: contenedor y tooltips compartidos, conservando
   sus cálculos, fuentes, tablas y avisos de información incompleta.
 - Sin migraciones, rutas, dependencias ni modificaciones de gráficos PDF.
+
+
+## Formato de solvencia para firma — 2026-11-13
+
+PDF e impresión de asignaciones comparten un formato A4 vertical de una hoja,
+con datos bancarios, período rendido y espacios para tres firmas y analista.
+Se identifica como pendiente de validación manual: aceptar registra recepción,
+no certifica solvencia. Concepto y observaciones se resumen a 300 caracteres
+con aviso; el texto íntegro, historial, consumo y saldo permanecen en pantalla.
+Los botones distinguen PDF (rojo e icono de Reportes), impresión (borde)
+y cancelación (destructivo con confirmación). No cambian permisos ni rutas.

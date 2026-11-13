@@ -810,3 +810,14 @@ incompletos y trasladaría al navegador datos financieros innecesarios.
 actuales agrupados por fecha de emisión/solicitud. No se deduce ejecución ni
 historial de transiciones. Tarjetas y listados mantienen sus reglas actuales;
 no se añaden permisos, conversiones ni nuevas fuentes financieras.
+
+
+## Formato de solvencia para firma — 2026-11-13
+
+PDF e impresión de asignaciones comparten un formato A4 vertical de una hoja,
+con datos bancarios, período rendido y espacios para tres firmas y analista.
+Se identifica como pendiente de validación manual: aceptar registra recepción,
+no certifica solvencia. Concepto y observaciones se resumen a 300 caracteres
+con aviso; el texto íntegro, historial, consumo y saldo permanecen en pantalla.
+Los botones distinguen PDF (rojo e icono de Reportes), impresión (borde)
+y cancelación (destructivo con confirmación). No cambian permisos ni rutas.

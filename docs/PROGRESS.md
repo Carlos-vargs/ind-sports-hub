@@ -2991,3 +2991,21 @@ el perfil y los gráficos anuales usan fixtures Vite. El navegador integrado
 falló por sandboxCwd; se usó Chromium disponible y se detuvo Vite al terminar.
 Capturas fuera de Git: /tmp/ind-dashboard, /tmp/ind-budget-listings,
 /tmp/ind-athlete-profile y /tmp/ind-annual-charts.
+
+
+## Formato de solvencia para firma — 2026-11-13
+
+PDF e impresión de asignaciones comparten un formato A4 vertical de una hoja,
+con datos bancarios, período rendido y espacios para tres firmas y analista.
+Se identifica como pendiente de validación manual: aceptar registra recepción,
+no certifica solvencia. Concepto y observaciones se resumen a 300 caracteres
+con aviso; el texto íntegro, historial, consumo y saldo permanecen en pantalla.
+Los botones distinguen PDF (rojo e icono de Reportes), impresión (borde)
+y cancelación (destructivo con confirmación). No cambian permisos ni rutas.
+
+Validación: 16 pruebas de asignaciones pasan (236 aserciones), incluida una
+página con nombres/textos largos en NIO/USD y los tres estados. Pint sobre el
+archivo PHP modificado, lint y build pasan. La suite general registra 496 pruebas
+correctas y un fallo ajeno en AuthenticationTest: logout espera `/` y devuelve
+`/login`. El navegador integrado no pudo iniciar por un error sandboxCwd;
+queda pendiente la inspección visual móvil/escritorio y modo oscuro.
