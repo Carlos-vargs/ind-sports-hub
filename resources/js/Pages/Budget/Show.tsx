@@ -12,14 +12,7 @@ import routes from '@/routes/budget';
 import budgetRequests from '@/routes/budget/requests';
 import competitionRoutes from '@/routes/competitions';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import {
-    ArrowLeft,
-    Download,
-    FileText,
-    History,
-    ListTree,
-    Printer,
-} from 'lucide-react';
+import { ArrowLeft, FileText, History, ListTree, Printer } from 'lucide-react';
 import { useId, useState } from 'react';
 import { months, statusLabels, type BudgetAllocation } from './types';
 
@@ -103,9 +96,13 @@ export default function Show({
                         </Link>
                     </Button>
                     <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" asChild>
+                        <Button
+                            variant="outline"
+                            className="border-red-300 bg-red-100 text-red-900 hover:bg-red-200 hover:text-red-950 dark:border-red-300 dark:bg-red-200 dark:text-red-950 dark:hover:bg-red-300"
+                            asChild
+                        >
                             <a href={routes.pdf.url(allocation.id)}>
-                                <Download />
+                                <FileText />
                                 Descargar PDF
                             </a>
                         </Button>
@@ -132,7 +129,7 @@ export default function Show({
                         )}
                         {canCancel && (
                             <Button
-                                variant="outline"
+                                variant="destructive"
                                 onClick={() => {
                                     form.clearErrors();
                                     form.reset();
