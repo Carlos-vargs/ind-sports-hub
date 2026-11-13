@@ -106,7 +106,7 @@ test('budget validates positive fixed precision amount unique references and pai
     expect(BudgetAllocation::count())->toBe(1);
 });
 
-test('authorized users can download a real allocation pdf and print its complete snapshot', function (string $currency) {
+test('authorized users can download a real allocation pdf and print its signature form', function (string $currency) {
     $federation = Federation::factory()->create();
     $creator = budgetUser(['budget.view-all', 'budget.create']);
     $data = budgetData($federation, ['reference' => 'PRUEBA-PDF', 'concept' => '<script>alert("test")</script>', 'observations' => 'Observación de prueba']);
@@ -124,25 +124,38 @@ test('authorized users can download a real allocation pdf and print its complete
             ->assertSee($currency === 'USD' ? 'US$' : 'C$')
             ->assertSee('TRANSFERENCIA-DEMO')->assertSee('0000123456')
             ->assertSee('Responsable ficticio DAF')->assertSee('Observación de prueba')
-            ->assertSee('Historial del movimiento')->assertSee('Pendiente')
-            ->assertSee('<script>alert("test")</script>')->assertDontSee('<script>alert("test")</script>', false);
+            ->assertDontSee('Historial del movimiento')->assertSee('Pendiente')
+            ->assertSee('Formato para firma · pendiente de validación')
+            ->assertSee('<script>alert("test")')->assertDontSee('<script>alert("test")</script>', false);
     }
     expect($allocation->refresh()->status)->toBe('pending')->and($allocation->events()->count())->toBe(1);
 })->with(['NIO', 'USD']);
 
-test('allocation documents keep issue dates and convert UTC audit hours to Nicaragua', function () {
-    $this->travelTo(Carbon::parse('2026-11-03 02:00:00', 'UTC'));
-    $federation = Federation::factory()->create();
+test('allocation signature forms fit one page with maximum text', function (string $status, string $currency) {
+    $federation = Federation::factory()->create(['name' => str_repeat('Federación ', 25)]);
     $this->actingAs(budgetUser(['budget.view-all', 'budget.create']));
-    $this->post(route('budget.store'), budgetData($federation, ['issued_on' => '2026-11-02']))->assertSessionHasNoErrors();
+    $this->post(route('budget.store'), budgetData($federation))->assertSessionHasNoErrors();
     $allocation = BudgetAllocation::firstOrFail();
-    $allocation->update(['accepted_at' => Carbon::parse('2026-11-03 03:00:00', 'UTC')]);
+    $allocation->update([
+        'status' => $status, 'currency' => $currency,
+        'concept' => str_repeat('Concepto largo ', 333), 'observations' => str_repeat('Observación extensa ', 250),
+        'daf_responsible' => str_repeat('Responsable ', 21),
+        'planning_responsible' => str_repeat('Responsable ', 21),
+        'federation_followup_responsible' => str_repeat('Responsable ', 21),
+        'accounting_analyst' => str_repeat('Analista ', 28),
+        'bank_name' => str_repeat('Banco ', 42), 'account_holder' => str_repeat('Titular ', 31),
+        'destination_account' => str_repeat('1', 100), 'check_number' => str_repeat('2', 100),
+        'transfer_number' => str_repeat('3', 100),
+    ]);
+    $response = $this->get(route('budget.pdf', $allocation))->assertOk();
+    preg_match_all('~/Type\s*/Page\b~', $response->getContent(), $pages);
+    expect($pages[0])->toHaveCount(1);
     $this->get(route('budget.print', $allocation))->assertOk()
-        ->assertSee('02/11/2026')->assertSee('02/11/2026 20:00 -06:00')
-        ->assertSee('02/11/2026 21:00 -06:00')
-        ->assertDontSee('03/11/2026 02:00');
-    expect($allocation->created_at->toISOString())->toBe('2026-11-03T02:00:00.000000Z');
-});
+        ->assertSee('Resumen; texto completo en el sistema')
+        ->assertDontSee('Historial del movimiento')
+        ->assertSee('Firma y sello');
+    expect($allocation->refresh()->concept)->toBe(str_repeat('Concepto largo ', 333));
+})->with(['pending', 'accepted', 'cancelled'])->with(['NIO', 'USD']);
 
 test('allocation documents reject guests other federations and users without budget permissions', function (string $endpoint) {
     $federation = Federation::factory()->create();
