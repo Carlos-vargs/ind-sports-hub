@@ -57,8 +57,8 @@ const participant = (id, name, entries = []) => ({
     entries,
 });
 let participants = [
-    participant(1, 'Alice Morales', [trials[0], trials[2]]),
-    participant(2, 'Anderson Cano'),
+    participant(1, 'Atleta Ficticia', [trials[0], trials[2]]),
+    participant(2, 'Atleta Ficticio'),
 ];
 const props = {
     ...shared,
@@ -201,8 +201,8 @@ const paginated = (data, current = 1, last = 1) => ({
                     entry_name:
                         entry.participation_kind === 'team'
                             ? 'Equipo ficticio'
-                            : 'Alice Morales',
-                    members: [{ id: 1, name: 'Alice Morales' }],
+                            : 'Atleta Ficticia',
+                    members: [{ id: 1, name: 'Atleta Ficticia' }],
                 });
                 const deletionMetadata = (result) => ({
                     can_delete_result: !(blockResultDelete && result.id === 30),
@@ -388,12 +388,12 @@ const paginated = (data, current = 1, last = 1) => ({
                 return json({
                     entry: {
                         id,
-                        name: id === 10 ? 'Equipo ficticio' : 'Alice Morales',
+                        name: id === 10 ? 'Equipo ficticio' : 'Atleta Ficticia',
                         competition_trial_id: id,
                         members: [
                             {
                                 competition_participant_id: 1,
-                                name: 'Alice Morales',
+                                name: 'Atleta Ficticia',
                             },
                         ],
                     },
@@ -518,28 +518,28 @@ const paginated = (data, current = 1, last = 1) => ({
             );
         });
         await page.goto(origin + '/competitions/4?tab=participants');
-        const alice = () =>
-            page.getByRole('article', { name: 'Alice Morales', exact: true });
-        await alice().waitFor();
+        const athlete = () =>
+            page.getByRole('article', { name: 'Atleta Ficticia', exact: true });
+        await athlete().waitFor();
         const openTrials = async () => {
-            await alice()
-                .getByRole('button', { name: 'Acciones de Alice Morales' })
+            await athlete()
+                .getByRole('button', { name: 'Acciones de Atleta Ficticia' })
                 .click();
             await page
                 .getByRole('menuitem', { name: 'Pruebas', exact: true })
                 .click();
             await page
                 .getByRole('heading', {
-                    name: 'Pruebas de Alice Morales',
+                    name: 'Pruebas de Atleta Ficticia',
                     exact: true,
                 })
                 .waitFor();
         };
         assert(
-            await alice().getByText('Pruebas: 2', { exact: true }).isVisible(),
+            await athlete().getByText('Pruebas: 2', { exact: true }).isVisible(),
         );
         assert(
-            await alice()
+            await athlete()
                 .getByText('Halterofilia', { exact: true })
                 .isVisible(),
         );
@@ -1070,7 +1070,7 @@ const paginated = (data, current = 1, last = 1) => ({
             rejectedKey,
             'Retry the same payload with the same key',
         );
-        await alice().getByText('Pruebas: 3', { exact: true }).waitFor();
+        await athlete().getByText('Pruebas: 3', { exact: true }).waitFor();
         await openTrials();
         await row('result_30').waitFor();
         assert.equal(await input('result_30', 'Marca').inputValue(), '80');
@@ -1248,7 +1248,7 @@ const paginated = (data, current = 1, last = 1) => ({
             .click();
         await modal.waitFor({ state: 'detached' });
         assert.deepEqual(writes.at(-1).rows, {});
-        await alice().getByText('Pruebas: 4', { exact: true }).waitFor();
+        await athlete().getByText('Pruebas: 4', { exact: true }).waitFor();
         await openTrials();
         await row('entry_4')
             .getByRole('button', { name: 'Quitar prueba', exact: true })
@@ -1259,14 +1259,14 @@ const paginated = (data, current = 1, last = 1) => ({
             .click();
         await modal.waitFor({ state: 'detached' });
         assert.deepEqual(writes.at(-1).remove_trial_ids, [4]);
-        await alice().getByText('Pruebas: 3', { exact: true }).waitFor();
+        await athlete().getByText('Pruebas: 3', { exact: true }).waitFor();
         participants[0].entries.push({
             ...tag(10, 'Relevo', true),
             participation_kind: 'team',
         });
         results[10] = [result(50, 10)];
         await page.reload();
-        await alice().waitFor();
+        await athlete().waitFor();
         await openTrials();
         await row('result_50').waitFor();
         assert(
@@ -1318,7 +1318,7 @@ const paginated = (data, current = 1, last = 1) => ({
         await modal.waitFor({ state: 'detached' });
         participants[0].status = 'withdrawn';
         await page.reload();
-        await alice().waitFor();
+        await athlete().waitFor();
         await openTrials();
         await table.waitFor();
         assert.equal(
@@ -1333,7 +1333,7 @@ const paginated = (data, current = 1, last = 1) => ({
         await page.keyboard.press('Escape');
         participants[0].status = 'called';
         await page.reload();
-        await alice().waitFor();
+        await athlete().waitFor();
         for (const dark of [false, true]) {
             await page.evaluate(
                 (dark) =>
