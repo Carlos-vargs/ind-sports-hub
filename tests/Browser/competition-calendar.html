@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Prueba del filtro de competencias</title>
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module">
+            // Real Inertia page with synthetic props; no application route or real data.
+            import { createElement } from 'react';
+            import { createRoot } from 'react-dom/client';
+            import { createInertiaApp } from '@inertiajs/react';
+            import Index from '/resources/js/Pages/Competitions/Index.tsx';
+            import { ThemeProvider } from '/resources/js/components/theme-provider.tsx';
+            import { TooltipProvider } from '/resources/js/components/ui/tooltip.tsx';
+            import '/resources/css/app.css';
+            import props from './competition-calendar.fixture.json';
+
+            createInertiaApp({
+                id: 'root',
+                page: {
+                    component: 'Competitions/Index',
+                    props,
+                    url: '/competitions',
+                    version: null,
+                    clearHistory: false,
+                    encryptHistory: false,
+                },
+                resolve: () => Index,
+                setup: ({ el, App, props }) =>
+                    createRoot(el).render(
+                        createElement(
+                            ThemeProvider,
+                            null,
+                            createElement(
+                                TooltipProvider,
+                                null,
+                                createElement(App, props),
+                            ),
+                        ),
+                    ),
+            });
+        </script>
+    </body>
+</html>

@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Competition;
+use App\Models\CompetitionEntry;
+use App\Models\CompetitionParticipant;
+use App\Services\CompetitionWorksheet;
+use App\Support\CompetitionResultRules;
+use App\Support\CompetitionWorksheetRead;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class CompetitionWorksheetController extends Controller
+{
+    public function index(Request $request, Competition $competition, CompetitionParticipant $participant)
+    {
+        abort_unless($participant->competition_id === $competition->id && $participant->athlete_id, 404);
+        $request->validate(['page' => ['nullable', 'integer', 'min:1']]);
+        $entries = CompetitionEntry::whereHas('trial', fn ($q) => $q->where('competition_id', $competition->id))
+            ->whereHas('members', fn ($q) => $q->where('competition_participant_id', $participant->id))
+            ->with(['trial.category:id,name', 'trial.modality:id,name', 'members.participant'])->withExists('results');
+
+        return app(CompetitionWorksheetRead::class)->response($request, $competition, $entries);
+    }
+
+    public function update(Request $request, Competition $competition, CompetitionParticipant $participant, CompetitionWorksheet $worksheet)
+    {
+        abort_unless($participant->competition_id === $competition->id && $participant->athlete_id, 404);
+        $trialRule = Rule::exists('competition_trials', 'id')->where('competition_id', $competition->id)->where('participation_kind', 'individual');
+        $data = $request->validate([
+            'request_key' => ['required', 'uuid'],
+            'add_trial_ids' => ['present', 'array', 'max:100'], 'add_trial_ids.*' => ['required', 'integer', 'distinct', $trialRule],
+            'remove_trial_ids' => ['present', 'array', 'max:100'], 'remove_trial_ids.*' => ['required', 'integer', 'distinct', $trialRule],
+            'delete_result_ids' => ['sometimes', 'array', 'max:500'],
+            'delete_result_ids.*' => ['required', 'integer', 'distinct'],
+            'rows' => ['present', 'array', 'max:500'],
+            'rows.*' => ['required', 'array'],
+            'rows.*.id' => ['nullable', 'integer', 'distinct'],
+            'rows.*.entry_id' => ['nullable', 'integer'],
+            'rows.*.trial_id' => ['required', 'integer', Rule::exists('competition_trials', 'id')->where('competition_id', $competition->id)],
+            ...collect(CompetitionResultRules::fields())->mapWithKeys(fn ($rules, $field) => ['rows.*.'.$field => $field === 'unit' ? ['nullable', 'required_with:rows.*.mark', 'string', 'max:30'] : $rules])->all(),
+        ], [], [
+            ...CompetitionResultRules::attributes('rows.*.'),
+            'request_key' => 'solicitud de guardado',
+            'delete_result_ids' => 'resultados a eliminar', 'delete_result_ids.*' => 'resultado a eliminar',
+            'rows' => 'resultados', 'rows.*' => 'resultado',
+            'rows.*.id' => 'resultado', 'rows.*.entry_id' => 'participación', 'rows.*.trial_id' => 'prueba',
+            'add_trial_ids' => 'pruebas a inscribir', 'add_trial_ids.*' => 'prueba a inscribir',
+            'remove_trial_ids' => 'pruebas a quitar', 'remove_trial_ids.*' => 'prueba a quitar',
+        ]);
+        $worksheet->save($competition, $participant, $request->user()->id, $data);
+
+        return back()->with('status', 'participant-worksheet-saved');
+    }
+}

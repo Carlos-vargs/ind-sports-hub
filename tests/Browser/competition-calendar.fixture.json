@@ -1,0 +1,126 @@
+{
+    "errors": {},
+    "auth": {
+        "user": {
+            "id": 1,
+            "name": "Usuario ficticio",
+            "email": "fixture@example.test"
+        },
+        "permissions": {
+            "viewFederations": true,
+            "accessAllFederations": true,
+            "viewReports": false,
+            "viewBudget": false,
+            "viewAthletes": false,
+            "viewCompetitions": true,
+            "viewUsers": false,
+            "createUsers": false,
+            "updateUsers": false,
+            "manageRoles": false
+        }
+    },
+    "dateLimits": {
+        "history": {
+            "minDate": "2016-01-01",
+            "maxDate": "2026-12-31"
+        },
+        "birth": {
+            "minDate": "1946-01-01",
+            "maxDate": "2026-10-18"
+        },
+        "planning": {
+            "minDate": "2016-01-01",
+            "maxDate": "2028-12-31"
+        }
+    },
+    "budgetUnreadCount": 0,
+    "navigation": {
+        "federations": []
+    },
+    "competitions": {
+        "data": [
+            {
+                "id": 1,
+                "title": "Competencia ficticia",
+                "scheduled_on": "2026-10-18",
+                "ends_on": "2026-10-18",
+                "federation": {
+                    "id": 1,
+                    "name": "Federación ficticia",
+                    "acronym": "FFF"
+                },
+                "types": [],
+                "status": "planned"
+            }
+        ],
+        "total": 21,
+        "current_page": 1,
+        "last_page": 2,
+        "prev_page_url": null,
+        "next_page_url": "/competitions?from=2026-01-01&to=2026-12-31&page=2"
+    },
+    "pending": {
+        "data": [
+            {
+                "id": 2,
+                "title": "Actividad ficticia por confirmar",
+                "federation": {
+                    "id": 1,
+                    "name": "Federación ficticia",
+                    "acronym": "FFF"
+                },
+                "status": "pending",
+                "planning_notes": "Datos ficticios de prueba."
+            }
+        ],
+        "total": 21,
+        "prev_page_url": null,
+        "next_page_url": "/competitions?from=2026-01-01&to=2026-12-31&pending_page=2"
+    },
+    "filters": {
+        "q": "",
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "federation_id": null,
+        "status": null
+    },
+    "federations": [
+        {
+            "id": 1,
+            "name": "Federación ficticia",
+            "acronym": "FFF"
+        }
+    ],
+    "types": {},
+    "statuses": {
+        "planned": "Planificado",
+        "pending": "Pendiente"
+    },
+    "canCreate": false,
+    "currentYear": 2026,
+    "canViewExpenses": true,
+    "exportAvailability": {
+        "state": "available",
+        "message": null
+    },
+    "activityCounts": {
+        "total": 42,
+        "pending": 8,
+        "planned": 12,
+        "completed": 15,
+        "suspended": 3,
+        "cancelled": 4
+    },
+    "activityComparison": {
+        "from": "2025-01-01",
+        "to": "2025-12-31",
+        "counts": {
+            "total": 40,
+            "pending": 10,
+            "planned": 10,
+            "completed": 10,
+            "suspended": 5,
+            "cancelled": 5
+        }
+    }
+}
