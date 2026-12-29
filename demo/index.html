@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>Sistema Deportivo IND · Demo</title>
+        <meta name="theme-color" content="#f59b32" />
+        <link rel="icon" type="image/png" href="/logo-ind.png" />
+        <script>
+            const theme = localStorage.getItem('ind-sports-hub-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.classList.toggle('dark', theme === 'dark' || (!theme && prefersDark));
+        </script>
+    </head>
+    <body class="bg-background font-sans text-foreground antialiased">
+        <div id="app"></div>
+        <div style="position: fixed; right: 8px; bottom: 8px; z-index: 100; pointer-events: none; padding: 4px 10px; border-radius: 999px; background: #1c1917; color: #fff; font: 12px sans-serif">
+            Demo · datos ficticios
+        </div>
+        <script src="/ziggy.js"></script>
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>

@@ -20,8 +20,9 @@ export default function Login({
 }) {
     const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({
-        email: '',
-        password: '',
+        // Only the static demo build defines these.
+        email: import.meta.env.VITE_DEMO_EMAIL ?? '',
+        password: import.meta.env.VITE_DEMO_PASSWORD ?? '',
         remember: false,
     });
 

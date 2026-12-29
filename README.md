@@ -164,6 +164,17 @@ All accounts use the password `demo-password` and exist only in `local` or `test
 | `encargado.fda@ind-sports-hub.test` | Encargado de federación |
 | `moderador.fda@ind-sports-hub.test` | Moderador de federación |
 
+## Static UI demo
+
+`demo/` builds the React UI without any backend, using responses captured from the fictional dataset. The login comes prefilled; writes and file downloads are disabled. `vercel.json` already points Vercel at this build.
+
+```bash
+pnpm exec vite build --config demo/vite.config.ts
+pnpm exec vite preview --config demo/vite.config.ts
+```
+
+To refresh the captured data, run the app on a demo database at `http://localhost:8001`, make Playwright resolvable and run `node demo/capture.cjs`. Never capture from a database that holds real data.
+
 ## Tests
 
 ```bash
