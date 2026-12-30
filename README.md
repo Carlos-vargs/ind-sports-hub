@@ -4,6 +4,8 @@ Web system for the Nicaraguan Sports Institute (IND) to manage sports federation
 
 > All data shown below is fictional.
 
+**Live demo:** <https://ind-sports-hub-demo.vercel.app> (UI only, read-only, sign-in is prefilled).
+
 ## Features
 
 - **Dashboard** with budget, athlete and calendar analytics.
